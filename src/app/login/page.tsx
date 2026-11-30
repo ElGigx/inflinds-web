@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import CreamPage from "@/components/CreamPage";
 import ClientPortal from "@/components/ClientPortal";
 import { Container, Eyebrow } from "@/components/ui";
 import { PORTAL_PARTNER } from "@/lib/merez";
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
 export default function LoginPage() {
   return (
     <section className="relative overflow-hidden">
+      <CreamPage />
       <div className="absolute inset-0 hero-glow" aria-hidden="true" />
       <Container className="relative py-16 sm:py-20">
         <Eyebrow>Clientes</Eyebrow>

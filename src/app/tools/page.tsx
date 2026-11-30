@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import CreamPage from "@/components/CreamPage";
 import Link from "next/link";
 import { apps, toolbox } from "@/lib/site";
 import { familyOf } from "@/lib/tool-taxonomy";
@@ -26,6 +27,7 @@ export default function ToolsPage() {
 
   return (
     <>
+      <CreamPage />
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 hero-glow" aria-hidden="true" />
         <Container className="relative py-14 sm:py-16">

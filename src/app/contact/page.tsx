@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import CreamPage from "@/components/CreamPage";
 import ContactForm from "@/components/ContactForm";
 import { Container, Eyebrow } from "@/components/ui";
 import { site } from "@/lib/site";
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <section className="relative overflow-hidden">
+      <CreamPage />
       <div className="absolute inset-0 hero-glow" aria-hidden="true" />
       <Container className="relative py-16 sm:py-20">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] items-start">

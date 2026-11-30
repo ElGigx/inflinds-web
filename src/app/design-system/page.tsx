@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import CreamPage from "@/components/CreamPage";
 import { AccentTag, Container, Eyebrow, PrimaryButton, SecondaryButton, SectionHeading } from "@/components/ui";
 import { readSwatches } from "@/lib/design-tokens";
 
@@ -40,6 +41,7 @@ export default function DesignSystemPage() {
   const swatches = readSwatches();
   return (
     <>
+      <CreamPage />
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 hero-glow" aria-hidden="true" />
         <Container className="relative py-16 sm:py-24">

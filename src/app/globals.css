@@ -71,6 +71,7 @@
 }
 
 :root[data-surface="cream"],
+:root:has(.cream-page),
 .surface-cream {
   --surface: var(--color-paper-cream);
   --color-paper-soft: var(--color-paper-cream-deep);
@@ -216,7 +217,7 @@ body {
 .client-portal.mzp {
   --mzp-accent: var(--color-brand);
   --mzp-accent-text: var(--color-paper);
-  --mzp-surface: var(--color-paper);
+  --mzp-surface: var(--surface);
   --mzp-line: var(--color-line);
   --mzp-soft: var(--color-paper-soft);
   --mzp-muted: var(--color-ink-700);
