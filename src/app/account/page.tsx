@@ -1,0 +1,19 @@
+import type { Metadata } from "next";
+import AccountPageMount from "@/components/AccountPageMount";
+
+export const metadata: Metadata = {
+  title: "Tu cuenta",
+  description: "Tu cuenta Inflinds: perfil, seguridad y los servicios vinculados.",
+  robots: { index: false, follow: false },
+};
+
+const HIDE_CHROME = "[data-site-chrome]{display:none!important}main{min-height:100dvh}";
+
+export default function AccountPage() {
+  return (
+    <>
+      <style>{HIDE_CHROME}</style>
+      <AccountPageMount />
+    </>
+  );
+}
