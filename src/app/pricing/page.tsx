@@ -175,7 +175,7 @@ export default async function PricingPage() {
                   <ul className="mt-3 flex-1 space-y-2.5">
                     {plan.features.map((f) => (
                       <li key={f} className="flex items-start gap-2.5 text-sm text-slate">
-                        <span className="mt-0.5 text-magenta">
+                        <span className="mt-0.5 text-magenta-text">
                           <Icon name="tick" className="h-4 w-4" />
                         </span>
                         {f}
@@ -211,7 +211,7 @@ export default async function PricingPage() {
               </p>
               <ul className="mt-6 space-y-4">
                 {customQuoted.map((item) => (
-                  <li key={item.name} className="rounded-2xl border border-white/10 bg-white/5 p-5">
+                  <li key={item.name} className="rounded-3xl border border-white/10 bg-white/5 p-5">
                     <h3 className="font-display font-bold text-white">{item.name}</h3>
                     <p className="mt-1 text-sm text-fog-300 leading-relaxed">{item.desc}</p>
                   </li>
@@ -249,7 +249,7 @@ export default async function PricingPage() {
       {/* ---------- NOTAS / POLÍTICAS ---------- */}
       <section className="py-12">
         <Container>
-          <div className="rounded-2xl border border-line bg-paper-soft p-6 text-sm text-slate leading-relaxed">
+          <div className="rounded-3xl border border-line bg-paper-soft p-6 text-sm text-slate leading-relaxed">
             <h2 className="font-display font-bold text-ink">Notas comerciales</h2>
             <ul className="mt-3 space-y-2 list-disc pl-5">
               <li>Todos los precios están expresados en pesos colombianos (COP) y son valores base de referencia.</li>

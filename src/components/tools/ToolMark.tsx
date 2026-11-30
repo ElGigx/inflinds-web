@@ -18,7 +18,7 @@ export default function ToolMark({
 
   return (
     <span
-      className={`relative grid shrink-0 place-items-center rounded-xl ring-1 ring-inset ring-black/5 ${family.tile} ${className}`}
+      className={`relative grid shrink-0 place-items-center rounded-2xl ring-1 ring-inset ring-black/5 ${family.tile} ${className}`}
       aria-hidden="true"
     >
       <Icon name={iconOf(slug)} className="h-[46%] w-[46%]" />

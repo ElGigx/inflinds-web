@@ -26,7 +26,7 @@ export default function PercentTool() {
           <Field label="Valor" value={value} onChange={setValue} step={1000} />
           <Field label="Porcentaje" value={percent} onChange={setPercent} suffix="%" />
         </div>
-        <div className="rounded-xl bg-night px-4 py-3 text-white">
+        <div className="rounded-2xl bg-night px-4 py-3 text-white">
           <span className="text-xs text-fog-300/80">Resultado</span>
           <p className="font-display text-2xl font-black text-yellow">{num(ofValue)}</p>
         </div>
@@ -38,7 +38,7 @@ export default function PercentTool() {
           <Field label="A (la parte)" value={part} onChange={setPart} />
           <Field label="B (el total)" value={whole} onChange={setWhole} />
         </div>
-        <div className="rounded-xl bg-night px-4 py-3 text-white">
+        <div className="rounded-2xl bg-night px-4 py-3 text-white">
           <span className="text-xs text-fog-300/80">Resultado</span>
           <p className="font-display text-2xl font-black text-yellow">{num(partOf)} %</p>
         </div>
@@ -50,7 +50,7 @@ export default function PercentTool() {
           <Field label="Antes" value={from} onChange={setFrom} step={1000} />
           <Field label="Después" value={to} onChange={setTo} step={1000} />
         </div>
-        <div className="flex flex-wrap items-baseline gap-3 rounded-xl bg-night px-4 py-3 text-white">
+        <div className="flex flex-wrap items-baseline gap-3 rounded-2xl bg-night px-4 py-3 text-white">
           <span className="text-xs text-fog-300/80">Variación</span>
           <p className={`font-display text-2xl font-black ${variation >= 0 ? "text-yellow" : "text-magenta"}`}>
             {variation >= 0 ? "+" : ""}

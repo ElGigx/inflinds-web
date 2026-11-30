@@ -53,7 +53,7 @@ export default async function LogPage() {
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate">
             Proyectos entregados, lanzamientos y aprendizajes del día a día. Para guías más largas, visita el{" "}
-            <Link href="/blog/" className="font-bold text-magenta underline underline-offset-2">
+            <Link href="/blog/" className="font-bold text-magenta-text underline underline-offset-2">
               blog
             </Link>
             .
@@ -84,11 +84,11 @@ export default async function LogPage() {
             <ol className="space-y-6">
               {entries.map((e) => (
                 <li key={e.id} className="rounded-3xl border border-line bg-white p-6 sm:p-8">
-                  <p className="text-xs font-bold uppercase tracking-wide text-magenta">
+                  <p className="text-xs font-bold uppercase tracking-wide text-magenta-text">
                     {e.type_label ?? "Bitácora"} · {longDate(e.happened_on)}
                   </p>
                   <h2 className="mt-2 font-display text-2xl font-bold leading-snug text-ink">
-                    <Link href={entryPath(e)} className="hover:text-magenta">
+                    <Link href={entryPath(e)} className="hover:text-magenta-text">
                       {e.headline}
                     </Link>
                   </h2>

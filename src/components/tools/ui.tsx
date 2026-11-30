@@ -40,7 +40,7 @@ export function Field({
           max={max}
           step={step}
           onChange={(event) => onChange(Number(event.target.value))}
-          className="w-full rounded-lg border border-line bg-white px-2.5 py-2 pr-14 text-sm tabular-nums text-ink outline-none transition focus:border-magenta focus:ring-2 focus:ring-magenta/20"
+          className="field field-sm pr-14 tabular-nums"
         />
         {suffix && (
           <span className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-[11px] font-normal text-slate">
@@ -56,7 +56,7 @@ export function Info({ text }: { text: string }) {
   return (
     <details className="group relative shrink-0">
       <summary
-        className="grid h-4 w-4 cursor-help list-none place-items-center rounded-full border border-line text-[10px] font-bold text-slate transition hover:border-magenta hover:text-magenta"
+        className="grid h-4 w-4 cursor-help list-none place-items-center rounded-full border border-line text-[10px] font-bold text-slate transition hover:border-magenta hover:text-magenta-text"
         aria-label={`Información: ${text}`}
       >
         i
@@ -79,7 +79,7 @@ export function Result({
   note?: string;
 }) {
   return (
-    <div className="rounded-xl bg-night p-4 text-white">
+    <div className="rounded-2xl bg-night p-4 text-white">
       <dl className="space-y-2">
         {items.map((item) => (
           <div key={item.label} className="flex items-baseline justify-between gap-3">
@@ -111,4 +111,4 @@ export function Result({
   );
 }
 
-export const cardClass = "rounded-xl border border-line bg-white p-4";
+export const cardClass = "rounded-2xl border border-line bg-white p-4";

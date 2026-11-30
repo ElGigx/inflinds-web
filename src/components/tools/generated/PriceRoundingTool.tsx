@@ -35,7 +35,7 @@ export default function PriceRoundingTool() {
           <select
             value={paso}
             onChange={(event) => setPaso(Number(event.target.value))}
-            className="mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base text-ink outline-none transition focus:border-magenta focus:ring-2 focus:ring-magenta/20"
+            className="mt-1.5 field"
           >
             {opciones.map((valor) => (
               <option key={valor} value={valor}>

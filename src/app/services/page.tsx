@@ -106,7 +106,7 @@ export default function ServicesPage() {
                 <PrimaryButton href="/contact/">Cuéntanos tu proyecto</PrimaryButton>
                 <Link
                   href="/pricing/"
-                  className="inline-flex items-center rounded-xl border-2 border-white/25 px-6 py-3 font-bold text-white transition hover:border-white/60 hover:bg-white/5"
+                  className="inline-flex items-center rounded-2xl border-2 border-white/25 px-6 py-3 font-bold text-white transition hover:border-white/60 hover:bg-white/5"
                 >
                   Ver precios
                 </Link>
@@ -133,7 +133,7 @@ export default function ServicesPage() {
                   <Link
                     key={service.slug}
                     href={`/services/${service.slug}/`}
-                    className="group rounded-2xl border border-line bg-white p-3 transition hover:border-magenta"
+                    className="group rounded-3xl border border-line bg-white p-3 transition hover:border-magenta"
                   >
                     <span className="block h-20 w-full">
                       <ServiceArt slug={service.slug} />
@@ -188,11 +188,11 @@ export default function ServicesPage() {
                   href={`/services/${service.slug}/`}
                   className="group grid scroll-mt-24 grid-cols-[auto_1fr_auto] items-center gap-4 border-b border-line py-5 sm:grid-cols-[auto_1fr_auto_auto] sm:gap-6"
                 >
-                  <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl">
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-3xl">
                     <ServiceArt slug={service.slug} compact />
                   </span>
                   <span className="min-w-0">
-                    <span className="block font-display text-xl font-black leading-tight text-ink transition-colors group-hover:text-magenta sm:text-2xl">
+                    <span className="block font-display text-xl font-black leading-tight text-ink transition-colors group-hover:text-magenta-text sm:text-2xl">
                       {service.title}
                     </span>
                     <span className="mt-1 block text-sm leading-relaxed text-slate">
@@ -287,14 +287,14 @@ export default function ServicesPage() {
                 </div>
                 <div className="flex flex-col justify-center p-6 sm:p-8">
                   <div className="flex items-center gap-3">
-                    <span className="font-mono text-[10px] text-magenta">0{index + 1}</span>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-magenta">
+                    <span className="font-mono text-[10px] text-magenta-text">0{index + 1}</span>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-magenta-text">
                       {item.sector}
                     </p>
                   </div>
                   <h3 className="mt-2 font-display text-2xl font-black text-ink">{item.name}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-slate">{item.fact}</p>
-                  <span className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-magenta">
+                  <span className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-magenta-text">
                     Ver en el portafolio <span aria-hidden="true">→</span>
                   </span>
                 </div>
@@ -302,7 +302,7 @@ export default function ServicesPage() {
             ))}
           </div>
 
-          <div className="mt-10 flex flex-col gap-4 rounded-2xl bg-night p-6 text-white sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-10 flex flex-col gap-4 rounded-3xl bg-night p-6 text-white sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="font-display text-lg font-black">¿Antes de contratar, quieres probar?</p>
               <p className="mt-1 text-sm text-fog-300/80">
@@ -311,7 +311,7 @@ export default function ServicesPage() {
             </div>
             <Link
               href="/tools/"
-              className="inline-flex shrink-0 items-center justify-center rounded-xl bg-yellow px-5 py-3 text-sm font-bold text-ink"
+              className="inline-flex shrink-0 items-center justify-center rounded-2xl bg-yellow px-5 py-3 text-sm font-bold text-ink"
             >
               Ver herramientas
             </Link>
@@ -324,13 +324,13 @@ export default function ServicesPage() {
           <div className="grid gap-8 lg:grid-cols-[1fr_1fr]">
             <div>
               <h2 className="font-display text-2xl font-black text-ink sm:text-3xl">Preguntas que llegan</h2>
-              <div className="mt-4 divide-y divide-line rounded-2xl border border-line bg-white px-6">
+              <div className="mt-4 divide-y divide-line rounded-3xl border border-line bg-white px-6">
                 {faqs.map((item) => (
                   <details key={item.q} className="group py-4">
                     <summary className="cursor-pointer list-none font-bold text-ink">
                       <span className="flex items-start justify-between gap-4">
                         {item.q}
-                        <span aria-hidden="true" className="shrink-0 text-magenta transition-transform group-open:rotate-45">
+                        <span aria-hidden="true" className="shrink-0 text-magenta-text transition-transform group-open:rotate-45">
                           +
                         </span>
                       </span>
@@ -341,7 +341,7 @@ export default function ServicesPage() {
               </div>
             </div>
 
-            <div className="rounded-2xl bg-gradient-banner p-6 text-white sm:p-8">
+            <div className="rounded-3xl bg-gradient-banner p-6 text-white sm:p-8">
               <h2 className="font-display text-2xl font-black leading-tight">Si el problema no cabe en una línea, lo partimos.</h2>
               <p className="mt-3 text-sm leading-relaxed text-white/85">
                 La primera conversación sirve para eso: entender qué se resuelve con lo que ya tienes,
@@ -349,7 +349,7 @@ export default function ServicesPage() {
               </p>
               <Link
                 href="/contact/"
-                className="mt-5 inline-flex items-center rounded-xl bg-white px-6 py-3 font-bold text-ink"
+                className="mt-5 inline-flex items-center rounded-2xl bg-white px-6 py-3 font-bold text-ink"
               >
                 Hablar con el estudio
               </Link>

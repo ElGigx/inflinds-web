@@ -170,7 +170,7 @@ export default function PortfolioPage() {
                 <PrimaryButton href="#merez">Ver Merez</PrimaryButton>
                 <ExternalLink
                   href={profile.cv}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-brand-200 bg-white px-6 py-3 font-bold text-brand-600 transition-colors hover:border-brand-600 hover:bg-brand-50"
+                  className="inline-flex min-h-11 items-center justify-center rounded-2xl border-2 border-brand-200 bg-white px-6 py-3 font-bold text-brand-600 transition-colors hover:border-brand-600 hover:bg-brand-50"
                 >
                   Descargar CV
                 </ExternalLink>
@@ -269,13 +269,13 @@ export default function PortfolioPage() {
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <ExternalLink
                   href="https://merez.co"
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-6 py-3 font-bold text-ink"
+                  className="inline-flex min-h-11 items-center justify-center rounded-2xl bg-white px-6 py-3 font-bold text-ink"
                 >
                   Ver Merez ↗
                 </ExternalLink>
                 <ExternalLink
                   href="https://www.linkedin.com/in/gigx"
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/25 px-6 py-3 font-bold text-white transition-colors hover:border-white/60 hover:bg-white/5"
+                  className="inline-flex min-h-11 items-center justify-center rounded-2xl border border-white/25 px-6 py-3 font-bold text-white transition-colors hover:border-white/60 hover:bg-white/5"
                 >
                   Hablemos por LinkedIn ↗
                 </ExternalLink>
@@ -347,7 +347,7 @@ export default function PortfolioPage() {
           <ul className="mt-8 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
             {archive.map((study) => (
               <li key={study.id} className="border-t border-line py-4">
-                <p className="font-display text-[10px] font-bold uppercase tracking-[0.14em] text-magenta">
+                <p className="font-display text-[10px] font-bold uppercase tracking-[0.14em] text-magenta-text">
                   {study.kicker}
                 </p>
                 <h3 className="mt-1 font-display text-lg font-black text-ink">
@@ -375,13 +375,13 @@ export default function PortfolioPage() {
             <div className="flex flex-wrap gap-3">
               <ExternalLink
                 href={profile.cv}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-yellow px-6 py-3 font-bold text-ink"
+                className="inline-flex min-h-11 items-center justify-center rounded-2xl bg-yellow px-6 py-3 font-bold text-ink"
               >
                 Descargar CV
               </ExternalLink>
               <ExternalLink
                 href="https://www.linkedin.com/in/gigx"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/25 px-6 py-3 font-bold text-white transition-colors hover:border-white/60 hover:bg-white/5"
+                className="inline-flex min-h-11 items-center justify-center rounded-2xl border border-white/25 px-6 py-3 font-bold text-white transition-colors hover:border-white/60 hover:bg-white/5"
               >
                 LinkedIn ↗
               </ExternalLink>

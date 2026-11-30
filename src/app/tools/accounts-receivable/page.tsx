@@ -161,7 +161,7 @@ export default function CuentasClarasPage() {
               <ul className="mt-4 space-y-3">
                 {CHECKS.map(([title, text]) => (
                   <li key={title} className="flex gap-2.5 text-[15px] leading-relaxed">
-                    <Icon name="check" className="mt-1 h-4 w-4 shrink-0 text-magenta" />
+                    <Icon name="check" className="mt-1 h-4 w-4 shrink-0 text-magenta-text" />
                     <span>
                       <strong className="font-bold text-ink">{title}</strong> {text}
                     </span>
@@ -169,7 +169,7 @@ export default function CuentasClarasPage() {
                 ))}
               </ul>
 
-              <div className="mt-5 rounded-2xl border border-line bg-paper-soft p-4 text-sm leading-relaxed text-slate">
+              <div className="mt-5 rounded-3xl border border-line bg-paper-soft p-4 text-sm leading-relaxed text-slate">
                 <strong className="text-ink">Esto sí se guarda, pero en tu teléfono.</strong> No viaja
                 a ningún servidor. Si se rompe o lo cambias, se pierde: para eso está la versión con
                 cuenta.
@@ -178,7 +178,7 @@ export default function CuentasClarasPage() {
               <div className="mt-5 flex flex-wrap gap-3">
                 <a
                   href={APP}
-                  className="inline-flex items-center rounded-xl bg-magenta px-5 py-3 text-sm font-bold text-white transition hover:brightness-95"
+                  className="inline-flex items-center rounded-2xl bg-magenta px-5 py-3 text-sm font-bold text-white transition hover:brightness-95"
                 >
                   Abrir la app
                 </a>
@@ -186,7 +186,7 @@ export default function CuentasClarasPage() {
                   href="https://app.merez.co"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center rounded-xl border border-line bg-white px-5 py-3 text-sm font-bold text-ink transition hover:border-magenta"
+                  className="inline-flex items-center rounded-2xl border border-line bg-white px-5 py-3 text-sm font-bold text-ink transition hover:border-magenta"
                 >
                   Guardar en Merez
                 </a>
@@ -198,25 +198,25 @@ export default function CuentasClarasPage() {
 
       <section className="border-y border-line bg-paper-soft py-9 sm:py-12">
         <Container>
-          <p className="font-display text-xs font-bold uppercase tracking-[0.18em] text-magenta">
+          <p className="font-display text-xs font-bold uppercase tracking-[0.18em] text-magenta-text">
             Cómo se conecta
           </p>
           <h2 className="mt-3 font-display text-2xl font-black text-ink sm:text-3xl">
             La libreta cobra; Merez recuerda.
           </h2>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
-            <article className="rounded-2xl border border-line bg-white p-6">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-magenta">Con Inflinds</p>
+            <article className="rounded-3xl border border-line bg-white p-6">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-magenta-text">Con Inflinds</p>
               <h3 className="mt-2 font-display text-xl font-bold text-ink">{tool.inflinds.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-slate">{tool.inflinds.text}</p>
               <Link
                 href={tool.inflinds.href}
-                className="mt-4 inline-block text-sm font-bold text-magenta hover:underline"
+                className="mt-4 inline-block text-sm font-bold text-magenta-text hover:underline"
               >
                 Ver el servicio →
               </Link>
             </article>
-            <article className="rounded-2xl border border-line bg-white p-6">
+            <article className="rounded-3xl border border-line bg-white p-6">
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink">Con Merez</p>
               <h3 className="mt-2 font-display text-xl font-bold text-ink">{tool.merez.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-slate">{tool.merez.text}</p>
@@ -224,7 +224,7 @@ export default function CuentasClarasPage() {
                 href={tool.merez.href}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-4 inline-block text-sm font-bold text-magenta hover:underline"
+                className="mt-4 inline-block text-sm font-bold text-magenta-text hover:underline"
               >
                 Entrar a Merez →
               </a>
@@ -237,10 +237,10 @@ export default function CuentasClarasPage() {
         <Container>
           <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
             <div>
-              <p className="font-display text-xs font-bold uppercase tracking-[0.18em] text-magenta">
+              <p className="font-display text-xs font-bold uppercase tracking-[0.18em] text-magenta-text">
                 Preguntas
               </p>
-              <div className="mt-4 divide-y divide-line rounded-2xl border border-line bg-white px-6">
+              <div className="mt-4 divide-y divide-line rounded-3xl border border-line bg-white px-6">
                 {FAQ.map((item) => (
                   <details key={item.q} className="group py-4">
                     <summary className="cursor-pointer list-none font-bold text-ink">
@@ -248,7 +248,7 @@ export default function CuentasClarasPage() {
                         {item.q}
                         <span
                           aria-hidden="true"
-                          className="shrink-0 text-magenta transition-transform group-open:rotate-45"
+                          className="shrink-0 text-magenta-text transition-transform group-open:rotate-45"
                         >
                           +
                         </span>
@@ -261,7 +261,7 @@ export default function CuentasClarasPage() {
             </div>
 
             <div>
-              <p className="font-display text-xs font-bold uppercase tracking-[0.18em] text-magenta">
+              <p className="font-display text-xs font-bold uppercase tracking-[0.18em] text-magenta-text">
                 Se usa junto con
               </p>
               <div className="mt-4 space-y-2">
@@ -271,7 +271,7 @@ export default function CuentasClarasPage() {
                     <Link
                       key={item.slug}
                       href={`/tools/${item.slug}/`}
-                      className="group flex items-start gap-3 rounded-xl border border-line bg-white p-3.5 transition hover:border-magenta"
+                      className="group flex items-start gap-3 rounded-2xl border border-line bg-white p-3.5 transition hover:border-magenta"
                     >
                       <span
                         className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg ${meta.tile}`}
@@ -279,7 +279,7 @@ export default function CuentasClarasPage() {
                         <Icon name={meta.icon} className="h-4 w-4" />
                       </span>
                       <span className="min-w-0">
-                        <span className="block text-sm font-bold text-ink group-hover:text-magenta">
+                        <span className="block text-sm font-bold text-ink group-hover:text-magenta-text">
                           {item.title}
                         </span>
                         <span className="mt-0.5 block text-xs leading-relaxed text-slate">
@@ -302,7 +302,7 @@ export default function CuentasClarasPage() {
         </div>
         <a
           href={APP}
-          className="flex-1 rounded-xl bg-magenta px-4 py-3 text-center text-sm font-bold text-white"
+          className="flex-1 rounded-2xl bg-magenta px-4 py-3 text-center text-sm font-bold text-white"
         >
           Abrir la app
         </a>

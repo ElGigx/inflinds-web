@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
 import Logo from "./Logo";
+import { PrimaryButton } from "./ui";
 import { apps, services, toolbox } from "@/lib/site";
 import { FAMILIES, FAMILY_ORDER, familyOf } from "@/lib/tool-taxonomy";
 
@@ -133,7 +134,7 @@ export default function Header() {
             </button>
 
             {menu === "soluciones" && (
-              <div className="fixed left-1/2 top-16 z-50 max-h-[calc(100vh-5rem)] w-[min(1120px,calc(100vw-2rem))] -translate-x-1/2 overflow-y-auto rounded-2xl border border-white/10 bg-night-800 p-4 shadow-2xl">
+              <div className="fixed left-1/2 top-16 z-50 max-h-[calc(100vh-5rem)] w-[min(1120px,calc(100vw-2rem))] -translate-x-1/2 overflow-y-auto rounded-3xl border border-white/10 bg-night-800 p-4 shadow-2xl">
                 <div className="mb-3 flex items-end justify-between gap-4 px-1">
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-yellow">
@@ -146,9 +147,9 @@ export default function Header() {
                 </div>
                 <div className="grid grid-cols-[1.15fr_1fr_1.1fr] gap-3">
                   {/* Herramientas */}
-                  <div className="flex flex-col rounded-xl bg-white/5 p-4">
+                  <div className="flex flex-col rounded-2xl bg-white/5 p-4">
                     <div className="flex items-center gap-3">
-                      <span className="grid h-10 w-10 place-items-center rounded-xl bg-yellow/15 text-yellow">
+                      <span className="grid h-10 w-10 place-items-center rounded-2xl bg-yellow/15 text-yellow">
                         <Icon name="calculator" className="h-5 w-5" />
                       </span>
                       <div>
@@ -207,9 +208,9 @@ export default function Header() {
                   </div>
 
                   {/* Aplicaciones */}
-                  <div className="flex flex-col rounded-xl bg-white/5 p-4">
+                  <div className="flex flex-col rounded-2xl bg-white/5 p-4">
                     <div className="flex items-center gap-3">
-                      <span className="grid h-10 w-10 place-items-center rounded-xl bg-magenta/15 text-magenta">
+                      <span className="grid h-10 w-10 place-items-center rounded-2xl bg-magenta/15 text-magenta-text">
                         <Icon name="receivables" className="h-5 w-5" />
                       </span>
                       <div>
@@ -279,7 +280,7 @@ export default function Header() {
                       onClick={() => setMenu(null)}
                       className="mb-3 flex items-center gap-2 rounded-lg border border-dashed border-white/15 px-3 py-2.5 text-[11px] text-fog-300 transition-colors hover:border-magenta/50 hover:text-white"
                     >
-                      <Icon name="sparkles" className="h-3.5 w-3.5 shrink-0 text-magenta" />
+                      <Icon name="sparkles" className="h-3.5 w-3.5 shrink-0 text-magenta-text" />
                       ¿Necesitas otra app? Te la construimos →
                     </Link>
                     <div className="mt-auto pt-3">
@@ -295,9 +296,9 @@ export default function Header() {
                   </div>
 
                   {/* Servicios */}
-                  <div className="flex flex-col rounded-xl bg-white/5 p-4">
+                  <div className="flex flex-col rounded-2xl bg-white/5 p-4">
                     <div className="flex items-center gap-3">
-                      <span className="grid h-10 w-10 place-items-center rounded-xl bg-orange/15 text-orange">
+                      <span className="grid h-10 w-10 place-items-center rounded-2xl bg-orange/15 text-orange">
                         <Icon name="code" className="h-5 w-5" />
                       </span>
                       <div>
@@ -337,7 +338,7 @@ export default function Header() {
                   </div>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-night px-4 py-3">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-night px-4 py-3">
                   <Link
                     href="/pricing/"
                     onClick={() => setMenu(null)}
@@ -391,7 +392,7 @@ export default function Header() {
             </button>
 
             {menu === "merez" && (
-              <div className="absolute left-0 top-full mt-2 w-[320px] rounded-2xl border border-white/10 bg-night-800 p-2 shadow-2xl">
+              <div className="absolute left-0 top-full mt-2 w-[320px] rounded-3xl border border-white/10 bg-night-800 p-2 shadow-2xl">
                 {merezLinks.map((item) =>
                   item.external ? (
                     <a
@@ -400,7 +401,7 @@ export default function Header() {
                       target="_blank"
                       rel="noreferrer"
                       onClick={() => setMenu(null)}
-                      className="flex items-start gap-2 rounded-xl px-3 py-2 hover:bg-white/5"
+                      className="flex items-start gap-2 rounded-2xl px-3 py-2 hover:bg-white/5"
                     >
                       <Icon name={item.icon} className="mt-0.5 h-4 w-4 shrink-0 text-yellow" />
                       <span>
@@ -416,7 +417,7 @@ export default function Header() {
                       key={item.href}
                       href={item.href}
                       onClick={() => setMenu(null)}
-                      className="flex items-start gap-2 rounded-xl px-3 py-2 hover:bg-white/5"
+                      className="flex items-start gap-2 rounded-2xl px-3 py-2 hover:bg-white/5"
                     >
                       <Icon name={item.icon} className="mt-0.5 h-4 w-4 shrink-0 text-yellow" />
                       <span>
@@ -426,7 +427,7 @@ export default function Header() {
                     </Link>
                   ),
                 )}
-                <div className="mt-1 rounded-xl bg-white/5 p-3">
+                <div className="mt-1 rounded-2xl bg-white/5 p-3">
                   <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-yellow">
                     Merez
                   </p>
@@ -470,13 +471,13 @@ export default function Header() {
             </button>
 
             {menu === "recursos" && (
-              <div className="absolute left-0 top-full mt-2 w-[280px] rounded-2xl border border-white/10 bg-night-800 p-2 shadow-2xl">
+              <div className="absolute left-0 top-full mt-2 w-[280px] rounded-3xl border border-white/10 bg-night-800 p-2 shadow-2xl">
                 {recursosLinks.map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}
                     onClick={() => setMenu(null)}
-                    className="flex items-start gap-2 rounded-xl px-3 py-2 hover:bg-white/5"
+                    className="flex items-start gap-2 rounded-2xl px-3 py-2 hover:bg-white/5"
                   >
                     <Icon name={item.icon} className="mt-0.5 h-4 w-4 shrink-0 text-yellow" />
                     <span>
@@ -504,15 +505,12 @@ export default function Header() {
             Clientes
           </Link>
 
-          <Link
-            href="/contact/"
-            className="ml-2 inline-flex items-center rounded-lg bg-gradient-cta px-4 py-2 text-sm font-bold text-white shadow-sm transition-transform hover:-translate-y-0.5"
-          >
+          <PrimaryButton href="/contact/" size="sm" className="ml-2">
             Hablemos
             <span aria-hidden="true" className="ml-1">
               →
             </span>
-          </Link>
+          </PrimaryButton>
         </nav>
 
         <button
@@ -603,7 +601,7 @@ export default function Header() {
               <Link
                 href="/apps/"
                 onClick={() => setOpen(false)}
-                className="mt-1 block rounded-lg px-2 py-2 text-sm font-bold text-magenta"
+                className="mt-1 block rounded-lg px-2 py-2 text-sm font-bold text-magenta-text"
               >
                 Ver las {apps.length} aplicaciones →
               </Link>
@@ -717,13 +715,9 @@ export default function Header() {
           >
             Clientes
           </Link>
-          <Link
-            href="/contact/"
-            onClick={() => setOpen(false)}
-            className="mt-2 block text-center rounded-lg bg-gradient-cta px-4 py-3 text-base font-bold text-white"
-          >
+          <PrimaryButton href="/contact/" onClick={() => setOpen(false)} className="mt-2 w-full">
             Hablemos
-          </Link>
+          </PrimaryButton>
         </nav>
       )}
     </header>

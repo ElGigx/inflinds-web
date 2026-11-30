@@ -21,7 +21,7 @@ export default function PricePerPoundTool() {
           <select
             value={direction}
             onChange={(event) => setDirection(event.target.value === "libra" ? "libra" : "kilo")}
-            className="mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base text-ink outline-none transition focus:border-magenta focus:ring-2 focus:ring-magenta/20"
+            className="mt-1.5 field"
           >
             <option value="kilo">De precio por kilo a libra</option>
             <option value="libra">De precio por libra a kilo</option>

@@ -14,7 +14,7 @@ function Card({ p }: { p: PostCard }) {
             <img src={p.featured_image} alt={p.featured_image_alt ?? ""} className="aspect-[16/9] w-full object-cover" loading="lazy" />
           )}
           <div className="flex flex-1 flex-col p-6">
-            <span className="text-xs font-bold uppercase tracking-wide text-magenta">
+            <span className="text-xs font-bold uppercase tracking-wide text-magenta-text">
               {CONTENT_TYPES[typeOf(p)].label}
               {p.category ? ` · ${p.category.name}` : ""}
             </span>
@@ -70,7 +70,7 @@ export default async function BlogPage() {
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate">
             Guías prácticas y análisis para decidir mejor sobre tu web, tus procesos y la inteligencia artificial en tu
             negocio. También puedes ver{" "}
-            <Link href="/log/" className="font-bold text-magenta underline underline-offset-2">
+            <Link href="/log/" className="font-bold text-magenta-text underline underline-offset-2">
               la bitácora
             </Link>{" "}
             con los proyectos que vamos entregando.

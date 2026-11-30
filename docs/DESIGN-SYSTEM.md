@@ -20,7 +20,7 @@ Tailwind 4 sin archivo de configuración: los tokens viven en `@theme` dentro de
 | Fondo | Blanco y `paper-soft`, alternados con secciones noche | Crema cálido con superficies blancas; tema oscuro sobre noche |
 | Profundidad | Orbes difuminados y mallas radiales | Reglas finas; un solo brillo contenido en la zona de entrada |
 | Acción principal | CTA con degradado magenta → naranja | Botón sólido púrpura |
-| Radio | 6 · 8 · 16 · 24 px y píldora | 6 px (opción A, recomendada) o 12/16 px (opción B) |
+| Radio | 6 · 8 · 12 · 16 · 24 px y píldora | 6 px (opción A, recomendada) o 12/16 px (opción B) |
 | Etiquetas | Chip amarillo sobre claro; texto amarillo sobre noche | Chip amarillo para la etiqueta de pantalla; kickers en mono para datos |
 | Movimiento | Elevación en hover, flechas que avanzan | Solo apertura de filas y hojas |
 
@@ -67,10 +67,15 @@ Tailwind 4 sin archivo de configuración: los tokens viven en `@theme` dentro de
 | `brand-600` / `brand` | #751CB4 | Color base de la marca. Botón sólido, contorno y texto de `SecondaryButton`, arranque del degradado completo. Contraste sobre blanco 8,1 |
 | `brand-50` · `100` · `200` · `300` · `400` · `500` | #F6EFFB · #EAD7F5 · #D6B3EC · #BD88E0 · #9E52D0 · #8A2FC4 | Fondos suaves (`50`), anillo de foco (`100`), bordes (`200`), borde de foco (`400`) |
 | `brand-700` · `800` · `900` | #5F1793 · #491271 · #330C50 | Reserva; sin uso frecuente |
-| `magenta` / `magenta-600` | #F8049C / #D40385 | Acento de conversión: arranque de `gradient-cta`, viñetas, enlaces de prosa, casillas |
-| `orange` / `orange-600` | #FF8E00 / #E07C00 | Cierre de los degradados y acento de la tercera línea de servicio |
+| `magenta` / `magenta-600` | #F8049C / #D40385 | Acento de conversión: arranque de `gradient-cta`, viñetas, casillas, texto grande y texto sobre noche |
+| `magenta-text` | #C4037B | Magenta para texto pequeño sobre claro: kickers, enlaces de prosa, chips, asteriscos. Contraste 5,8 sobre blanco y 4,9 sobre `magenta/10` |
+| `magenta-50` · `300` · `400` | #FDF2F8 · #F9A8D4 · #EC4899 | Fondo de chip, cifra sobre noche, chip translúcido sobre noche |
+| `orange` / `orange-600` | #FF8E00 / #E07C00 | Cierre de los degradados y acento gráfico de la tercera línea de servicio |
+| `orange-text` | #A85F00 | Naranja para texto pequeño sobre claro. Contraste 4,9 sobre blanco y 4,6 sobre `orange-50` |
+| `orange-50` · `300` · `500` | #FFF7ED · #FDBA74 · #F97316 | Fondo de chip, cifra sobre noche, chip translúcido sobre noche |
 | `yellow` / `yellow-100` / `yellow-600` | #FFD80A / #FFF6C4 / #E6C100 | Texto sobre noche (13,6), fondo de chip con texto `ink` (8,3), subrayado de enlaces, enlace activo del menú |
 | `night` / `night-800` / `night-700` | #0E0A1B / #171130 / #221A40 | Encabezado, pie, hero y secciones oscuras; `night-800` para tarjetas sobre noche |
+| `fog-100` … `fog-600` | #F1F5F9 · #E2E8F0 · #CBD5E1 · #94A3B8 · #64748B · #475569 | Escala de grises para texto sobre noche (antes `slate-NNN` de Tailwind). Sobre noche, `fog-300` da 13,1 y `fog-400` 6,9 |
 
 ### 2.2 Neutros (vigente)
 
@@ -79,8 +84,10 @@ Tailwind 4 sin archivo de configuración: los tokens viven en `@theme` dentro de
 | `ink` / `ink-900` / `ink-700` | #343A40 / #22262B / #4A525A | Texto. `ink-700` es el texto atenuado del portal |
 | `slate` | #5B636B | Párrafos de apoyo. Contraste sobre blanco 6,1 |
 | `muted` | #6B7280 | Marcadores de campo y notas |
-| `line` | #E7E5EE | Bordes y separadores |
+| `line` | #E7E5EE | Separadores y bordes de tarjeta |
+| `field-border` | #8A8696 | Borde de todos los campos. Contraste 3,5 sobre blanco y 3,4 sobre `paper-soft` (WCAG 1.4.11) |
 | `paper` / `paper-soft` | #FFFFFF / #FAF9FC | Fondo de página y fondo de sección alterna |
+| `paper-cream` / `paper-cream-deep` | #FAF6F0 / #F4EEE4 | Fondo crema de la plataforma, opcional por página: `data-surface="cream"` en la raíz o la clase `.surface-cream` cambian el fondo claro, `paper-soft`, `muted`, `magenta-text`, `orange-text`, `line` y `field-border` a sus valores sobre crema. Aún no se aplica a ninguna página |
 
 ### 2.3 Registro aplicativo (propuesto)
 
@@ -111,9 +118,13 @@ Tailwind 4 sin archivo de configuración: los tokens viven en `@theme` dentro de
 
 Un degradado por bloque. El CTA con degradado es uno por vista; las demás acciones van en contorno.
 
+**Excepción de marca decidida por Miguel el 29-nov-2026.** El texto blanco sobre `gradient-cta` mide 3,8 en el extremo magenta y 2,3 en el naranja, por debajo de 4,5. Se conserva el degradado tal cual como firma de la marca; no se oscurece ni se cambia el texto.
+
+Todos los degradados, mallas y colores del sitio se leen de las variables `--color-*`; no hay hex escritos a mano fuera de `@theme`.
+
 ## 3. Tipografía
 
-Raleway (500–900) para títulos y Lato (300, 400, 700) para texto, cargadas con `next/font` como `--font-raleway` y `--font-lato`. No hay familia mono en el sitio.
+Raleway (500–900) para títulos y Lato (300, 400, 700) para texto, cargadas con `next/font` como `--font-raleway` y `--font-lato`. En texto Lato no se pide 500 ni 600 (no se cargan): se usan 400 y 700. No hay familia mono en el sitio.
 
 | Nivel | Expresivo (vigente) | Aplicativo (propuesto) |
 |---|---|---|
@@ -131,16 +142,16 @@ En el registro expresivo las mayúsculas quedan solo para chips y kickers.
 
 ## 4. Radio
 
-Vigente. `@theme` redefine `--radius-xl` a 1rem y `--radius-2xl` a 1,5rem, así que las utilidades no dan el valor por defecto de Tailwind.
+Vigente. Escala estándar de Tailwind: `@theme` no redefine ningún radio.
 
-| Utilidad | Valor servido | Uso | Apariciones |
-|---|---|---|---|
-| `rounded-md` | 6 px | Chip amarillo | 6 |
-| `rounded-lg` | 8 px | Enlaces del menú, CTA del encabezado, campos de herramientas | 48 |
-| portal `--mzp-radius − 4px` | 12 px | Campos y botones del portal de clientes | — |
-| `rounded-xl` | 16 px | Botones, campos de contacto, iconos en recuadro, tarjeta del portal | 103 |
-| `rounded-2xl` · `rounded-3xl` | 24 px | Tarjetas, paneles del menú, banner | 60 · 25 |
-| `rounded-full` | píldora | Chips de acento, orbes, insignias | 56 |
+| Utilidad | Valor | Uso |
+|---|---|---|
+| `rounded-md` | 6 px | Chip amarillo |
+| `rounded-lg` | 8 px | Enlaces del menú |
+| `rounded-xl` | 12 px | Campos de formulario y botón de formulario (portal y contacto) |
+| `rounded-2xl` | 16 px | CTA con degradado (todos los tamaños), botones de contorno, iconos en recuadro, tarjeta del portal |
+| `rounded-3xl` | 24 px | Tarjetas, paneles del menú, banner |
+| `rounded-full` | píldora | Chips de acento, orbes, insignias |
 
 Aplicativo (propuesto), a elegir en la maqueta:
 
@@ -153,13 +164,13 @@ Aplicativo (propuesto), a elegir en la maqueta:
 
 | Variante | Anatomía (vigente) | Registro |
 |---|---|---|
-| CTA con degradado (`PrimaryButton`) | `bg-gradient-cta`, texto blanco 700, 12 × 24 px, 16 px de radio, sombra suave; hover sube 2 px y aclara | Expresivo |
-| CTA del encabezado | Igual en 14 px, 8 × 16 px, 8 px de radio, con flecha | Expresivo |
+| CTA con degradado (`PrimaryButton`) | `bg-gradient-cta`, texto blanco 700, 12 × 24 px, 16 px de radio, sombra suave; hover sube 2 px y aclara. Un solo componente para cuerpo, encabezado, menú móvil y pie | Expresivo |
+| CTA pequeño (`PrimaryButton size="sm"`) | Igual en 14 px y 8 × 16 px, también a 16 px de radio; encabezado y pie, con flecha | Expresivo |
+| Botón de formulario | Fondo `brand`, texto blanco 700, alto mínimo 44 px, 12 px de radio: «Enviar mensaje» en contacto y el botón del portal | Sitio y portal |
 | Contorno (`SecondaryButton`) | Borde 2 px `brand-200`, texto `brand-600`, fondo blanco; sobre noche, borde blanco al 25 % y texto blanco | Ambos |
 | Amarillo sobre noche | Fondo `yellow`, texto `ink`, 16 px de radio | Expresivo |
-| Sólido púrpura | Fondo `brand`, texto blanco, alto mínimo 44 px | Aplicativo; hoy solo en el portal |
 | Enlace de texto | `ink` 700, 14 px, subrayado `yellow` de 3 px a 4 px del texto; en hover la flecha se separa | Ambos |
-| Enlace de prosa | `magenta` 600, subrayado | Expresivo (blog, legales) |
+| Enlace de prosa | `magenta-text`, 700, subrayado | Expresivo (blog, legales) |
 
 En el registro aplicativo hay un solo botón relleno por pantalla; lo que se repite por fila va en contorno.
 
@@ -169,7 +180,7 @@ En el registro aplicativo hay un solo botón relleno por pantalla; lo que se rep
 |---|---|---|
 | `Eyebrow` claro | Fondo `yellow`, texto `ink`, 6 px de radio, 4 × 10 px | Etiqueta de sección o de pantalla sobre fondo claro |
 | `Eyebrow` oscuro | Solo texto `yellow`, sin fondo | Etiqueta sobre noche |
-| `AccentTag` | Píldora, 12 px 700 mayúsculas; `brand-50`/`brand-600`, rosa claro/`magenta`, naranja claro/`orange-600` | Línea de servicio |
+| `AccentTag` | Píldora, 12 px 700 mayúsculas; `brand-50`/`brand-600`, `magenta-50`/`magenta-text`, `orange-50`/`orange-text` | Línea de servicio |
 | Chip de estado (aplicativo) | Borde de regla fuerte, mono 11 px mayúsculas, sin relleno | Estado de una fila: «Verificado», «Definida» |
 
 El amarillo nunca es texto sobre fondo claro.
@@ -190,11 +201,9 @@ El amarillo nunca es texto sobre fondo claro.
 
 ## 8. Campos
 
-| Contexto | Anatomía (vigente) |
-|---|---|
-| Contacto | Radio 16 px, borde `line`, fondo `paper-soft`, 12 × 16 px; foco con borde `brand-400` y anillo `brand-100` de 2 px. Etiqueta 14 px 600 encima; asterisco en `magenta` |
-| Herramientas | Radio 8 px, fondo blanco, 14 px tabular; foco con borde `magenta` y anillo `magenta` al 20 %; sufijo de unidad dentro del campo |
-| Portal de clientes | Radio 12 px, borde `line`, fondo blanco, 16 px; etiqueta 13,6 px 600 |
+Una sola anatomía, la clase `.field`, en contacto, herramientas y portal: radio 12 px, fondo `paper`, borde 1 px `field-border`, relleno 10 × 14 px, texto de 16 px, marcador `muted`; foco con borde `brand-400` y anillo `brand-100` de 2 px. Etiqueta encima en Lato 700. El asterisco de obligatorio va en `magenta-text`.
+
+La variante compacta `.field-sm` (herramientas) solo reduce el relleno a 6 × 10 px y el texto a 14 px; el radio, el borde y el foco son los mismos. Los campos del portal los pinta el SDK y `globals.css` les aplica el mismo borde, radio y foco con `.client-portal.mzp :is(input, select, textarea)`.
 
 Aplicativo (propuesto): alto mínimo 48 px, borde de regla fuerte, fondo de superficie, texto de 17 px, etiqueta 15 px 700 encima; foco con contorno de 2 px separado 2 px.
 
@@ -219,18 +228,11 @@ La base es de Merez y la marca es del sitio (ADR-016). Estos patrones pertenecen
 
 Cómo llega la marca a una pieza que pinta Merez: las variables `--mzp-accent`, `--mzp-accent-text`, `--mzp-surface`, `--mzp-text`, `--mzp-line`, `--mzp-soft`, `--mzp-muted` y `--mzp-radius` que `globals.css` fija sobre `.client-portal.mzp` y `.mzc`.
 
-## 11. Lo que el sitio en vivo contradice de su propio código
+## 11. Lo que sigue abierto
+
+Corregido el 29-nov-2026 en la rama `feat/design-system-page`: radio del CTA, escala de radios, anatomía de campo, peso 600 de Lato, título de la tarjeta del portal, contraste del magenta y del naranja en texto pequeño, borde de campo, hex y colores fuera de los tokens. El texto blanco sobre el degradado del CTA es una excepción de marca decidida por Miguel (§2.4).
 
 | # | Hallazgo | Medido |
 |---|---|---|
-| 1 | El CTA con degradado tiene dos radios: 8 px en el encabezado y 16 px en el cuerpo. Ninguno es píldora | `Header.tsx` usa `rounded-lg`; `PrimaryButton` usa `rounded-xl` |
-| 2 | `rounded-2xl` y `rounded-3xl` dan lo mismo (24 px): el paso superior de la escala no existe | `@theme` sube `2xl` a 1,5rem, que es el valor de `3xl` |
-| 3 | Tres anatomías de campo: 16 px con foco púrpura, 8 px con foco magenta, 12 px sin estilo de foco propio | `ContactForm.tsx`, `tools/ui.tsx`, portal |
-| 4 | Se pide peso 600 en Lato (enlaces del menú, etiquetas, botón del portal) y Lato solo carga 300, 400 y 700 | `layout.tsx` |
-| 5 | El título de la tarjeta del portal («Entra con tu correo») sale en Lato 400 de 16,8 px: se lee como texto, no como título | El reinicio de Tailwind quita el peso del `h3` y el portal no lo repone |
-| 6 | `magenta` como texto pequeño sobre blanco da 4,0: no llega a 4,5 | Kickers de 10–11 px `text-magenta`, enlaces de prosa |
-| 7 | El borde de los campos (`line` sobre blanco) da 1,25: no llega al 3 de un límite de control | Contacto y portal |
-| 8 | Los degradados y las mallas llevan hex escritos a mano en vez de las variables `--color-*` | `globals.css` |
-| 9 | Se usan colores de la paleta por defecto de Tailwind fuera de los tokens (`slate-300`, `slate-400`, `pink-50`, `orange-50`), y el token propio `slate` comparte nombre con esa escala | `ui.tsx`, `Header.tsx`, `page.tsx` |
-| 10 | La rama `feat/design-system` (sin fusionar) publica reglas que el sitio no cumple: «títulos en mayúscula», «amarillo nunca como fondo», «naranja solo dentro del logo» | En vivo: títulos en frase, chip amarillo, naranja en todos los degradados |
-| 11 | Las pestañas del portal (`.mzp-tab`: 2 px en color de acento con raya bajo toda la fila) no siguen el patrón de pestañas del §10 | Estilos del SDK |
+| 1 | La rama `feat/design-system` (sin fusionar) publica reglas que el sitio no cumple: «títulos en mayúscula», «amarillo nunca como fondo», «naranja solo dentro del logo» | En vivo: títulos en frase, chip amarillo, naranja en todos los degradados |
+| 2 | Las pestañas del portal (`.mzp-tab`: 2 px en color de acento con raya bajo toda la fila) no siguen el patrón de pestañas del §10 | Estilos del SDK |

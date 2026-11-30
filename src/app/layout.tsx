@@ -102,7 +102,7 @@ export default function RootLayout({
       lang="es-CO"
       className={`${raleway.variable} ${lato.variable} h-full`}
     >
-      <body className="min-h-full flex flex-col bg-paper text-ink">
+      <body className="min-h-full flex flex-col bg-surface text-ink">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

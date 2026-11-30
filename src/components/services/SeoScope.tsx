@@ -122,7 +122,7 @@ export default function SeoScope() {
         </div>
       </div>
 
-      <div className="mt-6 grid gap-4 rounded-2xl bg-night p-5 text-white sm:grid-cols-[1fr_auto] sm:items-center">
+      <div className="mt-6 grid gap-4 rounded-3xl bg-night p-5 text-white sm:grid-cols-[1fr_auto] sm:items-center">
         <div>
           <p className="text-xs text-fog-300/80">Esfuerzo estimado</p>
           <p className="font-display text-2xl font-black text-yellow">
@@ -135,7 +135,7 @@ export default function SeoScope() {
         </div>
         <Link
           href="/contact/"
-          className="inline-flex items-center justify-center rounded-xl bg-yellow px-5 py-3 text-sm font-bold text-ink"
+          className="inline-flex items-center justify-center rounded-2xl bg-yellow px-5 py-3 text-sm font-bold text-ink"
         >
           Pedir cotización
         </Link>
@@ -156,10 +156,10 @@ export default function SeoScope() {
             text: "Contenido y medición mes a mes: qué se publica, qué se movió y qué se corrige en el siguiente ciclo.",
           },
         ].map((item) => (
-          <div key={item.name} className="rounded-xl border border-line p-4">
+          <div key={item.name} className="rounded-2xl border border-line p-4">
             <p className="font-display text-base font-bold text-ink">{item.name}</p>
             <p className="mt-1 text-xs leading-relaxed text-slate">{item.text}</p>
-            <p className="mt-2 text-[11px] font-bold uppercase tracking-wide text-magenta">Se cotiza por alcance</p>
+            <p className="mt-2 text-[11px] font-bold uppercase tracking-wide text-magenta-text">Se cotiza por alcance</p>
           </div>
         ))}
       </div>

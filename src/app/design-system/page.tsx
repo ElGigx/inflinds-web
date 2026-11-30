@@ -28,6 +28,14 @@ const typeScale = [
   { label: "Etiqueta", sample: "Etiqueta", className: "font-display font-bold text-xs uppercase tracking-[0.18em]", spec: "Raleway 700 · 12 px · mayúsculas" },
 ];
 
+const radii = [
+  ["rounded-md", 6, "Chip amarillo"],
+  ["rounded-lg", 8, "Enlaces del menú"],
+  ["rounded-xl", 12, "Campos y botón de formulario"],
+  ["rounded-2xl", 16, "CTA, botones y recuadros de icono"],
+  ["rounded-3xl", 24, "Tarjetas, paneles y banner"],
+] as const;
+
 export default function DesignSystemPage() {
   const swatches = readSwatches();
   return (
@@ -93,8 +101,8 @@ export default function DesignSystemPage() {
                 <h3 className="font-display font-black text-xl text-ink">{group}</h3>
                 <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {items.map((item) => (
-                    <li key={item.name} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3">
-                      <span aria-hidden="true" className="h-14 w-14 shrink-0 rounded-xl border border-line" style={{ background: item.hex }} />
+                    <li key={item.name} className="flex items-center gap-3 rounded-3xl border border-line bg-white p-3">
+                      <span aria-hidden="true" className="h-14 w-14 shrink-0 rounded-2xl border border-line" style={{ background: item.hex }} />
                       <span className="min-w-0">
                         <span className="block font-display font-black text-ink">{item.name}</span>
                         <span className="block text-sm tabular-nums text-slate">{item.hex}</span>
@@ -126,17 +134,50 @@ export default function DesignSystemPage() {
         </Container>
       </section>
 
-      <section className="py-16 sm:py-20" aria-labelledby="componentes">
+
+      <section className="py-16 sm:py-20" aria-labelledby="radio">
+        <Container>
+          <SectionHeading eyebrow="Radio" title={<span id="radio">Una escala, sin redefiniciones</span>} intro="Los valores son los de la escala estándar; ningún token los cambia." />
+          <ul className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-5">
+            {radii.map(([name, px, use]) => (
+              <li key={name} className="text-center">
+                <span className={`mx-auto grid h-20 w-full place-items-center border border-brand-200 bg-brand-50 font-display font-black text-brand-600 ${name}`}>{px} px</span>
+                <span className="mt-2 block font-display font-black text-ink">{name.replace("rounded-", "")}</span>
+                <span className="block text-xs leading-snug text-slate">{use}</span>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </section>
+
+      <section className="bg-paper-soft py-16 sm:py-20" aria-labelledby="componentes">
         <Container>
           <SectionHeading eyebrow="Componentes" title={<span id="componentes">En vivo, con los componentes reales</span>} />
           <div className="mt-10 grid gap-5 lg:grid-cols-2">
             <article className="rounded-3xl border border-line bg-white p-6">
               <h3 className="font-display font-black text-xl text-ink">Botones</h3>
-              <div className="mt-4 flex flex-wrap gap-3">
+              <div className="mt-4 flex flex-wrap items-center gap-3">
                 <PrimaryButton href="/contact/">Hablemos</PrimaryButton>
+                <PrimaryButton href="/contact/" size="sm">Hablemos →</PrimaryButton>
                 <SecondaryButton href="/pricing/">Ver precios</SecondaryButton>
+                <span className="inline-flex min-h-11 items-center rounded-xl bg-brand-600 px-6 py-3 font-bold text-white">Enviar mensaje</span>
               </div>
-              <p className="mt-4 text-sm text-slate"><strong>Sí:</strong> un solo botón con degradado por vista. <strong>No:</strong> dos CTA con degradado juntos.</p>
+              <p className="mt-4 text-sm text-slate"><strong>Sí:</strong> un solo CTA con degradado por vista, siempre a 16 px. Los formularios cierran con el botón sólido púrpura de 12 px. <strong>No:</strong> dos CTA con degradado juntos.</p>
+              <p className="mt-3 rounded-2xl bg-yellow-100 p-3 text-sm text-ink"><strong>Excepción de marca:</strong> el texto blanco sobre el degradado del CTA mide entre 3,8 y 2,3 contra 4,5. Se conserva a propósito: lo decidió Miguel el 29-nov-2026.</p>
+            </article>
+            <article className="rounded-3xl border border-line bg-white p-6">
+              <h3 className="font-display font-black text-xl text-ink">Campos</h3>
+              <div className="mt-4 space-y-3">
+                <label className="block">
+                  <span className="mb-1.5 block text-sm font-bold text-ink">Correo</span>
+                  <input className="field" placeholder="tucorreo@empresa.com" readOnly />
+                </label>
+                <label className="block">
+                  <span className="mb-1 block text-xs font-bold text-ink">Precio base (compacto)</span>
+                  <input className="field field-sm tabular-nums" placeholder="1.500.000" readOnly />
+                </label>
+              </div>
+              <p className="mt-4 text-sm text-slate"><strong>Sí:</strong> 12 px de radio, fondo blanco y borde de 3,5 a 1 en todos los formularios; la versión compacta solo reduce el relleno. <strong>No:</strong> bordes claros que no se distinguen del fondo.</p>
             </article>
             <article className="rounded-3xl border border-line bg-white p-6">
               <h3 className="font-display font-black text-xl text-ink">Chips</h3>

@@ -5,7 +5,7 @@ import { num } from "@/lib/format";
 import { Result, cardClass } from "../ui";
 
 const inputClass =
-  "w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base text-ink outline-none transition focus:border-magenta focus:ring-2 focus:ring-magenta/20";
+  "field";
 
 const LIMITS = [
   { name: "X", limit: 280 },

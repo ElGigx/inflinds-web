@@ -156,7 +156,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
           </div>
           <ul className="mt-8 grid gap-3 sm:grid-cols-2">
             {page.signals.map((signal) => (
-              <li key={signal} className="flex gap-3 rounded-2xl border border-line bg-paper p-4">
+              <li key={signal} className="flex gap-3 rounded-3xl border border-line bg-paper p-4">
                 <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-magenta" />
                 <p className="text-sm leading-relaxed text-ink">{signal}</p>
               </li>
@@ -177,8 +177,8 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
             </div>
             <ul className="grid gap-2 sm:grid-cols-2">
               {page.deliverables.map((item) => (
-                <li key={item} className="flex gap-2.5 rounded-xl border border-line bg-paper-soft p-3.5">
-                  <Icon name="tick" className="mt-0.5 h-4 w-4 shrink-0 text-magenta" />
+                <li key={item} className="flex gap-2.5 rounded-2xl border border-line bg-paper-soft p-3.5">
+                  <Icon name="tick" className="mt-0.5 h-4 w-4 shrink-0 text-magenta-text" />
                   <span className="text-sm leading-relaxed text-ink">{item}</span>
                 </li>
               ))}
@@ -197,7 +197,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
                 Cinco pasos. Cada uno deja algo concreto, no una reunión más.
               </p>
             </div>
-            <div className="rounded-2xl border border-line bg-paper p-5 sm:p-7">
+            <div className="rounded-3xl border border-line bg-paper p-5 sm:p-7">
               <ServiceProcess steps={page.process} />
             </div>
           </div>
@@ -239,8 +239,8 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
                 Un caso real de esta línea: qué se hizo y sobre qué se construyó.
               </p>
             </div>
-            <article className="rounded-2xl border border-line bg-paper p-5 sm:p-7">
-              <p className="text-xs font-bold uppercase tracking-wide text-magenta">{page.proof.sector}</p>
+            <article className="rounded-3xl border border-line bg-paper p-5 sm:p-7">
+              <p className="text-xs font-bold uppercase tracking-wide text-magenta-text">{page.proof.sector}</p>
               <h3 className="mt-2 font-display text-xl font-black text-ink sm:text-2xl">{page.proof.client}</h3>
               <p className="mt-2 text-sm leading-relaxed text-slate">{page.proof.summary}</p>
               <ul className="mt-4 space-y-2 border-t border-line pt-4">
@@ -265,8 +265,8 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
           </div>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             {page.whenNot.map((item) => (
-              <article key={item.title} className="rounded-2xl border border-line bg-paper-soft p-5">
-                <p className="text-xs font-bold uppercase tracking-wide text-orange-600">No aplica</p>
+              <article key={item.title} className="rounded-3xl border border-line bg-paper-soft p-5">
+                <p className="text-xs font-bold uppercase tracking-wide text-orange-text">No aplica</p>
                 <h3 className="mt-2 font-display text-base font-bold leading-snug text-ink">{item.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-slate">{item.reason}</p>
               </article>
@@ -285,13 +285,13 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
                 Si tu duda no está, se responde en la primera conversación.
               </p>
             </div>
-            <div className="divide-y divide-line rounded-2xl border border-line bg-paper px-5 sm:px-6">
+            <div className="divide-y divide-line rounded-3xl border border-line bg-paper px-5 sm:px-6">
               {page.faq.map((item) => (
                 <details key={item.q} className="group py-4">
                   <summary className="cursor-pointer list-none font-bold text-ink">
                     <span className="flex items-start justify-between gap-4">
                       {item.q}
-                      <span aria-hidden="true" className="shrink-0 text-magenta transition-transform group-open:rotate-45">
+                      <span aria-hidden="true" className="shrink-0 text-magenta-text transition-transform group-open:rotate-45">
                         +
                       </span>
                     </span>
@@ -308,7 +308,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
         <Container>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="font-display text-2xl font-black tracking-tight text-ink sm:text-3xl">Se combina con</h2>
-            <Link href="/services/" className="text-sm font-bold text-magenta hover:underline">
+            <Link href="/services/" className="text-sm font-bold text-magenta-text hover:underline">
               Ver las cinco líneas →
             </Link>
           </div>
@@ -317,9 +317,9 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
               <Link
                 key={item.slug}
                 href={servicePath(item.slug)}
-                className="group flex gap-4 rounded-2xl border border-line bg-paper p-4 transition hover:border-magenta"
+                className="group flex gap-4 rounded-3xl border border-line bg-paper p-4 transition hover:border-magenta"
               >
-                <span className="block h-20 w-24 shrink-0 rounded-xl border border-line bg-paper-soft p-2">
+                <span className="block h-20 w-24 shrink-0 rounded-2xl border border-line bg-paper-soft p-2">
                   <ServiceArt slug={item.slug} />
                 </span>
                 <span className="min-w-0">
@@ -343,12 +343,12 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
                 <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/85">{page.cta.text}</p>
               </div>
               <div className="flex flex-wrap gap-3 lg:justify-end">
-                <Link href="/contact/" className="inline-flex items-center justify-center rounded-xl bg-paper px-6 py-3 font-bold text-ink">
+                <Link href="/contact/" className="inline-flex items-center justify-center rounded-2xl bg-paper px-6 py-3 font-bold text-ink">
                   {page.cta.label}
                 </Link>
                 <Link
                   href="/pricing/"
-                  className="inline-flex items-center justify-center rounded-xl border-2 border-white/40 px-6 py-3 font-bold text-white transition hover:bg-white/10"
+                  className="inline-flex items-center justify-center rounded-2xl border-2 border-white/40 px-6 py-3 font-bold text-white transition hover:bg-white/10"
                 >
                   Ver precios
                 </Link>

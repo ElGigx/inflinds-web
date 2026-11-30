@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Result, cardClass } from "../ui";
 
 const inputClass =
-  "w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base text-ink outline-none transition focus:border-magenta focus:ring-2 focus:ring-magenta/20";
+  "field";
 
 const WEIGHTS = [3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67, 71];
 
@@ -42,12 +42,12 @@ export default function NitCheckDigitTool() {
         </label>
 
         {tooLong && (
-          <p className="text-sm leading-relaxed text-magenta">
+          <p className="text-sm leading-relaxed text-magenta-text">
             Un NIT no pasa de 15 dígitos: revisa la base antes de seguir.
           </p>
         )}
 
-        <div className="rounded-xl bg-paper-soft p-4 text-sm leading-relaxed text-slate">
+        <div className="rounded-2xl bg-paper-soft p-4 text-sm leading-relaxed text-slate">
           <p className="font-bold text-ink">Cómo se calcula</p>
           <p className="mt-1">
             Cada dígito se multiplica por un peso que va de derecha a izquierda (3, 7, 13, 17, 19,

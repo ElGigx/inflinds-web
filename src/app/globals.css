@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+@theme inline {
+  --color-surface: var(--surface);
+}
+
 @theme {
 
   --color-brand-50: #f6effb;
@@ -18,6 +22,9 @@
   --color-magenta-600: #d40385;
   --color-orange: #ff8e00;
   --color-orange-600: #e07c00;
+  --color-magenta-text: #c4037b;
+  --color-orange-text: #a85f00;
+  --color-field-border: #8a8696;
 
   --color-yellow: #ffd80a;
   --color-yellow-100: #fff6c4;
@@ -49,17 +56,33 @@
   --color-line: #e7e5ee;
   --color-paper: #ffffff;
   --color-paper-soft: #faf9fc;
+  --color-paper-cream: #faf6f0;
+  --color-paper-cream-deep: #f4eee4;
 
   --font-display: var(--font-raleway);
   --font-sans: var(--font-lato);
 
-  --radius-xl: 1rem;
-  --radius-2xl: 1.5rem;
 }
 
 :root {
-  --background: var(--color-paper);
+  --surface: var(--color-paper);
+  --background: var(--surface);
   --foreground: var(--color-ink);
+}
+
+:root[data-surface="cream"],
+.surface-cream {
+  --surface: var(--color-paper-cream);
+  --color-paper-soft: var(--color-paper-cream-deep);
+  --color-muted: #626977;
+  --color-magenta-text: #b8036f;
+  --color-orange-text: #9a5600;
+  --color-line: #d9cfbd;
+  --color-field-border: #85818f;
+}
+
+.surface-cream {
+  background: var(--surface);
 }
 
 html {
@@ -119,6 +142,12 @@ body {
 }
 
 @layer components {
+  .field {
+    @apply w-full rounded-xl border border-field-border bg-paper px-3.5 py-2.5 text-base text-ink transition placeholder:text-muted focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100;
+  }
+  .field-sm {
+    @apply px-2.5 py-1.5 text-sm;
+  }
 
   .legal-prose h2 {
     @apply mt-10 font-display font-bold text-xl text-ink;
@@ -127,10 +156,10 @@ body {
     @apply leading-relaxed;
   }
   .legal-prose ul {
-    @apply list-disc space-y-2 pl-6 marker:text-magenta;
+    @apply list-disc space-y-2 pl-6 marker:text-magenta-text;
   }
   .legal-prose a {
-    @apply font-semibold text-magenta underline underline-offset-2 hover:text-magenta-600;
+    @apply font-semibold text-magenta-text underline underline-offset-2 hover:text-magenta-600;
   }
   .legal-prose code {
     @apply rounded bg-ink/5 px-1 py-0.5 text-sm;
@@ -150,13 +179,13 @@ body {
   @apply mt-8 font-display text-xl font-bold text-ink;
 }
 .article-prose ul {
-  @apply list-disc space-y-2 pl-6 marker:text-magenta;
+  @apply list-disc space-y-2 pl-6 marker:text-magenta-text;
 }
 .article-prose ol {
-  @apply list-decimal space-y-2 pl-6 marker:text-magenta;
+  @apply list-decimal space-y-2 pl-6 marker:text-magenta-text;
 }
 .article-prose a {
-  @apply font-semibold text-magenta underline underline-offset-2 hover:text-magenta-600;
+  @apply font-semibold text-magenta-text underline underline-offset-2 hover:text-magenta-600;
 }
 .article-prose blockquote {
   @apply border-l-4 border-magenta pl-5 italic text-slate;
@@ -180,7 +209,7 @@ body {
   --mzp-line: var(--color-line);
   --mzp-soft: var(--color-paper-soft);
   --mzp-muted: var(--color-ink-700);
-  --mzp-radius: var(--radius-xl);
+  --mzp-radius: var(--radius-2xl);
   font-family: var(--font-sans, inherit);
 }
 
@@ -191,7 +220,7 @@ body {
   --mzp-line: var(--color-line);
   --mzp-soft: var(--color-paper-soft);
   --mzp-muted: var(--color-ink-700);
-  --mzp-radius: var(--radius-xl);
+  --mzp-radius: var(--radius-2xl);
   color: var(--color-ink);
   max-width: none;
 }
@@ -219,4 +248,17 @@ body {
 .client-portal.mzp label,
 .client-portal.mzp .mzp-btn {
   font-weight: 700;
+}
+
+.client-portal.mzp :is(input, select, textarea) {
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-paper);
+  font-size: 1rem;
+}
+
+.client-portal.mzp :is(input, select, textarea):focus {
+  outline: none;
+  border-color: var(--color-brand-400);
+  box-shadow: 0 0 0 2px var(--color-brand-100);
 }

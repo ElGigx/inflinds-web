@@ -20,19 +20,19 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
           <button
             type="button"
             onClick={reset}
-            className="rounded-xl bg-magenta px-5 py-3 font-bold text-white transition hover:brightness-110"
+            className="rounded-2xl bg-magenta px-5 py-3 font-bold text-white transition hover:brightness-110"
           >
             Reintentar
           </button>
           <a
             href="/"
-            className="rounded-xl border border-white/20 px-5 py-3 font-bold text-fog-100 transition hover:border-magenta/70"
+            className="rounded-2xl border border-white/20 px-5 py-3 font-bold text-fog-100 transition hover:border-magenta/70"
           >
             Volver al inicio
           </a>
           <a
             href="/contact/"
-            className="rounded-xl border border-white/20 px-5 py-3 font-bold text-fog-100 transition hover:border-magenta/70"
+            className="rounded-2xl border border-white/20 px-5 py-3 font-bold text-fog-100 transition hover:border-magenta/70"
           >
             Escribir al estudio
           </a>

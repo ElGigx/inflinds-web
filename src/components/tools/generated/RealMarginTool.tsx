@@ -46,7 +46,7 @@ export default function RealMarginTool() {
           note="No incluye IVA, retenciones ni costos indirectos como flete o empaque. El margen se mide sobre lo que cobras y el markup sobre lo que te costó."
         />
         {losesMoney && (
-          <div className="rounded-xl border border-magenta bg-paper-soft p-4 text-sm font-bold leading-relaxed text-magenta">
+          <div className="rounded-2xl border border-magenta bg-paper-soft p-4 text-sm font-bold leading-relaxed text-magenta-text">
             Con ese descuento pierdes plata: lo que cobras queda por debajo del costo. Revisa el descuento,
             el costo o los dos antes de vender.
           </div>

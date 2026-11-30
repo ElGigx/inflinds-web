@@ -32,13 +32,13 @@ export default function NotFound() {
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
             href="/"
-            className="rounded-xl bg-magenta px-5 py-3 font-bold text-white transition hover:brightness-110"
+            className="rounded-2xl bg-magenta px-5 py-3 font-bold text-white transition hover:brightness-110"
           >
             Volver al inicio
           </Link>
           <Link
             href="/contact/"
-            className="rounded-xl border border-white/20 px-5 py-3 font-bold text-fog-100 transition hover:border-magenta/70"
+            className="rounded-2xl border border-white/20 px-5 py-3 font-bold text-fog-100 transition hover:border-magenta/70"
           >
             Avisar de un enlace roto
           </Link>
@@ -55,7 +55,7 @@ export default function NotFound() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 transition hover:border-magenta/50"
+                className="rounded-3xl border border-white/10 bg-white/[0.03] p-5 transition hover:border-magenta/50"
               >
                 <span className="block font-display text-lg font-bold text-white">{item.title}</span>
                 <span className="mt-1 block text-sm leading-relaxed text-fog-300/80">

@@ -17,6 +17,9 @@ const roles: Record<string, string> = {
   "brand-900": "Reserva",
   "magenta": "Acento de conversión: arranque del degradado del CTA",
   "magenta-600": "Estado hover del magenta",
+  "magenta-text": "Magenta para texto pequeño sobre claro (5,8 sobre blanco, 4,9 sobre su chip)",
+  "orange-text": "Naranja para texto pequeño sobre claro (4,9 sobre blanco, 4,6 sobre su chip)",
+  "field-border": "Borde de los campos (3,5 sobre blanco)",
   "magenta-50": "Fondo de chip magenta",
   "magenta-300": "Cifra magenta sobre noche",
   "magenta-400": "Fondo translúcido de chip sobre noche",
@@ -49,9 +52,9 @@ const roles: Record<string, string> = {
 
 const groups: [string, string[]][] = [
   ["Marca", ["brand", "brand-50", "brand-100", "brand-200", "brand-300", "brand-400", "brand-500", "brand-600", "brand-700", "brand-800", "brand-900"]],
-  ["Acentos", ["magenta", "magenta-600", "magenta-50", "magenta-300", "magenta-400", "orange", "orange-600", "orange-50", "orange-300", "orange-500", "yellow", "yellow-100", "yellow-600"]],
+  ["Acentos", ["magenta", "magenta-600", "magenta-text", "magenta-50", "magenta-300", "magenta-400", "orange", "orange-600", "orange-text", "orange-50", "orange-300", "orange-500", "yellow", "yellow-100", "yellow-600"]],
   ["Noche", ["night", "night-800", "night-700", "fog-100", "fog-200", "fog-300", "fog-400", "fog-500", "fog-600"]],
-  ["Neutros", ["ink", "ink-900", "ink-700", "slate", "muted", "line", "paper", "paper-soft"]],
+  ["Neutros", ["ink", "ink-900", "ink-700", "slate", "muted", "line", "field-border", "paper", "paper-soft"]],
 ];
 
 export function readSwatches(): { group: string; items: Swatch[] }[] {

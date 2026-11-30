@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Result, cardClass } from "../ui";
 
 const inputClass =
-  "w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base text-ink outline-none transition focus:border-magenta focus:ring-2 focus:ring-magenta/20";
+  "field";
 
 export default function WhatsappLinkTool() {
   const [phone, setPhone] = useState("300 123 4567");
@@ -66,7 +66,7 @@ export default function WhatsappLinkTool() {
         </label>
 
         {phone.trim() !== "" && !mobile && (
-          <p className="text-sm leading-relaxed text-magenta">
+          <p className="text-sm leading-relaxed text-magenta-text">
             {valid
               ? "Son 10 dígitos, pero no empiezan por 3: revisa que sea un celular."
               : "No parece válido: deja 10 dígitos, con o sin +57 y espacios."}
@@ -85,7 +85,7 @@ export default function WhatsappLinkTool() {
             type="button"
             onClick={copy}
             disabled={!valid}
-            className="w-full rounded-xl bg-night px-4 py-2.5 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+            className="w-full rounded-2xl bg-night px-4 py-2.5 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {copied ? "Copiado" : "Copiar enlace"}
           </button>

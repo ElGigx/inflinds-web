@@ -90,7 +90,7 @@ export default function GigxPage() {
                 className="h-28 w-28 rounded-[1.75rem] border border-line object-cover sm:h-40 sm:w-40"
               />
               <div className="lg:mt-5">
-                <p className="font-display text-xs font-bold uppercase tracking-[0.18em] text-magenta">
+                <p className="font-display text-xs font-bold uppercase tracking-[0.18em] text-magenta-text">
                   Bogotá · Colombia
                 </p>
                 <p className="mt-1 text-sm text-slate">Disponible para proyectos y roles.</p>
@@ -115,7 +115,7 @@ export default function GigxPage() {
                 <PrimaryButton href="#trabajo">Ver trabajo</PrimaryButton>
                 <ExternalLink
                   href={profile.cv}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-brand-200 bg-white px-6 py-3 font-bold text-brand-600 transition-colors hover:border-brand-600 hover:bg-brand-50"
+                  className="inline-flex min-h-11 items-center justify-center rounded-2xl border-2 border-brand-200 bg-white px-6 py-3 font-bold text-brand-600 transition-colors hover:border-brand-600 hover:bg-brand-50"
                 >
                   Descargar CV (PDF)
                 </ExternalLink>
@@ -163,7 +163,7 @@ export default function GigxPage() {
                   loading={index === 0 ? "eager" : "lazy"}
                   className="aspect-[16/10] w-full border border-line object-cover object-top transition-transform duration-300 group-hover:-translate-y-0.5"
                 />
-                <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.14em] text-magenta">
+                <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.14em] text-magenta-text">
                   {item.result}
                 </p>
                 <h3 className="mt-1 font-display text-2xl font-black text-ink group-hover:text-brand-600">
@@ -223,7 +223,7 @@ export default function GigxPage() {
                   key={item.title}
                   className="grid grid-cols-[3rem_1fr] gap-4 border-b border-line py-5 sm:grid-cols-[3.5rem_1fr] sm:gap-6"
                 >
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-yellow/30 font-display text-sm font-black text-ink">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-yellow/30 font-display text-sm font-black text-ink">
                     0{index + 1}
                   </span>
                   <div>
@@ -309,7 +309,7 @@ export default function GigxPage() {
                   key={item.place}
                   className="grid grid-cols-[7rem_1fr] gap-4 border-b border-line bg-paper-soft py-5 sm:grid-cols-[9rem_1fr] sm:gap-6"
                 >
-                  <p className="font-display text-[10px] font-bold uppercase tracking-[0.14em] text-magenta">
+                  <p className="font-display text-[10px] font-bold uppercase tracking-[0.14em] text-magenta-text">
                     Clases
                   </p>
                   <div>
@@ -354,14 +354,14 @@ export default function GigxPage() {
               <h2 className="mt-3 max-w-xl font-display text-3xl font-black leading-tight text-ink sm:text-4xl">
                 Lo que me preguntan antes de empezar.
               </h2>
-              <div className="mt-5 divide-y divide-line rounded-2xl border border-line bg-white px-6">
+              <div className="mt-5 divide-y divide-line rounded-3xl border border-line bg-white px-6">
                 {faq.map((item) => (
                   <details key={item.q} className="group py-2">
                     <summary className="flex min-h-11 cursor-pointer list-none items-start justify-between gap-4 [&::-webkit-details-marker]:hidden">
                       <span className="font-bold text-ink">{item.q}</span>
                       <span
                         aria-hidden="true"
-                        className="mt-0.5 shrink-0 text-magenta transition-transform group-open:rotate-45"
+                        className="mt-0.5 shrink-0 text-magenta-text transition-transform group-open:rotate-45"
                       >
                         +
                       </span>
@@ -378,7 +378,7 @@ export default function GigxPage() {
               </div>
             </div>
 
-            <div className="rounded-2xl bg-gradient-banner p-6 text-white sm:p-8 lg:sticky lg:top-24 lg:self-start">
+            <div className="rounded-3xl bg-gradient-banner p-6 text-white sm:p-8 lg:sticky lg:top-24 lg:self-start">
               <p className="font-display text-[10px] font-bold uppercase tracking-[0.18em] text-white/70">
                 Siguiente
               </p>
@@ -401,7 +401,7 @@ export default function GigxPage() {
               </ol>
               <Link
                 href="/contact/"
-                className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-white px-6 py-3 font-bold text-ink"
+                className="mt-6 inline-flex min-h-11 items-center rounded-2xl bg-white px-6 py-3 font-bold text-ink"
               >
                 Hablemos <span aria-hidden="true" className="ml-1">→</span>
               </Link>
@@ -443,15 +443,15 @@ export default function GigxPage() {
                 <PrimaryButton href="/contact/">Cuéntame el proyecto</PrimaryButton>
                 <Link
                   href="/gigx/portfolio/"
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-brand-200 bg-white px-6 py-3 font-bold text-brand-600 transition-colors hover:border-brand-600 hover:bg-brand-50"
+                  className="inline-flex min-h-11 items-center justify-center rounded-2xl border-2 border-brand-200 bg-white px-6 py-3 font-bold text-brand-600 transition-colors hover:border-brand-600 hover:bg-brand-50"
                 >
                   Ver el portafolio
                 </Link>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-line bg-paper-soft p-6">
-              <p className="font-display text-[10px] font-bold uppercase tracking-[0.18em] text-magenta">
+            <div className="rounded-3xl border border-line bg-paper-soft p-6">
+              <p className="font-display text-[10px] font-bold uppercase tracking-[0.18em] text-magenta-text">
                 Para equipos
               </p>
               <p className="mt-2 text-sm leading-relaxed text-slate">

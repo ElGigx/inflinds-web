@@ -40,7 +40,7 @@ export function TokenSpecimen() {
       <div className="mt-8 border-t border-white/10 pt-6">
         <Kicker dark>Tokens · radios</Kicker>
         <div className="mt-4 flex gap-4">
-          {["rounded-md", "rounded-xl", "rounded-3xl"].map((r) => (
+          {["rounded-md", "rounded-2xl", "rounded-3xl"].map((r) => (
             <div key={r} className="text-center">
               <div className={`h-12 w-16 border border-white/40 ${r}`} aria-hidden="true" />
               <p className="mt-2 font-mono text-[11px] text-fog-300">{r.replace("rounded-", "")}</p>

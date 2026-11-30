@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Logo from "./Logo";
+import { PrimaryButton } from "./ui";
 import CookiePreferencesLink from "./CookiePreferencesLink";
 import { apps, services, site, toolbox } from "@/lib/site";
 
@@ -52,15 +53,12 @@ export default function Footer() {
               por dónde entrar, lo vemos juntos.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-              <Link
-                href="/contact/"
-                className="inline-flex items-center rounded-full bg-gradient-cta px-5 py-2.5 text-sm font-bold text-white transition-transform hover:-translate-y-0.5"
-              >
+              <PrimaryButton href="/contact/" size="sm">
                 Hablemos
                 <span aria-hidden="true" className="ml-1">
                   →
                 </span>
-              </Link>
+              </PrimaryButton>
               <Link
                 href="/pricing/"
                 className="text-sm font-bold text-fog-300 underline decoration-yellow decoration-2 underline-offset-4 transition-colors hover:text-white"
@@ -75,7 +73,7 @@ export default function Footer() {
               <Link
                 key={front.href}
                 href={front.href}
-                className="group grid grid-cols-[1fr_auto_auto] items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-4 transition hover:border-white/20 hover:bg-white/[0.06]"
+                className="group grid grid-cols-[1fr_auto_auto] items-center gap-4 rounded-3xl border border-white/10 bg-white/[0.03] px-4 py-4 transition hover:border-white/20 hover:bg-white/[0.06]"
               >
                 <span>
                   <span className="block font-display text-lg font-black text-white">
@@ -115,7 +113,7 @@ export default function Footer() {
               >
                 X
               </a>
-              <span className="text-xs text-fog-500">@Gigx</span>
+              <span className="text-xs text-fog-400">@Gigx</span>
               <Link
                 href="/gigx/"
                 className="ml-auto text-xs font-bold text-fog-400 underline decoration-white/20 underline-offset-4 transition-colors hover:text-white"

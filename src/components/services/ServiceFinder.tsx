@@ -85,7 +85,7 @@ export default function ServiceFinder() {
           return (
             <article
               key={problem.id}
-              className={`rounded-2xl border p-5 transition ${
+              className={`rounded-3xl border p-5 transition ${
                 wide
                   ? "border-night bg-night text-white sm:col-span-2"
                   : "border-line bg-white hover:border-magenta"
@@ -93,7 +93,7 @@ export default function ServiceFinder() {
             >
               <p
                 className={`text-[10px] font-bold uppercase tracking-[0.12em] ${
-                  wide ? "text-yellow" : "text-magenta"
+                  wide ? "text-yellow" : "text-magenta-text"
                 }`}
               >
                 {problem.label}
@@ -115,7 +115,7 @@ export default function ServiceFinder() {
               <Link
                 href={`#${problem.service}`}
                 className={`mt-3 inline-block text-sm font-bold hover:underline ${
-                  wide ? "text-yellow" : "text-magenta"
+                  wide ? "text-yellow" : "text-magenta-text"
                 }`}
               >
                 {problem.cta} →
