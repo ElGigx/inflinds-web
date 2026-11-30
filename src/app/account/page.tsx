@@ -7,6 +7,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+export const dynamic = "force-dynamic";
+
 const HIDE_CHROME = "[data-site-chrome]{display:none!important}main{min-height:100dvh}";
 
 export default function AccountPage() {

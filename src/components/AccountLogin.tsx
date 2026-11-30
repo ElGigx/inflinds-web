@@ -2,7 +2,7 @@
 
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
-import { MEREZ_ACCOUNT_URL, MEREZ_API, TURNSTILE_SITE_KEY } from "@/lib/merez";
+import { MEREZ_ACCOUNT_INTEGRITY, MEREZ_ACCOUNT_URL, MEREZ_API, TURNSTILE_SITE_KEY } from "@/lib/merez";
 
 const WAIT_MS = 100;
 const MAX_TRIES = 100;
@@ -48,7 +48,7 @@ export default function AccountLogin() {
 
   return (
     <>
-      <Script id="merez-account" src={MEREZ_ACCOUNT_URL} strategy="afterInteractive" />
+      <Script id="merez-account" src={MEREZ_ACCOUNT_URL} strategy="afterInteractive" integrity={MEREZ_ACCOUNT_INTEGRITY || undefined} crossOrigin="anonymous" />
       <div ref={root} className="account-root" />
       {failed ? (
         <p className="p-6 text-center text-ink" role="alert">
