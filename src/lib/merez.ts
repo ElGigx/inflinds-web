@@ -5,3 +5,7 @@ export const MEREZ_SDK_URL = process.env.NEXT_PUBLIC_MEREZ_SDK_URL ?? "https://c
 export const MEREZ_INGEST_KEY = process.env.NEXT_PUBLIC_MEREZ_INGEST_KEY ?? "";
 
 export const PORTAL_PARTNER = process.env.NEXT_PUBLIC_MEREZ_PORTAL_PARTNER ?? "inflinds";
+
+export const MEREZ_ACCOUNT_URL = process.env.NEXT_PUBLIC_MEREZ_ACCOUNT_URL ?? "https://cdn.merez.co/merez-account.js";
+
+export const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";

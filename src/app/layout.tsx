@@ -110,10 +110,16 @@ export default function RootLayout({
         <MerezSdk />
         <MerezAnalytics />
         <MetaPixel />
-        <Header />
+        <div data-site-chrome className="contents">
+          <Header />
+        </div>
         <main className="flex-1">{children}</main>
-        <Footer />
-        <ConsentBanner />
+        <div data-site-chrome className="contents">
+          <Footer />
+        </div>
+        <div data-site-chrome className="contents">
+          <ConsentBanner />
+        </div>
       </body>
     </html>
   );
