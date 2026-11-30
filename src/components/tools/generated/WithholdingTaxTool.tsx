@@ -57,7 +57,7 @@ export default function WithholdingTaxTool() {
 
         <div>
           <div className="flex items-center justify-between gap-2">
-            <label htmlFor={conceptoId} className="text-xs font-semibold leading-tight text-ink">
+            <label htmlFor={conceptoId} className="text-xs font-bold leading-tight text-ink">
               Concepto
             </label>
             <Info text="Cada concepto tiene su tarifa de referencia. Si tu caso no encaja, ajusta la tarifa a mano." />

@@ -43,11 +43,11 @@ export default function DaysBetweenDatesTool() {
       <div className={`${cardClass} space-y-4`}>
         <div>
           <div className="flex items-baseline justify-between gap-2">
-            <span className="text-sm font-semibold text-ink">Fecha inicial</span>
+            <span className="text-sm font-bold text-ink">Fecha inicial</span>
             <button
               type="button"
               onClick={() => setStart(toIso(new Date()))}
-              className="text-xs font-semibold text-magenta underline-offset-2 hover:underline"
+              className="text-xs font-bold text-magenta underline-offset-2 hover:underline"
             >
               Hoy
             </button>
@@ -61,11 +61,11 @@ export default function DaysBetweenDatesTool() {
         </div>
         <div>
           <div className="flex items-baseline justify-between gap-2">
-            <span className="text-sm font-semibold text-ink">Fecha final</span>
+            <span className="text-sm font-bold text-ink">Fecha final</span>
             <button
               type="button"
               onClick={() => setEnd(toIso(new Date()))}
-              className="text-xs font-semibold text-magenta underline-offset-2 hover:underline"
+              className="text-xs font-bold text-magenta underline-offset-2 hover:underline"
             >
               Hoy
             </button>

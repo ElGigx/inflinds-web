@@ -112,7 +112,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
               <li aria-hidden="true" className="text-brand-300">
                 /
               </li>
-              <li aria-current="page" className="font-semibold text-ink">
+              <li aria-current="page" className="font-bold text-ink">
                 {page.tag}
               </li>
             </ol>
@@ -124,7 +124,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
               <h1 className="mt-3 max-w-2xl font-display text-4xl font-black leading-tight tracking-tight text-ink sm:text-5xl">
                 {page.title}
               </h1>
-              <p className="mt-4 max-w-xl text-lg font-semibold leading-relaxed text-ink">{page.promise}</p>
+              <p className="mt-4 max-w-xl text-lg font-bold leading-relaxed text-ink">{page.promise}</p>
               <p className="mt-3 max-w-xl leading-relaxed text-slate">{page.intro}</p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <PrimaryButton href="/contact/">{page.cta.label}</PrimaryButton>
@@ -221,7 +221,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
           </div>
           <ul className="mt-6 flex flex-wrap gap-2">
             {page.stack.map((tool) => (
-              <li key={tool} className="rounded-full border border-line bg-paper px-4 py-2 text-sm font-semibold text-ink">
+              <li key={tool} className="rounded-full border border-line bg-paper px-4 py-2 text-sm font-bold text-ink">
                 {tool}
               </li>
             ))}
@@ -288,7 +288,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
             <div className="divide-y divide-line rounded-2xl border border-line bg-paper px-5 sm:px-6">
               {page.faq.map((item) => (
                 <details key={item.q} className="group py-4">
-                  <summary className="cursor-pointer list-none font-semibold text-ink">
+                  <summary className="cursor-pointer list-none font-bold text-ink">
                     <span className="flex items-start justify-between gap-4">
                       {item.q}
                       <span aria-hidden="true" className="shrink-0 text-magenta transition-transform group-open:rotate-45">

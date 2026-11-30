@@ -26,7 +26,7 @@ export default function WeightedAverageCostTool() {
       <div className={`${cardClass} space-y-4`}>
         {purchases.map((name, index) => (
           <div key={name} className={index > 0 ? "border-t border-line pt-4" : undefined}>
-            <p className="text-sm font-semibold text-ink">{name}</p>
+            <p className="text-sm font-bold text-ink">{name}</p>
             <div className="mt-3 grid gap-4 sm:grid-cols-2">
               <Field
                 label="Cantidad"

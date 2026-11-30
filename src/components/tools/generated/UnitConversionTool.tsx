@@ -42,7 +42,7 @@ function UnitSelect({
 }) {
   return (
     <label className="block">
-      <span className="text-sm font-semibold text-ink">{label}</span>
+      <span className="text-sm font-bold text-ink">{label}</span>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value as UnitKey)}

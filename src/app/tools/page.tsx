@@ -72,7 +72,7 @@ export default function ToolsPage() {
             <span className="min-w-0 flex-1">
               <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-yellow">Destacado</span>
               <span className="block font-display text-lg font-black leading-tight">Merez · la plataforma</span>
-              <span className="block truncate text-xs text-slate-300/80">
+              <span className="block truncate text-xs text-fog-300/80">
                 Catálogo, cotizaciones, pedidos y agentes: lo que la calculadora no guarda.
               </span>
             </span>
@@ -106,7 +106,7 @@ export default function ToolsPage() {
 
           <div className="mt-12 rounded-2xl bg-night p-6 text-white sm:p-8">
             <p className="font-display text-xl font-black">¿Y si necesitas guardar el resultado?</p>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300/80">
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-fog-300/80">
               Las herramientas no piden cuenta a propósito. Cuando el número tiene que vivir con el
               cliente, el producto o el histórico de meses, eso ya es Merez: ahí se guarda, se cruza
               y se repite.

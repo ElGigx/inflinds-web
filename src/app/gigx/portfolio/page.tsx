@@ -247,11 +247,11 @@ export default function PortfolioPage() {
               <h2 className="mt-3 max-w-2xl font-display text-3xl font-black leading-[1.05] sm:text-4xl">
                 Merez: el sistema operativo de un negocio pequeño.
               </h2>
-              <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate-300">
+              <p className="mt-4 max-w-xl text-lg leading-relaxed text-fog-300">
                 Una plataforma multi-tenant con veinte módulos, agentes de IA y cobro por créditos.
                 Diseñé el producto, la arquitectura y el modelo de negocio; está en producción.
               </p>
-              <p className="mt-4 text-sm font-bold text-slate-400">
+              <p className="mt-4 text-sm font-bold text-fog-400">
                 Founder · Product Design · Design Engineering · Business
               </p>
 
@@ -261,7 +261,7 @@ export default function PortfolioPage() {
                     <dt className="font-display text-4xl font-black leading-none text-yellow">
                       {figure.value}
                     </dt>
-                    <dd className="mt-2 text-xs leading-snug text-slate-300">{figure.label}</dd>
+                    <dd className="mt-2 text-xs leading-snug text-fog-300">{figure.label}</dd>
                   </div>
                 ))}
               </dl>
@@ -289,7 +289,7 @@ export default function PortfolioPage() {
             {merezProof.map((item) => (
               <div key={item.title}>
                 <h3 className="font-display text-lg font-black text-white">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-300">{item.text}</p>
+                <p className="mt-2 text-sm leading-relaxed text-fog-300">{item.text}</p>
               </div>
             ))}
           </div>
@@ -367,7 +367,7 @@ export default function PortfolioPage() {
               <h2 className="mt-3 max-w-2xl font-display text-3xl font-black leading-tight sm:text-4xl">
                 ¿Buscas un perfil que diseñe y construya?
               </h2>
-              <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate-300">
+              <p className="mt-4 max-w-xl text-lg leading-relaxed text-fog-300">
                 El CV tiene el detalle; aquí están las decisiones. También puedes escribirme para
                 hablar de un proyecto.
               </p>
@@ -389,10 +389,10 @@ export default function PortfolioPage() {
           </div>
 
           <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-white/10 pt-5 text-sm">
-            <Link href="/gigx/" className="inline-flex min-h-11 items-center text-slate-300 hover:text-white">
+            <Link href="/gigx/" className="inline-flex min-h-11 items-center text-fog-300 hover:text-white">
               Volver al perfil →
             </Link>
-            <Link href="/contact/" className="inline-flex min-h-11 items-center text-slate-300 hover:text-white">
+            <Link href="/contact/" className="inline-flex min-h-11 items-center text-fog-300 hover:text-white">
               Hablemos con Inflinds →
             </Link>
           </div>

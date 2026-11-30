@@ -62,7 +62,7 @@ export default async function PricingPage() {
                 Soluciones a la medida de <span className="text-magenta">tu negocio</span> y tu
                 etapa de <span className="text-orange">crecimiento</span>.
               </h1>
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-fog-300">
                 Planes flexibles pensados para emprendedores, pymes y empresas que quieren
                 resultados reales con tecnología, diseño e IA.
               </p>
@@ -74,7 +74,7 @@ export default async function PricingPage() {
                     </span>
                     <span className="text-sm leading-snug">
                       <strong className="block font-bold text-white">{c.k}</strong>
-                      <span className="text-slate-400">{c.v}</span>
+                      <span className="text-fog-400">{c.v}</span>
                     </span>
                   </li>
                 ))}
@@ -93,7 +93,7 @@ export default async function PricingPage() {
                     </span>
                     <div>
                       <p className="text-sm font-bold text-white leading-snug">{v.title}</p>
-                      <p className="mt-1 text-sm text-slate-400 leading-snug">{v.desc}</p>
+                      <p className="mt-1 text-sm text-fog-400 leading-snug">{v.desc}</p>
                     </div>
                   </li>
                 ))}
@@ -124,7 +124,7 @@ export default async function PricingPage() {
                   </p>
                   <div className="flex flex-1 flex-col p-8">
                     <h3 className="font-display font-black text-2xl">{plan.name}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-300">{plan.desc}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-fog-300">{plan.desc}</p>
                     <p className="mt-6 font-display font-black text-[1.75rem] leading-tight text-magenta whitespace-nowrap">
                       {plan.price}{" "}
                       <span className="text-sm font-bold text-orange">COP</span>
@@ -135,7 +135,7 @@ export default async function PricingPage() {
                     )}
                     <ul className="mt-3 flex-1 space-y-2.5">
                       {plan.features.map((f) => (
-                        <li key={f} className="flex items-start gap-2.5 text-sm text-slate-300">
+                        <li key={f} className="flex items-start gap-2.5 text-sm text-fog-300">
                           <span className="mt-0.5 text-magenta">
                             <Icon name="tick" className="h-4 w-4" />
                           </span>
@@ -205,7 +205,7 @@ export default async function PricingPage() {
               <h2 className="mt-3 font-display font-black text-3xl leading-tight">
                 Proyectos sin tarifa fija
               </h2>
-              <p className="mt-3 text-slate-300">
+              <p className="mt-3 text-fog-300">
                 Los proyectos con alcance particular se cotizan de forma independiente. El precio se
                 construye alrededor del valor entregado, no del tiempo invertido.
               </p>
@@ -213,7 +213,7 @@ export default async function PricingPage() {
                 {customQuoted.map((item) => (
                   <li key={item.name} className="rounded-2xl border border-white/10 bg-white/5 p-5">
                     <h3 className="font-display font-bold text-white">{item.name}</h3>
-                    <p className="mt-1 text-sm text-slate-300 leading-relaxed">{item.desc}</p>
+                    <p className="mt-1 text-sm text-fog-300 leading-relaxed">{item.desc}</p>
                   </li>
                 ))}
               </ul>
@@ -224,7 +224,7 @@ export default async function PricingPage() {
               <h2 className="mt-3 font-display font-black text-3xl leading-tight">
                 Servicios que estamos preparando
               </h2>
-              <p className="mt-3 text-slate-300">
+              <p className="mt-3 text-fog-300">
                 Líneas que estamos formalizando. Su precio se define cuando cada servicio alcance
                 estado de producción; hoy están disponibles bajo cotización.
               </p>
@@ -232,7 +232,7 @@ export default async function PricingPage() {
                 {futureServices.map((f) => (
                   <span
                     key={f}
-                    className="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-slate-200"
+                    className="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-fog-200"
                   >
                     {f}
                   </span>

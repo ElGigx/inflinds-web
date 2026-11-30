@@ -41,7 +41,7 @@ export default function WhatsappLinkTool() {
     <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
       <div className={`${cardClass} space-y-4`}>
         <label className="block">
-          <span className="text-sm font-semibold text-ink">Número de WhatsApp</span>
+          <span className="text-sm font-bold text-ink">Número de WhatsApp</span>
           <input
             type="tel"
             value={phone}
@@ -55,7 +55,7 @@ export default function WhatsappLinkTool() {
         </label>
 
         <label className="block">
-          <span className="text-sm font-semibold text-ink">Mensaje prellenado</span>
+          <span className="text-sm font-bold text-ink">Mensaje prellenado</span>
           <textarea
             value={message}
             onChange={(event) => setMessage(event.target.value)}
@@ -74,7 +74,7 @@ export default function WhatsappLinkTool() {
         )}
 
         <div className="space-y-2">
-          <span className="text-sm font-semibold text-ink">Enlace</span>
+          <span className="text-sm font-bold text-ink">Enlace</span>
           <input
             readOnly
             value={link}

@@ -31,7 +31,7 @@ export default function PriceRoundingTool() {
           hint="Sobre el costo, no sobre el precio de venta."
         />
         <label className="block">
-          <span className="text-sm font-semibold text-ink">Redondear a</span>
+          <span className="text-sm font-bold text-ink">Redondear a</span>
           <select
             value={paso}
             onChange={(event) => setPaso(Number(event.target.value))}

@@ -54,7 +54,7 @@ export default function PhoneNormalizerTool() {
     <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
       <div className={`${cardClass} space-y-4`}>
         <label className="block">
-          <span className="text-sm font-semibold text-ink">Lista de teléfonos</span>
+          <span className="text-sm font-bold text-ink">Lista de teléfonos</span>
           <textarea
             value={raw}
             onChange={(event) => setRaw(event.target.value)}
@@ -66,7 +66,7 @@ export default function PhoneNormalizerTool() {
         </label>
 
         <div className="space-y-2">
-          <span className="text-sm font-semibold text-ink">Lista normalizada</span>
+          <span className="text-sm font-bold text-ink">Lista normalizada</span>
           <textarea
             readOnly
             value={output}
@@ -86,7 +86,7 @@ export default function PhoneNormalizerTool() {
 
         {invalidRows.length > 0 && (
           <div className="rounded-xl bg-paper-soft p-3">
-            <p className="text-xs font-semibold text-ink">Para revisar</p>
+            <p className="text-xs font-bold text-ink">Para revisar</p>
             <ul className="mt-1 space-y-1 text-xs text-slate">
               {invalidRows.map((row, index) => (
                 <li key={`${row.original}-${index}`}>{row.original}</li>

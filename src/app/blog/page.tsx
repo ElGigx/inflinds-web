@@ -70,7 +70,7 @@ export default async function BlogPage() {
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate">
             Guías prácticas y análisis para decidir mejor sobre tu web, tus procesos y la inteligencia artificial en tu
             negocio. También puedes ver{" "}
-            <Link href="/log/" className="font-semibold text-magenta underline underline-offset-2">
+            <Link href="/log/" className="font-bold text-magenta underline underline-offset-2">
               la bitácora
             </Link>{" "}
             con los proyectos que vamos entregando.

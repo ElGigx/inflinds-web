@@ -18,13 +18,13 @@ export default function UnitPriceTool() {
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
       <div className={`${cardClass} space-y-4`}>
-        <p className="text-sm font-semibold text-ink">Opción A</p>
+        <p className="text-sm font-bold text-ink">Opción A</p>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Precio" value={priceA} onChange={setPriceA} step={500} suffix="COP" />
           <Field label="Contenido" value={qtyA} onChange={setQtyA} suffix="g o ml" />
         </div>
         <div className="border-t border-line pt-4">
-          <p className="text-sm font-semibold text-ink">Opción B</p>
+          <p className="text-sm font-bold text-ink">Opción B</p>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             <Field label="Precio" value={priceB} onChange={setPriceB} step={500} suffix="COP" />
             <Field label="Contenido" value={qtyB} onChange={setQtyB} suffix="g o ml" />

@@ -74,13 +74,13 @@ export default function ContactForm() {
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="name" className="block text-sm font-semibold text-ink mb-1.5">
+          <label htmlFor="name" className="block text-sm font-bold text-ink mb-1.5">
             Nombre <span className="text-magenta">*</span>
           </label>
           <input id="name" name="name" type="text" required autoComplete="name" className={fieldBase} placeholder="Tu nombre" />
         </div>
         <div>
-          <label htmlFor="email" className="block text-sm font-semibold text-ink mb-1.5">
+          <label htmlFor="email" className="block text-sm font-bold text-ink mb-1.5">
             Correo <span className="text-magenta">*</span>
           </label>
           <input id="email" name="email" type="email" required autoComplete="email" className={fieldBase} placeholder="tucorreo@empresa.com" />
@@ -88,14 +88,14 @@ export default function ContactForm() {
       </div>
 
       <div>
-        <label htmlFor="company" className="block text-sm font-semibold text-ink mb-1.5">
+        <label htmlFor="company" className="block text-sm font-bold text-ink mb-1.5">
           Empresa <span className="text-muted font-normal">(opcional)</span>
         </label>
         <input id="company" name="company" type="text" autoComplete="organization" className={fieldBase} placeholder="Nombre de tu empresa" />
       </div>
 
       <div>
-        <label htmlFor="project_type" className="block text-sm font-semibold text-ink mb-1.5">
+        <label htmlFor="project_type" className="block text-sm font-bold text-ink mb-1.5">
           Tipo de proyecto <span className="text-magenta">*</span>
         </label>
         <select id="project_type" name="project_type" required defaultValue="" className={fieldBase}>
@@ -111,7 +111,7 @@ export default function ContactForm() {
       </div>
 
       <div>
-        <label htmlFor="message" className="block text-sm font-semibold text-ink mb-1.5">
+        <label htmlFor="message" className="block text-sm font-bold text-ink mb-1.5">
           Mensaje <span className="text-magenta">*</span>
         </label>
         <textarea
@@ -134,7 +134,7 @@ export default function ContactForm() {
           />
           <span>
             Autorizo a Inflinds a tratar mis datos para atender esta solicitud, según la{" "}
-            <a href="/privacy" target="_blank" rel="noopener" className="font-semibold underline">
+            <a href="/privacy" target="_blank" rel="noopener" className="font-bold underline">
               Política de Privacidad
             </a>
             .

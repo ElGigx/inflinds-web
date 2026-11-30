@@ -44,7 +44,7 @@ function FeatureRow({ f, index }: { f: Feature; index: number }) {
           {f.title}
         </h4>
       </div>
-      <div className="space-y-3 text-slate-300 leading-relaxed">
+      <div className="space-y-3 text-fog-300 leading-relaxed">
         {f.body.map((b) => (
           <p key={b}>{b}</p>
         ))}
@@ -68,7 +68,7 @@ function FeatureRow({ f, index }: { f: Feature; index: number }) {
       <div className={`order-last ${flip ? "lg:order-2" : "lg:order-none"}`}>
         <Kicker dark>{f.kicker}</Kicker>
         <h4 className="mt-3 font-display font-black text-2xl sm:text-3xl leading-tight text-white">{f.title}</h4>
-        <div className="mt-4 space-y-3 text-slate-300 leading-relaxed">
+        <div className="mt-4 space-y-3 text-fog-300 leading-relaxed">
           {f.body.map((b) => (
             <p key={b}>{b}</p>
           ))}
@@ -103,11 +103,11 @@ export default function MerezInside() {
           <div className="mt-6 flex flex-wrap gap-x-14 gap-y-6">
             <p>
               <span className="block font-display font-black text-7xl leading-none text-yellow">31</span>
-              <span className="mt-2 block text-slate-300">herramientas</span>
+              <span className="mt-2 block text-fog-300">herramientas</span>
             </p>
             <p>
               <span className="block font-display font-black text-7xl leading-none text-yellow">5</span>
-              <span className="mt-2 block text-slate-300">niveles de riesgo</span>
+              <span className="mt-2 block text-fog-300">niveles de riesgo</span>
             </p>
           </div>
 
@@ -116,7 +116,7 @@ export default function MerezInside() {
               <li key={a.name} className="border-t border-white/10 py-5">
                 <p className="font-display font-bold text-xs uppercase tracking-[0.18em] text-yellow">{a.role}</p>
                 <p className="mt-1 font-display font-black text-3xl text-white">{a.name}</p>
-                <p className="mt-2 text-slate-300">{a.text}</p>
+                <p className="mt-2 text-fog-300">{a.text}</p>
               </li>
             ))}
           </ul>
@@ -125,7 +125,7 @@ export default function MerezInside() {
             {toolGroups.map((g) => (
               <li key={g.name} className="border-t border-white/10 py-5">
                 <p className="font-display font-bold text-xs uppercase tracking-[0.18em] text-yellow">{g.name}</p>
-                <ul className="mt-3 space-y-1.5 text-sm text-slate-300">
+                <ul className="mt-3 space-y-1.5 text-sm text-fog-300">
                   {g.items.map((i) => (
                     <li key={i}>{i}</li>
                   ))}
@@ -155,7 +155,7 @@ export default function MerezInside() {
           <Kicker dark>Memoria por ficha</Kicker>
           <ul className="mt-4 grid gap-x-8 md:grid-cols-3">
             {memoryPoints.map((m) => (
-              <li key={m} className="border-t border-white/10 py-4 text-slate-300 leading-relaxed">
+              <li key={m} className="border-t border-white/10 py-4 text-fog-300 leading-relaxed">
                 {m}
               </li>
             ))}

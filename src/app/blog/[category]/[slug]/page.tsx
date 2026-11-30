@@ -170,7 +170,7 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
               {post.reviewer ? (
                 <>
                   , y lo revisó{" "}
-                  <Link href={authorPath(post.reviewer)} className="font-semibold text-ink hover:text-magenta">
+                  <Link href={authorPath(post.reviewer)} className="font-bold text-ink hover:text-magenta">
                     {post.reviewer.name}
                   </Link>
                   {post.reviewer.role ? ` (${post.reviewer.role})` : ""} antes de publicarlo.
@@ -185,7 +185,7 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
                 <img src={post.author_profile.photo_url} alt="" className="h-14 w-14 shrink-0 rounded-full object-cover" />
               )}
               <div className="text-sm leading-relaxed text-slate">
-                <Link href={authorPath(post.author_profile)} className="font-semibold text-ink hover:text-magenta">
+                <Link href={authorPath(post.author_profile)} className="font-bold text-ink hover:text-magenta">
                   {post.author_profile.name}
                 </Link>
                 {post.author_profile.role ? ` · ${post.author_profile.role}` : ""}
@@ -200,7 +200,7 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
               <div className="mt-6 space-y-4">
                 {faq.map((f) => (
                   <details key={f.question} className="rounded-2xl border border-line bg-white p-5">
-                    <summary className="cursor-pointer font-semibold text-ink">{f.question}</summary>
+                    <summary className="cursor-pointer font-bold text-ink">{f.question}</summary>
                     <p className="mt-3 leading-relaxed text-slate">{f.answer}</p>
                   </details>
                 ))}
@@ -237,7 +237,7 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
               <ul className="mt-4 space-y-3">
                 {related.map((r) => (
                   <li key={r.id}>
-                    <Link href={postPath(r)} className="font-semibold text-ink hover:text-magenta">
+                    <Link href={postPath(r)} className="font-bold text-ink hover:text-magenta">
                       {r.title}
                     </Link>
                   </li>

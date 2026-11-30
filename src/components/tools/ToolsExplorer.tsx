@@ -127,7 +127,7 @@ export default function ToolsExplorer({ tools }: { tools: ExplorerTool[] }) {
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  className="shrink-0 rounded-lg border border-line px-2 py-1 text-xs font-semibold text-slate hover:border-magenta hover:text-magenta"
+                  className="shrink-0 rounded-lg border border-line px-2 py-1 text-xs font-bold text-slate hover:border-magenta hover:text-magenta"
                 >
                   Limpiar
                 </button>
@@ -273,7 +273,7 @@ export default function ToolsExplorer({ tools }: { tools: ExplorerTool[] }) {
             setQuery("");
             setFamily("todas");
           }}
-          className="mt-8 text-sm font-semibold text-slate underline underline-offset-2 hover:text-magenta"
+          className="mt-8 text-sm font-bold text-slate underline underline-offset-2 hover:text-magenta"
         >
           Limpiar búsqueda y ver las {tools.length}
         </button>

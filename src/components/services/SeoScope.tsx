@@ -124,11 +124,11 @@ export default function SeoScope() {
 
       <div className="mt-6 grid gap-4 rounded-2xl bg-night p-5 text-white sm:grid-cols-[1fr_auto] sm:items-center">
         <div>
-          <p className="text-xs text-slate-300/80">Esfuerzo estimado</p>
+          <p className="text-xs text-fog-300/80">Esfuerzo estimado</p>
           <p className="font-display text-2xl font-black text-yellow">
             {low} a {high} horas
           </p>
-          <p className="mt-1 text-xs text-slate-300/80">
+          <p className="mt-1 text-xs text-fog-300/80">
             Alrededor de {days} día{days === 1 ? "" : "s"} de trabajo efectivo. El precio se cierra
             después de la auditoría, con el alcance escrito.
           </p>
@@ -159,7 +159,7 @@ export default function SeoScope() {
           <div key={item.name} className="rounded-xl border border-line p-4">
             <p className="font-display text-base font-bold text-ink">{item.name}</p>
             <p className="mt-1 text-xs leading-relaxed text-slate">{item.text}</p>
-            <p className="mt-2 text-[11px] font-semibold uppercase tracking-wide text-magenta">Se cotiza por alcance</p>
+            <p className="mt-2 text-[11px] font-bold uppercase tracking-wide text-magenta">Se cotiza por alcance</p>
           </div>
         ))}
       </div>

@@ -50,7 +50,7 @@ export function SectionHeading({
         {title}
       </h2>
       {intro && (
-        <p className={`mt-4 text-lg leading-relaxed ${tone === "dark" ? "text-slate-300" : "text-slate"}`}>
+        <p className={`mt-4 text-lg leading-relaxed ${tone === "dark" ? "text-fog-300" : "text-slate"}`}>
           {intro}
         </p>
       )}
@@ -97,7 +97,7 @@ export function SecondaryButton({ href, children, className = "", tone = "light"
 // Chip de acento según la línea de servicio.
 const accentMap = {
   brand: "bg-brand-50 text-brand-600",
-  magenta: "bg-pink-50 text-magenta",
+  magenta: "bg-magenta-50 text-magenta",
   orange: "bg-orange-50 text-orange-600",
 } as const;
 

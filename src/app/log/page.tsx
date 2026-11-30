@@ -53,7 +53,7 @@ export default async function LogPage() {
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate">
             Proyectos entregados, lanzamientos y aprendizajes del día a día. Para guías más largas, visita el{" "}
-            <Link href="/blog/" className="font-semibold text-magenta underline underline-offset-2">
+            <Link href="/blog/" className="font-bold text-magenta underline underline-offset-2">
               blog
             </Link>
             .

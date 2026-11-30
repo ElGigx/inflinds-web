@@ -17,7 +17,7 @@ export default function PricePerPoundTool() {
     <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
       <div className={`${cardClass} space-y-4`}>
         <label className="block">
-          <span className="text-sm font-semibold text-ink">Dirección</span>
+          <span className="text-sm font-bold text-ink">Dirección</span>
           <select
             value={direction}
             onChange={(event) => setDirection(event.target.value === "libra" ? "libra" : "kilo")}

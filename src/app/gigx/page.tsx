@@ -251,7 +251,7 @@ export default function GigxPage() {
               <h2 className="mt-3 font-display text-3xl font-black leading-tight sm:text-4xl">
                 Con qué trabajo.
               </h2>
-              <p className="mt-4 text-lg leading-relaxed text-slate-300">
+              <p className="mt-4 text-lg leading-relaxed text-fog-300">
                 El stack cambia según el problema; estas son las piezas que uso para diseñar,
                 construir y medir.
               </p>
@@ -259,10 +259,10 @@ export default function GigxPage() {
             <dl className="grid gap-x-10 sm:grid-cols-2">
               {stack.map((group) => (
                 <div key={group.name} className="border-t border-white/10 py-4">
-                  <dt className="font-display text-xs font-bold uppercase tracking-[0.16em] text-slate-400">
+                  <dt className="font-display text-xs font-bold uppercase tracking-[0.16em] text-fog-400">
                     {group.name}
                   </dt>
-                  <dd className="mt-1 text-sm leading-relaxed text-slate-200">
+                  <dd className="mt-1 text-sm leading-relaxed text-fog-200">
                     {group.items.join(" · ")}
                   </dd>
                 </div>
@@ -358,7 +358,7 @@ export default function GigxPage() {
                 {faq.map((item) => (
                   <details key={item.q} className="group py-2">
                     <summary className="flex min-h-11 cursor-pointer list-none items-start justify-between gap-4 [&::-webkit-details-marker]:hidden">
-                      <span className="font-semibold text-ink">{item.q}</span>
+                      <span className="font-bold text-ink">{item.q}</span>
                       <span
                         aria-hidden="true"
                         className="mt-0.5 shrink-0 text-magenta transition-transform group-open:rotate-45"
@@ -392,7 +392,7 @@ export default function GigxPage() {
               <ol className="mt-5 space-y-3 border-t border-white/20 pt-4">
                 {["Qué ya tienes", "Qué se construye", "Qué no vale la pena"].map(
                   (step, index) => (
-                    <li key={step} className="flex items-center gap-3 text-sm font-semibold">
+                    <li key={step} className="flex items-center gap-3 text-sm font-bold">
                       <span className="font-mono text-[10px] text-white/60">0{index + 1}</span>
                       <span>{step}</span>
                     </li>

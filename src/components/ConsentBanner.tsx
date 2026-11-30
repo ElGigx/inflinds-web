@@ -59,7 +59,7 @@ export default function ConsentBanner() {
             Usamos cookies y herramientas de medición y publicidad para saber qué
             campañas funcionan y mostrarte anuncios. Solo se activan si aceptas;
             puedes cambiar de opinión cuando quieras.{" "}
-            <Link href="/privacy/" className="font-semibold text-ink underline underline-offset-2">
+            <Link href="/privacy/" className="font-bold text-ink underline underline-offset-2">
               Política de datos
             </Link>
             .{current ? ` ${current}` : ""}

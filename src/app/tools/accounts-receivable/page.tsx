@@ -104,7 +104,7 @@ export default function CuentasClarasPage() {
       <section className="relative overflow-hidden border-b border-line">
         <div className="absolute inset-0 hero-glow" aria-hidden="true" />
         <Container className="relative py-9 sm:py-12">
-          <nav aria-label="Ruta" className="flex items-center gap-1.5 text-xs font-semibold text-slate">
+          <nav aria-label="Ruta" className="flex items-center gap-1.5 text-xs font-bold text-slate">
             <Link href="/" className="hover:text-ink">
               Inicio
             </Link>
@@ -123,7 +123,7 @@ export default function CuentasClarasPage() {
           <h1 className="mt-4 max-w-3xl font-display text-4xl font-black leading-tight tracking-tight text-ink sm:text-5xl">
             {tool.title}
           </h1>
-          <p className="mt-4 max-w-2xl text-lg font-semibold text-ink">{tool.promise}</p>
+          <p className="mt-4 max-w-2xl text-lg font-bold text-ink">{tool.promise}</p>
           <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate">{tool.description}</p>
           <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-slate">
             <span
@@ -243,7 +243,7 @@ export default function CuentasClarasPage() {
               <div className="mt-4 divide-y divide-line rounded-2xl border border-line bg-white px-6">
                 {FAQ.map((item) => (
                   <details key={item.q} className="group py-4">
-                    <summary className="cursor-pointer list-none font-semibold text-ink">
+                    <summary className="cursor-pointer list-none font-bold text-ink">
                       <span className="flex items-start justify-between gap-4">
                         {item.q}
                         <span

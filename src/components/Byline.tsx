@@ -9,7 +9,7 @@ export default function Byline({ post, className = "" }: { post: Pick<PostCard, 
         {post.reviewer && (
           <>
             {" · revisado por "}
-            <Link href={authorPath(post.reviewer)} className="font-semibold text-ink hover:text-magenta">
+            <Link href={authorPath(post.reviewer)} className="font-bold text-ink hover:text-magenta">
               {post.reviewer.name}
             </Link>
           </>
@@ -22,7 +22,7 @@ export default function Byline({ post, className = "" }: { post: Pick<PostCard, 
     return (
       <span className={className}>
         Por{" "}
-        <Link href={authorPath(post.author_profile)} className="font-semibold text-ink hover:text-magenta">
+        <Link href={authorPath(post.author_profile)} className="font-bold text-ink hover:text-magenta">
           {post.author_profile.name}
         </Link>
         {post.author_profile.role ? `, ${post.author_profile.role}` : ""}

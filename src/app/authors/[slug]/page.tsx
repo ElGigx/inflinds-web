@@ -42,7 +42,7 @@ function PostList({ title, posts }: { title: string; posts: PostCard[] }) {
         {posts.map((p) => (
           <li key={p.id} className="p-5">
             <span className="text-xs font-bold uppercase tracking-wide text-magenta">{CONTENT_TYPES[typeOf(p)].label}</span>
-            <Link href={postPath(p)} className="mt-1 block font-semibold text-ink hover:text-magenta">
+            <Link href={postPath(p)} className="mt-1 block font-bold text-ink hover:text-magenta">
               {p.title}
             </Link>
             <span className="text-xs text-slate">{longDate(p.published_at)}</span>

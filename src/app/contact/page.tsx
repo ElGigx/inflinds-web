@@ -67,7 +67,7 @@ export default function ContactPage() {
                   <br />
                   {site.country}
                   <br />
-                  <a href={site.website} className="text-brand-600 font-semibold hover:underline">
+                  <a href={site.website} className="text-brand-600 font-bold hover:underline">
                     inflinds.com
                   </a>
                 </dd>

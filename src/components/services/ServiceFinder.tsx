@@ -107,7 +107,7 @@ export default function ServiceFinder() {
               </h3>
               <p
                 className={`mt-2 text-sm leading-relaxed ${
-                  wide ? "text-slate-300" : "text-slate"
+                  wide ? "text-fog-300" : "text-slate"
                 }`}
               >
                 {problem.text}

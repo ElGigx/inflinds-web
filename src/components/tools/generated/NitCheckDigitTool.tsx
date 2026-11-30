@@ -29,7 +29,7 @@ export default function NitCheckDigitTool() {
     <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
       <div className={`${cardClass} space-y-4`}>
         <label className="block">
-          <span className="text-sm font-semibold text-ink">Base del NIT</span>
+          <span className="text-sm font-bold text-ink">Base del NIT</span>
           <input
             type="text"
             inputMode="numeric"
@@ -48,7 +48,7 @@ export default function NitCheckDigitTool() {
         )}
 
         <div className="rounded-xl bg-paper-soft p-4 text-sm leading-relaxed text-slate">
-          <p className="font-semibold text-ink">Cómo se calcula</p>
+          <p className="font-bold text-ink">Cómo se calcula</p>
           <p className="mt-1">
             Cada dígito se multiplica por un peso que va de derecha a izquierda (3, 7, 13, 17, 19,
             23, 29, 37, 41, 43, 47, 53, 59, 67, 71). La suma se divide entre 11: si el residuo es 0

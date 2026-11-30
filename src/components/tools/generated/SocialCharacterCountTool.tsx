@@ -23,7 +23,7 @@ export default function SocialCharacterCountTool() {
     <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
       <div className={`${cardClass} space-y-4`}>
         <label className="block">
-          <span className="text-sm font-semibold text-ink">Texto</span>
+          <span className="text-sm font-bold text-ink">Texto</span>
           <textarea
             value={text}
             onChange={(event) => setText(event.target.value)}
@@ -53,7 +53,7 @@ export default function SocialCharacterCountTool() {
             return (
               <div key={name} className="space-y-1.5">
                 <div className="flex items-baseline justify-between gap-3 text-sm">
-                  <span className="font-semibold text-ink">{name}</span>
+                  <span className="font-bold text-ink">{name}</span>
                   <span className="text-xs text-slate">
                     {num(characters)} / {num(limit)} ·{" "}
                     {over <= 0 ? `faltan ${num(-over)}` : `sobran ${num(over)}`}

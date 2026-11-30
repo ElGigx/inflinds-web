@@ -18,7 +18,7 @@ function TextField({
 }) {
   return (
     <label className="block space-y-1.5">
-      <span className="text-sm font-semibold text-ink">{label}</span>
+      <span className="text-sm font-bold text-ink">{label}</span>
       <input
         type="text"
         value={value}
@@ -99,7 +99,7 @@ export default function EmailSignatureTool() {
 
       <div className="space-y-4">
         <div className={`${cardClass} space-y-3`}>
-          <span className="text-sm font-semibold text-ink">Firma en texto plano</span>
+          <span className="text-sm font-bold text-ink">Firma en texto plano</span>
           <pre className="whitespace-pre-wrap rounded-xl border border-line bg-paper-soft p-4 text-sm leading-relaxed text-ink">
             {signature || "—"}
           </pre>

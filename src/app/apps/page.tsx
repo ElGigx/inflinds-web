@@ -131,7 +131,7 @@ export default function AppsPage() {
           <h1 className="mt-3 max-w-3xl font-display text-4xl font-black leading-tight tracking-tight sm:text-5xl">
             Dos aplicaciones que se quedan abiertas.
           </h1>
-          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate-300">
+          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-fog-300">
             Las herramientas se abren y se cierran. Estas dos no: tienen estado, se instalan y
             siguen ahí al día siguiente. Sin cuenta, con los datos en tu navegador y con export
             cuando quieras moverlos.
@@ -150,11 +150,11 @@ export default function AppsPage() {
               </span>
             </SecondaryButton>
           </div>
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-400">
-            <Link href="/tools/" className="font-semibold text-slate-300 hover:text-white">
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-fog-400">
+            <Link href="/tools/" className="font-bold text-fog-300 hover:text-white">
               O vuelve a las {tools.length - apps.length} herramientas →
             </Link>
-            <span className="text-slate-600">·</span>
+            <span className="text-fog-600">·</span>
             <span>Instalables · sin cuenta · local-first</span>
           </div>
         </Container>
@@ -192,7 +192,7 @@ export default function AppsPage() {
                   <h2 className="mt-2 font-display text-2xl font-black leading-tight text-ink sm:text-3xl">
                     {app.title}
                   </h2>
-                  <p className="mt-2 text-sm font-semibold leading-relaxed text-ink">{app.promise}</p>
+                  <p className="mt-2 text-sm font-bold leading-relaxed text-ink">{app.promise}</p>
                   <p className="mt-2 text-sm leading-relaxed text-slate">{app.description}</p>
                   <ul className="mt-5 grid gap-2 sm:grid-cols-2">
                     {appDetails[app.slug].map((feature) => (
@@ -254,7 +254,7 @@ export default function AppsPage() {
               <h2 className="mt-3 font-display text-2xl font-black leading-tight sm:text-3xl">
                 Cuando el dato tiene que vivir con el negocio
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+              <p className="mt-3 text-sm leading-relaxed text-fog-300 sm:text-base">
                 Las apps son el extremo simple: instalan, funcionan y se exportan. Merez es el otro
                 extremo: el cliente, el histórico y el equipo en el mismo lugar, con la operación
                 completa. No compiten: se conectan.

@@ -97,7 +97,7 @@ export default function ServicesPage() {
               <h1 className="mt-3 max-w-2xl font-display text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl">
                 Seis formas de construir producto. Una sola conversación.
               </h1>
-              <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate-300">
+              <p className="mt-4 max-w-xl text-lg leading-relaxed text-fog-300">
                 No vendemos una lista de servicios: elegimos la línea que resuelve el problema.
                 Diseño, desarrollo, automatización, IA y consultoría se combinan según lo que el
                 negocio necesite, no según lo que sepamos hacer.
@@ -113,15 +113,15 @@ export default function ServicesPage() {
               </div>
               <dl className="mt-8 grid max-w-md grid-cols-3 gap-4 border-t border-white/10 pt-5">
                 <div>
-                  <dt className="text-xs text-slate-400">Líneas</dt>
+                  <dt className="text-xs text-fog-400">Líneas</dt>
                   <dd className="font-display text-2xl font-black text-white">{services.length}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-slate-400">Clientes</dt>
+                  <dt className="text-xs text-fog-400">Clientes</dt>
                   <dd className="font-display text-2xl font-black text-white">{clients.length}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-slate-400">Casos</dt>
+                  <dt className="text-xs text-fog-400">Casos</dt>
                   <dd className="font-display text-2xl font-black text-white">{cases.length}</dd>
                 </div>
               </dl>
@@ -142,7 +142,7 @@ export default function ServicesPage() {
                       <span className="text-xs font-bold text-ink">{service.tag}</span>
                       <span
                         aria-hidden="true"
-                        className="text-slate-400 transition-transform group-hover:translate-x-0.5"
+                        className="text-fog-400 transition-transform group-hover:translate-x-0.5"
                       >
                         →
                       </span>
@@ -207,7 +207,7 @@ export default function ServicesPage() {
                   </span>
                   <span
                     aria-hidden="true"
-                    className="text-slate-400 transition-transform group-hover:translate-x-1"
+                    className="text-fog-400 transition-transform group-hover:translate-x-1"
                   >
                     →
                   </span>
@@ -229,7 +229,7 @@ export default function ServicesPage() {
             <h2 className="mt-3 font-display text-3xl font-black leading-tight sm:text-4xl">
               Cuatro etapas. Diez fases. Cero cajas negras.
             </h2>
-            <p className="mt-4 text-lg leading-relaxed text-slate-300">
+            <p className="mt-4 text-lg leading-relaxed text-fog-300">
               Cada etapa deja algo que puedes revisar: alcance, pantallas, código, pruebas y
               accesos. Tú ves el avance, no solo el resultado.
             </p>
@@ -305,7 +305,7 @@ export default function ServicesPage() {
           <div className="mt-10 flex flex-col gap-4 rounded-2xl bg-night p-6 text-white sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="font-display text-lg font-black">¿Antes de contratar, quieres probar?</p>
-              <p className="mt-1 text-sm text-slate-300/80">
+              <p className="mt-1 text-sm text-fog-300/80">
                 41 herramientas, muchas de ellas calculadoras, sin cuenta y sin guardar datos.
               </p>
             </div>
@@ -327,7 +327,7 @@ export default function ServicesPage() {
               <div className="mt-4 divide-y divide-line rounded-2xl border border-line bg-white px-6">
                 {faqs.map((item) => (
                   <details key={item.q} className="group py-4">
-                    <summary className="cursor-pointer list-none font-semibold text-ink">
+                    <summary className="cursor-pointer list-none font-bold text-ink">
                       <span className="flex items-start justify-between gap-4">
                         {item.q}
                         <span aria-hidden="true" className="shrink-0 text-magenta transition-transform group-open:rotate-45">
