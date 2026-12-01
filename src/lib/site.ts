@@ -167,7 +167,8 @@ export type Plan = {
   slug: string;
   name: string;
   desc: string;
-  price: string | null; // null = a la medida
+  price: number | null;
+  medida?: { from: number; to: number };
   featuresIntro?: string;
   features: string[];
   cta: string;
@@ -179,7 +180,8 @@ export const plans: Plan[] = [
     slug: "landing",
     name: "Landing Page",
     desc: "Para empezar a vender sin montar un sitio entero.",
-    price: "$ 990.000",
+    price: 990000,
+    medida: { from: 1880000, to: 2950000 },
     features: [
       "Una sola página, diseñada para que el visitante escriba o te llame",
       "Se ve bien en el celular, donde entra la mayoría de tus clientes",
@@ -196,7 +198,8 @@ export const plans: Plan[] = [
     slug: "sitio-informativo",
     name: "Sitio informativo",
     desc: "Para que tu negocio se vea tan serio como es.",
-    price: "$ 1.530.000",
+    price: 1530000,
+    medida: { from: 2650000, to: 5300000 },
     popular: true,
     featuresIntro: "Todo lo de Landing, más:",
     features: [
@@ -241,6 +244,21 @@ export const plans: Plan[] = [
 ];
 
 // Cotizados a medida (sin tarifa fija).
+export const renewals: { name: string; value: number; note: string }[] = [
+  { name: "Dominio .com", value: 79000, note: "por año" },
+  { name: "Dominio .co", value: 148000, note: "por año" },
+  { name: "Alojamiento común", value: 210000, note: "por año" },
+  { name: "Buzón de correo de 5 GB", value: 118000, note: "por año" },
+  { name: "Buzón de correo de 20 GB", value: 178000, note: "por año" },
+  { name: "Buzón de correo de 50 GB", value: 255000, note: "por año" },
+];
+
+export const extraPages: { name: string; value: number }[] = [
+  { name: "Página simple", value: 148000 },
+  { name: "Página normal", value: 235000 },
+  { name: "Página especial", value: 790000 },
+];
+
 export const customQuoted = [
   {
     name: "Desarrollo personalizado",

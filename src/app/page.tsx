@@ -1,3 +1,4 @@
+import PriceTag from "@/components/PriceTag";
 import Link from "next/link";
 import { apps, clients, merezModules, plans, services, toolbox } from "@/lib/site";
 import { FAMILIES, FAMILY_ORDER, familyOf } from "@/lib/tool-taxonomy";
@@ -479,13 +480,13 @@ export default function Home() {
                 </PrimaryButton>
               </div>
 
-              {landing?.price && (
+              {landing?.price != null && (
                 <div className="mt-4 rounded-2xl border border-line bg-paper-soft p-5">
                   <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-magenta">
                     Para empezar
                   </p>
                   <p className="mt-2 font-display text-xl font-black text-ink">
-                    Landing page desde {landing.price}
+                    Landing page por <PriceTag value={landing.price} />
                   </p>
                   <p className="mt-1 text-sm leading-relaxed text-slate">
                     Entrega en 10 días hábiles. Dominio, hosting y correo incluidos.
