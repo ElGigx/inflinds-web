@@ -8,7 +8,7 @@ export const PORTAL_PARTNER = process.env.NEXT_PUBLIC_MEREZ_PORTAL_PARTNER ?? "i
 
 export const ACCOUNT_HOME = process.env.NEXT_PUBLIC_MEREZ_ACCOUNT_HOME ?? "https://inflinds.com";
 
-export const MEREZ_ACCOUNT_URL = process.env.NEXT_PUBLIC_MEREZ_ACCOUNT_URL ?? "https://cdn.merez.co/merez-account-1.13.0.js";
+export const MEREZ_ACCOUNT_URL = process.env.NEXT_PUBLIC_MEREZ_ACCOUNT_URL ?? "https://cdn.merez.co/merez-account-1.15.0.js";
 
 export const MEREZ_ACCOUNT_INTEGRITY = process.env.NEXT_PUBLIC_MEREZ_ACCOUNT_INTEGRITY ?? "";
 

@@ -1,4 +1,4 @@
-const DEFAULT_URL = "https://cdn.merez.co/merez-account-1.13.0.js";
+const DEFAULT_URL = "https://cdn.merez.co/merez-account-1.15.0.js";
 const url = process.env.NEXT_PUBLIC_MEREZ_ACCOUNT_URL || DEFAULT_URL;
 const integrity = process.env.NEXT_PUBLIC_MEREZ_ACCOUNT_INTEGRITY || "";
 
