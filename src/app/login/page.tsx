@@ -16,7 +16,9 @@ const HIDE_CHROME = "[data-site-chrome]{display:none!important}main{min-height:1
 export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const query = await searchParams;
 
-  if ("access" in query || "portal" in query) {
+  const returning = "state" in query && ("code" in query || "error" in query) && !("request" in query);
+
+  if ("access" in query || "portal" in query || returning) {
     return (
       <section className="relative overflow-hidden">
         <CreamPage />
@@ -25,7 +27,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <Eyebrow>Clientes</Eyebrow>
           <p className="mt-3 max-w-2xl text-lg text-slate leading-relaxed">
             Tus servicios con nosotros y sus vencimientos, lo que tienes por pagar, tus solicitudes y un chat directo con el
-            equipo. Entras con tu correo.
+            equipo. Entras con tu cuenta Inflinds.
           </p>
           <div className="mt-8">
             <ClientPortal partner={PORTAL_PARTNER} />

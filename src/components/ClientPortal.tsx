@@ -2,7 +2,7 @@
 
 import Script from "next/script";
 import { useEffect, useRef } from "react";
-import { MEREZ_API, MEREZ_SDK_URL } from "@/lib/merez";
+import { ACCOUNT_HOME, MEREZ_API, MEREZ_SDK_URL } from "@/lib/merez";
 
 const WAIT_MS = 200;
 const MAX_TRIES = 75;
@@ -15,7 +15,7 @@ export default function ClientPortal({ partner }: { partner: string }) {
     const timer = window.setInterval(() => {
       tries += 1;
       if (root.current && window.Merez?.mountPortal) {
-        window.Merez.mountPortal(root.current, { partner, api: MEREZ_API });
+        window.Merez.mountPortal(root.current, { partner, api: MEREZ_API, accountHome: ACCOUNT_HOME, returnQuery: "portal" });
         window.clearInterval(timer);
       } else if (tries >= MAX_TRIES) {
         window.clearInterval(timer);
