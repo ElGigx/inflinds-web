@@ -72,7 +72,7 @@ export const cases: CaseStudy[] = [
     ],
     figures: [
       { value: "131", label: "versiones publicadas, de la 0.1.0 a la 0.89.0" },
-      { value: "1.974", label: "commits en el backend; 205.000 líneas de PHP sin pruebas" },
+      { value: "1.974", label: "commits en el backend; 205.000 líneas de PHP sin contar las pruebas" },
       { value: "124", label: "herramientas de agente en cuatro niveles de riesgo" },
     ],
     evolution: [
