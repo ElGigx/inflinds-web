@@ -58,7 +58,7 @@ export const cases: CaseStudy[] = [
     kicker: "2026 · Fundador, diseño de producto, negocio y arquitectura",
     title: "Merez — el sistema operativo que un negocio pequeño no puede pagar",
     summary:
-      "Nació de una pregunta: por qué un negocio de barrio paga cinco herramientas que no se hablan entre sí. Hoy es una plataforma multi-tenant con veinte módulos, agentes de IA y un modelo de cobro por créditos, en producción.",
+      "Nació de una pregunta: por qué un negocio de barrio paga cinco herramientas que no se hablan entre sí. Hoy es una plataforma multi-tenant con 22 módulos, agentes de IA y cobro por créditos, y además el motor de otros productos: una tienda y una app de aprendizaje corren sobre su API pública.",
     problem:
       "Un negocio pequeño no tiene sistema: tiene un WordPress para el sitio, un Excel para el catálogo, un cuaderno para las cotizaciones, WhatsApp para vender y una agencia para todo lo demás. Nada se habla, y cada cosa nueva es otro proveedor. Montar el sistema de una empresa mediana cuesta lo que ese negocio factura en un año.",
     did: [
@@ -66,14 +66,14 @@ export const cases: CaseStudy[] = [
       "Arquitectura multi-tenant con frontera de módulos: cada capacidad es una pieza que se enciende sin tocar el núcleo, y ninguna importa a otra.",
       "Agentes con herramientas y niveles de riesgo: leer es libre, escribir se propone y una persona lo aprueba en el mismo chat. Castor opera el panel, Búho investiga afuera, Colibrí vende por WhatsApp.",
       "Créditos prepagados en vez de suscripción por asiento: cada proceso de IA se cobra por lo que cuesta. Un motor deriva el precio de cada tarifa y compara lo derivado con lo cobrado; si no cuadra, falla.",
-      "Studio: el estudio de marca dentro del panel. La IA aprende el logo, los colores y la voz del negocio, y con eso se componen piezas y se distribuyen en el sitio y en las redes sin salir del producto.",
+      "Conversaciones con historial: el agente atiende y una persona puede tomar la misma conversación cuando hace falta, sin perder lo dicho.",
       "IA híbrida: lo que el cliente ya paga —WhatsApp, pasarela— lo conecta con su propia cuenta; lo que no, lo cubre Merez con créditos. Así el costo variable no se come el margen.",
-      "Ciclo de entrega propio: 118 versiones publicadas, cada una con changelog, pruebas automáticas y puertas de contrato de API antes de desplegar.",
+      "Ciclo de entrega propio: 131 versiones publicadas hasta la 0.89.0, cada una con changelog, pruebas automáticas y puertas de contrato de API antes de desplegar.",
     ],
     figures: [
-      { value: "118", label: "versiones publicadas, de la 0.1.0 a la 0.88.0" },
-      { value: "1.162", label: "commits en el backend; 91.000 líneas de PHP" },
-      { value: "31", label: "herramientas de agente en cinco niveles de riesgo" },
+      { value: "131", label: "versiones publicadas, de la 0.1.0 a la 0.89.0" },
+      { value: "1.974", label: "commits en el backend; 205.000 líneas de PHP sin pruebas" },
+      { value: "124", label: "herramientas de agente en cuatro niveles de riesgo" },
     ],
     evolution: [
       { when: "2026-07", what: "Concepto y documentos: qué es, a quién le sirve y cuánto cuesta. Primer modelo de negocio antes de la primera línea de producto." },
@@ -81,6 +81,7 @@ export const cases: CaseStudy[] = [
       { when: "ago–sep", what: "Los módulos que un negocio pide de verdad: catálogo, CRM, cotizaciones, pagos, inventario y correo. El sitio deja de ser un tema aparte y pasa a ser otro módulo." },
       { when: "oct 2026", what: "Agentes con riesgo por herramienta, créditos por proceso y Studio. v0.88.0, compilación 331." },
       { when: "nov 2026", what: "El producto deja de pintar sitios: cada sitio vive en su repositorio y lee a Merez por la API pública. Se retiran 4.778 líneas." },
+      { when: "dic 2026", what: "Merez deja de ser solo un panel: Llévalo vende y Learn enseña sobre su API pública, y el núcleo queda sin configuración de ningún cliente." },
     ],
     model: [
       { label: "Planes", value: "Raíz, Semilla, Cosecha, Dorado y A medida. El plan define cupo de créditos; los módulos se activan aparte." },
@@ -109,6 +110,94 @@ export const cases: CaseStudy[] = [
     ],
     links: [{ label: "Ver en vivo ↗", href: "https://merez.co" }],
     stack: ["Laravel 13", "PHP 8.3", "MySQL", "React 19", "Vite", "Refine", "Next.js 16", "Tailwind CSS 4", "OpenAI", "Anthropic", "WhatsApp", "GitHub Actions"],
+  },
+  {
+    id: "llevalo",
+    kicker: "2021 → 2026 · Fundador, producto y desarrollo",
+    title: "Llévalo — la tienda que volvió como marketplace",
+    summary:
+      "Nació en 2021 como el comercio electrónico de Inflinds. En diciembre de 2026 vuelve como marketplace multivendedor con curaduría propia, y su catálogo, sus pedidos y sus pagos viven en Merez.",
+    problem:
+      "Una tienda que depende de su propio backend muere cuando quien la construyó deja de mantenerla. El catálogo, el inventario y los pagos tenían que vivir donde el negocio ya trabaja.",
+    did: [
+      "Sitio en su propio repositorio, renderizado en el borde (Astro sobre Cloudflare Workers) y leyendo a Merez por la API pública.",
+      "Catálogo cargado desde el inventario con un solo comando idempotente: 48 productos, variantes, fotos, 39 categorías, recomendaciones y zonas de envío.",
+      "HTML en caché en el borde por minutos; si la API limita, se sirve la última copia buena. Una página degradada nunca se cachea.",
+      "Pago con enlace de pago o transferencia bancaria, confirmada por una persona.",
+    ],
+    figures: [
+      { value: "48", label: "productos cargados con un solo comando, idempotente" },
+      { value: "39", label: "categorías en tres niveles" },
+      { value: "0", label: "servidores propios: corre en la red de borde" },
+    ],
+    images: [
+      {
+        src: "/gigx/shots/llevalo-home.webp",
+        alt: "Portada de Llévalo con el catálogo de productos y las categorías",
+        w: 1440,
+        h: 900,
+        size: "full",
+        caption: "Portada",
+      },
+      {
+        src: "/gigx/shots/llevalo-home-movil.webp",
+        alt: "La portada de Llévalo en un teléfono",
+        w: 390,
+        h: 844,
+        size: "phone",
+        caption: "En móvil",
+      },
+      {
+        src: "/gigx/shots/llevalo-ficha.webp",
+        alt: "Ficha de producto de Llévalo con precio, envío y productos para llevar juntos",
+        w: 1440,
+        h: 900,
+        size: "full",
+        caption: "Ficha de producto",
+      },
+    ],
+    links: [{ label: "Ver en vivo ↗", href: "https://llevalo.shop" }],
+    stack: ["Astro", "Cloudflare Workers", "API de Merez", "TypeScript"],
+  },
+  {
+    id: "learn",
+    kicker: "2026 · Diseño de producto y aprendizaje",
+    title: "Inflinds Learn — una ruta que se adapta a quien aprende",
+    summary:
+      "Una academia adaptativa: cada persona recibe una ruta propia, evaluaciones que no son solo de selección múltiple y contenido ajustado al contexto de su país. Corre sobre un motor de aprendizaje genérico dentro de Merez.",
+    problem:
+      "Un curso igual para todos pierde a quien llega con otro nivel, otro ritmo u otra realidad. Y una academia atada a un solo negocio no la puede reusar nadie más.",
+    did: [
+      "Modelo de árbol: las raíces son los básicos, el tronco el núcleo y la copa la especialización. El avance se ve.",
+      "Ejercicios visuales y variados que caben en una pantalla, con la acción principal fija abajo.",
+      "Una sola cuenta Inflinds para todos los servicios.",
+      "El motor de aprendizaje es genérico en el backend y el producto vive en el front: otro negocio puede armar su propia academia.",
+    ],
+    figures: [
+      { value: "11", label: "tipos de ejercicio, de ordenar y emparejar a tocar una imagen y responder hablando" },
+      { value: "115", label: "habilidades en dos rutas escritas: inglés y aprender a aprender" },
+      { value: "234", label: "pruebas automáticas en la app, todas en verde" },
+    ],
+    images: [
+      {
+        src: "/gigx/shots/learn-ruta.webp",
+        alt: "Pantalla Tu ruta de Inflinds Learn: el camino de 68 habilidades por tramos",
+        w: 1440,
+        h: 900,
+        size: "full",
+        caption: "Tu ruta",
+      },
+      {
+        src: "/gigx/shots/learn-ruta-movil.webp",
+        alt: "La pantalla Tu ruta de Inflinds Learn en un teléfono",
+        w: 390,
+        h: 844,
+        size: "phone",
+        caption: "En móvil",
+      },
+    ],
+    links: [{ label: "Ver en vivo ↗", href: "https://learn.inflinds.com" }],
+    stack: ["React 18", "Vite", "TypeScript", "PWA"],
   },
   {
     id: "kreditime",
@@ -981,6 +1070,8 @@ export const timeline: TimelineEntry[] = [
     title: "Producto propio",
     items: [
       "Merez en producción",
+      "Llévalo (relanzamiento)",
+      "Inflinds Learn",
       "Fusion Pipe Tools rehecho con CRM",
       "Sistema de diseño del panel",
       "Desarrollo con IA orquestado",
@@ -1157,8 +1248,8 @@ export const doing = [
 export const featured = [
   {
     title: "Merez",
-    result: "20 módulos · 118 versiones en producción",
-    text: "Plataforma SaaS con agentes de IA: veinte módulos, un modelo de cobro por créditos y 118 versiones en producción.",
+    result: "22 módulos · 131 versiones en producción",
+    text: "Plataforma SaaS con agentes de IA: 22 módulos, un modelo de cobro por créditos y 131 versiones en producción.",
     href: "/gigx/portfolio/#merez",
     image: { src: "/gigx/shots/merez-industrial.webp", alt: "Landing de Merez para distribuidores industriales", w: 1440, h: 680 },
   },

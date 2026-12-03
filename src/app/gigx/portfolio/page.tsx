@@ -8,7 +8,7 @@ import SelectedCase, { type SelectedStudy } from "./_components/SelectedCase";
 
 const title = "Portafolio — Miguel Angel Yañez";
 const description =
-  "Casos seleccionados de Miguel Angel Yañez: Merez, Fusion Pipe Tools, Kreditime y Acertar. Producto, diseño y código con evidencia visual.";
+  "Casos seleccionados de Miguel Angel Yañez: Merez, Llévalo, Inflinds Learn, Fusion Pipe Tools, Kreditime y Acertar. Producto, diseño y código con evidencia visual.";
 
 export const metadata: Metadata = {
   title,
@@ -28,6 +28,8 @@ export const metadata: Metadata = {
 
 const fusion = cases.find((study) => study.id === "fusion-pipe-tools")!;
 const kreditime = cases.find((study) => study.id === "kreditime")!;
+const llevalo = cases.find((study) => study.id === "llevalo")!;
+const learn = cases.find((study) => study.id === "learn")!;
 
 const toEvidence = (images: CaseImage[]) =>
   images.map(({ src, alt, w, h, caption }) => ({ src, alt, w, h, caption }));
@@ -57,6 +59,24 @@ const merezImages = [
 ];
 
 const selectedStudies: SelectedStudy[] = [
+  {
+    id: llevalo.id,
+    kicker: llevalo.kicker,
+    title: llevalo.title,
+    summary: llevalo.summary,
+    figures: llevalo.figures,
+    images: toEvidence(llevalo.images),
+    link: llevalo.links?.[0],
+  },
+  {
+    id: learn.id,
+    kicker: learn.kicker,
+    title: learn.title,
+    summary: learn.summary,
+    figures: learn.figures,
+    images: toEvidence(learn.images),
+    link: learn.links?.[0],
+  },
   {
     id: fusion.id,
     kicker: fusion.kicker,
@@ -117,10 +137,10 @@ const archive = cases.filter((study) => archiveIds.includes(study.id));
 const shortTitle = (value: string) => value.split(" — ")[0];
 
 const merezFigures = [
-  { value: "20", label: "módulos activables" },
-  { value: "118", label: "versiones publicadas" },
-  { value: "31", label: "herramientas de agente" },
-  { value: "5", label: "niveles de riesgo" },
+  { value: "22", label: "módulos activables" },
+  { value: "131", label: "versiones publicadas" },
+  { value: "124", label: "herramientas de agente" },
+  { value: "4", label: "niveles de riesgo" },
 ];
 
 const merezProof = [
@@ -130,11 +150,11 @@ const merezProof = [
   },
   {
     title: "Agentes con freno",
-    text: "Treinta y una herramientas repartidas en cinco niveles. Leer es libre; escribir se propone y una persona lo aprueba.",
+    text: "124 herramientas repartidas en cuatro niveles. Leer es libre; escribir se propone y una persona lo aprueba.",
   },
   {
     title: "Producto y negocio",
-    text: "Créditos por proceso en vez de suscripción por asiento, con 118 versiones y un ciclo de entrega propio.",
+    text: "Créditos por proceso en vez de suscripción por asiento, con 131 versiones y un ciclo de entrega propio.",
   },
 ];
 
@@ -158,8 +178,8 @@ export default function PortfolioPage() {
                 Producto que llega a producción.
               </h1>
               <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate">
-                Cuatro casos para ver cómo pienso y cómo construyo: un SaaS multi-tenant, un catálogo
-                B2B, un sistema financiero y un portal de certificados. Diseño, código y decisiones
+                Seis casos para ver cómo pienso y cómo construyo: un SaaS multi-tenant, una tienda, una
+                academia, un catálogo B2B, un sistema financiero y un portal de certificados. Diseño, código y decisiones
                 documentadas.
               </p>
               <p className="mt-3 font-display font-bold text-brand-600">
@@ -213,7 +233,7 @@ export default function PortfolioPage() {
                     Caso principal
                   </span>
                   <span className="mt-1 block font-display text-lg font-black text-white">
-                    Merez · 20 módulos
+                    Merez · 22 módulos
                   </span>
                 </span>
                 <span className="font-display text-xs font-bold text-yellow">Ver →</span>
@@ -223,8 +243,8 @@ export default function PortfolioPage() {
 
           <dl className="mt-10 grid grid-cols-2 gap-4 border-t border-line pt-5 sm:grid-cols-4">
             {[
-              { value: "20", label: "módulos en Merez" },
-              { value: "118", label: "versiones" },
+              { value: "22", label: "módulos en Merez" },
+              { value: "131", label: "versiones" },
               { value: "41", label: "fichas en Fusion" },
               { value: "6", label: "marcas en PANTOU" },
             ].map((item) => (
@@ -248,8 +268,9 @@ export default function PortfolioPage() {
                 Merez: el sistema operativo de un negocio pequeño.
               </h2>
               <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate-300">
-                Una plataforma multi-tenant con veinte módulos, agentes de IA y cobro por créditos.
-                Diseñé el producto, la arquitectura y el modelo de negocio; está en producción.
+                Una plataforma multi-tenant con 22 módulos, agentes de IA y cobro por créditos, y el motor
+                de una tienda y una app de aprendizaje. Diseñé el producto, la arquitectura y el modelo
+                de negocio; está en producción.
               </p>
               <p className="mt-4 text-sm font-bold text-slate-400">
                 Founder · Product Design · Design Engineering · Business
@@ -302,11 +323,11 @@ export default function PortfolioPage() {
             <div className="max-w-2xl">
               <Eyebrow>Trabajo seleccionado</Eyebrow>
               <h2 className="mt-3 font-display text-3xl font-black leading-tight text-ink sm:text-4xl">
-                Tres problemas distintos, la misma forma de trabajar.
+                Cinco problemas distintos, la misma forma de trabajar.
               </h2>
               <p className="mt-4 text-lg leading-relaxed text-slate">
-                Un catálogo industrial que tenía que pensar como el técnico, un sistema financiero
-                que se mete en la tienda y un portal de certificados que se puede verificar.
+                Una tienda que vive en Merez, una ruta que se adapta a quien aprende, un catálogo
+                industrial, un sistema financiero y un portal de certificados verificable.
               </p>
             </div>
             <a
