@@ -98,7 +98,7 @@ export default async function LogEntryPage({ params }: { params: Promise<Params>
               Bitácora
             </Link>
           </nav>
-          <p className="mt-6 text-xs font-bold uppercase tracking-wide text-magenta">
+          <p className="mt-6 text-xs font-bold uppercase tracking-wide text-magenta-text">
             {entry.type_label ?? "Bitácora"} · {longDate(entry.happened_on)}
           </p>
           <h1 className="mt-3 font-display text-3xl font-black leading-tight tracking-tight text-ink sm:text-4xl">{entry.headline}</h1>
@@ -118,7 +118,7 @@ export default async function LogEntryPage({ params }: { params: Promise<Params>
           {entry.source_url && (
             <p className="mt-8 text-sm text-slate">
               Publicado originalmente en{" "}
-              <a href={entry.source_url} target="_blank" rel="noopener" className="text-magenta underline underline-offset-2">
+              <a href={entry.source_url} target="_blank" rel="noopener" className="text-magenta-text underline underline-offset-2">
                 nuestras redes
               </a>
               .
@@ -130,7 +130,7 @@ export default async function LogEntryPage({ params }: { params: Promise<Params>
               <ol className="mt-3 list-decimal space-y-1 pl-6 text-sm text-slate">
                 {sources.slice(1).map((s) => (
                   <li key={s.url}>
-                    <a href={s.url} target="_blank" rel="noopener" className="text-magenta underline underline-offset-2">
+                    <a href={s.url} target="_blank" rel="noopener" className="text-magenta-text underline underline-offset-2">
                       {s.title}
                     </a>
                   </li>

@@ -11,13 +11,13 @@ const palette: Record<
     accent: "fill-magenta",
   },
   desarrollo: {
-    ink: "text-magenta",
+    ink: "text-magenta-text",
     fill: "fill-magenta",
     soft: "fill-magenta/10",
     accent: "fill-brand-600",
   },
   automatizacion: {
-    ink: "text-orange-600",
+    ink: "text-orange-text",
     fill: "fill-orange",
     soft: "fill-orange/10",
     accent: "fill-brand-600",

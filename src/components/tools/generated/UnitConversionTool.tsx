@@ -42,11 +42,11 @@ function UnitSelect({
 }) {
   return (
     <label className="block">
-      <span className="text-sm font-semibold text-ink">{label}</span>
+      <span className="text-sm font-bold text-ink">{label}</span>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value as UnitKey)}
-        className="mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base text-ink outline-none transition focus:border-magenta focus:ring-2 focus:ring-magenta/20"
+        className="mt-1.5 field"
       >
         {groups.map((group) => (
           <optgroup key={group.label} label={group.label}>

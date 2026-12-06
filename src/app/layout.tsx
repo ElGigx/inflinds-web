@@ -102,7 +102,7 @@ export default function RootLayout({
       lang="es-CO"
       className={`${raleway.variable} ${lato.variable} h-full`}
     >
-      <body className="min-h-full flex flex-col bg-paper text-ink">
+      <body className="min-h-full flex flex-col bg-surface text-ink">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -110,10 +110,16 @@ export default function RootLayout({
         <MerezSdk />
         <MerezAnalytics />
         <MetaPixel />
-        <Header />
+        <div data-site-chrome className="contents">
+          <Header />
+        </div>
         <main className="flex-1">{children}</main>
-        <Footer />
-        <ConsentBanner />
+        <div data-site-chrome className="contents">
+          <Footer />
+        </div>
+        <div data-site-chrome className="contents">
+          <ConsentBanner />
+        </div>
       </body>
     </html>
   );

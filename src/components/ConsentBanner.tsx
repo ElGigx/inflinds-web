@@ -50,7 +50,7 @@ export default function ConsentBanner() {
       tabIndex={-1}
       className="fixed inset-x-0 bottom-0 z-[60] px-3 pb-3 outline-none sm:px-5 sm:pb-5"
     >
-      <div className="mx-auto flex max-w-3xl flex-col gap-3 rounded-2xl border border-line bg-white p-4 shadow-xl sm:flex-row sm:items-center sm:gap-5 sm:p-5">
+      <div className="mx-auto flex max-w-3xl flex-col gap-3 rounded-3xl border border-line bg-white p-4 shadow-xl sm:flex-row sm:items-center sm:gap-5 sm:p-5">
         <div className="min-w-0 flex-1">
           <p id="consent-title" className="text-sm font-bold text-ink">
             Cookies y publicidad
@@ -59,7 +59,7 @@ export default function ConsentBanner() {
             Usamos cookies y herramientas de medición y publicidad para saber qué
             campañas funcionan y mostrarte anuncios. Solo se activan si aceptas;
             puedes cambiar de opinión cuando quieras.{" "}
-            <Link href="/privacy/" className="font-semibold text-ink underline underline-offset-2">
+            <Link href="/privacy/" className="font-bold text-ink underline underline-offset-2">
               Política de datos
             </Link>
             .{current ? ` ${current}` : ""}

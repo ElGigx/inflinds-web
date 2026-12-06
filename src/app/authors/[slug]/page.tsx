@@ -41,8 +41,8 @@ function PostList({ title, posts }: { title: string; posts: PostCard[] }) {
       <ul className="mt-4 divide-y divide-line rounded-3xl border border-line bg-white">
         {posts.map((p) => (
           <li key={p.id} className="p-5">
-            <span className="text-xs font-bold uppercase tracking-wide text-magenta">{CONTENT_TYPES[typeOf(p)].label}</span>
-            <Link href={postPath(p)} className="mt-1 block font-semibold text-ink hover:text-magenta">
+            <span className="text-xs font-bold uppercase tracking-wide text-magenta-text">{CONTENT_TYPES[typeOf(p)].label}</span>
+            <Link href={postPath(p)} className="mt-1 block font-bold text-ink hover:text-magenta-text">
               {p.title}
             </Link>
             <span className="text-xs text-slate">{longDate(p.published_at)}</span>
@@ -93,7 +93,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
           </div>
           {author.bio && <p className="mt-6 text-lg leading-relaxed text-slate">{author.bio}</p>}
           {author.expertise && <p className="mt-4 leading-relaxed text-slate">{author.expertise}</p>}
-          <div className="mt-8 rounded-2xl border border-line bg-white p-5">
+          <div className="mt-8 rounded-3xl border border-line bg-white p-5">
             <h2 className="font-display text-xl font-black text-ink">Cómo escribe y qué revisa</h2>
             <p className="mt-2 text-sm leading-relaxed text-slate">
               Cada texto sale de un trabajo real: un sitio, una migración, una integración o una
@@ -106,7 +106,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
               y que la decisión tenga un porqué. Esa es la misma vara con la que se construye en
               Inflinds y con la que se documenta Merez.
             </p>
-            <Link href="/gigx/" className="mt-3 inline-block text-sm font-bold text-magenta hover:underline">
+            <Link href="/gigx/" className="mt-3 inline-block text-sm font-bold text-magenta-text hover:underline">
               Ver el perfil completo →
             </Link>
           </div>
@@ -114,7 +114,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
             <ul className="mt-4 flex flex-wrap gap-3 text-sm">
               {author.same_as.map((link) => (
                 <li key={link}>
-                  <a href={link} target="_blank" rel="noopener me" className="text-magenta underline underline-offset-2">
+                  <a href={link} target="_blank" rel="noopener me" className="text-magenta-text underline underline-offset-2">
                     {new URL(link).hostname.replace(/^www\./, "")}
                   </a>
                 </li>

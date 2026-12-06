@@ -5,7 +5,7 @@ import { num } from "@/lib/format";
 import { Result, cardClass } from "../ui";
 
 const inputClass =
-  "w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base text-ink outline-none transition focus:border-magenta focus:ring-2 focus:ring-magenta/20";
+  "field";
 
 type Row = { original: string; formatted: string; valid: boolean };
 
@@ -54,7 +54,7 @@ export default function PhoneNormalizerTool() {
     <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
       <div className={`${cardClass} space-y-4`}>
         <label className="block">
-          <span className="text-sm font-semibold text-ink">Lista de teléfonos</span>
+          <span className="text-sm font-bold text-ink">Lista de teléfonos</span>
           <textarea
             value={raw}
             onChange={(event) => setRaw(event.target.value)}
@@ -66,7 +66,7 @@ export default function PhoneNormalizerTool() {
         </label>
 
         <div className="space-y-2">
-          <span className="text-sm font-semibold text-ink">Lista normalizada</span>
+          <span className="text-sm font-bold text-ink">Lista normalizada</span>
           <textarea
             readOnly
             value={output}
@@ -78,15 +78,15 @@ export default function PhoneNormalizerTool() {
             type="button"
             onClick={copy}
             disabled={validRows.length === 0}
-            className="w-full rounded-xl bg-night px-4 py-2.5 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+            className="w-full rounded-2xl bg-night px-4 py-2.5 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {copied ? "Copiado" : "Copiar lista"}
           </button>
         </div>
 
         {invalidRows.length > 0 && (
-          <div className="rounded-xl bg-paper-soft p-3">
-            <p className="text-xs font-semibold text-ink">Para revisar</p>
+          <div className="rounded-2xl bg-paper-soft p-3">
+            <p className="text-xs font-bold text-ink">Para revisar</p>
             <ul className="mt-1 space-y-1 text-xs text-slate">
               {invalidRows.map((row, index) => (
                 <li key={`${row.original}-${index}`}>{row.original}</li>

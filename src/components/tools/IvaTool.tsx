@@ -18,8 +18,8 @@ export default function IvaTool() {
     <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
       <div className={`${cardClass} space-y-4`}>
         <div>
-          <span className="text-sm font-semibold text-ink">¿Qué tienes?</span>
-          <div className="mt-2 grid grid-cols-2 gap-2 rounded-xl bg-paper-soft p-1">
+          <span className="text-sm font-bold text-ink">¿Qué tienes?</span>
+          <div className="mt-2 grid grid-cols-2 gap-2 rounded-2xl bg-paper-soft p-1">
             {(["sumar", "quitar"] as const).map((option) => (
               <button
                 key={option}

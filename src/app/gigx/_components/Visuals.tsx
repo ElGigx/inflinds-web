@@ -20,7 +20,7 @@ export function TokenSpecimen() {
         {swatches.map((s) => (
           <li key={s.name}>
             <div className={`h-12 w-full ${s.cls}`} aria-hidden="true" />
-            <p className="mt-2 font-mono text-[11px] text-slate-300">{s.name}</p>
+            <p className="mt-2 font-mono text-[11px] text-fog-300">{s.name}</p>
           </li>
         ))}
       </ul>
@@ -30,7 +30,7 @@ export function TokenSpecimen() {
         <div className="mt-4 space-y-3">
           <p className="font-display font-black text-5xl leading-none">Aa</p>
           <p className="font-display font-black text-2xl leading-tight">Título · Raleway Black</p>
-          <p className="text-base text-slate-300">Texto de lectura · Lato Regular, 16 px</p>
+          <p className="text-base text-fog-300">Texto de lectura · Lato Regular, 16 px</p>
           <p className="font-display text-xs font-bold uppercase tracking-[0.18em] text-yellow">
             Kicker · 12 px · 0,18 em
           </p>
@@ -40,10 +40,10 @@ export function TokenSpecimen() {
       <div className="mt-8 border-t border-white/10 pt-6">
         <Kicker dark>Tokens · radios</Kicker>
         <div className="mt-4 flex gap-4">
-          {["rounded-md", "rounded-xl", "rounded-3xl"].map((r) => (
+          {["rounded-md", "rounded-2xl", "rounded-3xl"].map((r) => (
             <div key={r} className="text-center">
               <div className={`h-12 w-16 border border-white/40 ${r}`} aria-hidden="true" />
-              <p className="mt-2 font-mono text-[11px] text-slate-300">{r.replace("rounded-", "")}</p>
+              <p className="mt-2 font-mono text-[11px] text-fog-300">{r.replace("rounded-", "")}</p>
             </div>
           ))}
         </div>
@@ -82,7 +82,7 @@ export function SystemFlow() {
             <span className="w-8 shrink-0 font-display font-black text-2xl text-yellow">{i + 1}</span>
             <span>
               <span className="block font-display font-bold">{s.name}</span>
-              <span className="block text-sm text-slate-300">{s.note}</span>
+              <span className="block text-sm text-fog-300">{s.note}</span>
             </span>
           </li>
         ))}
@@ -92,7 +92,7 @@ export function SystemFlow() {
         <Kicker dark>Lo que el verificador rechaza</Kicker>
         <ul className="mt-4 space-y-2">
           {reglas.map((r) => (
-            <li key={r} className="flex gap-3 text-sm text-slate-300">
+            <li key={r} className="flex gap-3 text-sm text-fog-300">
               <span className="text-yellow" aria-hidden="true">
                 ✗
               </span>
@@ -124,7 +124,7 @@ export function AiFlow() {
             <span className="w-8 shrink-0 font-display font-black text-2xl text-yellow">{i + 1}</span>
             <span>
               <span className="block font-display font-bold">{s.name}</span>
-              {s.note && <span className="block text-sm text-slate-300">{s.note}</span>}
+              {s.note && <span className="block text-sm text-fog-300">{s.note}</span>}
             </span>
           </li>
         ))}

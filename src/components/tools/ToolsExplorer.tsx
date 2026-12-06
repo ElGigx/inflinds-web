@@ -89,7 +89,7 @@ export default function ToolsExplorer({ tools }: { tools: ExplorerTool[] }) {
               onClick={() => setPanel(true)}
               className="flex min-w-0 flex-1 items-center gap-2 rounded-full px-3 py-1.5 text-left text-sm text-ink"
             >
-              <Icon name="search" className="h-4 w-4 shrink-0 text-magenta" />
+              <Icon name="search" className="h-4 w-4 shrink-0 text-magenta-text" />
               <span className="truncate">
                 {query.trim() || (family !== "todas" ? FAMILIES[family].label : "Buscar o filtrar")}
               </span>
@@ -107,9 +107,9 @@ export default function ToolsExplorer({ tools }: { tools: ExplorerTool[] }) {
             </button>
           </div>
         ) : (
-          <div className="rounded-2xl border border-line bg-paper/95 p-3 shadow-sm backdrop-blur-md sm:p-4">
+          <div className="rounded-3xl border border-line bg-paper/95 p-3 shadow-sm backdrop-blur-md sm:p-4">
             <div className="flex items-center gap-3">
-              <Icon name="search" className="h-5 w-5 shrink-0 text-magenta" />
+              <Icon name="search" className="h-5 w-5 shrink-0 text-magenta-text" />
               <label htmlFor="tool-search" className="sr-only">
                 Buscar herramienta
               </label>
@@ -127,7 +127,7 @@ export default function ToolsExplorer({ tools }: { tools: ExplorerTool[] }) {
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  className="shrink-0 rounded-lg border border-line px-2 py-1 text-xs font-semibold text-slate hover:border-magenta hover:text-magenta"
+                  className="shrink-0 rounded-lg border border-line px-2 py-1 text-xs font-bold text-slate hover:border-magenta hover:text-magenta-text"
                 >
                   Limpiar
                 </button>
@@ -189,7 +189,7 @@ export default function ToolsExplorer({ tools }: { tools: ExplorerTool[] }) {
       </p>
 
       {results.length === 0 ? (
-        <div className="mt-6 rounded-2xl border border-dashed border-line bg-white p-8 text-center">
+        <div className="mt-6 rounded-3xl border border-dashed border-line bg-white p-8 text-center">
           <p className="font-display text-lg font-bold text-ink">No hay una herramienta con eso.</p>
           <p className="mt-2 text-sm text-slate">
             Prueba con «IVA», «nómina», «retención» o «WhatsApp». También puedes limpiar el filtro.
@@ -200,7 +200,7 @@ export default function ToolsExplorer({ tools }: { tools: ExplorerTool[] }) {
               setQuery("");
               setFamily("todas");
             }}
-            className="mt-4 rounded-xl bg-magenta px-4 py-2 text-sm font-bold text-white"
+            className="mt-4 rounded-2xl bg-magenta px-4 py-2 text-sm font-bold text-white"
           >
             Ver todas
           </button>
@@ -236,13 +236,13 @@ export default function ToolsExplorer({ tools }: { tools: ExplorerTool[] }) {
                     <Link
                       key={tool.slug}
                       href={`/tools/${tool.slug}/`}
-                      className={`group flex items-center gap-2 rounded-xl border border-line bg-white p-2 transition sm:gap-3 sm:p-2.5 ${meta.hover} ${
+                      className={`group flex items-center gap-2 rounded-2xl border border-line bg-white p-2 transition sm:gap-3 sm:p-2.5 ${meta.hover} ${
                         activeFilter ? "" : "min-w-[152px] snap-start sm:min-w-0"
                       }`}
                     >
                       <ToolMark slug={tool.slug} className="h-9 w-9 sm:h-10 sm:w-10" />
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[13px] font-bold leading-tight text-ink group-hover:text-magenta sm:truncate sm:text-sm">
+                        <span className="block text-[13px] font-bold leading-tight text-ink group-hover:text-magenta-text sm:truncate sm:text-sm">
                           {tool.title}
                         </span>
                         <span className="hidden truncate text-[11px] leading-snug text-slate sm:block">
@@ -251,7 +251,7 @@ export default function ToolsExplorer({ tools }: { tools: ExplorerTool[] }) {
                       </span>
                       <Icon
                         name="external"
-                        className="hidden h-4 w-4 shrink-0 text-slate/60 group-hover:text-magenta sm:block"
+                        className="hidden h-4 w-4 shrink-0 text-slate/60 group-hover:text-magenta-text sm:block"
                       />
                     </Link>
                   ))}
@@ -273,7 +273,7 @@ export default function ToolsExplorer({ tools }: { tools: ExplorerTool[] }) {
             setQuery("");
             setFamily("todas");
           }}
-          className="mt-8 text-sm font-semibold text-slate underline underline-offset-2 hover:text-magenta"
+          className="mt-8 text-sm font-bold text-slate underline underline-offset-2 hover:text-magenta-text"
         >
           Limpiar búsqueda y ver las {tools.length}
         </button>

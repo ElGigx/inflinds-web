@@ -170,7 +170,7 @@ export default function PortfolioPage() {
                 <PrimaryButton href="#merez">Ver Merez</PrimaryButton>
                 <ExternalLink
                   href={profile.cv}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-brand-200 bg-white px-6 py-3 font-bold text-brand-600 transition-colors hover:border-brand-600 hover:bg-brand-50"
+                  className="inline-flex min-h-11 items-center justify-center rounded-2xl border-2 border-brand-200 bg-white px-6 py-3 font-bold text-brand-600 transition-colors hover:border-brand-600 hover:bg-brand-50"
                 >
                   Descargar CV
                 </ExternalLink>
@@ -247,11 +247,11 @@ export default function PortfolioPage() {
               <h2 className="mt-3 max-w-2xl font-display text-3xl font-black leading-[1.05] sm:text-4xl">
                 Merez: el sistema operativo de un negocio pequeño.
               </h2>
-              <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate-300">
+              <p className="mt-4 max-w-xl text-lg leading-relaxed text-fog-300">
                 Una plataforma multi-tenant con veinte módulos, agentes de IA y cobro por créditos.
                 Diseñé el producto, la arquitectura y el modelo de negocio; está en producción.
               </p>
-              <p className="mt-4 text-sm font-bold text-slate-400">
+              <p className="mt-4 text-sm font-bold text-fog-400">
                 Founder · Product Design · Design Engineering · Business
               </p>
 
@@ -261,7 +261,7 @@ export default function PortfolioPage() {
                     <dt className="font-display text-4xl font-black leading-none text-yellow">
                       {figure.value}
                     </dt>
-                    <dd className="mt-2 text-xs leading-snug text-slate-300">{figure.label}</dd>
+                    <dd className="mt-2 text-xs leading-snug text-fog-300">{figure.label}</dd>
                   </div>
                 ))}
               </dl>
@@ -269,13 +269,13 @@ export default function PortfolioPage() {
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <ExternalLink
                   href="https://merez.co"
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-6 py-3 font-bold text-ink"
+                  className="inline-flex min-h-11 items-center justify-center rounded-2xl bg-white px-6 py-3 font-bold text-ink"
                 >
                   Ver Merez ↗
                 </ExternalLink>
                 <ExternalLink
                   href="https://www.linkedin.com/in/gigx"
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/25 px-6 py-3 font-bold text-white transition-colors hover:border-white/60 hover:bg-white/5"
+                  className="inline-flex min-h-11 items-center justify-center rounded-2xl border border-white/25 px-6 py-3 font-bold text-white transition-colors hover:border-white/60 hover:bg-white/5"
                 >
                   Hablemos por LinkedIn ↗
                 </ExternalLink>
@@ -289,7 +289,7 @@ export default function PortfolioPage() {
             {merezProof.map((item) => (
               <div key={item.title}>
                 <h3 className="font-display text-lg font-black text-white">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-300">{item.text}</p>
+                <p className="mt-2 text-sm leading-relaxed text-fog-300">{item.text}</p>
               </div>
             ))}
           </div>
@@ -347,7 +347,7 @@ export default function PortfolioPage() {
           <ul className="mt-8 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
             {archive.map((study) => (
               <li key={study.id} className="border-t border-line py-4">
-                <p className="font-display text-[10px] font-bold uppercase tracking-[0.14em] text-magenta">
+                <p className="font-display text-[10px] font-bold uppercase tracking-[0.14em] text-magenta-text">
                   {study.kicker}
                 </p>
                 <h3 className="mt-1 font-display text-lg font-black text-ink">
@@ -367,7 +367,7 @@ export default function PortfolioPage() {
               <h2 className="mt-3 max-w-2xl font-display text-3xl font-black leading-tight sm:text-4xl">
                 ¿Buscas un perfil que diseñe y construya?
               </h2>
-              <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate-300">
+              <p className="mt-4 max-w-xl text-lg leading-relaxed text-fog-300">
                 El CV tiene el detalle; aquí están las decisiones. También puedes escribirme para
                 hablar de un proyecto.
               </p>
@@ -375,13 +375,13 @@ export default function PortfolioPage() {
             <div className="flex flex-wrap gap-3">
               <ExternalLink
                 href={profile.cv}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-yellow px-6 py-3 font-bold text-ink"
+                className="inline-flex min-h-11 items-center justify-center rounded-2xl bg-yellow px-6 py-3 font-bold text-ink"
               >
                 Descargar CV
               </ExternalLink>
               <ExternalLink
                 href="https://www.linkedin.com/in/gigx"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/25 px-6 py-3 font-bold text-white transition-colors hover:border-white/60 hover:bg-white/5"
+                className="inline-flex min-h-11 items-center justify-center rounded-2xl border border-white/25 px-6 py-3 font-bold text-white transition-colors hover:border-white/60 hover:bg-white/5"
               >
                 LinkedIn ↗
               </ExternalLink>
@@ -389,10 +389,10 @@ export default function PortfolioPage() {
           </div>
 
           <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-white/10 pt-5 text-sm">
-            <Link href="/gigx/" className="inline-flex min-h-11 items-center text-slate-300 hover:text-white">
+            <Link href="/gigx/" className="inline-flex min-h-11 items-center text-fog-300 hover:text-white">
               Volver al perfil →
             </Link>
-            <Link href="/contact/" className="inline-flex min-h-11 items-center text-slate-300 hover:text-white">
+            <Link href="/contact/" className="inline-flex min-h-11 items-center text-fog-300 hover:text-white">
               Hablemos con Inflinds →
             </Link>
           </div>

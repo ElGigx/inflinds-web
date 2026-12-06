@@ -46,11 +46,11 @@ export default function ReceivablesAgeTool() {
       <div className={`${cardClass} space-y-4`}>
         <div>
           <div className="flex items-baseline justify-between gap-2">
-            <span className="text-sm font-semibold text-ink">Fecha de la factura</span>
+            <span className="text-sm font-bold text-ink">Fecha de la factura</span>
             <button
               type="button"
               onClick={() => setInvoiceDate(toIso(new Date()))}
-              className="text-xs font-semibold text-magenta underline-offset-2 hover:underline"
+              className="text-xs font-bold text-magenta-text underline-offset-2 hover:underline"
             >
               Hoy
             </button>
@@ -59,7 +59,7 @@ export default function ReceivablesAgeTool() {
             type="date"
             value={invoiceDate}
             onChange={(event) => setInvoiceDate(event.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base text-ink outline-none transition focus:border-magenta focus:ring-2 focus:ring-magenta/20"
+            className="mt-1.5 field"
           />
         </div>
         <Field label="Valor de la factura" value={amount} onChange={setAmount} step={10000} suffix="COP" />

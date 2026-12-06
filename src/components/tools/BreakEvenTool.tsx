@@ -35,7 +35,7 @@ export default function BreakEvenTool() {
           note="El punto de equilibrio no incluye utilidad: es el piso. Todo lo que vendas por encima empieza a dejar."
         />
         {contribution <= 0 && (
-          <p className="rounded-xl border border-magenta/40 bg-magenta/5 p-4 text-sm text-ink">
+          <p className="rounded-2xl border border-magenta/40 bg-magenta/5 p-4 text-sm text-ink">
             Con ese precio y ese costo variable, cada venta pierde plata: el punto de equilibrio
             no existe hasta que el precio supere al costo variable.
           </p>

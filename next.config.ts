@@ -3,6 +3,17 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   images: { unoptimized: true },
   trailingSlash: true,
+  async headers() {
+    const frame = [
+      { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+      { key: "X-Frame-Options", value: "DENY" },
+      { key: "Referrer-Policy", value: "no-referrer" },
+    ];
+    return [
+      { source: "/login/:path*", headers: frame },
+      { source: "/account/:path*", headers: frame },
+    ];
+  },
   async redirects() {
     return [
     { source: "/herramientas/cobro-por-tiempo/", destination: "/tools/time-billing/", permanent: true },

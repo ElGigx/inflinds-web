@@ -58,7 +58,7 @@ export default function EvidenceGallery({ title, images, tone = "light" }: Props
   const currentIndex = activeIndex ?? 0;
   const dark = tone === "dark";
   const border = dark ? "border-white/10" : "border-line";
-  const muted = dark ? "text-slate-400" : "text-muted";
+  const muted = dark ? "text-fog-400" : "text-muted";
 
   return (
     <div className="min-w-0">
@@ -150,7 +150,7 @@ export default function EvidenceGallery({ title, images, tone = "light" }: Props
               <p className="truncate font-display text-sm font-bold text-white">{title}</p>
             </div>
             <div className="flex items-center gap-4">
-              <p className="font-mono text-xs text-slate-400" aria-live="polite">
+              <p className="font-mono text-xs text-fog-400" aria-live="polite">
                 {String(currentIndex + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}
               </p>
               <button
@@ -185,7 +185,7 @@ export default function EvidenceGallery({ title, images, tone = "light" }: Props
                 height={active.h}
                 className="max-h-[68vh] w-auto max-w-full object-contain"
               />
-              <figcaption className="mt-3 max-w-3xl text-center text-sm leading-relaxed text-slate-300">
+              <figcaption className="mt-3 max-w-3xl text-center text-sm leading-relaxed text-fog-300">
                 {active.caption ?? active.alt}
               </figcaption>
             </figure>

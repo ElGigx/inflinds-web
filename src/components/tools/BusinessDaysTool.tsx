@@ -43,18 +43,18 @@ export default function BusinessDaysTool() {
     <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
       <div className={`${cardClass} space-y-4`}>
         <label className="block">
-          <span className="flex items-baseline justify-between gap-3 text-sm font-semibold text-ink">
+          <span className="flex items-baseline justify-between gap-3 text-sm font-bold text-ink">
             Fecha de inicio
           </span>
           <input
             type="date"
             value={start}
             onChange={(event) => setStart(event.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base text-ink outline-none transition focus:border-magenta focus:ring-2 focus:ring-magenta/20"
+            className="mt-1.5 field"
           />
         </label>
         <Field label="Días hábiles a sumar" value={days} onChange={setDays} max={365} suffix="días" />
-        <label className="flex items-center gap-3 rounded-xl border border-line bg-paper-soft px-4 py-3 text-sm font-semibold text-ink">
+        <label className="flex items-center gap-3 rounded-2xl border border-line bg-paper-soft px-4 py-3 text-sm font-bold text-ink">
           <input
             type="checkbox"
             checked={includeSaturday}

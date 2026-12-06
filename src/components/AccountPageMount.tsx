@@ -1,0 +1,54 @@
+"use client";
+
+import Script from "next/script";
+import { useEffect, useRef, useState } from "react";
+import { MEREZ_ACCOUNT_INTEGRITY, MEREZ_ACCOUNT_URL, MEREZ_API } from "@/lib/merez";
+
+const WAIT_MS = 100;
+const MAX_TRIES = 100;
+
+interface AccountPageApi {
+  mountAccountPage(root: HTMLElement, config: Record<string, unknown>): { destroy(): void };
+}
+
+export default function AccountPageMount() {
+  const root = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let tries = 0;
+    let handle: { destroy(): void } | null = null;
+    const timer = window.setInterval(() => {
+      tries += 1;
+      const api = (window as unknown as { MerezAccount?: AccountPageApi }).MerezAccount;
+      if (root.current && api?.mountAccountPage) {
+        window.clearInterval(timer);
+        handle = api.mountAccountPage(root.current, {
+          api: MEREZ_API,
+          logoWhite: "/brand/logo-blanco.svg",
+          loginUrl: "/login/",
+          portalUrl: "/login/?portal=1",
+        });
+      } else if (tries >= MAX_TRIES) {
+        window.clearInterval(timer);
+        setFailed(true);
+      }
+    }, WAIT_MS);
+    return () => {
+      window.clearInterval(timer);
+      handle?.destroy();
+    };
+  }, []);
+
+  return (
+    <>
+      <Script id="merez-account" src={MEREZ_ACCOUNT_URL} strategy="afterInteractive" integrity={MEREZ_ACCOUNT_INTEGRITY || undefined} crossOrigin="anonymous" />
+      <div ref={root} className="account-root" />
+      {failed ? (
+        <p className="p-6 text-center text-ink" role="alert">
+          No pudimos cargar tu cuenta. Recarga la página en un momento.
+        </p>
+      ) : null}
+    </>
+  );
+}

@@ -43,18 +43,18 @@ export default function ProcessStrip() {
             {stage.number}
           </span>
           <h3 className="mt-4 font-display text-xl font-black text-white">{stage.title}</h3>
-          <p className="mt-2 text-sm leading-relaxed text-slate-300">{stage.desc}</p>
+          <p className="mt-2 text-sm leading-relaxed text-fog-300">{stage.desc}</p>
           <div className="mt-4 border-t border-white/10 pt-4">
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-yellow">
               Te queda
             </p>
-            <p className="mt-1 text-sm text-slate-300">{stage.deliverable}</p>
+            <p className="mt-1 text-sm text-fog-300">{stage.deliverable}</p>
           </div>
           <ul className="mt-auto flex flex-wrap gap-1.5 pt-4">
             {stage.phases.map((phase) => (
               <li
                 key={phase.n}
-                className="rounded-full bg-white/5 px-2.5 py-1 text-[11px] text-slate-300"
+                className="rounded-full bg-white/5 px-2.5 py-1 text-[11px] text-fog-300"
               >
                 {phase.name}
               </li>

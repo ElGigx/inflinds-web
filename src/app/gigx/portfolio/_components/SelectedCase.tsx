@@ -21,7 +21,7 @@ export default function SelectedCase({ study, index }: { study: SelectedStudy; i
       <Container>
         <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
           <div className={flip ? "lg:order-2" : ""}>
-            <p className="font-display text-[10px] font-bold uppercase tracking-[0.16em] text-magenta">
+            <p className="font-display text-[10px] font-bold uppercase tracking-[0.16em] text-magenta-text">
               {study.kicker}
             </p>
             <h3 className="mt-3 font-display text-3xl font-black leading-tight tracking-tight text-ink sm:text-4xl">

@@ -1,71 +1,89 @@
 @import "tailwindcss";
 
-/*
-  Sistema visual de Inflinds — primera identidad confirmada.
-  Marca:   #751CB4  (púrpura, color primario)
-  Acento:  #F8049C  (magenta, CTA principal)
-  Realce:  #FF8E00  (naranja, realce secundario + socio de degradado)
-  Amarillo:#FFD80A  (acento de marca; SOLO como texto sobre fondos oscuros —
-           sobre blanco no cumple contraste, ahí se usa como chip/subrayado
-           con texto oscuro encima)
-  Neutro:  #343A40  (gris oscuro, texto de cuerpo)
-  Noche:   #0E0A1B  (superficie oscura violácea para hero/secciones dark)
-  Tipografía display: Raleway (900) · cuerpo: Lato
-*/
+@theme inline {
+  --color-surface: var(--surface);
+}
 
 @theme {
-  /* --- Escala de marca (púrpura) --- */
+
   --color-brand-50: #f6effb;
   --color-brand-100: #ead7f5;
   --color-brand-200: #d6b3ec;
   --color-brand-300: #bd88e0;
   --color-brand-400: #9e52d0;
   --color-brand-500: #8a2fc4;
-  --color-brand-600: #751cb4; /* base de marca */
+  --color-brand-600: #751cb4;
   --color-brand-700: #5f1793;
   --color-brand-800: #491271;
   --color-brand-900: #330c50;
   --color-brand: #751cb4;
 
-  /* --- Acentos --- */
   --color-magenta: #f8049c;
   --color-magenta-600: #d40385;
   --color-orange: #ff8e00;
   --color-orange-600: #e07c00;
+  --color-magenta-text: #c4037b;
+  --color-orange-text: #a85f00;
+  --color-field-border: #8a8696;
 
-  /* Amarillo Inflinds. "yellow" pelado = el tono oficial, para texto sobre
-     fondos oscuros o como fondo de chip con texto oscuro. */
   --color-yellow: #ffd80a;
   --color-yellow-100: #fff6c4;
   --color-yellow-600: #e6c100;
 
-  /* --- Superficies oscuras (hero / secciones dark) --- */
+  --color-magenta-50: #fdf2f8;
+  --color-magenta-300: #f9a8d4;
+  --color-magenta-400: #ec4899;
+  --color-orange-50: #fff7ed;
+  --color-orange-300: #fdba74;
+  --color-orange-500: #f97316;
+
+  --color-fog-100: #f1f5f9;
+  --color-fog-200: #e2e8f0;
+  --color-fog-300: #cbd5e1;
+  --color-fog-400: #94a3b8;
+  --color-fog-500: #64748b;
+  --color-fog-600: #475569;
+
   --color-night: #0e0a1b;
   --color-night-800: #171130;
   --color-night-700: #221a40;
 
-  /* --- Neutros --- */
-  --color-ink: #343a40; /* gris oscuro dado por la marca */
-  --color-ink-900: #22262b; /* variante más profunda para superficies */
+  --color-ink: #343a40;
+  --color-ink-900: #22262b;
   --color-ink-700: #4a525a;
   --color-slate: #5b636b;
   --color-muted: #6b7280;
   --color-line: #e7e5ee;
   --color-paper: #ffffff;
-  --color-paper-soft: #faf9fc; /* casi blanco con leve tinte púrpura */
+  --color-paper-soft: #faf9fc;
+  --color-paper-cream: #faf6f0;
+  --color-paper-cream-deep: #f4eee4;
 
-  /* --- Tipografía --- */
   --font-display: var(--font-raleway);
   --font-sans: var(--font-lato);
 
-  /* --- Radios --- */
-  --radius-xl: 1rem;
-  --radius-2xl: 1.5rem;
 }
 
 :root {
-  --background: #ffffff;
-  --foreground: #343a40;
+  --surface: var(--color-paper);
+  --background: var(--surface);
+  --foreground: var(--color-ink);
+}
+
+:root[data-surface="cream"],
+:root:has(.cream-page),
+.surface-cream {
+  --surface: var(--color-paper-cream);
+  --color-paper-soft: var(--color-paper-cream-deep);
+  --color-muted: #626977;
+  --color-magenta-text: #b8036f;
+  --color-orange-text: #9a5600;
+  --color-line: #d9cfbd;
+  --color-field-border: #85818f;
+}
+
+.surface-cream {
+  background: var(--surface);
 }
 
 html {
@@ -80,58 +98,58 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Degradado firma de Inflinds: púrpura -> magenta -> naranja */
 .text-gradient {
-  background: linear-gradient(100deg, #751cb4 0%, #f8049c 55%, #ff8e00 100%);
+  background: linear-gradient(100deg, var(--color-brand-600) 0%, var(--color-magenta) 55%, var(--color-orange) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .bg-gradient-brand {
-  background: linear-gradient(120deg, #751cb4 0%, #f8049c 60%, #ff8e00 120%);
+  background: linear-gradient(120deg, var(--color-brand-600) 0%, var(--color-magenta) 60%, var(--color-orange) 120%);
 }
 
-/* Variante cálida (magenta -> naranja) para palabras destacadas sobre fondo
-   oscuro, donde el arranque púrpura del degradado completo se pierde. */
 .text-gradient-warm {
-  background: linear-gradient(100deg, #f8049c 0%, #ff8e00 100%);
+  background: linear-gradient(100deg, var(--color-magenta) 0%, var(--color-orange) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .bg-gradient-cta {
-  background: linear-gradient(100deg, #f8049c 0%, #ff8e00 130%);
+  background: linear-gradient(100deg, var(--color-magenta) 0%, var(--color-orange) 130%);
 }
 
-/* Banner CTA: naranja -> magenta -> púrpura, de izquierda a derecha. */
 .bg-gradient-banner {
-  background: linear-gradient(105deg, #ff8e00 -20%, #f8049c 30%, #751cb4 100%);
+  background: linear-gradient(105deg, var(--color-orange) -20%, var(--color-magenta) 30%, var(--color-brand-600) 100%);
 }
 
-/* Malla suave para fondos hero */
 .hero-glow {
   background:
-    radial-gradient(60% 55% at 15% 0%, rgba(117, 28, 180, 0.16) 0%, transparent 60%),
-    radial-gradient(50% 50% at 85% 10%, rgba(248, 4, 156, 0.12) 0%, transparent 55%),
-    radial-gradient(45% 45% at 70% 90%, rgba(255, 142, 0, 0.12) 0%, transparent 55%);
+    radial-gradient(60% 55% at 15% 0%, color-mix(in srgb, var(--color-brand-600) 16%, transparent) 0%, transparent 60%),
+    radial-gradient(50% 50% at 85% 10%, color-mix(in srgb, var(--color-magenta) 12%, transparent) 0%, transparent 55%),
+    radial-gradient(45% 45% at 70% 90%, color-mix(in srgb, var(--color-orange) 12%, transparent) 0%, transparent 55%);
 }
 
-/* Resplandores del hero oscuro: orbe púrpura a la derecha + toque magenta. */
 .hero-glow-night {
   background:
-    radial-gradient(45% 55% at 78% 45%, rgba(117, 28, 180, 0.45) 0%, transparent 65%),
-    radial-gradient(35% 40% at 95% 15%, rgba(248, 4, 156, 0.18) 0%, transparent 60%),
-    radial-gradient(30% 35% at 10% 90%, rgba(117, 28, 180, 0.2) 0%, transparent 60%);
+    radial-gradient(45% 55% at 78% 45%, color-mix(in srgb, var(--color-brand-600) 45%, transparent) 0%, transparent 65%),
+    radial-gradient(35% 40% at 95% 15%, color-mix(in srgb, var(--color-magenta) 18%, transparent) 0%, transparent 60%),
+    radial-gradient(30% 35% at 10% 90%, color-mix(in srgb, var(--color-brand-600) 20%, transparent) 0%, transparent 60%);
 }
 
 ::selection {
-  background: rgba(248, 4, 156, 0.2);
+  background: color-mix(in srgb, var(--color-magenta) 20%, transparent);
 }
 
 @layer components {
-  /* Estilo de las páginas legales (Tailwind resetea h2/ul por defecto). */
+  .field {
+    @apply w-full rounded-xl border border-field-border bg-paper px-3.5 py-2.5 text-base text-ink transition placeholder:text-muted focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100;
+  }
+  .field-sm {
+    @apply px-2.5 py-1.5 text-sm;
+  }
+
   .legal-prose h2 {
     @apply mt-10 font-display font-bold text-xl text-ink;
   }
@@ -139,10 +157,10 @@ body {
     @apply leading-relaxed;
   }
   .legal-prose ul {
-    @apply list-disc space-y-2 pl-6 marker:text-magenta;
+    @apply list-disc space-y-2 pl-6 marker:text-magenta-text;
   }
   .legal-prose a {
-    @apply font-semibold text-magenta underline underline-offset-2 hover:text-magenta-600;
+    @apply font-semibold text-magenta-text underline underline-offset-2 hover:text-magenta-600;
   }
   .legal-prose code {
     @apply rounded bg-ink/5 px-1 py-0.5 text-sm;
@@ -162,13 +180,13 @@ body {
   @apply mt-8 font-display text-xl font-bold text-ink;
 }
 .article-prose ul {
-  @apply list-disc space-y-2 pl-6 marker:text-magenta;
+  @apply list-disc space-y-2 pl-6 marker:text-magenta-text;
 }
 .article-prose ol {
-  @apply list-decimal space-y-2 pl-6 marker:text-magenta;
+  @apply list-decimal space-y-2 pl-6 marker:text-magenta-text;
 }
 .article-prose a {
-  @apply font-semibold text-magenta underline underline-offset-2 hover:text-magenta-600;
+  @apply font-semibold text-magenta-text underline underline-offset-2 hover:text-magenta-600;
 }
 .article-prose blockquote {
   @apply border-l-4 border-magenta pl-5 italic text-slate;
@@ -186,24 +204,24 @@ body {
 
 .mzc {
   --mzp-accent: var(--color-brand);
-  --mzp-accent-text: #ffffff;
+  --mzp-accent-text: var(--color-paper);
   --mzp-surface: var(--color-paper);
   --mzp-text: var(--color-ink);
   --mzp-line: var(--color-line);
   --mzp-soft: var(--color-paper-soft);
   --mzp-muted: var(--color-ink-700);
-  --mzp-radius: var(--radius-xl);
+  --mzp-radius: var(--radius-2xl);
   font-family: var(--font-sans, inherit);
 }
 
 .client-portal.mzp {
   --mzp-accent: var(--color-brand);
-  --mzp-accent-text: #ffffff;
-  --mzp-surface: var(--color-paper);
+  --mzp-accent-text: var(--color-paper);
+  --mzp-surface: var(--surface);
   --mzp-line: var(--color-line);
   --mzp-soft: var(--color-paper-soft);
   --mzp-muted: var(--color-ink-700);
-  --mzp-radius: var(--radius-xl);
+  --mzp-radius: var(--radius-2xl);
   color: var(--color-ink);
   max-width: none;
 }
@@ -214,11 +232,34 @@ body {
   font-size: clamp(1.75rem, 3vw, 2.5rem);
 }
 
-/* En las apps de operación, el chat flotante del SDK (div.mzc) se monta encima
-   de la barra fija de "Usar" en móvil. Se oculta solo ahí y solo en móvil. */
 @media (max-width: 767px) {
   body:has([data-time-billing]) .mzc,
   body:has([data-cuentas-claras]) .mzc {
     display: none !important;
   }
+}
+
+.client-portal.mzp .mzp-card h3 {
+  font-family: var(--font-display, inherit);
+  font-weight: 900;
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+.client-portal.mzp label,
+.client-portal.mzp .mzp-btn {
+  font-weight: 700;
+}
+
+.client-portal.mzp :is(input, select, textarea) {
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-paper);
+  font-size: 1rem;
+}
+
+.client-portal.mzp :is(input, select, textarea):focus {
+  outline: none;
+  border-color: var(--color-brand-400);
+  box-shadow: 0 0 0 2px var(--color-brand-100);
 }

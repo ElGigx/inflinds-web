@@ -8,7 +8,7 @@ import { sendLead } from "@/lib/lead";
 type FormState = "idle" | "submitting" | "success" | "error" | "no-consent";
 
 const fieldBase =
-  "w-full rounded-xl border border-line bg-paper-soft px-4 py-3 text-ink placeholder:text-muted focus:outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100 transition";
+  "field";
 
 export default function ContactForm() {
   const [state, setState] = useState<FormState>("idle");
@@ -60,7 +60,7 @@ export default function ContactForm() {
         <button
           type="button"
           onClick={() => setState("idle")}
-          className="mt-6 inline-flex items-center rounded-xl border-2 border-brand-200 bg-white px-5 py-2.5 font-bold text-brand-600 transition-colors hover:bg-brand-50"
+          className="mt-6 inline-flex items-center rounded-2xl border-2 border-brand-200 bg-white px-5 py-2.5 font-bold text-brand-600 transition-colors hover:bg-brand-50"
         >
           Enviar otro mensaje
         </button>
@@ -74,29 +74,29 @@ export default function ContactForm() {
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="name" className="block text-sm font-semibold text-ink mb-1.5">
-            Nombre <span className="text-magenta">*</span>
+          <label htmlFor="name" className="block text-sm font-bold text-ink mb-1.5">
+            Nombre <span className="text-magenta-text">*</span>
           </label>
           <input id="name" name="name" type="text" required autoComplete="name" className={fieldBase} placeholder="Tu nombre" />
         </div>
         <div>
-          <label htmlFor="email" className="block text-sm font-semibold text-ink mb-1.5">
-            Correo <span className="text-magenta">*</span>
+          <label htmlFor="email" className="block text-sm font-bold text-ink mb-1.5">
+            Correo <span className="text-magenta-text">*</span>
           </label>
           <input id="email" name="email" type="email" required autoComplete="email" className={fieldBase} placeholder="tucorreo@empresa.com" />
         </div>
       </div>
 
       <div>
-        <label htmlFor="company" className="block text-sm font-semibold text-ink mb-1.5">
+        <label htmlFor="company" className="block text-sm font-bold text-ink mb-1.5">
           Empresa <span className="text-muted font-normal">(opcional)</span>
         </label>
         <input id="company" name="company" type="text" autoComplete="organization" className={fieldBase} placeholder="Nombre de tu empresa" />
       </div>
 
       <div>
-        <label htmlFor="project_type" className="block text-sm font-semibold text-ink mb-1.5">
-          Tipo de proyecto <span className="text-magenta">*</span>
+        <label htmlFor="project_type" className="block text-sm font-bold text-ink mb-1.5">
+          Tipo de proyecto <span className="text-magenta-text">*</span>
         </label>
         <select id="project_type" name="project_type" required defaultValue="" className={fieldBase}>
           <option value="" disabled>
@@ -111,8 +111,8 @@ export default function ContactForm() {
       </div>
 
       <div>
-        <label htmlFor="message" className="block text-sm font-semibold text-ink mb-1.5">
-          Mensaje <span className="text-magenta">*</span>
+        <label htmlFor="message" className="block text-sm font-bold text-ink mb-1.5">
+          Mensaje <span className="text-magenta-text">*</span>
         </label>
         <textarea
           id="message"
@@ -134,7 +134,7 @@ export default function ContactForm() {
           />
           <span>
             Autorizo a Inflinds a tratar mis datos para atender esta solicitud, según la{" "}
-            <a href="/privacy" target="_blank" rel="noopener" className="font-semibold underline">
+            <a href="/privacy" target="_blank" rel="noopener" className="font-bold underline">
               Política de Privacidad
             </a>
             .
@@ -157,7 +157,7 @@ export default function ContactForm() {
       {state === "no-consent" && (
         <p
           role="alert"
-          className="rounded-xl border border-magenta/30 bg-magenta/5 px-4 py-3 text-sm text-magenta"
+          className="rounded-2xl border border-magenta/30 bg-magenta/5 px-4 py-3 text-sm text-magenta-text"
         >
           Para enviar la solicitud necesitamos tu autorización para tratar tus datos.
         </p>
@@ -166,7 +166,7 @@ export default function ContactForm() {
       {state === "error" && (
         <p
           role="alert"
-          className="rounded-xl border border-magenta/30 bg-magenta/5 px-4 py-3 text-sm text-magenta"
+          className="rounded-2xl border border-magenta/30 bg-magenta/5 px-4 py-3 text-sm text-magenta-text"
         >
           No pudimos enviar tu mensaje. Inténtalo de nuevo en unos minutos o
           escríbenos directamente.
@@ -176,7 +176,7 @@ export default function ContactForm() {
       <button
         type="submit"
         disabled={state === "submitting"}
-        className="w-full inline-flex items-center justify-center rounded-xl bg-magenta px-6 py-3.5 font-bold text-white shadow-sm transition-all hover:bg-magenta-600 disabled:opacity-60 disabled:cursor-not-allowed"
+        className="w-full inline-flex items-center justify-center min-h-11 rounded-xl bg-brand-600 px-6 py-3 font-bold text-white transition-colors hover:bg-brand-700 disabled:opacity-60 disabled:cursor-not-allowed"
       >
         {state === "submitting" ? "Enviando…" : "Enviar mensaje"}
       </button>

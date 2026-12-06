@@ -50,7 +50,7 @@ export function SectionHeading({
         {title}
       </h2>
       {intro && (
-        <p className={`mt-4 text-lg leading-relaxed ${tone === "dark" ? "text-slate-300" : "text-slate"}`}>
+        <p className={`mt-4 text-lg leading-relaxed ${tone === "dark" ? "text-fog-300" : "text-slate"}`}>
           {intro}
         </p>
       )}
@@ -61,11 +61,19 @@ export function SectionHeading({
 type BtnProps = { href: string; children: ReactNode; className?: string };
 
 // CTA principal (degradado magenta -> naranja) — la acción de conversión del sitio.
-export function PrimaryButton({ href, children, className = "" }: BtnProps) {
+export function PrimaryButton({
+  href,
+  children,
+  className = "",
+  size = "md",
+  onClick,
+}: BtnProps & { size?: "md" | "sm"; onClick?: () => void }) {
+  const sizing = size === "sm" ? "px-4 py-2 text-sm" : "px-6 py-3";
   return (
     <Link
       href={href}
-      className={`inline-flex items-center justify-center rounded-xl bg-gradient-cta px-6 py-3 font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:brightness-110 ${className}`}
+      onClick={onClick}
+      className={`inline-flex items-center justify-center rounded-2xl bg-gradient-cta ${sizing} font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:brightness-110 ${className}`}
     >
       {children}
     </Link>
@@ -78,7 +86,7 @@ export function SecondaryButton({ href, children, className = "", tone = "light"
     return (
       <Link
         href={href}
-        className={`inline-flex items-center justify-center rounded-xl border-2 border-white/25 px-6 py-3 font-bold text-white transition-all hover:border-white/60 hover:bg-white/5 ${className}`}
+        className={`inline-flex items-center justify-center rounded-2xl border-2 border-white/25 px-6 py-3 font-bold text-white transition-all hover:border-white/60 hover:bg-white/5 ${className}`}
       >
         {children}
       </Link>
@@ -87,7 +95,7 @@ export function SecondaryButton({ href, children, className = "", tone = "light"
   return (
     <Link
       href={href}
-      className={`inline-flex items-center justify-center rounded-xl border-2 border-brand-200 bg-white px-6 py-3 font-bold text-brand-600 transition-all hover:border-brand-600 hover:bg-brand-50 ${className}`}
+      className={`inline-flex items-center justify-center rounded-2xl border-2 border-brand-200 bg-white px-6 py-3 font-bold text-brand-600 transition-all hover:border-brand-600 hover:bg-brand-50 ${className}`}
     >
       {children}
     </Link>
@@ -97,8 +105,8 @@ export function SecondaryButton({ href, children, className = "", tone = "light"
 // Chip de acento según la línea de servicio.
 const accentMap = {
   brand: "bg-brand-50 text-brand-600",
-  magenta: "bg-pink-50 text-magenta",
-  orange: "bg-orange-50 text-orange-600",
+  magenta: "bg-magenta-50 text-magenta-text",
+  orange: "bg-orange-50 text-orange-text",
 } as const;
 
 export function AccentTag({ accent, children }: { accent: keyof typeof accentMap; children: ReactNode }) {

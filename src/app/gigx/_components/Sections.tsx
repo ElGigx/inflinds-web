@@ -31,7 +31,7 @@ export function Timeline() {
               />
               <p className="font-display font-black text-4xl text-yellow">{t.year}</p>
               <h3 className="mt-1 font-display font-bold text-lg text-white">{t.title}</h3>
-              <ul className="mt-3 space-y-1 text-slate-300">
+              <ul className="mt-3 space-y-1 text-fog-300">
                 {t.items.map((i) => (
                   <li key={i}>{i}</li>
                 ))}

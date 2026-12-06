@@ -43,11 +43,11 @@ export default function DaysBetweenDatesTool() {
       <div className={`${cardClass} space-y-4`}>
         <div>
           <div className="flex items-baseline justify-between gap-2">
-            <span className="text-sm font-semibold text-ink">Fecha inicial</span>
+            <span className="text-sm font-bold text-ink">Fecha inicial</span>
             <button
               type="button"
               onClick={() => setStart(toIso(new Date()))}
-              className="text-xs font-semibold text-magenta underline-offset-2 hover:underline"
+              className="text-xs font-bold text-magenta-text underline-offset-2 hover:underline"
             >
               Hoy
             </button>
@@ -56,16 +56,16 @@ export default function DaysBetweenDatesTool() {
             type="date"
             value={start}
             onChange={(event) => setStart(event.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base text-ink outline-none transition focus:border-magenta focus:ring-2 focus:ring-magenta/20"
+            className="mt-1.5 field"
           />
         </div>
         <div>
           <div className="flex items-baseline justify-between gap-2">
-            <span className="text-sm font-semibold text-ink">Fecha final</span>
+            <span className="text-sm font-bold text-ink">Fecha final</span>
             <button
               type="button"
               onClick={() => setEnd(toIso(new Date()))}
-              className="text-xs font-semibold text-magenta underline-offset-2 hover:underline"
+              className="text-xs font-bold text-magenta-text underline-offset-2 hover:underline"
             >
               Hoy
             </button>
@@ -74,7 +74,7 @@ export default function DaysBetweenDatesTool() {
             type="date"
             value={end}
             onChange={(event) => setEnd(event.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base text-ink outline-none transition focus:border-magenta focus:ring-2 focus:ring-magenta/20"
+            className="mt-1.5 field"
           />
         </div>
         <p className="text-xs leading-relaxed text-slate">

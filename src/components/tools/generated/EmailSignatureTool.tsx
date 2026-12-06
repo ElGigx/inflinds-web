@@ -5,7 +5,7 @@ import { num } from "@/lib/format";
 import { Result, cardClass } from "../ui";
 
 const inputClass =
-  "w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base text-ink outline-none transition focus:border-magenta focus:ring-2 focus:ring-magenta/20";
+  "field";
 
 function TextField({
   label,
@@ -18,7 +18,7 @@ function TextField({
 }) {
   return (
     <label className="block space-y-1.5">
-      <span className="text-sm font-semibold text-ink">{label}</span>
+      <span className="text-sm font-bold text-ink">{label}</span>
       <input
         type="text"
         value={value}
@@ -99,15 +99,15 @@ export default function EmailSignatureTool() {
 
       <div className="space-y-4">
         <div className={`${cardClass} space-y-3`}>
-          <span className="text-sm font-semibold text-ink">Firma en texto plano</span>
-          <pre className="whitespace-pre-wrap rounded-xl border border-line bg-paper-soft p-4 text-sm leading-relaxed text-ink">
+          <span className="text-sm font-bold text-ink">Firma en texto plano</span>
+          <pre className="whitespace-pre-wrap rounded-2xl border border-line bg-paper-soft p-4 text-sm leading-relaxed text-ink">
             {signature || "—"}
           </pre>
           <button
             type="button"
             onClick={copy}
             disabled={!signature}
-            className="w-full rounded-xl bg-night px-4 py-2.5 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+            className="w-full rounded-2xl bg-night px-4 py-2.5 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {copied ? "Copiado" : "Copiar firma"}
           </button>

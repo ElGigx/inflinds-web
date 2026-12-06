@@ -22,7 +22,7 @@ const CONCEPTOS: { key: ConceptoKey; label: string; tarifa: number }[] = [
 ];
 
 const selectClass =
-  "w-full rounded-lg border border-line bg-white px-2.5 py-2 text-sm text-ink outline-none transition focus:border-magenta focus:ring-2 focus:ring-magenta/20";
+  "field field-sm";
 
 export default function WithholdingTaxTool() {
   const [base, setBase] = useState(2000000);
@@ -57,7 +57,7 @@ export default function WithholdingTaxTool() {
 
         <div>
           <div className="flex items-center justify-between gap-2">
-            <label htmlFor={conceptoId} className="text-xs font-semibold leading-tight text-ink">
+            <label htmlFor={conceptoId} className="text-xs font-bold leading-tight text-ink">
               Concepto
             </label>
             <Info text="Cada concepto tiene su tarifa de referencia. Si tu caso no encaja, ajusta la tarifa a mano." />

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Result, cardClass } from "../ui";
 
 const inputClass =
-  "w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base text-ink outline-none transition focus:border-magenta focus:ring-2 focus:ring-magenta/20";
+  "field";
 
 export default function WhatsappLinkTool() {
   const [phone, setPhone] = useState("300 123 4567");
@@ -41,7 +41,7 @@ export default function WhatsappLinkTool() {
     <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
       <div className={`${cardClass} space-y-4`}>
         <label className="block">
-          <span className="text-sm font-semibold text-ink">Número de WhatsApp</span>
+          <span className="text-sm font-bold text-ink">Número de WhatsApp</span>
           <input
             type="tel"
             value={phone}
@@ -55,7 +55,7 @@ export default function WhatsappLinkTool() {
         </label>
 
         <label className="block">
-          <span className="text-sm font-semibold text-ink">Mensaje prellenado</span>
+          <span className="text-sm font-bold text-ink">Mensaje prellenado</span>
           <textarea
             value={message}
             onChange={(event) => setMessage(event.target.value)}
@@ -66,7 +66,7 @@ export default function WhatsappLinkTool() {
         </label>
 
         {phone.trim() !== "" && !mobile && (
-          <p className="text-sm leading-relaxed text-magenta">
+          <p className="text-sm leading-relaxed text-magenta-text">
             {valid
               ? "Son 10 dígitos, pero no empiezan por 3: revisa que sea un celular."
               : "No parece válido: deja 10 dígitos, con o sin +57 y espacios."}
@@ -74,7 +74,7 @@ export default function WhatsappLinkTool() {
         )}
 
         <div className="space-y-2">
-          <span className="text-sm font-semibold text-ink">Enlace</span>
+          <span className="text-sm font-bold text-ink">Enlace</span>
           <input
             readOnly
             value={link}
@@ -85,7 +85,7 @@ export default function WhatsappLinkTool() {
             type="button"
             onClick={copy}
             disabled={!valid}
-            className="w-full rounded-xl bg-night px-4 py-2.5 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+            className="w-full rounded-2xl bg-night px-4 py-2.5 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {copied ? "Copiado" : "Copiar enlace"}
           </button>
