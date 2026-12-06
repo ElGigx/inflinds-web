@@ -1,6 +1,8 @@
-const DEFAULT_URL = "https://cdn.merez.co/merez-account-1.15.0.js";
-const url = process.env.NEXT_PUBLIC_MEREZ_ACCOUNT_URL || DEFAULT_URL;
-const integrity = process.env.NEXT_PUBLIC_MEREZ_ACCOUNT_INTEGRITY || "";
+import { readFileSync } from "node:fs";
+
+const pinned = JSON.parse(readFileSync(new URL("../src/lib/account-script.json", import.meta.url), "utf8"));
+const url = process.env.NEXT_PUBLIC_MEREZ_ACCOUNT_URL || pinned.url;
+const integrity = process.env.NEXT_PUBLIC_MEREZ_ACCOUNT_INTEGRITY || (process.env.NEXT_PUBLIC_MEREZ_ACCOUNT_URL ? "" : pinned.integrity);
 
 let host = "";
 try {

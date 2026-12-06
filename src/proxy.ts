@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import accountScript from "@/lib/account-script.json";
 
 const TURNSTILE = "https://challenges.cloudflare.com";
 
@@ -14,8 +15,8 @@ export function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const dev = process.env.NODE_ENV === "development";
   const api = origin(process.env.NEXT_PUBLIC_MEREZ_API_URL, "https://api.merez.co");
-  const script = process.env.NEXT_PUBLIC_MEREZ_ACCOUNT_URL ?? "https://cdn.merez.co/merez-account-1.13.0.js";
-  const integrity = process.env.NEXT_PUBLIC_MEREZ_ACCOUNT_INTEGRITY ?? "";
+  const script = process.env.NEXT_PUBLIC_MEREZ_ACCOUNT_URL ?? accountScript.url;
+  const integrity = process.env.NEXT_PUBLIC_MEREZ_ACCOUNT_INTEGRITY ?? (process.env.NEXT_PUBLIC_MEREZ_ACCOUNT_URL ? "" : accountScript.integrity);
   const sources = ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'", script];
   if (integrity !== "") sources.push(`'${integrity}'`);
   if (dev) sources.push("'unsafe-eval'");
