@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
       { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
       { key: "X-Frame-Options", value: "DENY" },
       { key: "Referrer-Policy", value: "no-referrer" },
+      { key: "Cross-Origin-Opener-Policy", value: "unsafe-none" },
     ];
     return [
       { source: "/login/:path*", headers: frame },
