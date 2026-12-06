@@ -6,7 +6,7 @@ const integrity = process.env.NEXT_PUBLIC_MEREZ_ACCOUNT_INTEGRITY || (process.en
 
 let host = "";
 try {
-  host = new URL(url).hostname;
+  host = new URL(url, "http://localhost").hostname;
 } catch {
   console.error(`NEXT_PUBLIC_MEREZ_ACCOUNT_URL no es una URL valida: ${url}`);
   process.exit(1);

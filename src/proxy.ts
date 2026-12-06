@@ -17,7 +17,8 @@ export function proxy(request: NextRequest) {
   const api = origin(process.env.NEXT_PUBLIC_MEREZ_API_URL, "https://api.merez.co");
   const script = process.env.NEXT_PUBLIC_MEREZ_ACCOUNT_URL ?? accountScript.url;
   const integrity = process.env.NEXT_PUBLIC_MEREZ_ACCOUNT_INTEGRITY ?? (process.env.NEXT_PUBLIC_MEREZ_ACCOUNT_URL ? "" : accountScript.integrity);
-  const sources = ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'", script];
+  const sources = ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'"];
+  if (!script.startsWith("/")) sources.push(script);
   if (integrity !== "") sources.push(`'${integrity}'`);
   if (dev) sources.push("'unsafe-eval'");
 
