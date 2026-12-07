@@ -14,12 +14,12 @@ const APP = "/tools/time-billing/app.html";
 export const metadata: Metadata = {
   title: "Cobro por tiempo",
   description:
-    "Cobra por hora, por bloque o por día desde el teléfono. Sin cuenta y sin señal: los datos se quedan en tu teléfono. Para parqueadero, inflables o alquiler.",
+    "Cobra por hora, por bloque o por día desde el teléfono. Sin cuenta: los datos se quedan en tu teléfono. Para parqueadero, inflables o alquiler.",
   alternates: { canonical: CANONICAL },
   openGraph: {
     title: "Cobro por tiempo · Inflinds",
     description:
-      "Cobra por hora, por bloque o por día desde el teléfono. Sin cuenta y sin señal.",
+      "Cobra por hora, por bloque o por día desde el teléfono. Sin cuenta y con los datos en tu teléfono.",
     url: CANONICAL,
     type: "website",
   },
@@ -44,7 +44,7 @@ const FAQ = [
   },
   {
     q: "¿Funciona sin internet?",
-    a: "Sí, una vez cargada. No pide red para entrar ni para cobrar; los datos viven en el teléfono.",
+    a: "Necesita internet para abrirse. Una vez cargada, cobrar no envía nada a la red; los datos viven en el teléfono.",
   },
 ];
 
@@ -189,7 +189,7 @@ export default function TimeBillingPage() {
                   rel="noreferrer"
                   className="inline-flex items-center rounded-2xl border border-line bg-white px-5 py-3 text-sm font-bold text-ink transition hover:border-magenta"
                 >
-                  Guardar en Merez
+                  Llevar a Merez
                 </a>
               </div>
             </div>

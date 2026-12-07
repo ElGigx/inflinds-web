@@ -354,7 +354,7 @@ export default function Home() {
                       Sin cuenta
                     </span>
                     <span className="rounded-full bg-paper-soft px-2.5 py-1 text-[11px] font-bold text-slate">
-                      Funciona sin señal
+                      Datos en tu teléfono
                     </span>
                     <span className="rounded-full bg-paper-soft px-2.5 py-1 text-[11px] font-bold text-slate">
                       Export

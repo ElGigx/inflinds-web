@@ -14,11 +14,11 @@ const APP = "/tools/accounts-receivable/app.html";
 export const metadata: Metadata = {
   title: "Cuentas claras",
   description:
-    "Quién te debe, cuánto y desde cuándo. Fía, cobra, abona y recuerda por WhatsApp desde el teléfono. Sin cuenta y sin señal.",
+    "Quién te debe, cuánto y desde cuándo. Fía, cobra, abona y recuerda por WhatsApp desde el teléfono. Sin cuenta y con los datos en tu teléfono.",
   alternates: { canonical: CANONICAL },
   openGraph: {
     title: "Cuentas claras · Inflinds",
-    description: "Quién te debe, cuánto y desde cuándo. Sin cuaderno y sin señal.",
+    description: "Quién te debe, cuánto y desde cuándo. Sin cuaderno y sin cuenta.",
     url: CANONICAL,
     type: "website",
   },
@@ -39,11 +39,11 @@ const FAQ = [
   },
   {
     q: "¿Puedo pasarlo a Merez?",
-    a: "Sí. Exportas un archivo JSON con tus clientes y movimientos. Cuando quieras, la cuenta gratis de Merez lo guarda y lo convierte en clientes y crédito directo.",
+    a: "Sí. Exportas tus clientes y movimientos en un archivo JSON. Llévalos a Merez cuando quieras: crea tu cuenta y te ayudamos a pasarlos.",
   },
   {
     q: "¿Funciona sin internet?",
-    a: "Sí, una vez cargada. No pide red para abrir ni para anotar; los datos viven en el teléfono.",
+    a: "Necesita internet para abrirse. Una vez cargada, anotar no envía nada a la red; los datos viven en el teléfono.",
   },
 ];
 
@@ -51,7 +51,7 @@ const CHECKS = [
   ["La lista de quién te debe.", "Cada cliente con su saldo y su último movimiento, en orden."],
   ["Abonos y saldos al día.", "Fía, cobra y abona; el saldo se calcula solo."],
   ["Recordatorio por WhatsApp.", "Un toque y sale el mensaje con el saldo y el nombre."],
-  ["El día y la exportación.", "Cuánto fiaste, cuánto cobraste y un JSON para Merez."],
+  ["El día y la exportación.", "Cuánto fiaste, cuánto cobraste y un archivo JSON con tus datos."],
 ] as const;
 
 export default function CuentasClarasPage() {
@@ -188,7 +188,7 @@ export default function CuentasClarasPage() {
                   rel="noreferrer"
                   className="inline-flex items-center rounded-2xl border border-line bg-white px-5 py-3 text-sm font-bold text-ink transition hover:border-magenta"
                 >
-                  Guardar en Merez
+                  Llevar a Merez
                 </a>
               </div>
             </div>

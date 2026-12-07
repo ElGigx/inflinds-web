@@ -17,7 +17,7 @@ const CANONICAL = "https://inflinds.com/apps/";
 export const metadata: Metadata = {
   title: "Aplicaciones",
   description:
-    "Dos aplicaciones que se quedan abiertas: Cobro por tiempo y Cuentas claras. Instalables, sin cuenta y con los datos en tu navegador. Export a JSON y puente a Merez.",
+    "Dos aplicaciones que se quedan abiertas: Cobro por tiempo y Cuentas claras. Instalables, sin cuenta y con los datos en tu navegador. Exportan a JSON y se llevan a Merez cuando quieras.",
   alternates: { canonical: CANONICAL },
   openGraph: {
     title: "Aplicaciones · Inflinds",
@@ -33,13 +33,13 @@ const appDetails: Record<string, string[]> = {
     "Sesiones con inicio y fin, cliente y trabajo",
     "Tope de 12 h por sesión y tarifa por día",
     "Total por cliente y por trabajo, sin hojas de cálculo",
-    "Exporta e importa JSON para no perder el histórico",
+    "Exporta el histórico a un archivo JSON",
   ],
   "accounts-receivable": [
     "Quién te debe, cuánto y desde cuándo",
     "Abonos, saldo y semáforo de vencimiento",
     "Ordenado por deuda, no por nombre",
-    "Exporta e importa JSON para respaldar la cartera",
+    "Exporta la cartera a un archivo JSON",
   ],
 };
 
@@ -57,12 +57,12 @@ const common = [
   {
     icon: "file",
     title: "Export a JSON",
-    text: "Todo se puede descargar y volver a importar. Si cambias de equipo, el histórico va contigo.",
+    text: "Todo se puede descargar en un archivo JSON para guardarlo donde quieras.",
   },
   {
     icon: "zap",
-    title: "Puente a Merez",
-    text: "Cuando el dato tiene que vivir con el cliente y el equipo, Merez es el siguiente paso natural.",
+    title: "Llévalo a Merez",
+    text: "Cuando el dato tiene que vivir con el cliente y el equipo, crea tu cuenta en Merez y te ayudamos a pasarlo.",
   },
   {
     icon: "users",
@@ -74,7 +74,7 @@ const common = [
 const faqs = [
   {
     q: "¿Se guardan mis datos en la nube?",
-    a: "No. Las dos apps guardan en el localStorage de tu navegador. Si cambias de equipo, borras los datos del sitio o quieres respaldo, usas el export a JSON.",
+    a: "No. Las dos apps guardan en el localStorage de tu navegador. Si quieres una copia, usas el export a JSON; si cambias de equipo o borras los datos del sitio, se pierden.",
   },
   {
     q: "¿Cuánto cuestan?",
@@ -82,11 +82,11 @@ const faqs = [
   },
   {
     q: "¿Funcionan sin internet?",
-    a: "Una vez instaladas, sí: la PWA queda en caché y abre sin conexión. La primera visita y la instalación necesitan internet.",
+    a: "Necesitan internet para abrirse y para instalarse. Los datos que registras quedan en tu navegador y no se envían a ningún servidor.",
   },
   {
     q: "¿Puedo pasar los datos a Merez?",
-    a: "El export es JSON y hoy se importa en la misma app. Llevar la cartera o las horas a Merez es el siguiente paso del puente y se hace acompañado, para que el histórico quede bien.",
+    a: "Exportas tus datos en un archivo JSON. Para llevarlos a Merez, crea tu cuenta y te ayudamos a pasarlos, para que el histórico quede bien.",
   },
 ];
 
@@ -134,7 +134,7 @@ export default function AppsPage() {
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-fog-300">
             Las herramientas se abren y se cierran. Estas dos no: tienen estado, se instalan y
             siguen ahí al día siguiente. Sin cuenta, con los datos en tu navegador y con export
-            cuando quieras moverlos.
+            a JSON cuando quieras.
           </p>
           <div className="mt-8 flex flex-wrap gap-4">
             <PrimaryButton href="/tools/accounts-receivable/">
@@ -250,14 +250,14 @@ export default function AppsPage() {
         <Container>
           <div className="grid gap-8 rounded-3xl bg-night p-8 text-white sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center">
             <div className="max-w-2xl">
-              <Eyebrow tone="dark">El puente</Eyebrow>
+              <Eyebrow tone="dark">Merez</Eyebrow>
               <h2 className="mt-3 font-display text-2xl font-black leading-tight sm:text-3xl">
                 Cuando el dato tiene que vivir con el negocio
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-fog-300 sm:text-base">
                 Las apps son el extremo simple: instalan, funcionan y se exportan. Merez es el otro
                 extremo: el cliente, el histórico y el equipo en el mismo lugar, con la operación
-                completa. No compiten: se conectan.
+                completa. No compiten: puedes pasar de una a otra cuando quieras.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">

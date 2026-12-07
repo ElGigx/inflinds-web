@@ -263,7 +263,7 @@ export default function Header() {
                         Hechas para el día a día
                       </p>
                       <p className="mt-1 text-[11px] leading-snug text-fog-300">
-                        Sin cuenta · funciona sin señal · export
+                        Sin cuenta · datos en tu teléfono · export
                       </p>
                     </div>
                     <div className="mb-3 rounded-lg border border-white/10 bg-night/60 p-2.5">

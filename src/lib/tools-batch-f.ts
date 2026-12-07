@@ -5,7 +5,7 @@ export const batchF: Tool[] = [
     slug: "time-billing",
     title: "Cobro por tiempo",
     eyebrow: "Operación",
-    promise: "Entra, mira el tiempo y cobra. Sin cuenta y sin señal.",
+    promise: "Entra, mira el tiempo y cobra. Sin cuenta y con los datos en tu teléfono.",
     description:
       "Para parqueaderos, inflables y alquiler por horas. Se configuran las tarifas una vez y después son dos toques por cliente: entrar y cobrar.",
     category: "negocio",
@@ -18,7 +18,7 @@ export const batchF: Tool[] = [
     },
     merez: {
       title: "El historial y el respaldo",
-      text: "La cuenta gratis de Merez guarda los días, el cierre del mes y lo que te deben. Si el teléfono falla, el registro no se va con él.",
+      text: "Exporta tus datos a JSON y llévalos a Merez cuando quieras: crea tu cuenta gratis y te ayudamos a pasarlos.",
       href: "https://app.merez.co",
     },
   },
