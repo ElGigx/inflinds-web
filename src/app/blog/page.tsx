@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Container, Eyebrow } from "@/components/ui";
 import JsonLd from "@/components/JsonLd";
 import Byline from "@/components/Byline";
-import { allPosts, CONTENT_TYPES, longDate, postPath, TYPE_ORDER, typeOf, type PostCard } from "@/lib/content";
+import { allAuthors, allPosts, authorPath, CONTENT_TYPES, longDate, postPath, TYPE_ORDER, typeOf, type PostCard } from "@/lib/content";
 
 function Card({ p }: { p: PostCard }) {
   return (
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
 };
 
 export default async function BlogPage() {
-  const posts = await allPosts();
+  const [posts, authors] = await Promise.all([allPosts(), allAuthors()]);
   const sections = TYPE_ORDER.map((type) => ({ type, items: posts.filter((p) => typeOf(p) === type) })).filter((s) => s.items.length > 0);
 
   return (
@@ -98,6 +98,22 @@ export default async function BlogPage() {
                 </section>
               ))}
             </div>
+          )}
+          {authors.length > 0 && (
+            <section aria-labelledby="authors" className="mt-16 border-t border-line pt-10">
+              <h2 id="authors" className="font-display text-2xl font-black text-ink">
+                Quiénes escriben
+              </h2>
+              <ul className="option-row mt-4">
+                {authors.map((author) => (
+                  <li key={author.slug}>
+                    <Link href={authorPath(author)} className="option-pill">
+                      {author.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
         </Container>
       </section>

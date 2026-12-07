@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import ToolMark from "./ToolMark";
 import { FAMILIES, FAMILY_ORDER, type FamilyKey } from "@/lib/tool-taxonomy";
+import { isAppSlug, toolHref, toolKindLabel } from "@/lib/routes";
 
 export type ExplorerTool = {
   slug: string;
@@ -23,7 +24,7 @@ function normalize(value: string) {
     .replace(/[\u0300-\u036f]/g, "");
 }
 
-export default function ToolsExplorer({ tools }: { tools: ExplorerTool[] }) {
+export default function ToolsExplorer({ tools, featured = [] }: { tools: ExplorerTool[]; featured?: string[] }) {
   const [query, setQuery] = useState("");
   const [family, setFamily] = useState<FamilyKey | "todas">("todas");
   const [compact, setCompact] = useState(false);
@@ -62,7 +63,9 @@ export default function ToolsExplorer({ tools }: { tools: ExplorerTool[] }) {
 
   const results = useMemo(() => {
     const terms = normalize(query.trim()).split(/\s+/).filter(Boolean);
+    const idle = terms.length === 0 && family === "todas";
     return tools.filter((tool) => {
+      if (idle && featured.includes(tool.slug)) return false;
       if (family !== "todas" && tool.family !== family) return false;
       if (terms.length === 0) return true;
       const haystack = normalize(
@@ -70,7 +73,9 @@ export default function ToolsExplorer({ tools }: { tools: ExplorerTool[] }) {
       );
       return terms.every((term) => haystack.includes(term));
     });
-  }, [tools, query, family]);
+  }, [tools, query, family, featured]);
+
+  const rest = useMemo(() => tools.filter((tool) => !featured.includes(tool.slug)), [tools, featured]);
 
   const grouped = FAMILY_ORDER.map((key) => ({
     key,
@@ -146,11 +151,11 @@ export default function ToolsExplorer({ tools }: { tools: ExplorerTool[] }) {
                   family === "todas" ? "bg-night text-white" : "bg-paper-soft text-ink hover:bg-line/60"
                 }`}
               >
-                Todas · {tools.length}
+                Todas · {rest.length}
               </button>
               {FAMILY_ORDER.map((key) => {
                 const meta = FAMILIES[key];
-                const count = tools.filter((tool) => tool.family === key).length;
+                const count = rest.filter((tool) => tool.family === key).length;
                 const active = family === key;
                 return (
                   <button
@@ -235,7 +240,7 @@ export default function ToolsExplorer({ tools }: { tools: ExplorerTool[] }) {
                   {group.items.map((tool) => (
                     <Link
                       key={tool.slug}
-                      href={`/tools/${tool.slug}/`}
+                      href={toolHref(tool.slug)}
                       className={`group flex items-center gap-2 rounded-2xl border border-line bg-white p-2 transition sm:gap-3 sm:p-2.5 ${meta.hover} ${
                         activeFilter ? "" : "min-w-[152px] snap-start sm:min-w-0"
                       }`}
@@ -249,10 +254,16 @@ export default function ToolsExplorer({ tools }: { tools: ExplorerTool[] }) {
                           {tool.promise}
                         </span>
                       </span>
-                      <Icon
-                        name="external"
-                        className="hidden h-4 w-4 shrink-0 text-slate/60 group-hover:text-magenta-text sm:block"
-                      />
+                      {isAppSlug(tool.slug) ? (
+                        <span className="shrink-0 rounded-full bg-night px-2 py-0.5 text-[10px] font-bold text-white">
+                          {toolKindLabel(tool.slug)}
+                        </span>
+                      ) : (
+                        <Icon
+                          name="external"
+                          className="hidden h-4 w-4 shrink-0 text-slate/60 group-hover:text-magenta-text sm:block"
+                        />
+                      )}
                     </Link>
                   ))}
                 </div>
@@ -275,7 +286,7 @@ export default function ToolsExplorer({ tools }: { tools: ExplorerTool[] }) {
           }}
           className="mt-8 text-sm font-bold text-slate underline underline-offset-2 hover:text-magenta-text"
         >
-          Limpiar búsqueda y ver las {tools.length}
+          Limpiar búsqueda y ver todas
         </button>
       )}
     </div>

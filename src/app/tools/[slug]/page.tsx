@@ -5,13 +5,15 @@ import Icon from "@/components/Icon";
 import ToolBody from "@/components/tools/ToolBody";
 import ToolMark from "@/components/tools/ToolMark";
 import { Container, Eyebrow, PrimaryButton } from "@/components/ui";
+import PricingNote from "@/components/PricingNote";
 import { getTool, tools } from "@/lib/tools";
+import { isAppSlug, toolHref } from "@/lib/routes";
 import { FAMILIES, familyOf, iconOf, relatedSlugs } from "@/lib/tool-taxonomy";
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return tools.map((tool) => ({ slug: tool.slug }));
+  return tools.filter((tool) => !isAppSlug(tool.slug)).map((tool) => ({ slug: tool.slug }));
 }
 
 export async function generateMetadata({
@@ -49,7 +51,7 @@ const FAQ = [
 export default async function ToolPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const tool = getTool(slug);
-  if (!tool) notFound();
+  if (!tool || isAppSlug(slug)) notFound();
 
   const url = `https://inflinds.com/tools/${slug}/`;
   const family = FAMILIES[familyOf(slug)];
@@ -207,7 +209,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
                   return (
                     <Link
                       key={item.slug}
-                      href={`/tools/${item.slug}/`}
+                      href={toolHref(item.slug)}
                       className="group flex items-start gap-3 rounded-2xl border border-line bg-white p-3.5 transition hover:border-magenta"
                     >
                       <span className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg ${meta.tile}`}>
@@ -240,6 +242,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
           </div>
         </Container>
       </section>
+      <PricingNote />
     </>
   );
 }

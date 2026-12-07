@@ -27,15 +27,6 @@ export const clients = [
   "Alternatura",
 ];
 
-export const nav = [
-  { href: "/tools/", label: "Herramientas" },
-  { href: "/apps/", label: "Aplicaciones" },
-  { href: "/services/", label: "Servicios" },
-  { href: "/pricing/", label: "Precios" },
-  { href: "/blog/", label: "Blog" },
-  { href: "/contact/", label: "Contacto" },
-  { href: "/login/", label: "Clientes" },
-];
 
 // Los tres frentes del catálogo: las herramientas (se abren, se usan y se
 // cierran) y las aplicaciones (tienen estado y se quedan abiertas). Los

@@ -263,3 +263,53 @@ body {
   border-color: var(--color-brand-400);
   box-shadow: 0 0 0 2px var(--color-brand-100);
 }
+
+:root {
+  --tabbar-h: 3.75rem;
+  --topbar-h: 4rem;
+}
+
+@layer components {
+  .option-row {
+    @apply flex gap-2 overflow-x-auto py-1 [scrollbar-width:thin] snap-x;
+    -webkit-overflow-scrolling: touch;
+  }
+  .option-row > li {
+    @apply flex-none snap-start;
+  }
+  .option-pill {
+    @apply inline-flex min-h-11 items-center whitespace-nowrap rounded-full border-[1.5px] border-ink/55 px-4 text-sm font-bold text-ink transition-colors hover:border-brand-600 hover:text-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-white/50 dark:text-fog-100 dark:hover:border-brand-300 dark:hover:text-brand-300 dark:focus-visible:outline-brand-300;
+  }
+  .option-pill[aria-current="page"] {
+    @apply border-brand-600 bg-brand-600 text-white hover:text-white dark:border-brand-300 dark:bg-brand-300 dark:text-night dark:hover:text-night;
+  }
+  .topbar-link {
+    @apply relative inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-bold text-fog-300 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow;
+  }
+  .topbar-link[aria-current="page"] {
+    @apply text-yellow;
+  }
+  .topbar-link[aria-current="page"]::after {
+    content: "";
+    @apply absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-yellow;
+  }
+  .tabbar {
+    @apply fixed inset-x-0 bottom-0 z-50 border-t border-ink/20 bg-paper pb-[env(safe-area-inset-bottom)] dark:border-white/15 dark:bg-night-800 lg:hidden;
+  }
+  .tabbar-link {
+    @apply relative flex h-[var(--tabbar-h)] flex-col items-center justify-center gap-1 text-[11px] font-bold leading-none text-ink-700 transition-colors hover:text-brand-600 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand-600 dark:text-fog-300 dark:hover:text-brand-300 dark:focus-visible:outline-brand-300;
+  }
+  .tabbar-link[aria-current="page"] {
+    @apply text-brand-600 dark:text-brand-300;
+  }
+  .tabbar-link[aria-current="page"]::before {
+    content: "";
+    @apply absolute inset-x-5 top-0 h-0.5 rounded-b-full bg-brand-600 dark:bg-brand-300;
+  }
+}
+
+@media (max-width: 1023px) {
+  .mzc {
+    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 0.75rem) !important;
+  }
+}

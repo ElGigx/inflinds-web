@@ -6,17 +6,17 @@ import { apps, services, site, toolbox } from "@/lib/site";
 
 const fronts = [
   {
-    href: "/tools/",
-    title: "Herramientas",
-    desc: "Calculadoras, conversores y generadores",
-    count: toolbox.length,
+    href: "/products/",
+    title: "Productos",
+    desc: "Merez, Learn y Llévalo",
+    count: 3,
     tone: "text-yellow",
   },
   {
-    href: "/apps/",
-    title: "Aplicaciones",
-    desc: "Cobro por tiempo y Cuentas claras",
-    count: apps.length,
+    href: "/tools/",
+    title: "Herramientas",
+    desc: "Herramientas gratis y apps",
+    count: toolbox.length + apps.length,
     tone: "text-magenta-300",
   },
   {
@@ -49,7 +49,7 @@ export default function Footer() {
               ¿Qué construimos <span className="text-yellow">ahora</span>?
             </h2>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-fog-300">
-              Herramientas para hoy, aplicaciones para operar o servicios para crecer. Si no sabes
+              Herramientas para hoy, apps para operar o servicios para crecer. Si no sabes
               por dónde entrar, lo vemos juntos.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -173,50 +173,52 @@ export default function Footer() {
 
           <div className="lg:col-span-3">
             <h3 className="font-display text-sm font-bold uppercase tracking-wider text-magenta">
-              Recursos
+              Explora
             </h3>
-            <ul className="mt-4 space-y-2 text-sm">
+            <ul className="mt-4 space-y-1 text-sm">
               <li>
-                <Link
-                  href="/blog/"
-                  className="text-fog-300/80 transition-colors hover:text-white"
-                >
+                <Link href="/tools/free/" className="inline-flex min-h-8 items-center text-fog-300/80 transition-colors hover:text-white">
+                  Herramientas gratis
+                </Link>
+              </li>
+              <li>
+                <Link href="/apps/" className="inline-flex min-h-8 items-center text-fog-300/80 transition-colors hover:text-white">
+                  Apps
+                </Link>
+              </li>
+              <li>
+                <Link href="/pricing/" className="inline-flex min-h-8 items-center text-fog-300/80 transition-colors hover:text-white">
+                  Precios
+                </Link>
+              </li>
+              <li>
+                <Link href="/blog/" className="inline-flex min-h-8 items-center text-fog-300/80 transition-colors hover:text-white">
                   Blog
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/log/"
-                  className="inline-flex items-center gap-2 text-fog-300/80 transition-colors hover:text-white"
-                >
+                <Link href="/log/" className="inline-flex min-h-8 items-center text-fog-300/80 transition-colors hover:text-white">
                   Bitácora
-                  <span className="rounded-full bg-yellow/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-yellow">
-                    Nuevo
-                  </span>
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/gigx/"
-                  className="text-fog-300/80 transition-colors hover:text-white"
-                >
-                  Gigx
+                <Link href="/gigx/" className="inline-flex min-h-8 items-center text-fog-300/80 transition-colors hover:text-white">
+                  Quién está detrás
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/contact/"
-                  className="text-fog-300/80 transition-colors hover:text-white"
-                >
+                <Link href="/gigx/portfolio/" className="inline-flex min-h-8 items-center text-fog-300/80 transition-colors hover:text-white">
+                  Portafolio
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact/" className="inline-flex min-h-8 items-center text-fog-300/80 transition-colors hover:text-white">
                   Contacto
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/login/"
-                  className="text-fog-300/80 transition-colors hover:text-white"
-                >
-                  Área de clientes
+                <Link href="/login/" className="inline-flex min-h-8 items-center text-fog-300/80 transition-colors hover:text-white">
+                  Cuenta
                 </Link>
               </li>
             </ul>

@@ -48,7 +48,7 @@ export default function ConsentBanner() {
       aria-labelledby="consent-title"
       aria-describedby="consent-text"
       tabIndex={-1}
-      className="fixed inset-x-0 bottom-0 z-[60] px-3 pb-3 outline-none sm:px-5 sm:pb-5"
+      className="fixed inset-x-0 bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] z-[60] lg:bottom-0 px-3 pb-3 outline-none sm:px-5 sm:pb-5"
     >
       <div className="mx-auto flex max-w-3xl flex-col gap-3 rounded-3xl border border-line bg-white p-4 shadow-xl sm:flex-row sm:items-center sm:gap-5 sm:p-5">
         <div className="min-w-0 flex-1">

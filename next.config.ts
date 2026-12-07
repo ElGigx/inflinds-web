@@ -16,8 +16,12 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-    { source: "/herramientas/cobro-por-tiempo/", destination: "/tools/time-billing/", permanent: true },
-    { source: "/tools/cobro-por-tiempo/", destination: "/tools/time-billing/", permanent: true },
+    { source: "/herramientas/cobro-por-tiempo/", destination: "/apps/time-billing/", statusCode: 301 },
+    { source: "/herramientas/time-billing/", destination: "/apps/time-billing/", statusCode: 301 },
+    { source: "/tools/time-billing/", destination: "/apps/time-billing/", statusCode: 301 },
+    { source: "/herramientas/accounts-receivable/", destination: "/apps/accounts-receivable/", statusCode: 301 },
+    { source: "/tools/accounts-receivable/", destination: "/apps/accounts-receivable/", statusCode: 301 },
+    { source: "/tools/cobro-por-tiempo/", destination: "/apps/time-billing/", statusCode: 301 },
     { source: "/herramientas/iva-y-totales/", destination: "/tools/vat-and-totals/", permanent: true },
     { source: "/tools/iva-y-totales/", destination: "/tools/vat-and-totals/", permanent: true },
     { source: "/herramientas/porcentajes/", destination: "/tools/percentages/", permanent: true },

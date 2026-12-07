@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import CreamPage from "@/components/CreamPage";
 import { AccentTag, Container, Eyebrow, PrimaryButton, SecondaryButton, SectionHeading } from "@/components/ui";
 import { readSwatches } from "@/lib/design-tokens";
+import NavigationSection from "./NavigationSection";
 
 export const metadata: Metadata = {
   title: "Sistema de diseño",
@@ -217,6 +218,8 @@ export default function DesignSystemPage() {
           </div>
         </Container>
       </section>
+
+      <NavigationSection />
     </>
   );
 }

@@ -7,8 +7,9 @@ import MerezAnalytics from "@/components/MerezAnalytics";
 import MerezSdk from "@/components/MerezSdk";
 import MetaPixel from "@/components/MetaPixel";
 import ConsentBanner from "@/components/ConsentBanner";
+import SectionNav from "@/components/SectionNav";
+import TabBar from "@/components/TabBar";
 
-// Display: Raleway (usamos hasta el peso Black 900 para titulares).
 const raleway = Raleway({
   variable: "--font-raleway",
   subsets: ["latin"],
@@ -16,7 +17,6 @@ const raleway = Raleway({
   display: "swap",
 });
 
-// Cuerpo: Lato.
 const lato = Lato({
   variable: "--font-lato",
   subsets: ["latin"],
@@ -33,10 +33,6 @@ export const metadata: Metadata = {
   },
   description:
     "Inflinds es un Digital Product Studio: diseño, desarrollo, automatización e IA para acelerar la transformación digital de empresas y emprendedores.",
-  // Canónico por página, resuelto contra `metadataBase` (el apex, que es el host
-  // canónico: `www` redirige 308 aquí). Sin esto no se emitía NINGÚN
-  // `<link rel="canonical">` y el buscador tenía que adivinar entre los dos
-  // hosts, que sirven exactamente lo mismo.
   alternates: { canonical: "./", types: { "application/rss+xml": "/feed.xml" } },
   keywords: [
     "digital product studio",
@@ -112,10 +108,12 @@ export default function RootLayout({
         <MetaPixel />
         <div data-site-chrome className="contents">
           <Header />
+          <SectionNav />
         </div>
         <main className="flex-1">{children}</main>
         <div data-site-chrome className="contents">
           <Footer />
+          <TabBar />
         </div>
         <div data-site-chrome className="contents">
           <ConsentBanner />

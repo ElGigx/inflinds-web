@@ -6,19 +6,22 @@ import Icon from "@/components/Icon";
 import ToolMark from "@/components/tools/ToolMark";
 import { Container, Eyebrow } from "@/components/ui";
 import { getTool } from "@/lib/tools";
+import PricingNote from "@/components/PricingNote";
 import { FAMILIES, familyOf, iconOf, relatedSlugs } from "@/lib/tool-taxonomy";
+import { toolHref } from "@/lib/routes";
 
-const CANONICAL = "https://inflinds.com/tools/accounts-receivable/";
-const APP = "/tools/accounts-receivable/app.html";
+const CANONICAL = "https://inflinds.com/apps/time-billing/";
+const APP = "/tools/time-billing/app.html";
 
 export const metadata: Metadata = {
-  title: "Cuentas claras",
+  title: "Cobro por tiempo",
   description:
-    "Quién te debe, cuánto y desde cuándo. Fía, cobra, abona y recuerda por WhatsApp desde el teléfono. Sin cuenta y con los datos en tu teléfono.",
+    "Cobra por hora, por bloque o por día desde el teléfono. Sin cuenta: los datos se quedan en tu teléfono. Para parqueadero, inflables o alquiler.",
   alternates: { canonical: CANONICAL },
   openGraph: {
-    title: "Cuentas claras · Inflinds",
-    description: "Quién te debe, cuánto y desde cuándo. Sin cuaderno y sin cuenta.",
+    title: "Cobro por tiempo · Inflinds",
+    description:
+      "Cobra por hora, por bloque o por día desde el teléfono. Sin cuenta y con los datos en tu teléfono.",
     url: CANONICAL,
     type: "website",
   },
@@ -30,32 +33,32 @@ const FAQ = [
     a: "No. Se abre y se usa. La cuenta solo hace falta para guardar el historial en Merez.",
   },
   {
-    q: "¿Dónde quedan los datos?",
-    a: "En tu teléfono. No se envían a nuestros servidores ni quedan asociados a tu nombre. Si cambias de teléfono o borras los datos del navegador, se pierden; para eso está la versión con cuenta en Merez.",
+    q: "¿Se guarda lo que registro?",
+    a: "Sí, en tu teléfono. No se envía a nuestros servidores ni queda asociado a tu nombre. Si cambias de teléfono o borras los datos del navegador, se pierde; para eso está la versión con cuenta en Merez.",
   },
   {
-    q: "¿Sirve para el fiado?",
-    a: "Sí. La lista muestra quién debe, cuánto y desde cuándo; cada abono baja el saldo, y el recordatorio sale por WhatsApp con el nombre y el monto.",
+    q: "¿Sirve para inflables?",
+    a: "Sí. La tarifa por bloque cubre 15 o 20 minutos, y se extiende con otro bloque cuando el cliente se queda más.",
   },
   {
-    q: "¿Puedo pasarlo a Merez?",
-    a: "Sí. Exportas tus clientes y movimientos en un archivo JSON. Llévalos a Merez cuando quieras: crea tu cuenta y te ayudamos a pasarlos.",
+    q: "¿Y si me pagan después?",
+    a: "Al cerrar eliges «Cobrar después». Queda en la lista de por cobrar y se liquida el día que pagan, sin perder el día en que se prestó el servicio.",
   },
   {
     q: "¿Funciona sin internet?",
-    a: "Necesita internet para abrirse. Una vez cargada, anotar no envía nada a la red; los datos viven en el teléfono.",
+    a: "Necesita internet para abrirse. Una vez cargada, cobrar no envía nada a la red; los datos viven en el teléfono.",
   },
 ];
 
 const CHECKS = [
-  ["La lista de quién te debe.", "Cada cliente con su saldo y su último movimiento, en orden."],
-  ["Abonos y saldos al día.", "Fía, cobra y abona; el saldo se calcula solo."],
-  ["Recordatorio por WhatsApp.", "Un toque y sale el mensaje con el saldo y el nombre."],
-  ["El día y la exportación.", "Cuánto fiaste, cuánto cobraste y un archivo JSON con tus datos."],
+  ["Entrar en dos toques.", "Tarifa, placa opcional y listo: el reloj arranca."],
+  ["El monto con su cuenta.", "2h12 son 3 horas y el desglose se ve antes de cobrar."],
+  ["Por cobrar que se cobra.", "Queda la deuda y se liquida el día que pagan."],
+  ["Cierre del día.", "Efectivo esperado contra lo que hay en la caja."],
 ] as const;
 
-export default function CuentasClarasPage() {
-  const tool = getTool("accounts-receivable");
+export default function TimeBillingPage() {
+  const tool = getTool("time-billing");
   if (!tool) notFound();
 
   const family = FAMILIES[familyOf(tool.slug)];
@@ -83,7 +86,8 @@ export default function CuentasClarasPage() {
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Inicio", item: "https://inflinds.com/" },
           { "@type": "ListItem", position: 2, name: "Herramientas", item: "https://inflinds.com/tools/" },
-          { "@type": "ListItem", position: 3, name: tool.title, item: CANONICAL },
+          { "@type": "ListItem", position: 3, name: "Apps", item: "https://inflinds.com/apps/" },
+          { "@type": "ListItem", position: 4, name: tool.title, item: CANONICAL },
         ],
       },
       {
@@ -98,7 +102,7 @@ export default function CuentasClarasPage() {
   };
 
   return (
-    <div className="pb-32 md:pb-0" data-cuentas-claras>
+    <div className="pb-48 md:pb-0" data-time-billing>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <section className="relative overflow-hidden border-b border-line">
@@ -111,6 +115,10 @@ export default function CuentasClarasPage() {
             <span aria-hidden="true">/</span>
             <Link href="/tools/" className="hover:text-ink">
               Herramientas
+            </Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/apps/" className="hover:text-ink">
+              Apps
             </Link>
             <span aria-hidden="true">/</span>
             <span className="text-ink">{tool.title}</span>
@@ -143,8 +151,8 @@ export default function CuentasClarasPage() {
             <div className="hidden lg:block">
               <div className="mx-auto w-[390px] max-w-full rounded-[2rem] bg-night p-2 shadow-2xl">
                 <Image
-                  src="/tools/accounts-receivable/app-preview.png"
-                  alt="Cuentas claras en el teléfono, con la lista de quién debe"
+                  src="/tools/time-billing/app-preview.png"
+                  alt="La herramienta en el teléfono, después de configurarla"
                   width={390}
                   height={844}
                   className="block h-auto w-full rounded-[1.6rem]"
@@ -152,7 +160,7 @@ export default function CuentasClarasPage() {
                 />
               </div>
               <p className="mt-3 text-center text-xs text-slate">
-                La libreta, en el teléfono. En escritorio abre a pantalla completa.
+                La herramienta, en el teléfono. En escritorio abre a pantalla completa.
               </p>
             </div>
 
@@ -180,7 +188,7 @@ export default function CuentasClarasPage() {
                   href={APP}
                   className="inline-flex items-center rounded-2xl bg-magenta px-5 py-3 text-sm font-bold text-white transition hover:brightness-95"
                 >
-                  Abrir la app
+                  Usar la herramienta
                 </a>
                 <a
                   href="https://app.merez.co"
@@ -202,7 +210,7 @@ export default function CuentasClarasPage() {
             Cómo se conecta
           </p>
           <h2 className="mt-3 font-display text-2xl font-black text-ink sm:text-3xl">
-            La libreta cobra; Merez recuerda.
+            La herramienta cobra; Merez recuerda.
           </h2>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <article className="rounded-3xl border border-line bg-white p-6">
@@ -270,7 +278,7 @@ export default function CuentasClarasPage() {
                   return (
                     <Link
                       key={item.slug}
-                      href={`/tools/${item.slug}/`}
+                      href={toolHref(item.slug)}
                       className="group flex items-start gap-3 rounded-2xl border border-line bg-white p-3.5 transition hover:border-magenta"
                     >
                       <span
@@ -295,7 +303,9 @@ export default function CuentasClarasPage() {
         </Container>
       </section>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-line bg-white/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+      <PricingNote />
+
+      <div className="fixed inset-x-0 bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] z-40 flex items-center gap-3 border-t border-line bg-white/95 px-4 py-3 backdrop-blur md:hidden">
         <div className="text-[11px] leading-tight text-slate">
           <strong className="block text-sm text-ink">Gratis</strong>
           sin cuenta
@@ -304,7 +314,7 @@ export default function CuentasClarasPage() {
           href={APP}
           className="flex-1 rounded-2xl bg-magenta px-4 py-3 text-center text-sm font-bold text-white"
         >
-          Abrir la app
+          Usar la herramienta
         </a>
       </div>
     </div>

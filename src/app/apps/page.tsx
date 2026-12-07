@@ -15,12 +15,12 @@ import {
 const CANONICAL = "https://inflinds.com/apps/";
 
 export const metadata: Metadata = {
-  title: "Aplicaciones",
+  title: "Apps",
   description:
-    "Dos aplicaciones que se quedan abiertas: Cobro por tiempo y Cuentas claras. Instalables, sin cuenta y con los datos en tu navegador. Exportan a JSON y se llevan a Merez cuando quieras.",
+    "Dos apps que se quedan abiertas: Cobro por tiempo y Cuentas claras. Instalables, sin cuenta y con los datos en tu navegador. Exportan a JSON y se llevan a Merez cuando quieras.",
   alternates: { canonical: CANONICAL },
   openGraph: {
-    title: "Aplicaciones · Inflinds",
+    title: "Apps · Inflinds",
     description:
       "Cobro por tiempo y Cuentas claras: las dos apps que no se cierran. Local-first, PWA y export.",
     url: CANONICAL,
@@ -99,7 +99,7 @@ const relatedTools = relatedSlugs
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "ItemList",
-  name: "Aplicaciones de Inflinds",
+  name: "Apps de Inflinds",
   itemListElement: apps.map((app, index) => ({
     "@type": "ListItem",
     position: index + 1,
@@ -107,7 +107,7 @@ const jsonLd = {
       "@type": "SoftwareApplication",
       name: app.title,
       description: app.description,
-      url: `https://inflinds.com/tools/${app.slug}/`,
+      url: `https://inflinds.com/apps/${app.slug}/`,
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
       offers: { "@type": "Offer", price: "0", priceCurrency: "COP" },
@@ -127,9 +127,9 @@ export default function AppsPage() {
       <section className="relative overflow-hidden bg-night text-white">
         <div className="absolute inset-0 hero-glow-night" aria-hidden="true" />
         <Container className="relative py-16 sm:py-20">
-          <Eyebrow tone="dark">Aplicaciones</Eyebrow>
+          <Eyebrow tone="dark">Apps</Eyebrow>
           <h1 className="mt-3 max-w-3xl font-display text-4xl font-black leading-tight tracking-tight sm:text-5xl">
-            Dos aplicaciones que se quedan abiertas.
+            Dos apps que se quedan abiertas.
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-fog-300">
             Las herramientas se abren y se cierran. Estas dos no: tienen estado, se instalan y
@@ -137,13 +137,13 @@ export default function AppsPage() {
             a JSON cuando quieras.
           </p>
           <div className="mt-8 flex flex-wrap gap-4">
-            <PrimaryButton href="/tools/accounts-receivable/">
+            <PrimaryButton href="/apps/accounts-receivable/">
               Abrir Cuentas claras
               <span aria-hidden="true" className="ml-2">
                 →
               </span>
             </PrimaryButton>
-            <SecondaryButton href="/tools/time-billing/" tone="dark">
+            <SecondaryButton href="/apps/time-billing/" tone="dark">
               Abrir Cobro por tiempo
               <span aria-hidden="true" className="ml-2">
                 →
@@ -210,7 +210,7 @@ export default function AppsPage() {
                       Abrir la app <span aria-hidden="true" className="ml-1">→</span>
                     </Link>
                     <Link
-                      href={`/tools/${app.slug}/`}
+                      href={`/apps/${app.slug}/`}
                       className="inline-flex items-center rounded-2xl border border-line px-5 py-3 text-sm font-bold text-ink transition hover:border-magenta"
                     >
                       Ver la ficha
