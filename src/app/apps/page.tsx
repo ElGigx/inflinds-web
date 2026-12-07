@@ -15,12 +15,12 @@ import {
 const CANONICAL = "https://inflinds.com/apps/";
 
 export const metadata: Metadata = {
-  title: "Apps",
+  title: "Aplicaciones",
   description:
-    "Dos apps que se quedan abiertas: Cobro por tiempo y Cuentas claras. Instalables, sin cuenta y con los datos en tu navegador. Exportan a JSON y se llevan a Merez cuando quieras.",
+    "Dos aplicaciones que se quedan abiertas: Cobro por tiempo y Cuentas claras. Instalables, sin cuenta y con los datos en tu navegador. Exportan a JSON y se llevan a Merez cuando quieras.",
   alternates: { canonical: CANONICAL },
   openGraph: {
-    title: "Apps · Inflinds",
+    title: "Aplicaciones · Inflinds",
     description:
       "Cobro por tiempo y Cuentas claras: las dos apps que no se cierran. Local-first, PWA y export.",
     url: CANONICAL,
@@ -99,7 +99,7 @@ const relatedTools = relatedSlugs
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "ItemList",
-  name: "Apps de Inflinds",
+  name: "Aplicaciones de Inflinds",
   itemListElement: apps.map((app, index) => ({
     "@type": "ListItem",
     position: index + 1,
@@ -127,9 +127,9 @@ export default function AppsPage() {
       <section className="relative overflow-hidden bg-night text-white">
         <div className="absolute inset-0 hero-glow-night" aria-hidden="true" />
         <Container className="relative py-16 sm:py-20">
-          <Eyebrow tone="dark">Apps</Eyebrow>
+          <Eyebrow tone="dark">Aplicaciones</Eyebrow>
           <h1 className="mt-3 max-w-3xl font-display text-4xl font-black leading-tight tracking-tight sm:text-5xl">
-            Dos apps que se quedan abiertas.
+            Dos aplicaciones que se quedan abiertas.
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-fog-300">
             Las herramientas se abren y se cierran. Estas dos no: tienen estado, se instalan y

@@ -108,7 +108,7 @@ function HeroMockup() {
             </p>
           </div>
           <div className="rounded-3xl border border-white/10 bg-night-800/90 p-4">
-            <p className="text-xs text-fog-400">Apps</p>
+            <p className="text-xs text-fog-400">Aplicaciones</p>
             <p className="mt-1 font-display text-lg font-black text-white">{apps.length}</p>
             <p className="mt-1 text-[11px] font-bold text-magenta-text">con estado</p>
           </div>
@@ -260,7 +260,7 @@ export default function Home() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-display text-2xl font-black leading-tight text-ink sm:text-3xl">
-                    Apps
+                    Aplicaciones
                   </span>
                   <span className="mt-1 block text-sm leading-relaxed text-slate">
                     Tu operación, fuera de la hoja de cálculo. Cobra por tiempo y sabe quién te
@@ -313,7 +313,7 @@ export default function Home() {
       <section id="aplicaciones" className="bg-paper-soft py-20">
         <Container>
           <SectionHeading
-            eyebrow="Apps"
+            eyebrow="Aplicaciones"
             title="Dos apps que no se cierran: se quedan con tu operación"
             intro="Cobra por hora y sabe quién te debe. Sin cuenta, sin instalar y con los datos en tu navegador: abre al día siguiente y sigue todo."
           />
@@ -380,7 +380,7 @@ export default function Home() {
               href="/apps/"
               className="inline-flex items-center gap-1 text-sm font-bold text-ink underline decoration-magenta decoration-[3px] underline-offset-4"
             >
-              Ver las {apps.length} apps <span aria-hidden="true">→</span>
+              Ver las {apps.length} aplicaciones <span aria-hidden="true">→</span>
             </Link>
           </div>
         </Container>

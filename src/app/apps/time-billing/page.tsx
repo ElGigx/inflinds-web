@@ -6,7 +6,6 @@ import Icon from "@/components/Icon";
 import ToolMark from "@/components/tools/ToolMark";
 import { Container, Eyebrow } from "@/components/ui";
 import { getTool } from "@/lib/tools";
-import PricingNote from "@/components/PricingNote";
 import { FAMILIES, familyOf, iconOf, relatedSlugs } from "@/lib/tool-taxonomy";
 import { toolHref } from "@/lib/routes";
 
@@ -86,8 +85,7 @@ export default function TimeBillingPage() {
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Inicio", item: "https://inflinds.com/" },
           { "@type": "ListItem", position: 2, name: "Herramientas", item: "https://inflinds.com/tools/" },
-          { "@type": "ListItem", position: 3, name: "Apps", item: "https://inflinds.com/apps/" },
-          { "@type": "ListItem", position: 4, name: tool.title, item: CANONICAL },
+          { "@type": "ListItem", position: 3, name: tool.title, item: CANONICAL },
         ],
       },
       {
@@ -115,10 +113,6 @@ export default function TimeBillingPage() {
             <span aria-hidden="true">/</span>
             <Link href="/tools/" className="hover:text-ink">
               Herramientas
-            </Link>
-            <span aria-hidden="true">/</span>
-            <Link href="/apps/" className="hover:text-ink">
-              Apps
             </Link>
             <span aria-hidden="true">/</span>
             <span className="text-ink">{tool.title}</span>
@@ -302,8 +296,6 @@ export default function TimeBillingPage() {
           </div>
         </Container>
       </section>
-
-      <PricingNote />
 
       <div className="fixed inset-x-0 bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] z-40 flex items-center gap-3 border-t border-line bg-white/95 px-4 py-3 backdrop-blur md:hidden">
         <div className="text-[11px] leading-tight text-slate">

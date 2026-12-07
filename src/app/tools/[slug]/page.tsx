@@ -5,7 +5,6 @@ import Icon from "@/components/Icon";
 import ToolBody from "@/components/tools/ToolBody";
 import ToolMark from "@/components/tools/ToolMark";
 import { Container, Eyebrow, PrimaryButton } from "@/components/ui";
-import PricingNote from "@/components/PricingNote";
 import { getTool, tools } from "@/lib/tools";
 import { isAppSlug, toolHref } from "@/lib/routes";
 import { FAMILIES, familyOf, iconOf, relatedSlugs } from "@/lib/tool-taxonomy";
@@ -242,7 +241,6 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
           </div>
         </Container>
       </section>
-      <PricingNote />
     </>
   );
 }

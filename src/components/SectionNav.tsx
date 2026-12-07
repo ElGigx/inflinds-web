@@ -25,7 +25,7 @@ export default function SectionNav() {
   if (!group) return null;
 
   return (
-    <div className="border-b border-ink/15 bg-surface dark:border-white/15 dark:bg-night-800">
+    <div className="border-b border-ink/15 bg-surface dark:border-white/15 dark:bg-night-800 lg:hidden">
       <div className="mx-auto max-w-6xl px-5">
         <nav aria-label={`Secciones de ${group.label}`}>
           <ul className="option-row">

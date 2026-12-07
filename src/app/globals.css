@@ -283,15 +283,14 @@ body {
   .option-pill[aria-current="page"] {
     @apply border-brand-600 bg-brand-600 text-white hover:text-white dark:border-brand-300 dark:bg-brand-300 dark:text-night dark:hover:text-night;
   }
-  .topbar-link {
-    @apply relative inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-bold text-fog-300 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow;
+  .underline-tabs {
+    @apply flex gap-6 overflow-x-auto border-b border-line [scrollbar-width:none];
   }
-  .topbar-link[aria-current="page"] {
-    @apply text-yellow;
+  .underline-tab {
+    @apply relative inline-flex min-h-11 items-center whitespace-nowrap border-b-[2.5px] border-transparent px-0.5 text-sm font-bold text-slate transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600;
   }
-  .topbar-link[aria-current="page"]::after {
-    content: "";
-    @apply absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-yellow;
+  .underline-tab[aria-current="page"] {
+    @apply border-brand-600 text-ink;
   }
   .tabbar {
     @apply fixed inset-x-0 bottom-0 z-50 border-t border-ink/20 bg-paper pb-[env(safe-area-inset-bottom)] dark:border-white/15 dark:bg-night-800 lg:hidden;

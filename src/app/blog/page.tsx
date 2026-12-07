@@ -100,14 +100,17 @@ export default async function BlogPage() {
             </div>
           )}
           {authors.length > 0 && (
-            <section aria-labelledby="authors" className="mt-16 border-t border-line pt-10">
-              <h2 id="authors" className="font-display text-2xl font-black text-ink">
+            <section id="authors" aria-labelledby="authors-title" className="mt-16 border-t border-line pt-10">
+              <h2 id="authors-title" className="font-display text-2xl font-black text-ink">
                 Quiénes escriben
               </h2>
-              <ul className="option-row mt-4">
+              <ul className="mt-6 flex flex-wrap gap-3">
                 {authors.map((author) => (
                   <li key={author.slug}>
-                    <Link href={authorPath(author)} className="option-pill">
+                    <Link
+                      href={authorPath(author)}
+                      className="inline-flex items-center justify-center rounded-2xl border border-line bg-white px-6 py-3 font-bold text-ink transition hover:border-magenta"
+                    >
                       {author.name}
                     </Link>
                   </li>

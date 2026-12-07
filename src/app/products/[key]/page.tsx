@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import CreamPage from "@/components/CreamPage";
-import { Container, Eyebrow } from "@/components/ui";
-import { PRODUCTS, type ProductKey } from "@/lib/routes";
-import { PRODUCT_COPY } from "@/lib/products";
+import { cases } from "@/app/gigx/_data";
+import Icon from "@/components/Icon";
+import { Container, Eyebrow, PrimaryButton, SectionHeading } from "@/components/ui";
+import { PRODUCTS } from "@/lib/routes";
 
 export const dynamicParams = false;
 
@@ -20,63 +21,125 @@ export async function generateMetadata({ params }: { params: Promise<{ key: stri
   const { key } = await params;
   const product = find(key);
   if (!product) return {};
-  const copy = PRODUCT_COPY[key as ProductKey];
   return {
-    title: copy.title,
-    description: copy.tagline,
+    title: product.label,
+    description: product.tagline,
     alternates: { canonical: `https://inflinds.com/products/${key}/` },
   };
 }
-
-const LINK_CLASS =
-  "inline-flex min-h-11 items-center rounded-2xl border-2 border-brand-200 bg-white px-6 font-bold text-brand-600 transition hover:border-brand-600 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600";
 
 export default async function ProductPage({ params }: { params: Promise<{ key: string }> }) {
   const { key } = await params;
   const product = find(key);
   if (!product) notFound();
-  const copy = PRODUCT_COPY[key as ProductKey];
+  const study = cases.find((item) => item.id === key);
+  const shot = study?.images[0];
 
   return (
     <>
-      <CreamPage />
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 hero-glow" aria-hidden="true" />
-        <Container className="relative py-10 sm:py-14">
-          <nav aria-label="Ruta" className="flex items-center gap-1.5 text-xs font-bold text-slate">
-            <Link href="/" className="hover:text-ink">
-              Inicio
-            </Link>
-            <span aria-hidden="true">/</span>
-            <Link href="/products/" className="hover:text-ink">
-              Productos
-            </Link>
-            <span aria-hidden="true">/</span>
-            <span className="text-ink">{product.label}</span>
-          </nav>
-          <div className="mt-5">
-            <Eyebrow>{copy.kind}</Eyebrow>
-          </div>
-          <h1 className="mt-3 max-w-3xl font-display text-4xl font-black leading-tight tracking-tight text-ink sm:text-5xl">
-            {copy.title}
-          </h1>
-          <p className="mt-4 max-w-2xl text-lg font-bold leading-relaxed text-ink">{copy.tagline}</p>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-slate">{copy.summary}</p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <a
-              href={product.external}
-              className="inline-flex min-h-11 items-center justify-center rounded-2xl bg-gradient-cta px-6 font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-            >
-              Ir a {product.host} <span aria-hidden="true" className="ml-2">↗</span>
-            </a>
-            <Link href="/gigx/portfolio/" className={LINK_CLASS}>
-              Cómo se construyó
-            </Link>
-            {copy.pricing && (
-              <Link href="/pricing/" className={LINK_CLASS}>
-                Ver precios
-              </Link>
+      <section className="relative overflow-hidden bg-night text-white">
+        <div className="absolute inset-0 hero-glow-night" aria-hidden="true" />
+        <Container className="relative py-16 sm:py-20">
+          <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
+            <div>
+              <nav aria-label="Ruta" className="flex items-center gap-1.5 text-xs font-bold text-fog-400">
+                <Link href="/" className="hover:text-white">
+                  Inicio
+                </Link>
+                <span aria-hidden="true">/</span>
+                <Link href="/products/" className="hover:text-white">
+                  Productos
+                </Link>
+                <span aria-hidden="true">/</span>
+                <span className="text-white">{product.label}</span>
+              </nav>
+              <div className="mt-5 flex items-center gap-4">
+                <Image
+                  src={product.logo}
+                  alt={`Logo de ${product.label}`}
+                  width={64}
+                  height={64}
+                  className="h-16 w-16 rounded-2xl shadow-2xl ring-1 ring-white/20"
+                />
+                <Eyebrow tone="dark">{product.host}</Eyebrow>
+              </div>
+              <h1 className="mt-4 max-w-2xl font-display text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl">
+                {study?.title ?? product.label}
+              </h1>
+              <p className="mt-4 max-w-xl text-lg leading-relaxed text-fog-300">{study?.summary ?? product.tagline}</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <PrimaryButton href={product.external}>
+                  Ir a {product.host} <span aria-hidden="true" className="ml-2">↗</span>
+                </PrimaryButton>
+                <Link
+                  href="/gigx/portfolio/"
+                  className="inline-flex items-center rounded-2xl border-2 border-white/25 px-6 py-3 font-bold text-white transition hover:border-white/60 hover:bg-white/5"
+                >
+                  Cómo se construyó
+                </Link>
+              </div>
+            </div>
+            {shot && (
+              <div className="rounded-3xl border border-white/10 bg-white p-4 shadow-2xl sm:p-5">
+                <Image src={shot.src} alt={shot.alt} width={shot.w} height={shot.h} className="w-full rounded-2xl" priority />
+              </div>
             )}
+          </div>
+        </Container>
+      </section>
+
+      {study && (
+        <section className="bg-paper-soft py-16 sm:py-20">
+          <Container>
+            <div className="grid gap-10 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
+              <div className="lg:sticky lg:top-24 lg:self-start">
+                <SectionHeading eyebrow="Qué es" title="Lo que hace, sin rodeos." intro={product.tagline} />
+              </div>
+              <ul className="divide-y divide-line rounded-3xl border border-line bg-white px-6">
+                {study.did.map((item) => (
+                  <li key={item} className="flex items-start gap-3 py-4 text-sm leading-relaxed text-slate">
+                    <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-magenta-text" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Container>
+        </section>
+      )}
+
+      {study && (
+        <section className="relative overflow-hidden bg-night py-16 text-white sm:py-20">
+          <div className="absolute -right-32 top-0 h-96 w-96 rounded-full bg-brand-600/25 blur-3xl" aria-hidden="true" />
+          <Container className="relative">
+            <Eyebrow tone="dark">En cifras</Eyebrow>
+            <dl className="mt-6 grid gap-4 md:grid-cols-3">
+              {study.figures.map((figure) => (
+                <div key={figure.label} className="rounded-3xl border border-white/10 bg-night-800 p-5">
+                  <dd className="font-display text-3xl font-black text-yellow">{figure.value}</dd>
+                  <dt className="mt-1 text-sm text-fog-300">{figure.label}</dt>
+                </div>
+              ))}
+            </dl>
+          </Container>
+        </section>
+      )}
+
+      <section className="py-16">
+        <Container>
+          <div className="rounded-3xl bg-gradient-banner p-6 text-white sm:p-8">
+            <h2 className="font-display text-2xl font-black leading-tight">¿Necesitas algo parecido para tu negocio?</h2>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/90">
+              Lo construimos a la medida sobre la misma base. Cuéntanos qué necesitas.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-4">
+              <Link href="/contact/" className="inline-flex items-center rounded-2xl bg-white px-5 py-3 text-sm font-bold text-ink">
+                Hablemos
+              </Link>
+              <Link href="/products/" className="text-sm font-bold text-white underline underline-offset-4">
+                Ver todos los productos
+              </Link>
+            </div>
           </div>
         </Container>
       </section>

@@ -3,10 +3,10 @@ import { Container, SectionHeading } from "@/components/ui";
 import { APP_TYPES, AREAS, TOOL_SECTIONS } from "@/lib/routes";
 
 const levels = [
-  ["N1", "Área", "Productos · Herramientas · Servicios · Blog · Cuenta. En teléfono, la barra inferior; en escritorio, la barra superior. El logo es el Inicio."],
-  ["N2", "Sección", "Dentro de un área: en Herramientas, Todas · Gratis · Apps. Fila deslizable que nunca se apila; cada opción tiene su propia dirección."],
+  ["N1", "Área", "Productos · Herramientas · Servicios · Blog · Cuenta. En escritorio, el megamenú del encabezado: cada área abre un panel con sus secciones y Cuenta es el botón de la derecha. En teléfono, la barra inferior. El logo es el Inicio."],
+  ["N2", "Sección", "Dentro de un área. En escritorio vive dentro del panel del megamenú (Herramientas gratis, Apps, Quién está detrás, Bitácora…). En teléfono, una fila deslizable que nunca se apila; cada opción tiene su propia dirección."],
   ["N3", "Pantalla", "Una lista o una ficha: la herramienta gratis, la app, el producto, el artículo."],
-  ["N4", "Pestañas arriba", "Dentro de una ficha, en la cabecera de la pantalla. Cada pestaña con su dirección. Nunca pestañas dentro de pestañas."],
+  ["N4", "Pestañas arriba", "Dentro de una ficha o pantalla, en la zona de cabecera: pestañas con una línea bajo la activa, en escritorio y en teléfono. Nunca pastillas, ni pestañas dentro de pestañas."],
   ["N5", "Capa", "No es navegación: entrar con la cuenta, ver un precio completo. Hoja inferior solo en teléfono; diálogo centrado en escritorio. Una capa nunca abre otra capa."],
 ];
 
@@ -33,6 +33,9 @@ export default function NavigationSection() {
         <div className="mt-10 grid gap-5 lg:grid-cols-2">
           <article className="rounded-3xl border border-line bg-white p-6">
             <h3 className="font-display font-black text-xl text-ink">Las cinco áreas</h3>
+            <p className="mt-2 text-sm text-slate">
+              Escritorio: megamenú. Cada área abre un panel con el estilo de tarjeta noche del encabezado: Productos (Merez, Learn, Llévalo), Herramientas (gratis y apps), Servicios (servicios, quién está detrás, contacto) y Blog (artículos, guías, bitácora, autores).
+            </p>
             <ul className="mt-4 divide-y divide-line">
               {AREAS.map((area) => (
                 <li key={area.key} className="flex items-start gap-3 py-3">
@@ -50,7 +53,7 @@ export default function NavigationSection() {
           </article>
 
           <article className="rounded-3xl border border-line bg-white p-6">
-            <h3 className="font-display font-black text-xl text-ink">Barra inferior (teléfono)</h3>
+            <h3 className="font-display font-black text-xl text-ink">Barra inferior (solo teléfono)</h3>
             <div className="mt-4 overflow-hidden rounded-2xl border border-ink/20 bg-paper dark:border-white/15 dark:bg-night-800">
               <ul className="grid grid-cols-5">
                 {AREAS.map((area) => (
@@ -64,7 +67,7 @@ export default function NavigationSection() {
             <p className="mt-4 text-sm text-slate">
               <strong>Sí:</strong> cinco destinos, icono y nombre, mínimo 44 px de alto, margen de seguridad inferior respetado, el activo con <code>aria-current</code>. <strong>No:</strong> un sexto destino ni un menú que se abre encima.
             </p>
-            <h3 className="mt-6 font-display font-black text-xl text-ink">Fila de sección (N2)</h3>
+            <h3 className="mt-6 font-display font-black text-xl text-ink">Fila de sección (N2, solo teléfono)</h3>
             <ul className="option-row mt-3">
               {TOOL_SECTIONS.map((item, index) => (
                 <li key={item.href}>
@@ -75,7 +78,15 @@ export default function NavigationSection() {
               ))}
             </ul>
             <p className="mt-3 text-sm text-slate">
-              <strong>Sí:</strong> una fila que se desliza, una opción activa. <strong>No:</strong> opciones apiladas en teléfono.
+              <strong>Sí:</strong> una fila que se desliza, una opción activa, solo por debajo de 1024 px. <strong>No:</strong> opciones apiladas en teléfono, ni esta fila en escritorio.
+            </p>
+            <h3 className="mt-6 font-display font-black text-xl text-ink">Pestañas con línea (N4)</h3>
+            <ul className="underline-tabs mt-3">
+              <li><span className="underline-tab" aria-current="page">Qué hace</span></li>
+              <li><span className="underline-tab">Precio</span></li>
+            </ul>
+            <p className="mt-3 text-sm text-slate">
+              <strong>Sí:</strong> una línea bajo la pestaña activa, cada una con su dirección. <strong>No:</strong> pastillas para cambiar de sección.
             </p>
           </article>
         </div>
