@@ -16,6 +16,12 @@ export default function AccountPageMount() {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const finishing = (params.has("code") || params.has("error")) && (params.has("request") || !params.has("state")) && !params.has("google_error");
+    if (finishing) {
+      window.location.replace("/login/" + window.location.search);
+      return;
+    }
     let tries = 0;
     let handle: { destroy(): void } | null = null;
     const timer = window.setInterval(() => {
