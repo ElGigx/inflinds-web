@@ -1,3 +1,5 @@
+> Fuente de la apariencia común: `npm run sync:ui` copia fuentes, movimiento, tokens y patrones desde el paquete compartido; la página pública es `/design-system/`. Los enlaces de prosa van en tinta con subrayado mostaza y el magenta no es color de enlace.
+
 # Sistema de diseño de Inflinds
 
 Una marca, dos registros. Este documento se extrajo del código real (`src/app/globals.css`, `src/components/ui.tsx`, `Header.tsx`, `ContactForm.tsx`, `tools/ui.tsx`, `src/app/page.tsx`, `src/app/login/page.tsx`) y se verificó contra `inflinds.com` y `inflinds.com/login` en el navegador el 29-nov-2026 (estilos computados, `document.fonts.ready`).
@@ -16,7 +18,7 @@ Tailwind 4 sin archivo de configuración: los tokens viven en `@theme` dentro de
 | Dónde | El sitio: inicio, servicios, herramientas, blog, contacto, precios | Las pantallas donde la persona trabaja: cuenta, portal de clientes, academia (`learn.inflinds.com`), entrar y vincular |
 | Para qué | Convencer. Profundidad, color y titulares grandes | Operar. Calma, densidad y lectura rápida |
 | Estado | Vigente | Propuesto (base: maqueta `cuenta-inflinds.v1.html`) |
-| Títulos | Raleway 900 en frase («Sentence case»), con palabras resaltadas en degradado | Raleway 900 en MAYÚSCULAS, una palabra resaltada en color de marca |
+| Títulos | Raleway 800 en frase («Sentence case»), con palabras resaltadas en degradado | Raleway 800 en MAYÚSCULAS, una palabra resaltada en color de marca |
 | Fondo | Blanco y `paper-soft`, alternados con secciones noche | Crema cálido con superficies blancas; tema oscuro sobre noche |
 | Profundidad | Orbes difuminados y mallas radiales | Reglas finas; un solo brillo contenido en la zona de entrada |
 | Acción principal | CTA con degradado magenta → naranja | Botón sólido púrpura |
@@ -30,7 +32,7 @@ Tailwind 4 sin archivo de configuración: los tokens viven en `@theme` dentro de
 2. **Chip amarillo.** La etiqueta de pantalla usa el `Eyebrow` del sitio: fondo `yellow`, texto `ink`, Raleway 700, 12 px, mayúsculas, interletra 0,18em.
 3. **Púrpura de marca en la acción principal.** `brand` #751CB4 con texto blanco; sobre noche, `brand-on-night` #B982EA con texto noche.
 4. **Los acentos del sitio como color de dato.** Amarillo, magenta y naranja marcan cifras, conteos y resaltados; sobre claro se usan sus variantes de texto (§2.3).
-5. **Raleway 900 y Lato.** Las mismas dos familias y los mismos pesos.
+5. **Raleway 800 y Lato.** Las mismas dos familias y los mismos pesos.
 6. **Un brillo contenido.** La malla `hero-glow` aparece solo en la zona de título de entrar y vincular, a la mitad de su opacidad; nunca dentro de una pantalla de trabajo.
 7. **Subrayado amarillo.** El enlace de texto principal lleva el subrayado amarillo de 3 px del sitio.
 8. **Noche.** #0E0A1B es el mismo fondo oscuro en las secciones del sitio y en el tema oscuro de la aplicación.
@@ -68,7 +70,7 @@ Tailwind 4 sin archivo de configuración: los tokens viven en `@theme` dentro de
 | `brand-50` · `100` · `200` · `300` · `400` · `500` | #F6EFFB · #EAD7F5 · #D6B3EC · #BD88E0 · #9E52D0 · #8A2FC4 | Fondos suaves (`50`), anillo de foco (`100`), bordes (`200`), borde de foco (`400`) |
 | `brand-700` · `800` · `900` | #5F1793 · #491271 · #330C50 | Reserva; sin uso frecuente |
 | `magenta` / `magenta-600` | #F8049C / #D40385 | Acento de conversión: arranque de `gradient-cta`, viñetas, casillas, texto grande y texto sobre noche |
-| `magenta-text` | #C4037B | Magenta para texto pequeño sobre claro: kickers, enlaces de prosa, chips, asteriscos. Contraste 5,8 sobre blanco y 4,9 sobre `magenta/10` |
+| `magenta-text` | #C4037B | Magenta para texto pequeño sobre claro: kickers, chips, asteriscos. Contraste 5,8 sobre blanco y 4,9 sobre `magenta/10` |
 | `magenta-50` · `300` · `400` | #FDF2F8 · #F9A8D4 · #EC4899 | Fondo de chip, cifra sobre noche, chip translúcido sobre noche |
 | `orange` / `orange-600` | #FF8E00 / #E07C00 | Cierre de los degradados y acento gráfico de la tercera línea de servicio |
 | `orange-text` | #A85F00 | Naranja para texto pequeño sobre claro. Contraste 4,9 sobre blanco y 4,6 sobre `orange-50` |
@@ -124,19 +126,19 @@ Todos los degradados, mallas y colores del sitio se leen de las variables `--col
 
 ## 3. Tipografía
 
-Raleway (500–900) para títulos y Lato (300, 400, 700) para texto, cargadas con `next/font` como `--font-raleway` y `--font-lato`. En texto Lato no se pide 500 ni 600 (no se cargan): se usan 400 y 700. No hay familia mono en el sitio.
+Raleway (600–800, y 800 itálica para nombres de marca), Lato (400, 700) y JetBrains Mono, servidas desde `/fonts/` con la hoja sincronizada por `npm run sync:ui`. En texto Lato no se pide 500 ni 600 (no se cargan): se usan 400 y 700. No hay familia mono en el sitio.
 
 | Nivel | Expresivo (vigente) | Aplicativo (propuesto) |
 |---|---|---|
-| Titular de página | Raleway 900, 36 → 48 → 60 px, interlínea 1,05, interletra −0,025em, en frase | Raleway 900, `clamp(28px, 7.6vw, 44px)`, interlínea 1, MAYÚSCULAS |
-| Título de sección | Raleway 900, 30 → 36 px, interlínea 1,25, en frase | No aplica: una pantalla, un titular |
-| Título de tarjeta | Raleway 900 o 700, 18–24 px | Lato 700, 17–19 px |
+| Titular de página | Raleway 800, 36 → 48 → 60 px, interlínea 1,05, interletra −0,025em, en frase | Raleway 800, `clamp(28px, 7.6vw, 44px)`, interlínea 1, MAYÚSCULAS |
+| Título de sección | Raleway 800, 30 → 36 px, interlínea 1,25, en frase | No aplica: una pantalla, un titular |
+| Título de tarjeta | Raleway 800 o 700, 18–24 px | Lato 700, 17–19 px |
 | Texto de apoyo | Lato 400, 18 px, interlínea 1,625, `slate` | Lato 400, 15 px, atenuado |
 | Texto base | Lato 400, 16 px | Lato 400, 17 px, interlínea 1,5 |
 | Etiqueta (chip) | Raleway 700, 12 px, mayúsculas, 0,18em | Igual |
 | Kicker | Lato 700, 10–11 px, mayúsculas, 0,14em | Mono del sistema, 12 px, mayúsculas, 0,08em |
-| Botón | Lato 700, 14–16 px, en frase | Raleway 900, 13 px, mayúsculas, 0,06em |
-| Cifras | Raleway 900 en color de acento | Mono 700, tabulares, en color de dato |
+| Botón | Lato 700, 14–16 px, en frase | Raleway 800, 13 px, mayúsculas, 0,06em |
+| Cifras | Raleway 800 en color de acento | Mono 700, tabulares, en color de dato |
 
 En el registro expresivo las mayúsculas quedan solo para chips y kickers.
 

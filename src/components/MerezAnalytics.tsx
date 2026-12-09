@@ -10,6 +10,7 @@ export default function MerezAnalytics() {
   const isFirst = useRef(true);
 
   useEffect(() => {
+    if (pathname.startsWith("/design-system/examples/")) return;
     captureAttribution();
     if (isFirst.current) {
       isFirst.current = false;

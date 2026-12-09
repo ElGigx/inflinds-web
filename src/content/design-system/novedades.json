@@ -36,12 +36,6 @@
     "summary": "RecordTable ordena por encabezado con aria-sort, apila las filas en teléfono (sin ⋯ por fila, › para abrir, acciones en la hoja) y desliza con la primera columna fija en modo tabla; Filtros reúne orden, modo, vista guardada, altura y columnas con Restablecer; 25 por página con «1 a 25 de 240»; barra de lote fija; foto de fila de 36 px; totales al pie donde suman."
   },
   {
-    "id": "d092",
-    "date": "2026-12-08",
-    "topic": "Formateadores compartidos y «la persona elige cómo ver»",
-    "summary": "merez-ui/format reúne dinero, números, créditos, porcentajes, pesos de archivo, fechas y horas. La preferencia Compacto o Detallado vive en merez-ui/format/display, se edita en Ajustes, Preferencias y se guarda en el navegador."
-  },
-  {
     "id": "d091",
     "date": "2026-12-08",
     "topic": "Movimiento: tokens y un solo bloque de movimiento reducido",
@@ -124,42 +118,6 @@
     "date": "2026-12-07",
     "topic": "Base unificada de Inflinds en el panel",
     "summary": "Lo humano es el amarillo de Inflinds (human #FFD80A; human-line #A07A03, human-ink #775300 en claro; amarillo en oscuro)."
-  },
-  {
-    "id": "d007",
-    "date": "2026-12-07",
-    "topic": "",
-    "summary": "Baldosa de categoría en la cabecera: una por pantalla."
-  },
-  {
-    "id": "d006",
-    "date": "2026-12-07",
-    "topic": "",
-    "summary": "Mitad de marca de la pantalla de entrar: noche con brillo, como momento de marca. Es la excepción a «sin noche en paneles»."
-  },
-  {
-    "id": "d005",
-    "date": "2026-12-07",
-    "topic": "",
-    "summary": "Degradado del CTA un paso más profundo, de #D40385 a #C2410C, con texto blanco (5,1:1). Solo en acceso."
-  },
-  {
-    "id": "d004",
-    "date": "2026-12-07",
-    "topic": "",
-    "summary": "merez.co/design-system se abre al público y se indexa con el primer paquete, aunque el resto de merez.co siga migrando."
-  },
-  {
-    "id": "d003",
-    "date": "2026-12-07",
-    "topic": "",
-    "summary": "Herramienta activa del compositor: surface-high con tinta. El amarillo no va sobre herramientas de IA."
-  },
-  {
-    "id": "d002",
-    "date": "2026-12-07",
-    "topic": "",
-    "summary": "Ajustes sigue como capa (ventana) encima del panel. Las pantallas de adentro se aplanan y las confirmaciones van en línea, sin capa sobre capa. Se descarta la toma de interfaz para Ajustes."
   },
   {
     "id": "d001",

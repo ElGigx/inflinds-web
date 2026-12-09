@@ -126,7 +126,7 @@
     },
     {
       "id": "shared-formatters",
-      "text": "Dinero, números, fechas, horas, créditos, porcentajes y pesos de archivo salen de merez-ui/format. «$ 12.500» sin código salvo en pago, factura y lo legal; K y M solo en tarjetas y resúmenes; relativo hasta siete días y luego «26 nov»; la hora exacta al apuntar."
+      "text": "«$ 12.500» sin código salvo en pago, factura y lo legal; K y M solo en tarjetas y resúmenes; relativo hasta siete días y luego «26 nov»; la hora exacta al apuntar."
     },
     {
       "id": "display-preference",

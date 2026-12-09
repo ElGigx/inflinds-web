@@ -29,7 +29,7 @@ export default function MetaPixel() {
     }
   }, [pathname, granted]);
 
-  if (!PIXEL_ID || !granted) {
+  if (!PIXEL_ID || !granted || pathname.startsWith("/design-system/examples/")) {
     return null;
   }
 

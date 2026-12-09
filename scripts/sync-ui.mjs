@@ -15,7 +15,8 @@ if (!existsSync(join(source, "design-system.json"))) {
 }
 
 const HARD_TERMS = /c[oó]ndor|antifraude|gating|prompt|gigx|\bADR\b|margen|costo|cuota de|openai|deepseek|wompi/i;
-const INTERNAL_REF = /apps\/|packages\/|\.test\.|\.mjs|\bcheck-[a-z]+|\bADR-?\d+|ronda \d+|\bd\d{3}\b/i;
+const NEWS_TERMS = /miguel|decidi[oó]|eligi[oó]|cr[eé]ditos?\b|\bcr\b|merez-ui|precio|\$/i;
+const INTERNAL_REF = /apps\/|packages\/|merez-ui|\.test\.|\.mjs|\bcheck-[a-z]+|\bADR-?\d+|ronda \d+|\bd\d{3}\b/i;
 const NOVEDADES_FROM = "2026-12-07";
 
 const issues = [];
@@ -117,7 +118,8 @@ const dropped = [];
 const news = decisions
   .filter((entry) => entry.status === "Vigente" && entry.date >= NOVEDADES_FROM)
   .filter((entry) => {
-    if (HARD_TERMS.test(`${entry.topic} ${entry.decision}`.replace(/\bADR-?\d+/g, ""))) {
+    const raw = `${entry.topic} ${entry.decision}`.replace(/\bADR-?\d+/g, "");
+    if (HARD_TERMS.test(raw) || NEWS_TERMS.test(raw)) {
       dropped.push(entry.id);
       return false;
     }
@@ -129,7 +131,7 @@ const news = decisions
     topic: clean(entry.topic.replace(/\s*\([^)]*\)/g, ""), `${entry.id}.topic`),
     summary: clean(entry.decision, `${entry.id}.decision`),
   }))
-  .filter((entry) => entry.summary)
+  .filter((entry) => entry.summary && entry.topic)
   .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
 
 const sourceInfo = {

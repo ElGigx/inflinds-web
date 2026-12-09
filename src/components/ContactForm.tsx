@@ -176,7 +176,7 @@ export default function ContactForm() {
       <button
         type="submit"
         disabled={state === "submitting"}
-        className="w-full inline-flex items-center justify-center min-h-11 rounded-xl bg-brand-600 px-6 py-3 font-bold text-white transition-colors hover:bg-brand-700 disabled:opacity-60 disabled:cursor-not-allowed"
+        className="w-full inline-flex items-center justify-center min-h-11 rounded-xl bg-action px-6 py-3 font-bold text-on-action transition-colors hover:bg-ink-900 disabled:opacity-60 disabled:cursor-not-allowed"
       >
         {state === "submitting" ? "Enviando…" : "Enviar mensaje"}
       </button>

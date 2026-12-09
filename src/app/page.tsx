@@ -365,7 +365,7 @@ export default function Home() {
                   <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-5">
                     <Link
                       href={`/apps/${app.slug}/`}
-                      className="text-sm link-sales-night"
+                      className="text-sm link-sales"
                     >
                       Abrir la app <span aria-hidden="true">→</span>
                     </Link>

@@ -69,7 +69,7 @@ const principles = [
 ];
 
 const socialClass =
-  "inline-flex min-h-11 min-w-11 items-center justify-center px-2 font-display font-bold text-brand-600 underline-offset-4 transition-colors hover:text-brand-700 hover:underline";
+  "inline-flex min-h-11 min-w-11 items-center justify-center px-2 font-display font-bold text-ink-900 underline-offset-4 transition-colors hover:text-brand-700 hover:underline";
 
 export default function GigxPage() {
   return (

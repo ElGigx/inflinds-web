@@ -135,7 +135,11 @@ export default function DsShell({ sections, children }: { sections: ShellSection
 
   const here = (href: string) => pathname === href || (href !== "/design-system/" && pathname.startsWith(href));
   const patternsActive = pathname.startsWith("/design-system/panel-patterns/") || pathname.startsWith("/design-system/site-patterns/");
-  const mod = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
+  const mod = useSyncExternalStore(
+    () => () => undefined,
+    () => (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl"),
+    () => "Ctrl",
+  );
 
   return (
     <div data-ds-app data-theme={theme} className="ds-app min-h-screen bg-surface text-ink">
