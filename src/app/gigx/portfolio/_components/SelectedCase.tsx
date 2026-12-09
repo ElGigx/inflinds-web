@@ -24,7 +24,7 @@ export default function SelectedCase({ study, index }: { study: SelectedStudy; i
             <p className="font-display text-[10px] font-bold uppercase tracking-[0.16em] text-magenta-text">
               {study.kicker}
             </p>
-            <h3 className="mt-3 font-display text-3xl font-black leading-tight tracking-tight text-ink sm:text-4xl">
+            <h3 className="mt-3 font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
               {study.title}
             </h3>
             <p className="mt-4 text-lg leading-relaxed text-slate">{study.summary}</p>
@@ -32,7 +32,7 @@ export default function SelectedCase({ study, index }: { study: SelectedStudy; i
             <dl className="mt-7 grid grid-cols-3 gap-4 border-t border-line pt-4">
               {study.figures.slice(0, 3).map((figure) => (
                 <div key={`${figure.value}-${figure.label}`}>
-                  <dt className="font-display text-3xl font-black leading-none text-brand-600">
+                  <dt className="font-display text-3xl font-extrabold leading-none text-brand-600">
                     {figure.value}
                   </dt>
                   <dd className="mt-2 text-[11px] leading-snug text-slate">{figure.label}</dd>

@@ -119,7 +119,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
             <ToolMark slug={slug} className="h-11 w-11" />
             <Eyebrow>{tool.eyebrow}</Eyebrow>
           </div>
-          <h1 className="mt-4 max-w-3xl font-display text-4xl font-black leading-tight tracking-tight text-ink sm:text-5xl">
+          <h1 className="mt-4 max-w-3xl font-display text-4xl font-extrabold leading-tight tracking-tight text-ink sm:text-5xl">
             {tool.title}
           </h1>
           <p className="mt-4 max-w-2xl text-lg font-bold text-ink">{tool.promise}</p>
@@ -145,7 +145,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
           <p className="font-display text-xs font-bold uppercase tracking-[0.18em] text-magenta-text">
             Cómo se conecta
           </p>
-          <h2 className="mt-3 font-display text-2xl font-black text-ink sm:text-3xl">
+          <h2 className="mt-3 font-display text-2xl font-extrabold text-ink sm:text-3xl">
             El número sirve; el siguiente paso también.
           </h2>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
@@ -153,7 +153,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-magenta-text">Con Inflinds</p>
               <h3 className="mt-2 font-display text-xl font-bold text-ink">{tool.inflinds.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-slate">{tool.inflinds.text}</p>
-              <Link href={tool.inflinds.href} className="mt-4 inline-block text-sm font-bold text-magenta-text hover:underline">
+              <Link href={tool.inflinds.href} className="mt-4 text-sm link-sales">
                 Ver el servicio →
               </Link>
             </article>
@@ -165,7 +165,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
                 href={tool.merez.href}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-4 inline-block text-sm font-bold text-magenta-text hover:underline"
+                className="mt-4 text-sm link-sales"
               >
                 Ver en merez.co →
               </a>
@@ -215,7 +215,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
                         <Icon name={meta.icon} className="h-4 w-4" />
                       </span>
                       <span className="min-w-0">
-                        <span className="block text-sm font-bold text-ink group-hover:text-magenta-text">
+                        <span className="block text-sm font-bold text-ink group-hover:underline">
                           {item.title}
                         </span>
                         <span className="mt-0.5 block text-xs leading-relaxed text-slate">{item.promise}</span>
@@ -228,7 +228,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
                 })}
               </div>
               <div className="mt-6 rounded-3xl bg-night p-6 text-white">
-                <p className="font-display text-lg font-black">¿Quieres guardar esto?</p>
+                <p className="font-display text-lg font-extrabold">¿Quieres guardar esto?</p>
                 <p className="mt-2 text-sm leading-relaxed text-fog-300/80">
                   El histórico, los campos propios y los ciclos viven en Merez. La herramienta es
                   para decidir hoy; la plataforma, para que no se pierda mañana.

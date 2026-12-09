@@ -132,7 +132,7 @@ export default function Header() {
             </button>
 
             {menu === "products" && (
-              <div className="absolute left-0 top-full mt-2 w-[320px] rounded-3xl border border-white/10 bg-night-800 p-2 shadow-2xl">
+              <div className="absolute left-0 top-full mt-2 w-[320px] rounded-3xl border border-white/10 bg-night-800 p-2 shadow-layer">
                 {[...productLinks, ...merezLinks.slice(1)].map((item) =>
                   item.external ? (
                     <a
@@ -211,13 +211,13 @@ export default function Header() {
             </button>
 
             {menu === "tools" && (
-              <div className="fixed left-1/2 top-16 z-50 max-h-[calc(100vh-5rem)] w-[min(1120px,calc(100vw-2rem))] -translate-x-1/2 overflow-y-auto rounded-3xl border border-white/10 bg-night-800 p-4 shadow-2xl">
+              <div className="fixed left-1/2 top-16 z-50 max-h-[calc(100vh-5rem)] w-[min(1120px,calc(100vw-2rem))] -translate-x-1/2 overflow-y-auto rounded-3xl border border-white/10 bg-night-800 p-4 shadow-layer">
                 <div className="mb-3 flex items-end justify-between gap-4 px-1">
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-yellow">
                       Herramientas
                     </p>
-                    <p className="mt-1 font-display text-lg font-black leading-tight text-white">
+                    <p className="mt-1 font-display text-lg font-extrabold leading-tight text-white">
                       Herramientas gratis para hoy. Apps para operar.
                     </p>
                   </div>
@@ -364,7 +364,7 @@ export default function Header() {
                       <Link
                         href="/apps/"
                         onClick={() => setMenu(null)}
-                        className="flex items-center justify-between rounded-lg bg-white/5 px-3 py-2.5 text-xs font-bold text-magenta-300 hover:bg-white/10 hover:text-white"
+                        className="flex items-center justify-between rounded-lg bg-white/5 px-3 py-2.5 text-xs font-bold text-human hover:bg-white/10 hover:text-white"
                       >
                         Ver las {apps.length} apps
                         <span aria-hidden="true">→</span>
@@ -429,13 +429,13 @@ export default function Header() {
             </button>
 
             {menu === "services" && (
-              <div className="fixed left-1/2 top-16 z-50 max-h-[calc(100vh-5rem)] w-[min(1120px,calc(100vw-2rem))] -translate-x-1/2 overflow-y-auto rounded-3xl border border-white/10 bg-night-800 p-4 shadow-2xl">
+              <div className="fixed left-1/2 top-16 z-50 max-h-[calc(100vh-5rem)] w-[min(1120px,calc(100vw-2rem))] -translate-x-1/2 overflow-y-auto rounded-3xl border border-white/10 bg-night-800 p-4 shadow-layer">
                 <div className="mb-3 flex items-end justify-between gap-4 px-1">
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-yellow">
                       Servicios
                     </p>
-                    <p className="mt-1 font-display text-lg font-black leading-tight text-white">
+                    <p className="mt-1 font-display text-lg font-extrabold leading-tight text-white">
                       Construimos a la medida y te decimos quién lo hace.
                     </p>
                   </div>
@@ -564,7 +564,7 @@ export default function Header() {
                       <Link
                         href="/contact/"
                         onClick={() => setMenu(null)}
-                        className="flex items-center justify-between rounded-lg bg-white/5 px-3 py-2.5 text-xs font-bold text-magenta-300 hover:bg-white/10"
+                        className="flex items-center justify-between rounded-lg bg-white/5 px-3 py-2.5 text-xs font-bold text-human hover:bg-white/10"
                       >
                         Escríbenos
                         <span aria-hidden="true">→</span>
@@ -628,7 +628,7 @@ export default function Header() {
             </button>
 
             {menu === "blog" && (
-              <div className="absolute left-0 top-full mt-2 w-[280px] rounded-3xl border border-white/10 bg-night-800 p-2 shadow-2xl">
+              <div className="absolute left-0 top-full mt-2 w-[280px] rounded-3xl border border-white/10 bg-night-800 p-2 shadow-layer">
                 {blogLinks.map((item) => (
                   <Link
                     key={item.href}
@@ -647,7 +647,7 @@ export default function Header() {
             )}
           </div>
 
-          <PrimaryButton href="/login/" size="sm" className="ml-2">
+          <PrimaryButton href="/login/" size="sm" className="header-cta ml-2">
             Cuenta
           </PrimaryButton>
         </nav>

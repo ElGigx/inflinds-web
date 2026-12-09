@@ -4,7 +4,7 @@ import { POPUP_FIT } from "@/lib/account-popup";
 
 export const metadata: Metadata = {
   title: "Tu cuenta",
-  description: "Tu cuenta Inflinds: perfil, seguridad y los servicios vinculados.",
+  description: "Tu Cuenta Inflinds: perfil, seguridad y los servicios vinculados.",
   robots: { index: false, follow: false },
 };
 

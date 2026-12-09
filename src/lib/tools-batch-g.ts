@@ -18,7 +18,7 @@ export const batchG: Tool[] = [
     },
     merez: {
       title: "El historial en Merez",
-      text: "Exporta tus datos a JSON y llévalos a Merez cuando quieras: crea tu cuenta gratis y te ayudamos a pasarlos.",
+      text: "Exporta tus datos a JSON y llévalos a Merez cuando quieras: entra con tu Cuenta Inflinds, gratis, y te ayudamos a pasarlos.",
       href: "https://app.merez.co",
     },
   },

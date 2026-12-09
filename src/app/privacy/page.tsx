@@ -19,7 +19,7 @@ export default function PrivacyPage() {
       <Container className="relative py-16 sm:py-20">
         <div className="max-w-3xl">
           <Eyebrow>Legal</Eyebrow>
-          <h1 className="mt-3 font-display font-black text-4xl sm:text-5xl leading-tight tracking-tight text-ink">
+          <h1 className="mt-3 font-display font-extrabold text-4xl sm:text-5xl leading-tight tracking-tight text-ink">
             Política de Privacidad y Tratamiento de Datos
           </h1>
           <p className="mt-4 text-sm text-slate">Última actualización: {UPDATED}</p>

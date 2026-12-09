@@ -40,7 +40,7 @@ export default function SeoScope() {
   return (
     <div className="rounded-3xl border border-line bg-white p-5 sm:p-8">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-display text-2xl font-black text-ink">¿Cuánto trabajo es en tu caso?</h2>
+        <h2 className="font-display text-2xl font-extrabold text-ink">¿Cuánto trabajo es en tu caso?</h2>
         <p className="text-xs text-slate">Esfuerzo estimado, no una cotización.</p>
       </div>
 
@@ -125,7 +125,7 @@ export default function SeoScope() {
       <div className="mt-6 grid gap-4 rounded-3xl bg-night p-5 text-white sm:grid-cols-[1fr_auto] sm:items-center">
         <div>
           <p className="text-xs text-fog-300/80">Esfuerzo estimado</p>
-          <p className="font-display text-2xl font-black text-yellow">
+          <p className="font-display text-2xl font-extrabold text-yellow">
             {low} a {high} horas
           </p>
           <p className="mt-1 text-xs text-fog-300/80">

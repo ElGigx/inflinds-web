@@ -83,7 +83,7 @@ export default function ToolsExplorer({ tools }: { tools: ExplorerTool[] }) {
     <div>
       <div className="sticky top-16 z-30">
         {compact && !panel ? (
-          <div className="flex items-center gap-2 rounded-full border border-line bg-paper/95 p-1.5 shadow-sm backdrop-blur-md">
+          <div className="flex items-center gap-2 rounded-full border border-line bg-paper/95 p-1.5 backdrop-blur-md">
             <button
               type="button"
               onClick={() => setPanel(true)}
@@ -107,7 +107,7 @@ export default function ToolsExplorer({ tools }: { tools: ExplorerTool[] }) {
             </button>
           </div>
         ) : (
-          <div className="rounded-3xl border border-line bg-paper/95 p-3 shadow-sm backdrop-blur-md sm:p-4">
+          <div className="rounded-3xl border border-line bg-paper/95 p-3 backdrop-blur-md sm:p-4">
             <div className="flex items-center gap-3">
               <Icon name="search" className="h-5 w-5 shrink-0 text-magenta-text" />
               <label htmlFor="tool-search" className="sr-only">
@@ -127,7 +127,7 @@ export default function ToolsExplorer({ tools }: { tools: ExplorerTool[] }) {
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  className="shrink-0 rounded-lg border border-line px-2 py-1 text-xs font-bold text-slate hover:border-magenta hover:text-magenta-text"
+                  className="shrink-0 rounded-lg border border-line px-2 py-1 text-xs font-bold text-slate hover:border-magenta hover:underline"
                 >
                   Limpiar
                 </button>
@@ -214,7 +214,7 @@ export default function ToolsExplorer({ tools }: { tools: ExplorerTool[] }) {
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                   <h2
                     id={`familia-${group.key}`}
-                    className="inline-flex items-center gap-2 font-display text-lg font-black text-ink"
+                    className="inline-flex items-center gap-2 font-display text-lg font-extrabold text-ink"
                   >
                     <span className={`grid h-6 w-6 place-items-center rounded-md ${meta.tile}`}>
                       <Icon name={meta.icon} className="h-3.5 w-3.5" />
@@ -242,7 +242,7 @@ export default function ToolsExplorer({ tools }: { tools: ExplorerTool[] }) {
                     >
                       <ToolMark slug={tool.slug} className="h-9 w-9 sm:h-10 sm:w-10" />
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[13px] font-bold leading-tight text-ink group-hover:text-magenta-text sm:truncate sm:text-sm">
+                        <span className="block text-[13px] font-bold leading-tight text-ink group-hover:underline sm:truncate sm:text-sm">
                           {tool.title}
                         </span>
                         <span className="hidden truncate text-[11px] leading-snug text-slate sm:block">
@@ -251,7 +251,7 @@ export default function ToolsExplorer({ tools }: { tools: ExplorerTool[] }) {
                       </span>
                       <Icon
                         name="external"
-                        className="hidden h-4 w-4 shrink-0 text-slate/60 group-hover:text-magenta-text sm:block"
+                        className="hidden h-4 w-4 shrink-0 text-slate/60 group-hover:underline sm:block"
                       />
                     </Link>
                   ))}
@@ -273,7 +273,7 @@ export default function ToolsExplorer({ tools }: { tools: ExplorerTool[] }) {
             setQuery("");
             setFamily("todas");
           }}
-          className="mt-8 text-sm font-bold text-slate underline underline-offset-2 hover:text-magenta-text"
+          className="mt-8 text-sm font-bold text-slate underline underline-offset-2 hover:underline"
         >
           Limpiar búsqueda y ver las {tools.length}
         </button>

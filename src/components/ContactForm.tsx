@@ -49,10 +49,10 @@ export default function ContactForm() {
   if (state === "success") {
     return (
       <div className="text-center py-8" role="status" aria-live="polite">
-        <div className="mx-auto h-14 w-14 rounded-full bg-gradient-brand grid place-items-center text-white text-2xl font-black">
+        <div className="mx-auto h-14 w-14 rounded-full bg-gradient-brand grid place-items-center text-white text-2xl font-extrabold">
           ✓
         </div>
-        <h2 className="mt-5 font-display font-black text-2xl text-ink">¡Mensaje recibido!</h2>
+        <h2 className="mt-5 font-display font-extrabold text-2xl text-ink">¡Mensaje recibido!</h2>
         <p className="mt-3 text-slate leading-relaxed max-w-sm mx-auto">
           Gracias por escribirnos. Revisaremos tu solicitud y te contactaremos pronto para conversar
           sobre tu proyecto.
@@ -70,7 +70,7 @@ export default function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5" noValidate={false}>
-      <h2 className="font-display font-black text-xl text-ink">Escríbenos</h2>
+      <h2 className="font-display font-extrabold text-xl text-ink">Escríbenos</h2>
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>

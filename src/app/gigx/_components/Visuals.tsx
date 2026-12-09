@@ -28,8 +28,8 @@ export function TokenSpecimen() {
       <div className="mt-8 border-t border-white/10 pt-6">
         <Kicker dark>Tokens · tipografía</Kicker>
         <div className="mt-4 space-y-3">
-          <p className="font-display font-black text-5xl leading-none">Aa</p>
-          <p className="font-display font-black text-2xl leading-tight">Título · Raleway Black</p>
+          <p className="font-display font-extrabold text-5xl leading-none">Aa</p>
+          <p className="font-display font-extrabold text-2xl leading-tight">Título · Raleway Black</p>
           <p className="text-base text-fog-300">Texto de lectura · Lato Regular, 16 px</p>
           <p className="font-display text-xs font-bold uppercase tracking-[0.18em] text-yellow">
             Kicker · 12 px · 0,18 em
@@ -79,7 +79,7 @@ export function SystemFlow() {
       <ol className="mt-4">
         {ciclo.map((s, i) => (
           <li key={s.name} className="flex items-baseline gap-4 border-t border-white/10 py-3">
-            <span className="w-8 shrink-0 font-display font-black text-2xl text-yellow">{i + 1}</span>
+            <span className="w-8 shrink-0 font-display font-extrabold text-2xl text-yellow">{i + 1}</span>
             <span>
               <span className="block font-display font-bold">{s.name}</span>
               <span className="block text-sm text-fog-300">{s.note}</span>
@@ -121,7 +121,7 @@ export function AiFlow() {
       <ol className="mt-4">
         {steps.map((s, i) => (
           <li key={s.name} className="flex items-baseline gap-4 border-t border-white/10 py-3">
-            <span className="w-8 shrink-0 font-display font-black text-2xl text-yellow">{i + 1}</span>
+            <span className="w-8 shrink-0 font-display font-extrabold text-2xl text-yellow">{i + 1}</span>
             <span>
               <span className="block font-display font-bold">{s.name}</span>
               {s.note && <span className="block text-sm text-fog-300">{s.note}</span>}

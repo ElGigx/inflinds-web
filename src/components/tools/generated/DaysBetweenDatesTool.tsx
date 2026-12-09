@@ -47,7 +47,7 @@ export default function DaysBetweenDatesTool() {
             <button
               type="button"
               onClick={() => setStart(toIso(new Date()))}
-              className="text-xs font-bold text-magenta-text underline-offset-2 hover:underline"
+              className="text-xs font-bold text-ink-900 underline decoration-human-line decoration-2 underline-offset-4"
             >
               Hoy
             </button>
@@ -65,7 +65,7 @@ export default function DaysBetweenDatesTool() {
             <button
               type="button"
               onClick={() => setEnd(toIso(new Date()))}
-              className="text-xs font-bold text-magenta-text underline-offset-2 hover:underline"
+              className="text-xs font-bold text-ink-900 underline decoration-human-line decoration-2 underline-offset-4"
             >
               Hoy
             </button>

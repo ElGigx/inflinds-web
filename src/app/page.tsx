@@ -4,6 +4,7 @@ import CreamPage from "@/components/CreamPage";
 import { apps, clients, merezModules, plans, services, toolbox } from "@/lib/site";
 import { FAMILIES, FAMILY_ORDER, familyOf } from "@/lib/tool-taxonomy";
 import Icon from "@/components/Icon";
+import HeroRings from "@/components/HeroRings";
 import {
   Container,
   SectionHeading,
@@ -102,19 +103,19 @@ function HeroMockup() {
         <div className="w-44 shrink-0 space-y-3">
           <div className="rounded-3xl border border-white/10 bg-night-800/90 p-4">
             <p className="text-xs text-fog-400">Herramientas</p>
-            <p className="mt-1 font-display text-lg font-black text-white">{toolbox.length}</p>
+            <p className="mt-1 font-display text-lg font-extrabold text-white">{toolbox.length}</p>
             <p className="mt-1 text-[11px] font-bold text-yellow">
               {FAMILY_ORDER.length} familias
             </p>
           </div>
           <div className="rounded-3xl border border-white/10 bg-night-800/90 p-4">
             <p className="text-xs text-fog-400">Aplicaciones</p>
-            <p className="mt-1 font-display text-lg font-black text-white">{apps.length}</p>
+            <p className="mt-1 font-display text-lg font-extrabold text-white">{apps.length}</p>
             <p className="mt-1 text-[11px] font-bold text-magenta-text">con estado</p>
           </div>
           <div className="rounded-3xl border border-white/10 bg-night-800/90 p-4">
             <p className="text-xs text-fog-400">Servicios</p>
-            <p className="mt-1 font-display text-lg font-black text-white">{services.length}</p>
+            <p className="mt-1 font-display text-lg font-extrabold text-white">{services.length}</p>
             <p className="mt-1 text-[11px] font-bold text-orange">a la medida</p>
           </div>
         </div>
@@ -151,13 +152,14 @@ export default function Home() {
       {/* ---------- HERO ---------- */}
       <section className="relative overflow-hidden bg-night text-white">
         <div className="absolute inset-0 hero-glow-night" aria-hidden="true" />
+        <HeroRings className="-bottom-40 -left-44 h-[30rem] w-[30rem] sm:-left-32 lg:-bottom-56 lg:-left-52 lg:h-[40rem] lg:w-[40rem]" />
         <Container className="relative py-20 sm:py-24">
           <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr]">
             <div>
               <Eyebrow tone="dark">Digital Product Studio</Eyebrow>
-              <h1 className="mt-4 font-display font-black text-4xl sm:text-5xl xl:text-6xl leading-[1.05] tracking-tight">
+              <h1 className="mt-4 font-display font-extrabold text-4xl sm:text-5xl xl:text-6xl leading-[1.05] tracking-tight">
                 Diseñamos y construimos{" "}
-                <span className="text-gradient-warm">productos digitales</span>, no solo páginas
+                <span className="text-human">productos digitales</span>, no solo páginas
                 web.
               </h1>
               <p className="mt-6 max-w-xl text-lg sm:text-xl leading-relaxed text-fog-300">
@@ -208,7 +210,7 @@ export default function Home() {
           <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
             <div className="lg:self-center">
               <Eyebrow>Tres frentes</Eyebrow>
-              <h2 className="mt-3 font-display text-3xl font-black leading-tight text-ink sm:text-4xl">
+              <h2 className="mt-3 font-display text-3xl font-extrabold leading-tight text-ink sm:text-4xl">
                 Empieza por donde más te duele.
               </h2>
               <p className="mt-4 text-lg leading-relaxed text-slate">
@@ -217,7 +219,7 @@ export default function Home() {
               </p>
               <Link
                 href="/pricing/"
-                className="mt-5 inline-flex items-center gap-1 text-sm font-bold text-ink underline decoration-yellow decoration-[3px] underline-offset-4 transition-all hover:gap-2"
+                className="mt-5 text-sm link-sales hover:gap-2"
               >
                 Ver precios <span aria-hidden="true">→</span>
               </Link>
@@ -232,7 +234,7 @@ export default function Home() {
                   <Icon name="calculator" className="h-5 w-5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-display text-2xl font-black leading-tight text-ink sm:text-3xl">
+                  <span className="block font-display text-2xl font-extrabold leading-tight text-ink sm:text-3xl">
                     Herramientas
                   </span>
                   <span className="mt-1 block text-sm leading-relaxed text-slate">
@@ -240,7 +242,7 @@ export default function Home() {
                     —calculadoras, conversores y generadores—, sin cuenta.
                   </span>
                 </span>
-                <span className="font-display text-4xl font-black leading-none text-ink/15 transition-colors group-hover:text-yellow sm:text-5xl">
+                <span className="font-display text-4xl font-extrabold leading-none text-ink/15 transition-colors group-hover:text-yellow sm:text-5xl">
                   {toolbox.length}
                 </span>
                 <span
@@ -259,7 +261,7 @@ export default function Home() {
                   <Icon name="receivables" className="h-5 w-5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-display text-2xl font-black leading-tight text-ink sm:text-3xl">
+                  <span className="block font-display text-2xl font-extrabold leading-tight text-ink sm:text-3xl">
                     Aplicaciones
                   </span>
                   <span className="mt-1 block text-sm leading-relaxed text-slate">
@@ -267,7 +269,7 @@ export default function Home() {
                     debe, sin instalar nada.
                   </span>
                 </span>
-                <span className="font-display text-4xl font-black leading-none text-ink/15 transition-colors group-hover:text-magenta-text sm:text-5xl">
+                <span className="font-display text-4xl font-extrabold leading-none text-ink/15 transition-colors group-hover:underline sm:text-5xl">
                   {apps.length}
                 </span>
                 <span
@@ -286,7 +288,7 @@ export default function Home() {
                   <Icon name="code" className="h-5 w-5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-display text-2xl font-black leading-tight text-ink sm:text-3xl">
+                  <span className="block font-display text-2xl font-extrabold leading-tight text-ink sm:text-3xl">
                     Servicios
                   </span>
                   <span className="mt-1 block text-sm leading-relaxed text-slate">
@@ -294,7 +296,7 @@ export default function Home() {
                     visibilidad.
                   </span>
                 </span>
-                <span className="font-display text-4xl font-black leading-none text-ink/15 transition-colors group-hover:text-orange sm:text-5xl">
+                <span className="font-display text-4xl font-extrabold leading-none text-ink/15 transition-colors group-hover:text-orange sm:text-5xl">
                   {services.length}
                 </span>
                 <span
@@ -321,7 +323,7 @@ export default function Home() {
             {apps.map((app) => (
               <article
                 key={app.slug}
-                className="group flex flex-col overflow-hidden rounded-3xl border border-line bg-white transition-all hover:-translate-y-1 hover:shadow-lg sm:flex-row"
+                className="group flex flex-col overflow-hidden rounded-3xl border border-line bg-white card-link sm:flex-row"
               >
                 <div className="relative flex shrink-0 items-center justify-center overflow-hidden bg-night-800 p-6 sm:w-[200px]">
                   <div className="absolute inset-0 hero-glow-night opacity-70" aria-hidden="true" />
@@ -331,7 +333,7 @@ export default function Home() {
                     alt={`Logo de ${app.title}`}
                     width={512}
                     height={512}
-                    className="relative h-28 w-28 rounded-[26px] shadow-2xl ring-1 ring-white/20 transition-transform group-hover:scale-105"
+                    className="relative h-28 w-28 rounded-[26px] shadow-layer ring-1 ring-white/20"
                   />
                 </div>
 
@@ -344,7 +346,7 @@ export default function Home() {
                       PWA
                     </span>
                   </div>
-                  <h3 className="mt-2 font-display text-2xl font-black leading-tight text-ink">
+                  <h3 className="mt-2 font-display text-2xl font-extrabold leading-tight text-ink">
                     {app.title}
                   </h3>
                   <p className="mt-2 text-sm font-bold leading-snug text-ink">{app.promise}</p>
@@ -363,7 +365,7 @@ export default function Home() {
                   <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-5">
                     <Link
                       href={`/apps/${app.slug}/`}
-                      className="inline-flex items-center gap-1 text-sm font-bold text-ink underline decoration-yellow decoration-[3px] underline-offset-4 transition-all group-hover:gap-2"
+                      className="text-sm link-sales-night"
                     >
                       Abrir la app <span aria-hidden="true">→</span>
                     </Link>
@@ -399,7 +401,7 @@ export default function Home() {
         <Container className="relative grid gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
           <div className="min-w-0">
             <Eyebrow tone="dark">Herramientas</Eyebrow>
-            <h2 className="mt-3 font-display text-3xl font-black leading-tight sm:text-4xl">
+            <h2 className="mt-3 font-display text-3xl font-extrabold leading-tight sm:text-4xl">
               Lo que hoy te quita la tarde, resuelto en minutos.
             </h2>
             <p className="mt-4 max-w-lg text-lg leading-relaxed text-fog-300">
@@ -439,7 +441,7 @@ export default function Home() {
                       {meta.blurb}
                     </span>
                   </span>
-                  <span className="font-display text-lg font-black text-white">{count}</span>
+                  <span className="font-display text-lg font-extrabold text-white">{count}</span>
                 </Link>
               );
             })}
@@ -453,7 +455,7 @@ export default function Home() {
           <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
             <div className="lg:sticky lg:top-24 lg:self-start">
               <Eyebrow>Servicios</Eyebrow>
-              <h2 className="mt-3 font-display text-3xl font-black leading-tight text-ink sm:text-4xl">
+              <h2 className="mt-3 font-display text-3xl font-extrabold leading-tight text-ink sm:text-4xl">
                 Cuando la herramienta no alcanza, construimos.
               </h2>
               <p className="mt-4 text-lg leading-relaxed text-slate">
@@ -465,7 +467,7 @@ export default function Home() {
                 <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-magenta-text">
                   Destacado
                 </p>
-                <p className="mt-2 font-display text-xl font-black text-ink">
+                <p className="mt-2 font-display text-xl font-extrabold text-ink">
                   Merez · la plataforma
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-slate">
@@ -487,7 +489,7 @@ export default function Home() {
                   <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-magenta-text">
                     Para empezar
                   </p>
-                  <p className="mt-2 font-display text-xl font-black text-ink">
+                  <p className="mt-2 font-display text-xl font-extrabold text-ink">
                     Landing page por <PriceTag value={landing.price} />
                   </p>
                   <p className="mt-1 text-sm leading-relaxed text-slate">
@@ -495,7 +497,7 @@ export default function Home() {
                   </p>
                   <Link
                     href="/pricing/"
-                    className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-ink underline decoration-yellow decoration-[3px] underline-offset-4"
+                    className="mt-3 text-sm link-sales"
                   >
                     Ver planes y precios <span aria-hidden="true">→</span>
                   </Link>
@@ -510,11 +512,11 @@ export default function Home() {
                     href={`/services/#${service.slug}`}
                     className="group flex items-start gap-5 py-5"
                   >
-                    <span className="mt-1 font-display text-sm font-black text-magenta-text">
+                    <span className="mt-1 font-display text-sm font-extrabold text-magenta-text">
                       0{index + 1}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block font-display text-lg font-black leading-snug text-ink transition-colors group-hover:text-magenta-text">
+                      <span className="block font-display text-lg font-extrabold leading-snug text-ink transition-colors group-hover:underline">
                         {service.title}
                       </span>
                       <span className="mt-1 block text-sm leading-relaxed text-slate">
@@ -548,8 +550,8 @@ export default function Home() {
         <Container className="relative grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <div>
             <Eyebrow tone="dark">Construimos plataforma</Eyebrow>
-            <h2 className="mt-3 font-display font-black text-3xl leading-tight tracking-tight sm:text-4xl">
-              Lo que construimos con <span className="text-gradient-warm">Merez</span>
+            <h2 className="mt-3 font-display font-extrabold text-3xl leading-tight tracking-tight sm:text-4xl">
+              Lo que construimos con <span className="text-human">Merez</span>
             </h2>
             <p className="mt-4 text-lg leading-relaxed text-fog-300">
               Inflinds no solo integra y configura: diseñamos, desarrollamos y operamos nuestra
@@ -617,7 +619,7 @@ export default function Home() {
                   className="h-16 w-16 rounded-3xl object-cover ring-1 ring-line"
                 />
                 <div>
-                  <p className="font-display text-lg font-black text-ink">Miguel Yañez</p>
+                  <p className="font-display text-lg font-extrabold text-ink">Miguel Yañez</p>
                   <p className="text-sm text-slate">Fundador y CTO · fundador de Merez</p>
                 </div>
               </div>
@@ -628,7 +630,7 @@ export default function Home() {
               </p>
               <Link
                 href="/gigx/"
-                className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-ink underline decoration-yellow decoration-[3px] underline-offset-4"
+                className="mt-4 text-sm link-sales"
               >
                 Ver el perfil completo <span aria-hidden="true">→</span>
               </Link>
@@ -636,17 +638,17 @@ export default function Home() {
 
             <div>
               <Eyebrow>Cómo trabajamos</Eyebrow>
-              <h2 className="mt-3 font-display text-3xl font-black leading-tight text-ink sm:text-4xl">
+              <h2 className="mt-3 font-display text-3xl font-extrabold leading-tight text-ink sm:text-4xl">
                 Cuatro pasos. Cero sorpresas.
               </h2>
               <ol className="mt-6 space-y-4">
                 {processSteps.map((step, index) => (
                   <li key={step.title} className="flex gap-4">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-night font-display text-xs font-black text-yellow">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-night font-display text-xs font-extrabold text-yellow">
                       {index + 1}
                     </span>
                     <div>
-                      <p className="font-display font-black text-ink">{step.title}</p>
+                      <p className="font-display font-extrabold text-ink">{step.title}</p>
                       <p className="mt-1 text-sm leading-relaxed text-slate">{step.desc}</p>
                     </div>
                   </li>
@@ -654,7 +656,7 @@ export default function Home() {
               </ol>
               <Link
                 href="/services/"
-                className="mt-5 inline-flex items-center gap-1 text-sm font-bold text-ink underline decoration-yellow decoration-[3px] underline-offset-4"
+                className="mt-5 text-sm link-sales"
               >
                 Ver el proceso completo de 10 fases <span aria-hidden="true">→</span>
               </Link>
@@ -671,7 +673,7 @@ export default function Home() {
               <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/80">
                 Siguiente paso
               </p>
-              <h2 className="mt-2 font-display font-black text-2xl leading-tight text-white sm:text-3xl">
+              <h2 className="mt-2 font-display font-extrabold text-2xl leading-tight text-white sm:text-3xl">
                 ¿Qué te está costando dinero hoy?
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-white/85 sm:text-base">
@@ -682,7 +684,7 @@ export default function Home() {
             <div className="mt-8 flex shrink-0 flex-wrap gap-4 lg:mt-0">
               <Link
                 href="/contact/"
-                className="inline-flex items-center rounded-2xl bg-white px-7 py-3 font-bold text-brand-700 shadow-sm transition-transform hover:-translate-y-0.5"
+                className="inline-flex items-center rounded-2xl bg-white px-7 py-3 font-bold text-brand-700 transition-colors hover:bg-fog-100"
               >
                 Cuéntanos tu proyecto <span aria-hidden="true" className="ml-2">→</span>
               </Link>

@@ -174,7 +174,7 @@ export default function PortfolioPage() {
           <div className="mt-6 grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
             <div>
               <Eyebrow>Portafolio seleccionado</Eyebrow>
-              <h1 className="mt-3 max-w-3xl font-display text-4xl font-black leading-[1.02] tracking-tight text-ink sm:text-5xl">
+              <h1 className="mt-3 max-w-3xl font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-5xl">
                 Producto que llega a producción.
               </h1>
               <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate">
@@ -232,7 +232,7 @@ export default function PortfolioPage() {
                   <span className="block font-display text-[10px] font-bold uppercase tracking-[0.18em] text-yellow">
                     Caso principal
                   </span>
-                  <span className="mt-1 block font-display text-lg font-black text-white">
+                  <span className="mt-1 block font-display text-lg font-extrabold text-white">
                     Merez · 22 módulos
                   </span>
                 </span>
@@ -249,7 +249,7 @@ export default function PortfolioPage() {
               { value: "6", label: "marcas en PANTOU" },
             ].map((item) => (
               <div key={item.label}>
-                <dt className="font-display text-3xl font-black leading-none text-brand-600">
+                <dt className="font-display text-3xl font-extrabold leading-none text-brand-600">
                   {item.value}
                 </dt>
                 <dd className="mt-2 text-[11px] leading-snug text-slate">{item.label}</dd>
@@ -264,7 +264,7 @@ export default function PortfolioPage() {
           <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
             <div>
               <Eyebrow tone="dark">Caso principal · 2026</Eyebrow>
-              <h2 className="mt-3 max-w-2xl font-display text-3xl font-black leading-[1.05] sm:text-4xl">
+              <h2 className="mt-3 max-w-2xl font-display text-3xl font-extrabold leading-[1.05] sm:text-4xl">
                 Merez: el sistema operativo de un negocio pequeño.
               </h2>
               <p className="mt-4 max-w-xl text-lg leading-relaxed text-fog-300">
@@ -279,7 +279,7 @@ export default function PortfolioPage() {
               <dl className="mt-7 grid grid-cols-2 gap-4 border-t border-white/10 pt-5">
                 {merezFigures.map((figure) => (
                   <div key={figure.label}>
-                    <dt className="font-display text-4xl font-black leading-none text-yellow">
+                    <dt className="font-display text-4xl font-extrabold leading-none text-yellow">
                       {figure.value}
                     </dt>
                     <dd className="mt-2 text-xs leading-snug text-fog-300">{figure.label}</dd>
@@ -309,7 +309,7 @@ export default function PortfolioPage() {
           <div className="mt-12 grid gap-6 border-t border-white/10 pt-6 sm:grid-cols-3">
             {merezProof.map((item) => (
               <div key={item.title}>
-                <h3 className="font-display text-lg font-black text-white">{item.title}</h3>
+                <h3 className="font-display text-lg font-extrabold text-white">{item.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-fog-300">{item.text}</p>
               </div>
             ))}
@@ -322,7 +322,7 @@ export default function PortfolioPage() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-2xl">
               <Eyebrow>Trabajo seleccionado</Eyebrow>
-              <h2 className="mt-3 font-display text-3xl font-black leading-tight text-ink sm:text-4xl">
+              <h2 className="mt-3 font-display text-3xl font-extrabold leading-tight text-ink sm:text-4xl">
                 Cinco problemas distintos, la misma forma de trabajar.
               </h2>
               <p className="mt-4 text-lg leading-relaxed text-slate">
@@ -349,7 +349,7 @@ export default function PortfolioPage() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-2xl">
               <Eyebrow>Archivo</Eyebrow>
-              <h2 className="mt-3 font-display text-3xl font-black leading-tight text-ink sm:text-4xl">
+              <h2 className="mt-3 font-display text-3xl font-extrabold leading-tight text-ink sm:text-4xl">
                 Otros frentes.
               </h2>
               <p className="mt-4 text-lg leading-relaxed text-slate">
@@ -371,7 +371,7 @@ export default function PortfolioPage() {
                 <p className="font-display text-[10px] font-bold uppercase tracking-[0.14em] text-magenta-text">
                   {study.kicker}
                 </p>
-                <h3 className="mt-1 font-display text-lg font-black text-ink">
+                <h3 className="mt-1 font-display text-lg font-extrabold text-ink">
                   {shortTitle(study.title)}
                 </h3>
               </li>
@@ -385,7 +385,7 @@ export default function PortfolioPage() {
           <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
             <div>
               <Eyebrow tone="dark">Para equipos</Eyebrow>
-              <h2 className="mt-3 max-w-2xl font-display text-3xl font-black leading-tight sm:text-4xl">
+              <h2 className="mt-3 max-w-2xl font-display text-3xl font-extrabold leading-tight sm:text-4xl">
                 ¿Buscas un perfil que diseñe y construya?
               </h2>
               <p className="mt-4 max-w-xl text-lg leading-relaxed text-fog-300">

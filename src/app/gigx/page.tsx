@@ -99,7 +99,7 @@ export default function GigxPage() {
 
             <div>
               <Eyebrow>Portafolio</Eyebrow>
-              <h1 className="mt-3 font-display text-4xl font-black leading-[1.02] tracking-tight text-ink sm:text-6xl">
+              <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-6xl">
                 {profile.name}
               </h1>
               <p className="mt-3 font-display text-lg font-bold text-brand-600">
@@ -140,7 +140,7 @@ export default function GigxPage() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <Kicker>Trabajo</Kicker>
-              <h2 className="mt-2 max-w-2xl font-display text-3xl font-black leading-tight text-ink sm:text-4xl">
+              <h2 className="mt-2 max-w-2xl font-display text-3xl font-extrabold leading-tight text-ink sm:text-4xl">
                 Tres cosas que están en producción.
               </h2>
             </div>
@@ -161,12 +161,12 @@ export default function GigxPage() {
                   width={item.image.w}
                   height={item.image.h}
                   loading={index === 0 ? "eager" : "lazy"}
-                  className="aspect-[16/10] w-full border border-line object-cover object-top transition-transform duration-300 group-hover:-translate-y-0.5"
+                  className="aspect-[16/10] w-full border border-line object-cover object-top"
                 />
                 <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.14em] text-magenta-text">
                   {item.result}
                 </p>
-                <h3 className="mt-1 font-display text-2xl font-black text-ink group-hover:text-brand-600">
+                <h3 className="mt-1 font-display text-2xl font-extrabold text-ink group-hover:text-brand-600">
                   {item.title}
                 </h3>
                 <p className="mt-1 text-slate">{item.text}</p>
@@ -202,7 +202,7 @@ export default function GigxPage() {
           <div className="grid gap-10 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
             <div className="lg:sticky lg:top-24 lg:self-start">
               <Eyebrow>Qué hago</Eyebrow>
-              <h2 className="mt-3 font-display text-3xl font-black leading-tight text-ink sm:text-4xl">
+              <h2 className="mt-3 font-display text-3xl font-extrabold leading-tight text-ink sm:text-4xl">
                 Cinco disciplinas, un mismo criterio.
               </h2>
               <p className="mt-4 text-lg leading-relaxed text-slate">
@@ -211,7 +211,7 @@ export default function GigxPage() {
               </p>
               <Link
                 href="/gigx/portfolio/"
-                className="mt-5 inline-flex items-center gap-1 text-sm font-bold text-ink underline decoration-yellow decoration-[3px] underline-offset-4"
+                className="mt-5 text-sm link-sales"
               >
                 Ver el portafolio completo <span aria-hidden="true">→</span>
               </Link>
@@ -223,11 +223,11 @@ export default function GigxPage() {
                   key={item.title}
                   className="grid grid-cols-[3rem_1fr] gap-4 border-b border-line py-5 sm:grid-cols-[3.5rem_1fr] sm:gap-6"
                 >
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-yellow/30 font-display text-sm font-black text-ink">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-yellow/30 font-display text-sm font-extrabold text-ink">
                     0{index + 1}
                   </span>
                   <div>
-                    <h3 className="font-display text-xl font-black leading-tight text-ink sm:text-2xl">
+                    <h3 className="font-display text-xl font-extrabold leading-tight text-ink sm:text-2xl">
                       {item.title}
                     </h3>
                     <p className="mt-1 text-sm leading-relaxed text-slate">{item.short}</p>
@@ -248,7 +248,7 @@ export default function GigxPage() {
           <div className="grid gap-10 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
             <div className="lg:sticky lg:top-24 lg:self-start">
               <Eyebrow tone="dark">Herramientas</Eyebrow>
-              <h2 className="mt-3 font-display text-3xl font-black leading-tight sm:text-4xl">
+              <h2 className="mt-3 font-display text-3xl font-extrabold leading-tight sm:text-4xl">
                 Con qué trabajo.
               </h2>
               <p className="mt-4 text-lg leading-relaxed text-fog-300">
@@ -277,7 +277,7 @@ export default function GigxPage() {
           <div className="grid gap-10 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
             <div className="lg:sticky lg:top-24 lg:self-start">
               <Eyebrow>Trayectoria</Eyebrow>
-              <h2 className="mt-3 font-display text-3xl font-black leading-tight text-ink sm:text-4xl">
+              <h2 className="mt-3 font-display text-3xl font-extrabold leading-tight text-ink sm:text-4xl">
                 De 2014 a Merez.
               </h2>
               <p className="mt-4 text-lg leading-relaxed text-slate">
@@ -286,7 +286,7 @@ export default function GigxPage() {
               </p>
               <Link
                 href="/gigx/portfolio/#linea-de-tiempo"
-                className="mt-5 inline-flex items-center gap-1 text-sm font-bold text-ink underline decoration-yellow decoration-[3px] underline-offset-4"
+                className="mt-5 text-sm link-sales"
               >
                 Ver la línea completa <span aria-hidden="true">→</span>
               </Link>
@@ -298,7 +298,7 @@ export default function GigxPage() {
                   key={item.year}
                   className="grid grid-cols-[7rem_1fr] gap-4 border-b border-line py-5 sm:grid-cols-[9rem_1fr] sm:gap-6"
                 >
-                  <p className="font-display text-lg font-black leading-none text-brand-600 sm:text-2xl">
+                  <p className="font-display text-lg font-extrabold leading-none text-brand-600 sm:text-2xl">
                     {item.year}
                   </p>
                   <p className="font-display text-lg font-bold text-ink">{item.text}</p>
@@ -328,14 +328,14 @@ export default function GigxPage() {
           <div className="grid gap-8 lg:grid-cols-[0.6fr_1.4fr] lg:items-end">
             <div>
               <Eyebrow>En números</Eyebrow>
-              <h2 className="mt-3 font-display text-2xl font-black leading-tight text-ink sm:text-3xl">
+              <h2 className="mt-3 font-display text-2xl font-extrabold leading-tight text-ink sm:text-3xl">
                 Lo que hay detrás.
               </h2>
             </div>
             <dl className="grid gap-6 sm:grid-cols-3">
               {stats.map((stat) => (
                 <div key={stat.value} className="border-t border-line pt-4">
-                  <dt className="font-display text-5xl font-black leading-none text-brand-600">
+                  <dt className="font-display text-5xl font-extrabold leading-none text-brand-600">
                     {stat.value}
                   </dt>
                   <dd className="mt-3 text-sm leading-relaxed text-slate">{stat.label}</dd>
@@ -351,7 +351,7 @@ export default function GigxPage() {
           <div className="grid gap-8 lg:grid-cols-2">
             <div>
               <Eyebrow>Preguntas</Eyebrow>
-              <h2 className="mt-3 max-w-xl font-display text-3xl font-black leading-tight text-ink sm:text-4xl">
+              <h2 className="mt-3 max-w-xl font-display text-3xl font-extrabold leading-tight text-ink sm:text-4xl">
                 Lo que me preguntan antes de empezar.
               </h2>
               <div className="mt-5 divide-y divide-line rounded-3xl border border-line bg-white px-6">
@@ -382,7 +382,7 @@ export default function GigxPage() {
               <p className="font-display text-[10px] font-bold uppercase tracking-[0.18em] text-white/70">
                 Siguiente
               </p>
-              <h2 className="mt-2 font-display text-2xl font-black leading-tight">
+              <h2 className="mt-2 font-display text-2xl font-extrabold leading-tight">
                 Si el problema no cabe en una pregunta, lo partimos.
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-white/85">
@@ -413,13 +413,13 @@ export default function GigxPage() {
       <section className="bg-night py-16 sm:py-20">
         <Container>
           <Kicker dark>Cómo trabajo</Kicker>
-          <h2 className="mt-2 font-display text-3xl font-black text-white sm:text-4xl">
+          <h2 className="mt-2 font-display text-3xl font-extrabold text-white sm:text-4xl">
             Cinco reglas.
           </h2>
           <ol className="mt-6 max-w-3xl">
             {principles.map((principle, index) => (
               <li key={principle} className="flex gap-5 border-t border-white/10 py-5">
-                <span className="font-display text-3xl font-black text-yellow">0{index + 1}</span>
+                <span className="font-display text-3xl font-extrabold text-yellow">0{index + 1}</span>
                 <span className="text-lg leading-relaxed text-white">{principle}</span>
               </li>
             ))}
@@ -432,7 +432,7 @@ export default function GigxPage() {
           <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
             <div>
               <Kicker>Contacto</Kicker>
-              <h2 className="mt-2 font-display text-3xl font-black leading-tight text-ink sm:text-4xl">
+              <h2 className="mt-2 font-display text-3xl font-extrabold leading-tight text-ink sm:text-4xl">
                 ¿Hablamos?
               </h2>
               <p className="mt-3 max-w-xl text-lg leading-relaxed text-slate">

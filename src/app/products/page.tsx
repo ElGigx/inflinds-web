@@ -18,7 +18,7 @@ export default function ProductsPage() {
         <div className="absolute inset-0 hero-glow-night" aria-hidden="true" />
         <Container className="relative py-16 sm:py-20">
           <Eyebrow tone="dark">Productos</Eyebrow>
-          <h1 className="mt-3 max-w-3xl font-display text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl">
+          <h1 className="mt-3 max-w-3xl font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
             Tres plataformas, un mismo estudio.
           </h1>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-fog-300">
@@ -45,7 +45,7 @@ export default function ProductsPage() {
               return (
                 <article
                   key={product.key}
-                  className="group flex flex-col overflow-hidden rounded-3xl border border-line bg-white transition-all hover:-translate-y-1 hover:shadow-lg"
+                  className="group flex flex-col overflow-hidden rounded-3xl border border-line bg-white card-link"
                 >
                   <div className="relative flex items-center justify-center overflow-hidden bg-night-800 p-6">
                     <div className="absolute inset-0 hero-glow-night opacity-70" aria-hidden="true" />
@@ -54,12 +54,12 @@ export default function ProductsPage() {
                       alt={`Logo de ${product.label}`}
                       width={112}
                       height={112}
-                      className="relative h-28 w-28 rounded-[26px] shadow-2xl ring-1 ring-white/20 transition-transform group-hover:scale-105"
+                      className="relative h-28 w-28 rounded-[26px] shadow-layer ring-1 ring-white/20"
                     />
                   </div>
                   <div className="flex flex-1 flex-col p-6">
                     <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-magenta-text">{product.host}</p>
-                    <h2 className="mt-2 font-display text-2xl font-black leading-tight text-ink">{product.label}</h2>
+                    <h2 className="mt-2 font-display text-2xl font-extrabold leading-tight text-ink">{product.label}</h2>
                     <p className="mt-2 text-sm font-bold leading-snug text-ink">{product.tagline}</p>
                     {study && <p className="mt-2 text-sm leading-relaxed text-slate">{study.summary}</p>}
                     {shot && (
@@ -74,7 +74,7 @@ export default function ProductsPage() {
                     <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-5">
                       <Link
                         href={product.href}
-                        className="inline-flex items-center gap-1 text-sm font-bold text-ink underline decoration-yellow decoration-[3px] underline-offset-4 transition-all group-hover:gap-2"
+                        className="text-sm link-sales-night"
                       >
                         Ver el resumen <span aria-hidden="true">→</span>
                       </Link>
@@ -94,7 +94,7 @@ export default function ProductsPage() {
         <Container>
           <div className="flex flex-col gap-4 rounded-3xl bg-night p-6 text-white sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="font-display text-lg font-black">¿Antes de una plataforma, quieres probar?</p>
+              <p className="font-display text-lg font-extrabold">¿Antes de una plataforma, quieres probar?</p>
               <p className="mt-1 text-sm text-fog-300/80">
                 Herramientas gratis y apps, sin cuenta y sin guardar datos.
               </p>

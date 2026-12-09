@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Raleway, Lato } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -10,22 +9,6 @@ import ConsentBanner from "@/components/ConsentBanner";
 import SectionNav from "@/components/SectionNav";
 import TabBar from "@/components/TabBar";
 
-// Display: Raleway (usamos hasta el peso Black 900 para titulares).
-const raleway = Raleway({
-  variable: "--font-raleway",
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800", "900"],
-  display: "swap",
-});
-
-// Cuerpo: Lato.
-const lato = Lato({
-  variable: "--font-lato",
-  subsets: ["latin"],
-  weight: ["300", "400", "700"],
-  display: "swap",
-});
-
 export const metadata: Metadata = {
   metadataBase: new URL("https://inflinds.com"),
   manifest: "/manifest.webmanifest",
@@ -35,10 +18,6 @@ export const metadata: Metadata = {
   },
   description:
     "Inflinds es un Digital Product Studio: diseño, desarrollo, automatización e IA para acelerar la transformación digital de empresas y emprendedores.",
-  // Canónico por página, resuelto contra `metadataBase` (el apex, que es el host
-  // canónico: `www` redirige 308 aquí). Sin esto no se emitía NINGÚN
-  // `<link rel="canonical">` y el buscador tenía que adivinar entre los dos
-  // hosts, que sirven exactamente lo mismo.
   alternates: { canonical: "./", types: { "application/rss+xml": "/feed.xml" } },
   keywords: [
     "digital product studio",
@@ -102,9 +81,12 @@ export default function RootLayout({
   return (
     <html
       lang="es-CO"
-      className={`${raleway.variable} ${lato.variable} h-full`}
+      className="h-full"
     >
       <body className="min-h-full flex flex-col bg-surface text-ink">
+        <a href="#content" className="skip-link">
+          Saltar al contenido
+        </a>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -116,7 +98,7 @@ export default function RootLayout({
           <Header />
           <SectionNav />
         </div>
-        <main className="flex-1">{children}</main>
+        <main id="content" tabIndex={-1} className="flex-1 outline-none">{children}</main>
         <div data-site-chrome className="contents">
           <Footer />
           <TabBar />

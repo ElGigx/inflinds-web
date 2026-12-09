@@ -121,7 +121,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
           <div className="mt-8 grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
             <div>
               <Eyebrow>{page.tag}</Eyebrow>
-              <h1 className="mt-3 max-w-2xl font-display text-4xl font-black leading-tight tracking-tight text-ink sm:text-5xl">
+              <h1 className="mt-3 max-w-2xl font-display text-4xl font-extrabold leading-tight tracking-tight text-ink sm:text-5xl">
                 {page.title}
               </h1>
               <p className="mt-4 max-w-xl text-lg font-bold leading-relaxed text-ink">{page.promise}</p>
@@ -132,7 +132,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
               </div>
             </div>
 
-            <div className="rounded-3xl border border-line bg-paper p-4 shadow-sm sm:p-6">
+            <div className="rounded-3xl border border-line bg-paper p-4 sm:p-6">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-xs uppercase tracking-wide text-slate">
                   {String(position).padStart(2, "0")} · {page.tag}
@@ -151,7 +151,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
         <Container>
           <div className="max-w-2xl">
             <Eyebrow>Señales</Eyebrow>
-            <h2 className="mt-3 font-display text-2xl font-black tracking-tight text-ink sm:text-3xl">Lo notas cuando…</h2>
+            <h2 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">Lo notas cuando…</h2>
             <p className="mt-2 text-slate">Si te reconoces en dos o más, esta línea es por donde entrar.</p>
           </div>
           <ul className="mt-8 grid gap-3 sm:grid-cols-2">
@@ -170,7 +170,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
           <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr]">
             <div>
               <Eyebrow>Entregables</Eyebrow>
-              <h2 className="mt-3 font-display text-2xl font-black tracking-tight text-ink sm:text-3xl">Qué queda en tus manos</h2>
+              <h2 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">Qué queda en tus manos</h2>
               <p className="mt-2 max-w-sm text-sm leading-relaxed text-slate">
                 Cada punto es algo que se entrega y se puede revisar; no una lista aspiracional.
               </p>
@@ -192,7 +192,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
           <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr]">
             <div>
               <Eyebrow>Proceso</Eyebrow>
-              <h2 className="mt-3 font-display text-2xl font-black tracking-tight text-ink sm:text-3xl">Cómo avanza</h2>
+              <h2 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">Cómo avanza</h2>
               <p className="mt-2 max-w-sm text-sm leading-relaxed text-slate">
                 Cinco pasos. Cada uno deja algo concreto, no una reunión más.
               </p>
@@ -216,7 +216,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
         <Container>
           <div className="max-w-2xl">
             <Eyebrow>Stack</Eyebrow>
-            <h2 className="mt-3 font-display text-2xl font-black tracking-tight text-ink sm:text-3xl">Con qué se construye</h2>
+            <h2 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">Con qué se construye</h2>
             <p className="mt-2 text-slate">Herramientas y estándares reales, no una lista de deseos.</p>
           </div>
           <ul className="mt-6 flex flex-wrap gap-2">
@@ -234,14 +234,14 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
           <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr]">
             <div>
               <Eyebrow>Prueba</Eyebrow>
-              <h2 className="mt-3 font-display text-2xl font-black tracking-tight text-ink sm:text-3xl">Dónde ya está en producción</h2>
+              <h2 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">Dónde ya está en producción</h2>
               <p className="mt-2 max-w-sm text-sm leading-relaxed text-slate">
                 Un caso real de esta línea: qué se hizo y sobre qué se construyó.
               </p>
             </div>
             <article className="rounded-3xl border border-line bg-paper p-5 sm:p-7">
               <p className="text-xs font-bold uppercase tracking-wide text-magenta-text">{page.proof.sector}</p>
-              <h3 className="mt-2 font-display text-xl font-black text-ink sm:text-2xl">{page.proof.client}</h3>
+              <h3 className="mt-2 font-display text-xl font-extrabold text-ink sm:text-2xl">{page.proof.client}</h3>
               <p className="mt-2 text-sm leading-relaxed text-slate">{page.proof.summary}</p>
               <ul className="mt-4 space-y-2 border-t border-line pt-4">
                 {page.proof.facts.map((fact) => (
@@ -260,7 +260,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
         <Container>
           <div className="max-w-2xl">
             <Eyebrow>Límites</Eyebrow>
-            <h2 className="mt-3 font-display text-2xl font-black tracking-tight text-ink sm:text-3xl">Cuándo no aplica</h2>
+            <h2 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">Cuándo no aplica</h2>
             <p className="mt-2 text-slate">Decirlo también es parte del trabajo. Si te reconoces aquí, esta no es la entrada.</p>
           </div>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -280,7 +280,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
           <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr]">
             <div>
               <Eyebrow>Preguntas</Eyebrow>
-              <h2 className="mt-3 font-display text-2xl font-black tracking-tight text-ink sm:text-3xl">Preguntas que llegan</h2>
+              <h2 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">Preguntas que llegan</h2>
               <p className="mt-2 max-w-sm text-sm leading-relaxed text-slate">
                 Si tu duda no está, se responde en la primera conversación.
               </p>
@@ -307,7 +307,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
       <section className="py-12 sm:py-16">
         <Container>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="font-display text-2xl font-black tracking-tight text-ink sm:text-3xl">Se combina con</h2>
+            <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">Se combina con</h2>
             <Link href="/services/" className="text-sm font-bold text-magenta-text hover:underline">
               Ver las cinco líneas →
             </Link>
@@ -324,7 +324,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
                 </span>
                 <span className="min-w-0">
                   <span className="block text-xs font-bold uppercase tracking-wide text-slate">{item.tag}</span>
-                  <span className="mt-1 block font-display text-base font-black leading-tight text-ink">{item.title}</span>
+                  <span className="mt-1 block font-display text-base font-extrabold leading-tight text-ink">{item.title}</span>
                   <span className="mt-1 block text-sm leading-relaxed text-slate">{item.promise}</span>
                 </span>
               </Link>
@@ -339,7 +339,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
             <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
               <div>
                 <p className="font-display text-xs font-bold uppercase tracking-wide text-white/80">Siguiente paso</p>
-                <p className="mt-3 font-display text-2xl font-black leading-tight sm:text-3xl">{page.cta.title}</p>
+                <p className="mt-3 font-display text-2xl font-extrabold leading-tight sm:text-3xl">{page.cta.title}</p>
                 <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/85">{page.cta.text}</p>
               </div>
               <div className="flex flex-wrap gap-3 lg:justify-end">

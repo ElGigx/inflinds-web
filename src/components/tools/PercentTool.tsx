@@ -28,7 +28,7 @@ export default function PercentTool() {
         </div>
         <div className="rounded-2xl bg-night px-4 py-3 text-white">
           <span className="text-xs text-fog-300/80">Resultado</span>
-          <p className="font-display text-2xl font-black text-yellow">{num(ofValue)}</p>
+          <p className="font-display text-2xl font-extrabold text-yellow">{num(ofValue)}</p>
         </div>
       </div>
 
@@ -40,7 +40,7 @@ export default function PercentTool() {
         </div>
         <div className="rounded-2xl bg-night px-4 py-3 text-white">
           <span className="text-xs text-fog-300/80">Resultado</span>
-          <p className="font-display text-2xl font-black text-yellow">{num(partOf)} %</p>
+          <p className="font-display text-2xl font-extrabold text-yellow">{num(partOf)} %</p>
         </div>
       </div>
 
@@ -52,7 +52,7 @@ export default function PercentTool() {
         </div>
         <div className="flex flex-wrap items-baseline gap-3 rounded-2xl bg-night px-4 py-3 text-white">
           <span className="text-xs text-fog-300/80">Variación</span>
-          <p className={`font-display text-2xl font-black ${variation >= 0 ? "text-yellow" : "text-magenta"}`}>
+          <p className={`font-display text-2xl font-extrabold ${variation >= 0 ? "text-yellow" : "text-magenta"}`}>
             {variation >= 0 ? "+" : ""}
             {num(variation)} %
           </p>

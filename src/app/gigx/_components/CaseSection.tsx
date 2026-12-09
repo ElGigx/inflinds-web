@@ -92,7 +92,7 @@ export default function CaseSection({ study, index }: { study: CaseStudy; index:
         <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
           <div className={flip ? "lg:order-2" : ""}>
             <Kicker>{`0${index + 1} · ${study.kicker}`}</Kicker>
-            <h3 className="mt-3 font-display font-black text-3xl sm:text-4xl leading-tight tracking-tight text-ink">
+            <h3 className="mt-3 font-display font-extrabold text-3xl sm:text-4xl leading-tight tracking-tight text-ink">
               {study.title}
             </h3>
             <p className="mt-4 text-lg text-slate leading-relaxed">{study.summary}</p>
@@ -116,7 +116,7 @@ export default function CaseSection({ study, index }: { study: CaseStudy; index:
                   key={f.value}
                   className="flex flex-wrap items-baseline gap-x-5 gap-y-1 border-t border-line py-3 last:border-b"
                 >
-                  <dt className="font-display font-black text-3xl text-brand-600 sm:min-w-[9rem]">{f.value}</dt>
+                  <dt className="font-display font-extrabold text-3xl text-brand-600 sm:min-w-[9rem]">{f.value}</dt>
                   <dd className="min-w-0 flex-1 basis-40 text-sm text-slate">{f.label}</dd>
                 </div>
               ))}

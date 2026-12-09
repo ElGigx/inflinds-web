@@ -18,7 +18,7 @@ export const batchF: Tool[] = [
     },
     merez: {
       title: "El historial y el respaldo",
-      text: "Exporta tus datos a JSON y llévalos a Merez cuando quieras: crea tu cuenta gratis y te ayudamos a pasarlos.",
+      text: "Exporta tus datos a JSON y llévalos a Merez cuando quieras: entra con tu Cuenta Inflinds, gratis, y te ayudamos a pasarlos.",
       href: "https://app.merez.co",
     },
   },

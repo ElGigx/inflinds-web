@@ -48,7 +48,7 @@ export const AREAS: Area[] = [
     href: "/login/",
     icon: "user",
     match: ["/login/", "/account/"],
-    blurb: "Tu cuenta Inflinds.",
+    blurb: "Tu Cuenta Inflinds.",
   },
 ];
 

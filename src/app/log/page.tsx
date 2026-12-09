@@ -48,12 +48,12 @@ export default async function LogPage() {
         <div className="absolute inset-0 hero-glow" aria-hidden="true" />
         <Container className="relative py-16 sm:py-20">
           <Eyebrow>Bitácora</Eyebrow>
-          <h1 className="mt-3 max-w-3xl font-display text-4xl font-black leading-tight tracking-tight text-ink sm:text-5xl">
+          <h1 className="mt-3 max-w-3xl font-display text-4xl font-extrabold leading-tight tracking-tight text-ink sm:text-5xl">
             Lo que vamos construyendo
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate">
             Proyectos entregados, lanzamientos y aprendizajes del día a día. Para guías más largas, visita el{" "}
-            <Link href="/blog/" className="font-bold text-magenta-text underline underline-offset-2">
+            <Link href="/blog/" className="font-bold text-ink-900 underline decoration-human-line decoration-2 underline-offset-4">
               blog
             </Link>
             .
@@ -88,7 +88,7 @@ export default async function LogPage() {
                     {e.type_label ?? "Bitácora"} · {longDate(e.happened_on)}
                   </p>
                   <h2 className="mt-2 font-display text-2xl font-bold leading-snug text-ink">
-                    <Link href={entryPath(e)} className="hover:text-magenta-text">
+                    <Link href={entryPath(e)} className="hover:underline">
                       {e.headline}
                     </Link>
                   </h2>

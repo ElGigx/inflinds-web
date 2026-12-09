@@ -59,11 +59,11 @@ export default async function ProductPage({ params }: { params: Promise<{ key: s
                   alt={`Logo de ${product.label}`}
                   width={64}
                   height={64}
-                  className="h-16 w-16 rounded-2xl shadow-2xl ring-1 ring-white/20"
+                  className="h-16 w-16 rounded-2xl shadow-layer ring-1 ring-white/20"
                 />
                 <Eyebrow tone="dark">{product.host}</Eyebrow>
               </div>
-              <h1 className="mt-4 max-w-2xl font-display text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl">
+              <h1 className="mt-4 max-w-2xl font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
                 {study?.title ?? product.label}
               </h1>
               <p className="mt-4 max-w-xl text-lg leading-relaxed text-fog-300">{study?.summary ?? product.tagline}</p>
@@ -80,7 +80,7 @@ export default async function ProductPage({ params }: { params: Promise<{ key: s
               </div>
             </div>
             {shot && (
-              <div className="rounded-3xl border border-white/10 bg-white p-4 shadow-2xl sm:p-5">
+              <div className="rounded-3xl border border-white/10 bg-white p-4 shadow-layer sm:p-5">
                 <Image src={shot.src} alt={shot.alt} width={shot.w} height={shot.h} className="w-full rounded-2xl" priority />
               </div>
             )}
@@ -116,7 +116,7 @@ export default async function ProductPage({ params }: { params: Promise<{ key: s
             <dl className="mt-6 grid gap-4 md:grid-cols-3">
               {study.figures.map((figure) => (
                 <div key={figure.label} className="rounded-3xl border border-white/10 bg-night-800 p-5">
-                  <dd className="font-display text-3xl font-black text-yellow">{figure.value}</dd>
+                  <dd className="font-display text-3xl font-extrabold text-yellow">{figure.value}</dd>
                   <dt className="mt-1 text-sm text-fog-300">{figure.label}</dt>
                 </div>
               ))}
@@ -128,7 +128,7 @@ export default async function ProductPage({ params }: { params: Promise<{ key: s
       <section className="py-16">
         <Container>
           <div className="rounded-3xl bg-gradient-banner p-6 text-white sm:p-8">
-            <h2 className="font-display text-2xl font-black leading-tight">¿Necesitas algo parecido para tu negocio?</h2>
+            <h2 className="font-display text-2xl font-extrabold leading-tight">¿Necesitas algo parecido para tu negocio?</h2>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/90">
               Lo construimos a la medida sobre la misma base. Cuéntanos qué necesitas.
             </p>

@@ -62,7 +62,7 @@ const common = [
   {
     icon: "zap",
     title: "Llévalo a Merez",
-    text: "Cuando el dato tiene que vivir con el cliente y el equipo, crea tu cuenta en Merez y te ayudamos a pasarlo.",
+    text: "Cuando el dato tiene que vivir con el cliente y el equipo, entra a Merez con tu Cuenta Inflinds y te ayudamos a pasarlo.",
   },
   {
     icon: "users",
@@ -86,7 +86,7 @@ const faqs = [
   },
   {
     q: "¿Puedo pasar los datos a Merez?",
-    a: "Exportas tus datos en un archivo JSON. Para llevarlos a Merez, crea tu cuenta y te ayudamos a pasarlos, para que el histórico quede bien.",
+    a: "Exportas tus datos en un archivo JSON. Para llevarlos a Merez, entra con tu Cuenta Inflinds y te ayudamos a pasarlos, para que el histórico quede bien.",
   },
 ];
 
@@ -128,7 +128,7 @@ export default function AppsPage() {
         <div className="absolute inset-0 hero-glow-night" aria-hidden="true" />
         <Container className="relative py-16 sm:py-20">
           <Eyebrow tone="dark">Aplicaciones</Eyebrow>
-          <h1 className="mt-3 max-w-3xl font-display text-4xl font-black leading-tight tracking-tight sm:text-5xl">
+          <h1 className="mt-3 max-w-3xl font-display text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
             Dos aplicaciones que se quedan abiertas.
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-fog-300">
@@ -167,7 +167,7 @@ export default function AppsPage() {
             {apps.map((app) => (
               <article
                 key={app.slug}
-                className="group flex flex-col overflow-hidden rounded-3xl border border-line bg-white transition-all hover:shadow-lg md:flex-row"
+                className="group flex flex-col overflow-hidden rounded-3xl border border-line bg-white card-link md:flex-row"
               >
                 <div className="relative flex shrink-0 items-center justify-center overflow-hidden bg-night-800 p-8 md:w-[300px]">
                   <div className="absolute inset-0 hero-glow-night opacity-70" aria-hidden="true" />
@@ -177,7 +177,7 @@ export default function AppsPage() {
                     alt={`Logo de ${app.title}`}
                     width={512}
                     height={512}
-                    className="relative h-40 w-40 rounded-[32px] shadow-2xl ring-1 ring-white/20 transition-transform group-hover:scale-105"
+                    className="relative h-40 w-40 rounded-[32px] shadow-layer ring-1 ring-white/20"
                   />
                 </div>
                 <div className="flex flex-1 flex-col p-6 sm:p-8">
@@ -189,7 +189,7 @@ export default function AppsPage() {
                       PWA
                     </span>
                   </div>
-                  <h2 className="mt-2 font-display text-2xl font-black leading-tight text-ink sm:text-3xl">
+                  <h2 className="mt-2 font-display text-2xl font-extrabold leading-tight text-ink sm:text-3xl">
                     {app.title}
                   </h2>
                   <p className="mt-2 text-sm font-bold leading-relaxed text-ink">{app.promise}</p>
@@ -251,7 +251,7 @@ export default function AppsPage() {
           <div className="grid gap-8 rounded-3xl bg-night p-8 text-white sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center">
             <div className="max-w-2xl">
               <Eyebrow tone="dark">Merez</Eyebrow>
-              <h2 className="mt-3 font-display text-2xl font-black leading-tight sm:text-3xl">
+              <h2 className="mt-3 font-display text-2xl font-extrabold leading-tight sm:text-3xl">
                 Cuando el dato tiene que vivir con el negocio
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-fog-300 sm:text-base">
@@ -316,7 +316,7 @@ export default function AppsPage() {
               <Link
                 key={tool.slug}
                 href={`/tools/${tool.slug}/`}
-                className="group flex items-center gap-3 rounded-3xl border border-line bg-white p-4 transition-all hover:-translate-y-0.5 hover:shadow-lg"
+                className="group flex items-center gap-3 rounded-3xl border border-line bg-white p-4 card-link"
               >
                 <ToolMark slug={tool.slug} className="h-10 w-10" />
                 <div className="min-w-0 flex-1">
@@ -329,7 +329,7 @@ export default function AppsPage() {
           <div className="mt-8">
             <Link
               href="/tools/"
-              className="inline-flex items-center gap-1 text-sm font-bold text-ink underline decoration-yellow decoration-[3px] underline-offset-4"
+              className="text-sm link-sales"
             >
               Ver las {tools.length - apps.length} herramientas <span aria-hidden="true">→</span>
             </Link>
@@ -342,7 +342,7 @@ export default function AppsPage() {
         <Container>
           <div className="relative overflow-hidden rounded-3xl bg-gradient-banner px-8 py-10 sm:px-12 lg:flex lg:items-center lg:justify-between lg:gap-10">
             <div className="max-w-xl">
-              <h2 className="font-display font-black text-2xl leading-tight text-white sm:text-3xl">
+              <h2 className="font-display font-extrabold text-2xl leading-tight text-white sm:text-3xl">
                 ¿Necesitas una app a la medida?
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-white/85 sm:text-base">
@@ -353,7 +353,7 @@ export default function AppsPage() {
             <div className="mt-8 flex shrink-0 flex-wrap gap-4 lg:mt-0">
               <Link
                 href="/contact/"
-                className="inline-flex items-center rounded-2xl bg-white px-7 py-3 font-bold text-brand-700 shadow-sm transition-transform hover:-translate-y-0.5"
+                className="inline-flex items-center rounded-2xl bg-white px-7 py-3 font-bold text-brand-700 transition-colors hover:bg-fog-100"
               >
                 Hablemos <span aria-hidden="true" className="ml-2">→</span>
               </Link>

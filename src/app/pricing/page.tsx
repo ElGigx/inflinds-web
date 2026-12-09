@@ -59,7 +59,7 @@ export default async function PricingPage() {
           <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
             <div>
               <Eyebrow tone="dark">Precios transparentes</Eyebrow>
-              <h1 className="mt-4 font-display font-black text-4xl sm:text-5xl leading-[1.08] tracking-tight">
+              <h1 className="mt-4 font-display font-extrabold text-4xl sm:text-5xl leading-[1.08] tracking-tight">
                 Soluciones a la medida de <span className="text-magenta">tu negocio</span> y tu
                 etapa de <span className="text-orange">crecimiento</span>.
               </h1>
@@ -124,9 +124,9 @@ export default async function PricingPage() {
                     Más popular
                   </p>
                   <div className="flex flex-1 flex-col p-8">
-                    <h3 className="font-display font-black text-2xl">{plan.name}</h3>
+                    <h3 className="font-display font-extrabold text-2xl">{plan.name}</h3>
                     <p className="mt-2 text-sm leading-relaxed text-fog-300">{plan.desc}</p>
-                    <p className="mt-6 font-display font-black text-[1.75rem] leading-tight text-magenta whitespace-nowrap">
+                    <p className="mt-6 font-display font-extrabold text-[1.75rem] leading-tight text-magenta whitespace-nowrap">
                       {plan.price != null && <PriceTag value={plan.price} />}{" "}
                       <span className="text-sm font-bold text-orange">COP</span>
                     </p>
@@ -160,11 +160,11 @@ export default async function PricingPage() {
                   key={plan.slug}
                   className="flex flex-col rounded-3xl border border-line bg-white p-7"
                 >
-                  <h3 className="font-display font-black text-2xl text-ink">{plan.name}</h3>
+                  <h3 className="font-display font-extrabold text-2xl text-ink">{plan.name}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-slate">{plan.desc}</p>
                   {plan.price ? (
                     <>
-                      <p className="mt-6 font-display font-black text-[1.75rem] leading-tight text-magenta whitespace-nowrap">
+                      <p className="mt-6 font-display font-extrabold text-[1.75rem] leading-tight text-magenta whitespace-nowrap">
                         <PriceTag value={plan.price} />{" "}
                         <span className="text-sm font-bold text-muted">COP</span>
                       </p>
@@ -175,7 +175,7 @@ export default async function PricingPage() {
                       )}
                     </>
                   ) : (
-                    <p className="mt-6 font-display font-black text-3xl text-brand-600">
+                    <p className="mt-6 font-display font-extrabold text-3xl text-brand-600">
                       A la medida
                     </p>
                   )}
@@ -211,7 +211,7 @@ export default async function PricingPage() {
         <Container>
           <div className="grid gap-6 md:grid-cols-2">
             <div className="rounded-3xl border border-line bg-white p-7">
-              <h2 className="font-display font-black text-xl text-ink">Desde el segundo año</h2>
+              <h2 className="font-display font-extrabold text-xl text-ink">Desde el segundo año</h2>
               <p className="mt-2 text-sm leading-relaxed text-slate">
                 El primer año de dominio .com, alojamiento y correo va incluido en los dos primeros planes. Esto es lo que se renueva después.
               </p>
@@ -227,7 +227,7 @@ export default async function PricingPage() {
               </ul>
             </div>
             <div className="rounded-3xl border border-line bg-white p-7">
-              <h2 className="font-display font-black text-xl text-ink">Si necesitas más páginas</h2>
+              <h2 className="font-display font-extrabold text-xl text-ink">Si necesitas más páginas</h2>
               <p className="mt-2 text-sm leading-relaxed text-slate">
                 Cada página adicional se suma al plan según su complejidad. El certificado de seguridad va incluido, sin cobro aparte.
               </p>
@@ -252,7 +252,7 @@ export default async function PricingPage() {
           <div className="grid gap-12 lg:grid-cols-2">
             <div>
               <Eyebrow tone="dark">Cotizados a medida</Eyebrow>
-              <h2 className="mt-3 font-display font-black text-3xl leading-tight">
+              <h2 className="mt-3 font-display font-extrabold text-3xl leading-tight">
                 Proyectos sin tarifa fija
               </h2>
               <p className="mt-3 text-fog-300">
@@ -271,7 +271,7 @@ export default async function PricingPage() {
 
             <div>
               <Eyebrow tone="dark">En desarrollo</Eyebrow>
-              <h2 className="mt-3 font-display font-black text-3xl leading-tight">
+              <h2 className="mt-3 font-display font-extrabold text-3xl leading-tight">
                 Servicios que estamos preparando
               </h2>
               <p className="mt-3 text-fog-300">

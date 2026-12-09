@@ -32,7 +32,7 @@ export default function NavigationSection() {
 
         <div className="mt-10 grid gap-5 lg:grid-cols-2">
           <article className="rounded-3xl border border-line bg-white p-6">
-            <h3 className="font-display font-black text-xl text-ink">Las cinco áreas</h3>
+            <h3 className="font-display font-extrabold text-xl text-ink">Las cinco áreas</h3>
             <p className="mt-2 text-sm text-slate">
               Escritorio: megamenú. Cada área abre un panel con el estilo de tarjeta noche del encabezado: Productos (Merez, Learn, Llévalo), Herramientas (gratis y apps), Servicios (servicios, quién está detrás, contacto) y Blog (artículos, guías, bitácora, autores).
             </p>
@@ -43,7 +43,7 @@ export default function NavigationSection() {
                     <Icon name={area.icon} className="h-5 w-5" />
                   </span>
                   <span>
-                    <span className="block font-display font-black text-ink">{area.label}</span>
+                    <span className="block font-display font-extrabold text-ink">{area.label}</span>
                     <span className="block text-sm leading-snug text-slate">{area.blurb}</span>
                     <span className="block text-xs tabular-nums text-slate">{area.href}</span>
                   </span>
@@ -53,7 +53,7 @@ export default function NavigationSection() {
           </article>
 
           <article className="rounded-3xl border border-line bg-white p-6">
-            <h3 className="font-display font-black text-xl text-ink">Barra inferior (solo teléfono)</h3>
+            <h3 className="font-display font-extrabold text-xl text-ink">Barra inferior (solo teléfono)</h3>
             <div className="mt-4 overflow-hidden rounded-2xl border border-ink/20 bg-paper dark:border-white/15 dark:bg-night-800">
               <ul className="grid grid-cols-5">
                 {AREAS.map((area) => (
@@ -67,7 +67,7 @@ export default function NavigationSection() {
             <p className="mt-4 text-sm text-slate">
               <strong>Sí:</strong> cinco destinos, icono y nombre, mínimo 44 px de alto, margen de seguridad inferior respetado, el activo con <code>aria-current</code>. <strong>No:</strong> un sexto destino ni un menú que se abre encima.
             </p>
-            <h3 className="mt-6 font-display font-black text-xl text-ink">Fila de sección (N2, solo teléfono)</h3>
+            <h3 className="mt-6 font-display font-extrabold text-xl text-ink">Fila de sección (N2, solo teléfono)</h3>
             <ul className="option-row mt-3">
               {TOOL_SECTIONS.map((item, index) => (
                 <li key={item.href}>
@@ -80,7 +80,7 @@ export default function NavigationSection() {
             <p className="mt-3 text-sm text-slate">
               <strong>Sí:</strong> una fila que se desliza, una opción activa, solo por debajo de 1024 px. <strong>No:</strong> opciones apiladas en teléfono, ni esta fila en escritorio.
             </p>
-            <h3 className="mt-6 font-display font-black text-xl text-ink">Pestañas con línea (N4)</h3>
+            <h3 className="mt-6 font-display font-extrabold text-xl text-ink">Pestañas con línea (N4)</h3>
             <ul className="underline-tabs mt-3">
               <li><span className="underline-tab" aria-current="page">Qué hace</span></li>
               <li><span className="underline-tab">Precio</span></li>
@@ -91,22 +91,22 @@ export default function NavigationSection() {
           </article>
         </div>
 
-        <h3 className="mt-12 font-display font-black text-xl text-ink">Los cinco niveles</h3>
+        <h3 className="mt-12 font-display font-extrabold text-xl text-ink">Los cinco niveles</h3>
         <dl className="mt-4 divide-y divide-line rounded-3xl border border-line bg-white">
           {levels.map(([code, name, text]) => (
             <div key={code} className="grid gap-1 p-5 md:grid-cols-[4rem_10rem_1fr] md:gap-4">
-              <dt className="font-display text-2xl font-black text-brand-600">{code}</dt>
-              <dd className="font-display font-black text-ink">{name}</dd>
+              <dt className="font-display text-2xl font-extrabold text-brand-600">{code}</dt>
+              <dd className="font-display font-extrabold text-ink">{name}</dd>
               <dd className="text-slate leading-relaxed">{text}</dd>
             </div>
           ))}
         </dl>
 
-        <h3 className="mt-12 font-display font-black text-xl text-ink">Vocabulario</h3>
+        <h3 className="mt-12 font-display font-extrabold text-xl text-ink">Vocabulario</h3>
         <dl className="mt-4 divide-y divide-line rounded-3xl border border-line bg-white">
           {vocabulary.map(([term, text]) => (
             <div key={term} className="grid gap-1 p-5 md:grid-cols-[12rem_1fr] md:gap-4">
-              <dt className="font-display font-black text-ink">{term}</dt>
+              <dt className="font-display font-extrabold text-ink">{term}</dt>
               <dd className="text-slate leading-relaxed">{text}</dd>
             </div>
           ))}

@@ -21,7 +21,7 @@ function Shot({ f }: { f: Feature }) {
           width={f.phone.w}
           height={f.phone.h}
           loading="lazy"
-          className={`absolute bottom-0 right-3 h-auto border border-white/20 shadow-lg ${
+          className={`absolute bottom-0 right-3 h-auto border border-white/20 shadow-layer ${
             f.large ? "w-[24%]" : "w-[20%]"
           }`}
         />
@@ -37,7 +37,7 @@ function FeatureRow({ f, index }: { f: Feature; index: number }) {
       <div>
         <Kicker dark>{f.kicker}</Kicker>
         <h4
-          className={`mt-3 font-display font-black leading-tight text-white ${
+          className={`mt-3 font-display font-extrabold leading-tight text-white ${
             f.large ? "text-3xl sm:text-5xl" : "text-2xl sm:text-3xl"
           }`}
         >
@@ -67,7 +67,7 @@ function FeatureRow({ f, index }: { f: Feature; index: number }) {
     <div className="grid items-center gap-8 border-t border-white/10 py-12 lg:grid-cols-2 lg:gap-14">
       <div className={`order-last ${flip ? "lg:order-2" : "lg:order-none"}`}>
         <Kicker dark>{f.kicker}</Kicker>
-        <h4 className="mt-3 font-display font-black text-2xl sm:text-3xl leading-tight text-white">{f.title}</h4>
+        <h4 className="mt-3 font-display font-extrabold text-2xl sm:text-3xl leading-tight text-white">{f.title}</h4>
         <div className="mt-4 space-y-3 text-fog-300 leading-relaxed">
           {f.body.map((b) => (
             <p key={b}>{b}</p>
@@ -102,11 +102,11 @@ export default function MerezInside() {
           <Kicker dark>Agentes con herramientas</Kicker>
           <div className="mt-6 flex flex-wrap gap-x-14 gap-y-6">
             <p>
-              <span className="block font-display font-black text-7xl leading-none text-yellow">31</span>
+              <span className="block font-display font-extrabold text-7xl leading-none text-yellow">31</span>
               <span className="mt-2 block text-fog-300">herramientas</span>
             </p>
             <p>
-              <span className="block font-display font-black text-7xl leading-none text-yellow">5</span>
+              <span className="block font-display font-extrabold text-7xl leading-none text-yellow">5</span>
               <span className="mt-2 block text-fog-300">niveles de riesgo</span>
             </p>
           </div>
@@ -115,7 +115,7 @@ export default function MerezInside() {
             {agents.map((a) => (
               <li key={a.name} className="border-t border-white/10 py-5">
                 <p className="font-display font-bold text-xs uppercase tracking-[0.18em] text-yellow">{a.role}</p>
-                <p className="mt-1 font-display font-black text-3xl text-white">{a.name}</p>
+                <p className="mt-1 font-display font-extrabold text-3xl text-white">{a.name}</p>
                 <p className="mt-2 text-fog-300">{a.text}</p>
               </li>
             ))}
@@ -139,7 +139,7 @@ export default function MerezInside() {
             <ol className="-mx-5 mt-4 flex overflow-x-auto px-5 pb-1 lg:grid lg:grid-cols-5">
               {riskLevels.map((r, i) => (
                 <li key={r} className="min-w-[10rem] shrink-0 border-l border-white/10 pl-4 pr-4 lg:min-w-0">
-                  <span className="font-display font-black text-2xl text-yellow">{i + 1}</span>
+                  <span className="font-display font-extrabold text-2xl text-yellow">{i + 1}</span>
                   <span className="mt-1 block font-display font-bold text-white">{r}</span>
                 </li>
               ))}

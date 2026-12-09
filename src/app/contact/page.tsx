@@ -20,8 +20,8 @@ export default function ContactPage() {
           {/* Columna informativa */}
           <div>
             <Eyebrow>Contacto</Eyebrow>
-            <h1 className="mt-3 font-display font-black text-4xl sm:text-5xl leading-tight tracking-tight text-ink">
-              Cuéntanos tu <span className="text-gradient">proyecto</span>
+            <h1 className="mt-3 font-display font-extrabold text-4xl sm:text-5xl leading-tight tracking-tight text-ink">
+              Cuéntanos tu <span className="text-human-ink">proyecto</span>
             </h1>
             <p className="mt-5 text-lg text-slate leading-relaxed max-w-md">
               Escríbenos qué necesitas y en qué punto estás. Te respondemos para entender el objetivo
@@ -29,7 +29,7 @@ export default function ContactPage() {
             </p>
 
             <div className="mt-6 rounded-3xl border border-line bg-white p-5">
-              <p className="font-display text-sm font-black text-ink">¿Eres reclutador?</p>
+              <p className="font-display text-sm font-extrabold text-ink">¿Eres reclutador?</p>
               <p className="mt-1 text-sm leading-relaxed text-slate">
                 Este formulario es para proyectos del estudio. Para roles, escríbeme por LinkedIn o
                 descarga el CV.
@@ -78,7 +78,7 @@ export default function ContactPage() {
           </div>
 
           {/* Formulario */}
-          <div className="rounded-3xl border border-line bg-white p-6 sm:p-8 shadow-sm">
+          <div className="rounded-3xl border border-line bg-white p-6 sm:p-8">
             <ContactForm />
           </div>
         </div>

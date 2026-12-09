@@ -170,7 +170,7 @@ export const cases: CaseStudy[] = [
     did: [
       "Modelo de árbol: las raíces son los básicos, el tronco el núcleo y la copa la especialización. El avance se ve.",
       "Ejercicios visuales y variados que caben en una pantalla, con la acción principal fija abajo.",
-      "Una sola cuenta Inflinds para todos los servicios.",
+      "Una sola Cuenta Inflinds para todos los servicios.",
       "El motor de aprendizaje es genérico en el backend y el producto vive en el front: otro negocio puede armar su propia academia.",
     ],
     figures: [

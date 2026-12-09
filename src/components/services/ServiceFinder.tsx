@@ -68,7 +68,7 @@ export default function ServiceFinder() {
         <span className="inline-block rounded-md bg-yellow px-2.5 py-1 font-display text-xs font-bold uppercase tracking-[0.18em] text-ink">
           Diagnóstico
         </span>
-        <h2 className="mt-3 font-display text-3xl font-black leading-tight text-ink sm:text-4xl">
+        <h2 className="mt-3 font-display text-3xl font-extrabold leading-tight text-ink sm:text-4xl">
           ¿Qué te está pasando?
         </h2>
         <p className="mt-4 text-lg leading-relaxed text-slate">
@@ -99,7 +99,7 @@ export default function ServiceFinder() {
                 {problem.label}
               </p>
               <h3
-                className={`mt-2 font-display text-lg font-black leading-tight ${
+                className={`mt-2 font-display text-lg font-extrabold leading-tight ${
                   wide ? "text-white" : "text-ink"
                 }`}
               >

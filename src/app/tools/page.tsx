@@ -32,7 +32,7 @@ export default function ToolsPage() {
         <div className="absolute inset-0 hero-glow" aria-hidden="true" />
         <Container className="relative py-14 sm:py-16">
           <Eyebrow>Herramientas</Eyebrow>
-          <h1 className="mt-3 max-w-3xl font-display text-4xl font-black leading-tight tracking-tight text-ink sm:text-5xl">
+          <h1 className="mt-3 max-w-3xl font-display text-4xl font-extrabold leading-tight tracking-tight text-ink sm:text-5xl">
             Busca la herramienta que necesitas. Sin crear cuenta.
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate">
@@ -67,12 +67,12 @@ export default function ToolsPage() {
             href="https://www.merez.co/"
             className="mb-4 flex items-center gap-4 rounded-3xl bg-night p-4 text-white transition hover:bg-night-800"
           >
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-yellow font-display text-xl font-black text-ink">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-yellow font-display text-xl font-extrabold text-ink">
               M
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-yellow">Destacado</span>
-              <span className="block font-display text-lg font-black leading-tight">Merez · la plataforma</span>
+              <span className="block font-display text-lg font-extrabold leading-tight">Merez · la plataforma</span>
               <span className="block truncate text-xs text-fog-300/80">
                 Catálogo, cotizaciones, pedidos y agentes: lo que la calculadora no guarda.
               </span>
@@ -91,7 +91,7 @@ export default function ToolsPage() {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-magenta-text">Nueva</span>
-              <span className="block font-display text-lg font-black leading-tight text-ink">
+              <span className="block font-display text-lg font-extrabold leading-tight text-ink">
                 Cuentas claras
               </span>
               <span className="block truncate text-xs text-slate">
@@ -106,7 +106,7 @@ export default function ToolsPage() {
           <ToolsExplorer tools={explorerTools} />
 
           <div className="mt-12 rounded-3xl bg-night p-6 text-white sm:p-8">
-            <p className="font-display text-xl font-black">¿Y si necesitas guardar el resultado?</p>
+            <p className="font-display text-xl font-extrabold">¿Y si necesitas guardar el resultado?</p>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-fog-300/80">
               Las herramientas no piden cuenta a propósito. Cuando el número tiene que vivir con el
               cliente, el producto o el histórico de meses, eso ya es Merez: ahí se guarda, se cruza

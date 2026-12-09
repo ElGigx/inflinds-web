@@ -122,7 +122,7 @@ export default function TimeBillingPage() {
             <ToolMark slug={tool.slug} className="h-11 w-11" />
             <Eyebrow>{tool.eyebrow}</Eyebrow>
           </div>
-          <h1 className="mt-4 max-w-3xl font-display text-4xl font-black leading-tight tracking-tight text-ink sm:text-5xl">
+          <h1 className="mt-4 max-w-3xl font-display text-4xl font-extrabold leading-tight tracking-tight text-ink sm:text-5xl">
             {tool.title}
           </h1>
           <p className="mt-4 max-w-2xl text-lg font-bold text-ink">{tool.promise}</p>
@@ -143,7 +143,7 @@ export default function TimeBillingPage() {
         <Container>
           <div className="grid gap-8 lg:grid-cols-[1fr_360px] lg:items-start">
             <div className="hidden lg:block">
-              <div className="mx-auto w-[390px] max-w-full rounded-[2rem] bg-night p-2 shadow-2xl">
+              <div className="mx-auto w-[390px] max-w-full rounded-[2rem] bg-night p-2 shadow-layer">
                 <Image
                   src="/tools/time-billing/app-preview.png"
                   alt="La herramienta en el teléfono, después de configurarla"
@@ -159,7 +159,7 @@ export default function TimeBillingPage() {
             </div>
 
             <div>
-              <h2 className="font-display text-2xl font-black text-ink">Qué resuelve</h2>
+              <h2 className="font-display text-2xl font-extrabold text-ink">Qué resuelve</h2>
               <ul className="mt-4 space-y-3">
                 {CHECKS.map(([title, text]) => (
                   <li key={title} className="flex gap-2.5 text-[15px] leading-relaxed">
@@ -203,7 +203,7 @@ export default function TimeBillingPage() {
           <p className="font-display text-xs font-bold uppercase tracking-[0.18em] text-magenta-text">
             Cómo se conecta
           </p>
-          <h2 className="mt-3 font-display text-2xl font-black text-ink sm:text-3xl">
+          <h2 className="mt-3 font-display text-2xl font-extrabold text-ink sm:text-3xl">
             La herramienta cobra; Merez recuerda.
           </h2>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
@@ -213,7 +213,7 @@ export default function TimeBillingPage() {
               <p className="mt-2 text-sm leading-relaxed text-slate">{tool.inflinds.text}</p>
               <Link
                 href={tool.inflinds.href}
-                className="mt-4 inline-block text-sm font-bold text-magenta-text hover:underline"
+                className="mt-4 text-sm link-sales"
               >
                 Ver el servicio →
               </Link>
@@ -226,7 +226,7 @@ export default function TimeBillingPage() {
                 href={tool.merez.href}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-4 inline-block text-sm font-bold text-magenta-text hover:underline"
+                className="mt-4 text-sm link-sales"
               >
                 Entrar a Merez →
               </a>
@@ -281,7 +281,7 @@ export default function TimeBillingPage() {
                         <Icon name={meta.icon} className="h-4 w-4" />
                       </span>
                       <span className="min-w-0">
-                        <span className="block text-sm font-bold text-ink group-hover:text-magenta-text">
+                        <span className="block text-sm font-bold text-ink group-hover:underline">
                           {item.title}
                         </span>
                         <span className="mt-0.5 block text-xs leading-relaxed text-slate">

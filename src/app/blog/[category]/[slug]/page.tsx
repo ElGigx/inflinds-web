@@ -124,7 +124,7 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
               {CONTENT_TYPES[type].label}
               {type === "timely" && post.event_date ? ` · ${longDate(post.event_date)}` : ""}
             </p>
-            <h1 className="mt-4 font-display text-3xl font-black leading-tight tracking-tight text-ink sm:text-5xl">{post.title}</h1>
+            <h1 className="mt-4 font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-5xl">{post.title}</h1>
             <p className="mt-5 text-sm text-slate">
               <Byline post={post} /> · {longDate(post.published_at)} · {readingMinutes} min de lectura
             </p>
@@ -170,7 +170,7 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
               {post.reviewer ? (
                 <>
                   , y lo revisó{" "}
-                  <Link href={authorPath(post.reviewer)} className="font-bold text-ink hover:text-magenta-text">
+                  <Link href={authorPath(post.reviewer)} className="font-bold text-ink hover:underline">
                     {post.reviewer.name}
                   </Link>
                   {post.reviewer.role ? ` (${post.reviewer.role})` : ""} antes de publicarlo.
@@ -185,7 +185,7 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
                 <img src={post.author_profile.photo_url} alt="" className="h-14 w-14 shrink-0 rounded-full object-cover" />
               )}
               <div className="text-sm leading-relaxed text-slate">
-                <Link href={authorPath(post.author_profile)} className="font-bold text-ink hover:text-magenta-text">
+                <Link href={authorPath(post.author_profile)} className="font-bold text-ink hover:underline">
                   {post.author_profile.name}
                 </Link>
                 {post.author_profile.role ? ` · ${post.author_profile.role}` : ""}
@@ -196,7 +196,7 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
 
           {faq.length > 0 && (
             <section className="mt-14">
-              <h2 className="font-display text-2xl font-black text-ink">Preguntas frecuentes</h2>
+              <h2 className="font-display text-2xl font-extrabold text-ink">Preguntas frecuentes</h2>
               <div className="mt-6 space-y-4">
                 {faq.map((f) => (
                   <details key={f.question} className="rounded-3xl border border-line bg-white p-5">
@@ -214,7 +214,7 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
               <ol className="mt-3 list-decimal space-y-1 pl-6 text-sm text-slate">
                 {sources.map((s) => (
                   <li key={s.url}>
-                    <a href={s.url} target="_blank" rel="noopener" className="text-magenta-text underline underline-offset-2">
+                    <a href={s.url} target="_blank" rel="noopener" className="text-ink-900 underline decoration-human-line decoration-2 underline-offset-4">
                       {s.title}
                     </a>
                   </li>
@@ -237,7 +237,7 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
               <ul className="mt-4 space-y-3">
                 {related.map((r) => (
                   <li key={r.id}>
-                    <Link href={postPath(r)} className="font-bold text-ink hover:text-magenta-text">
+                    <Link href={postPath(r)} className="font-bold text-ink hover:underline">
                       {r.title}
                     </Link>
                   </li>

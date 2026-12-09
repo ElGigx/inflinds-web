@@ -20,7 +20,7 @@ export default function PriceTag({
       <span aria-hidden="true">{view.short}</span>
       <span
         role="tooltip"
-        className={`pointer-events-none absolute top-full z-20 mt-2 ${align === "right" ? "right-0" : "left-0"} whitespace-nowrap rounded-lg bg-ink-900 px-3 py-2 text-sm font-bold text-white no-underline opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus:opacity-100`}
+        className={`pointer-events-none absolute top-full z-20 mt-2 ${align === "right" ? "right-0" : "left-0"} whitespace-nowrap rounded-lg bg-ink-900 px-3 py-2 text-sm font-bold text-white no-underline opacity-0 shadow-layer transition-opacity group-hover:opacity-100 group-focus:opacity-100`}
       >
         {view.full} COP
       </span>

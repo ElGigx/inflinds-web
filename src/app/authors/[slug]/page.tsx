@@ -37,12 +37,12 @@ function PostList({ title, posts }: { title: string; posts: PostCard[] }) {
   if (posts.length === 0) return null;
   return (
     <section className="mt-12">
-      <h2 className="font-display text-xl font-black text-ink">{title}</h2>
+      <h2 className="font-display text-xl font-extrabold text-ink">{title}</h2>
       <ul className="mt-4 divide-y divide-line rounded-3xl border border-line bg-white">
         {posts.map((p) => (
           <li key={p.id} className="p-5">
             <span className="text-xs font-bold uppercase tracking-wide text-magenta-text">{CONTENT_TYPES[typeOf(p)].label}</span>
-            <Link href={postPath(p)} className="mt-1 block font-bold text-ink hover:text-magenta-text">
+            <Link href={postPath(p)} className="mt-1 block font-bold text-ink hover:underline">
               {p.title}
             </Link>
             <span className="text-xs text-slate">{longDate(p.published_at)}</span>
@@ -87,14 +87,14 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
           <div className="mt-4 flex items-center gap-5">
             {author.photo_url && <img src={author.photo_url} alt={author.name} className="h-20 w-20 rounded-full object-cover" />}
             <div>
-              <h1 className="font-display text-4xl font-black leading-tight text-ink">{author.name}</h1>
+              <h1 className="font-display text-4xl font-extrabold leading-tight text-ink">{author.name}</h1>
               {author.role && <p className="mt-1 text-slate">{author.role}</p>}
             </div>
           </div>
           {author.bio && <p className="mt-6 text-lg leading-relaxed text-slate">{author.bio}</p>}
           {author.expertise && <p className="mt-4 leading-relaxed text-slate">{author.expertise}</p>}
           <div className="mt-8 rounded-3xl border border-line bg-white p-5">
-            <h2 className="font-display text-xl font-black text-ink">Cómo escribe y qué revisa</h2>
+            <h2 className="font-display text-xl font-extrabold text-ink">Cómo escribe y qué revisa</h2>
             <p className="mt-2 text-sm leading-relaxed text-slate">
               Cada texto sale de un trabajo real: un sitio, una migración, una integración o una
               operación que hubo que resolver. No publicamos comparativas sin haber usado la
@@ -106,7 +106,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
               y que la decisión tenga un porqué. Esa es la misma vara con la que se construye en
               Inflinds y con la que se documenta Merez.
             </p>
-            <Link href="/gigx/" className="mt-3 inline-block text-sm font-bold text-magenta-text hover:underline">
+            <Link href="/gigx/" className="mt-3 text-sm link-sales">
               Ver el perfil completo →
             </Link>
           </div>
@@ -114,7 +114,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
             <ul className="mt-4 flex flex-wrap gap-3 text-sm">
               {author.same_as.map((link) => (
                 <li key={link}>
-                  <a href={link} target="_blank" rel="noopener me" className="text-magenta-text underline underline-offset-2">
+                  <a href={link} target="_blank" rel="noopener me" className="text-ink-900 underline decoration-human-line decoration-2 underline-offset-4">
                     {new URL(link).hostname.replace(/^www\./, "")}
                   </a>
                 </li>

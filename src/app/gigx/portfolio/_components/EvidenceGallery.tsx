@@ -104,7 +104,7 @@ export default function EvidenceGallery({ title, images, tone = "light" }: Props
                     className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
                   />
                   {isMore ? (
-                    <span className="absolute inset-0 flex items-center justify-center bg-night/75 font-display text-sm font-black text-white">
+                    <span className="absolute inset-0 flex items-center justify-center bg-night/75 font-display text-sm font-extrabold text-white">
                       +{images.length - 4} más
                     </span>
                   ) : (

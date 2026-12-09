@@ -94,7 +94,7 @@ export default function ServicesPage() {
           <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
             <div>
               <Eyebrow tone="dark">Servicios</Eyebrow>
-              <h1 className="mt-3 max-w-2xl font-display text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl">
+              <h1 className="mt-3 max-w-2xl font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
                 Seis formas de construir producto. Una sola conversación.
               </h1>
               <p className="mt-4 max-w-xl text-lg leading-relaxed text-fog-300">
@@ -114,20 +114,20 @@ export default function ServicesPage() {
               <dl className="mt-8 grid max-w-md grid-cols-3 gap-4 border-t border-white/10 pt-5">
                 <div>
                   <dt className="text-xs text-fog-400">Líneas</dt>
-                  <dd className="font-display text-2xl font-black text-white">{services.length}</dd>
+                  <dd className="font-display text-2xl font-extrabold text-white">{services.length}</dd>
                 </div>
                 <div>
                   <dt className="text-xs text-fog-400">Clientes</dt>
-                  <dd className="font-display text-2xl font-black text-white">{clients.length}</dd>
+                  <dd className="font-display text-2xl font-extrabold text-white">{clients.length}</dd>
                 </div>
                 <div>
                   <dt className="text-xs text-fog-400">Casos</dt>
-                  <dd className="font-display text-2xl font-black text-white">{cases.length}</dd>
+                  <dd className="font-display text-2xl font-extrabold text-white">{cases.length}</dd>
                 </div>
               </dl>
             </div>
 
-            <div className="rounded-3xl border border-white/10 bg-white p-4 shadow-2xl sm:p-5">
+            <div className="rounded-3xl border border-white/10 bg-white p-4 shadow-layer sm:p-5">
               <div className="grid grid-cols-2 gap-3">
                 {services.map((service) => (
                   <Link
@@ -166,7 +166,7 @@ export default function ServicesPage() {
           <div className="grid gap-10 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
             <div className="lg:sticky lg:top-24 lg:self-start">
               <Eyebrow>Las seis líneas</Eyebrow>
-              <h2 className="mt-3 font-display text-3xl font-black leading-tight text-ink sm:text-4xl">
+              <h2 className="mt-3 font-display text-3xl font-extrabold leading-tight text-ink sm:text-4xl">
                 Lo que podemos construir.
               </h2>
               <p className="mt-4 text-lg leading-relaxed text-slate">
@@ -174,7 +174,7 @@ export default function ServicesPage() {
               </p>
               <Link
                 href="/contact/"
-                className="mt-5 inline-flex items-center gap-1 text-sm font-bold text-ink underline decoration-yellow decoration-[3px] underline-offset-4"
+                className="mt-5 text-sm link-sales"
               >
                 ¿No sabes cuál? Hablemos <span aria-hidden="true">→</span>
               </Link>
@@ -192,7 +192,7 @@ export default function ServicesPage() {
                     <ServiceArt slug={service.slug} compact />
                   </span>
                   <span className="min-w-0">
-                    <span className="block font-display text-xl font-black leading-tight text-ink transition-colors group-hover:text-magenta-text sm:text-2xl">
+                    <span className="block font-display text-xl font-extrabold leading-tight text-ink transition-colors group-hover:underline sm:text-2xl">
                       {service.title}
                     </span>
                     <span className="mt-1 block text-sm leading-relaxed text-slate">
@@ -201,7 +201,7 @@ export default function ServicesPage() {
                   </span>
                   <span
                     aria-hidden="true"
-                    className="hidden font-display text-3xl font-black text-ink/10 sm:block sm:text-4xl"
+                    className="hidden font-display text-3xl font-extrabold text-ink/10 sm:block sm:text-4xl"
                   >
                     0{index + 1}
                   </span>
@@ -226,7 +226,7 @@ export default function ServicesPage() {
         <Container className="relative">
           <div className="max-w-2xl">
             <Eyebrow tone="dark">Cómo se trabaja</Eyebrow>
-            <h2 className="mt-3 font-display text-3xl font-black leading-tight sm:text-4xl">
+            <h2 className="mt-3 font-display text-3xl font-extrabold leading-tight sm:text-4xl">
               Cuatro etapas. Diez fases. Cero cajas negras.
             </h2>
             <p className="mt-4 text-lg leading-relaxed text-fog-300">
@@ -253,7 +253,7 @@ export default function ServicesPage() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-2xl">
               <Eyebrow>En producción</Eyebrow>
-              <h2 className="mt-3 font-display text-3xl font-black leading-tight text-ink sm:text-4xl">
+              <h2 className="mt-3 font-display text-3xl font-extrabold leading-tight text-ink sm:text-4xl">
                 Lo que ya está en producción.
               </h2>
               <p className="mt-4 text-lg leading-relaxed text-slate">
@@ -262,7 +262,7 @@ export default function ServicesPage() {
             </div>
             <Link
               href="/gigx/portfolio/"
-              className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-ink underline decoration-yellow decoration-[3px] underline-offset-4"
+              className="inline-flex shrink-0 items-center gap-1 text-sm link-sales"
             >
               Ver el portafolio <span aria-hidden="true">→</span>
             </Link>
@@ -273,7 +273,7 @@ export default function ServicesPage() {
               <Link
                 key={item.name}
                 href="/gigx/portfolio/#casos"
-                className="group grid overflow-hidden rounded-3xl border border-line bg-white transition-all hover:-translate-y-1 hover:shadow-lg md:grid-cols-[400px_1fr]"
+                className="group grid overflow-hidden rounded-3xl border border-line bg-white card-link md:grid-cols-[400px_1fr]"
               >
                 <div className="relative h-52 overflow-hidden bg-night md:h-[250px]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -282,7 +282,7 @@ export default function ServicesPage() {
                     alt={`${item.name}, en producción`}
                     width={1440}
                     height={900}
-                    className="absolute inset-0 h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
+                    className="absolute inset-0 h-full w-full object-contain transition-transform duration-500"
                   />
                 </div>
                 <div className="flex flex-col justify-center p-6 sm:p-8">
@@ -292,7 +292,7 @@ export default function ServicesPage() {
                       {item.sector}
                     </p>
                   </div>
-                  <h3 className="mt-2 font-display text-2xl font-black text-ink">{item.name}</h3>
+                  <h3 className="mt-2 font-display text-2xl font-extrabold text-ink">{item.name}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-slate">{item.fact}</p>
                   <span className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-magenta-text">
                     Ver en el portafolio <span aria-hidden="true">→</span>
@@ -304,7 +304,7 @@ export default function ServicesPage() {
 
           <div className="mt-10 flex flex-col gap-4 rounded-3xl bg-night p-6 text-white sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="font-display text-lg font-black">¿Antes de contratar, quieres probar?</p>
+              <p className="font-display text-lg font-extrabold">¿Antes de contratar, quieres probar?</p>
               <p className="mt-1 text-sm text-fog-300/80">
                 41 herramientas, muchas de ellas calculadoras, sin cuenta y sin guardar datos.
               </p>
@@ -323,7 +323,7 @@ export default function ServicesPage() {
         <Container>
           <div className="grid gap-8 lg:grid-cols-[1fr_1fr]">
             <div>
-              <h2 className="font-display text-2xl font-black text-ink sm:text-3xl">Preguntas que llegan</h2>
+              <h2 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">Preguntas que llegan</h2>
               <div className="mt-4 divide-y divide-line rounded-3xl border border-line bg-white px-6">
                 {faqs.map((item) => (
                   <details key={item.q} className="group py-4">
@@ -342,7 +342,7 @@ export default function ServicesPage() {
             </div>
 
             <div className="rounded-3xl bg-gradient-banner p-6 text-white sm:p-8">
-              <h2 className="font-display text-2xl font-black leading-tight">Si el problema no cabe en una línea, lo partimos.</h2>
+              <h2 className="font-display text-2xl font-extrabold leading-tight">Si el problema no cabe en una línea, lo partimos.</h2>
               <p className="mt-3 text-sm leading-relaxed text-white/85">
                 La primera conversación sirve para eso: entender qué se resuelve con lo que ya tienes,
                 qué se construye y qué no vale la pena.

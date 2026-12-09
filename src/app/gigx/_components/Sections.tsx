@@ -5,7 +5,7 @@ import { ExternalLink, Kicker } from "./parts";
 function Placeholder({ name, ratio = "aspect-[16/10]" }: { name: string; ratio?: string }) {
   return (
     <div className={`mb-4 grid ${ratio} w-full place-items-center border border-line bg-paper-soft`} aria-hidden="true">
-      <span className="font-display font-black text-6xl text-line">{name.charAt(0)}</span>
+      <span className="font-display font-extrabold text-6xl text-line">{name.charAt(0)}</span>
     </div>
   );
 }
@@ -29,7 +29,7 @@ export function Timeline() {
                 className="absolute -left-[5px] top-2 h-2.5 w-2.5 rounded-full bg-yellow lg:group-odd:left-auto lg:group-odd:-right-[5px]"
                 aria-hidden="true"
               />
-              <p className="font-display font-black text-4xl text-yellow">{t.year}</p>
+              <p className="font-display font-extrabold text-4xl text-yellow">{t.year}</p>
               <h3 className="mt-1 font-display font-bold text-lg text-white">{t.title}</h3>
               <ul className="mt-3 space-y-1 text-fog-300">
                 {t.items.map((i) => (
@@ -70,7 +70,7 @@ export function Sites() {
               <p className="font-display text-xs font-bold uppercase tracking-[0.18em] text-brand-600">
                 {s.year} · {s.type}
               </p>
-              <h3 className="mt-1 font-display font-black text-xl text-ink">{s.name}</h3>
+              <h3 className="mt-1 font-display font-extrabold text-xl text-ink">{s.name}</h3>
               {s.href ? (
                 <ExternalLink
                   href={s.href}
@@ -111,7 +111,7 @@ export function Products() {
               <p className="font-display text-xs font-bold uppercase tracking-[0.18em] text-brand-600">
                 {p.years} · {p.type}
               </p>
-              <h3 className="mt-1 font-display font-black text-xl text-ink">{p.name}</h3>
+              <h3 className="mt-1 font-display font-extrabold text-xl text-ink">{p.name}</h3>
             </li>
           ))}
         </ul>

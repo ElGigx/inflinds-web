@@ -45,7 +45,7 @@ export default function Footer() {
             <p className="font-display text-[11px] font-bold uppercase tracking-[0.2em] text-yellow">
               El siguiente frente
             </p>
-            <h2 className="mt-3 max-w-xl font-display text-3xl font-black leading-[1.05] text-white sm:text-4xl">
+            <h2 className="mt-3 max-w-xl font-display text-3xl font-extrabold leading-[1.05] text-white sm:text-4xl">
               ¿Qué construimos <span className="text-yellow">ahora</span>?
             </h2>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-fog-300">
@@ -76,14 +76,14 @@ export default function Footer() {
                 className="group grid grid-cols-[1fr_auto_auto] items-center gap-4 rounded-3xl border border-white/10 bg-white/[0.03] px-4 py-4 transition hover:border-white/20 hover:bg-white/[0.06]"
               >
                 <span>
-                  <span className="block font-display text-lg font-black text-white">
+                  <span className="block font-display text-lg font-extrabold text-white">
                     {front.title}
                   </span>
                   <span className="mt-0.5 block text-xs leading-relaxed text-fog-400">
                     {front.desc}
                   </span>
                 </span>
-                <span className={`font-display text-2xl font-black ${front.tone}`}>{front.count}</span>
+                <span className={`font-display text-2xl font-extrabold ${front.tone}`}>{front.count}</span>
                 <span
                   aria-hidden="true"
                   className="text-fog-500 transition-transform group-hover:translate-x-0.5"
@@ -289,7 +289,7 @@ export default function Footer() {
               <summary className="inline-flex min-h-11 cursor-pointer list-none items-center transition-colors hover:text-white">
                 Ecosistema
               </summary>
-              <div className="absolute bottom-full right-0 z-10 mb-2 min-w-[210px] overflow-hidden rounded-lg border border-white/10 bg-night py-1 shadow-lg">
+              <div className="absolute bottom-full right-0 z-10 mb-2 min-w-[210px] overflow-hidden rounded-lg border border-white/10 bg-night py-1 shadow-layer">
                 <a
                   href="https://www.merez.co"
                   target="_blank"

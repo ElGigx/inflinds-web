@@ -39,10 +39,10 @@ export default function ProcessStrip() {
           key={stage.number}
           className="flex flex-col rounded-3xl border border-white/10 bg-white/5 p-6"
         >
-          <span className="font-display text-4xl font-black leading-none text-yellow">
+          <span className="font-display text-4xl font-extrabold leading-none text-yellow">
             {stage.number}
           </span>
-          <h3 className="mt-4 font-display text-xl font-black text-white">{stage.title}</h3>
+          <h3 className="mt-4 font-display text-xl font-extrabold text-white">{stage.title}</h3>
           <p className="mt-2 text-sm leading-relaxed text-fog-300">{stage.desc}</p>
           <div className="mt-4 border-t border-white/10 pt-4">
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-yellow">

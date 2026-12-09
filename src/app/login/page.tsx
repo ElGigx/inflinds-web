@@ -8,7 +8,7 @@ import { POPUP_FIT } from "@/lib/account-popup";
 
 export const metadata: Metadata = {
   title: "Entrar",
-  description: "Entra con tu cuenta Inflinds: una sola cuenta para tus servicios.",
+  description: "Entra con tu Cuenta Inflinds: una sola cuenta para tus servicios.",
   robots: { index: false, follow: false },
 };
 
@@ -28,7 +28,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <Eyebrow>Clientes</Eyebrow>
           <p className="mt-3 max-w-2xl text-lg text-slate leading-relaxed">
             Tus servicios con nosotros y sus vencimientos, lo que tienes por pagar, tus solicitudes y un chat directo con el
-            equipo. Entras con tu cuenta Inflinds.
+            equipo. Entras con tu Cuenta Inflinds.
           </p>
           <div className="mt-8">
             <ClientPortal partner={PORTAL_PARTNER} />

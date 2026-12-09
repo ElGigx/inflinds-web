@@ -56,14 +56,14 @@ export function Info({ text }: { text: string }) {
   return (
     <details className="group relative shrink-0">
       <summary
-        className="grid h-4 w-4 cursor-help list-none place-items-center rounded-full border border-line text-[10px] font-bold text-slate transition hover:border-magenta hover:text-magenta-text"
+        className="grid h-4 w-4 cursor-help list-none place-items-center rounded-full border border-line text-[10px] font-bold text-slate transition hover:border-magenta hover:underline"
         aria-label={`Información: ${text}`}
       >
         i
       </summary>
       <span
         role="tooltip"
-        className="absolute right-0 top-6 z-20 w-56 rounded-lg border border-line bg-white p-2.5 text-[11px] font-normal leading-relaxed text-ink shadow-lg"
+        className="absolute right-0 top-6 z-20 w-56 rounded-lg border border-line bg-white p-2.5 text-[11px] font-normal leading-relaxed text-ink shadow-layer"
       >
         {text}
       </span>
@@ -87,7 +87,7 @@ export function Result({
             <dd
               className={
                 item.hi
-                  ? "font-display text-xl font-black tabular-nums text-yellow sm:text-2xl"
+                  ? "font-display text-xl font-extrabold tabular-nums text-yellow sm:text-2xl"
                   : "font-display text-sm font-bold tabular-nums text-white"
               }
             >

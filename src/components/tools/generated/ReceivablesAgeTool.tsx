@@ -50,7 +50,7 @@ export default function ReceivablesAgeTool() {
             <button
               type="button"
               onClick={() => setInvoiceDate(toIso(new Date()))}
-              className="text-xs font-bold text-magenta-text underline-offset-2 hover:underline"
+              className="text-xs font-bold text-ink-900 underline decoration-human-line decoration-2 underline-offset-4"
             >
               Hoy
             </button>

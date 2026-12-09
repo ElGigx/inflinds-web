@@ -5,10 +5,10 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
     <div className="bg-night text-fog-100">
       <section className="mx-auto max-w-6xl px-5 py-20 md:py-28">
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-magenta">Error 500</p>
-        <p className="mt-2 font-display text-[6rem] font-black leading-none text-white/15 md:text-[9rem]">
+        <p className="mt-2 font-display text-[6rem] font-extrabold leading-none text-white/15 md:text-[9rem]">
           500
         </p>
-        <h1 className="mt-2 max-w-2xl font-display text-3xl font-black leading-tight md:text-5xl">
+        <h1 className="mt-2 max-w-2xl font-display text-3xl font-extrabold leading-tight md:text-5xl">
           Algo se rompió de nuestro lado.
         </h1>
         <p className="mt-4 max-w-xl text-base leading-relaxed text-fog-300/80">
