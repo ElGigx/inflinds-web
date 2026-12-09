@@ -1,0 +1,1 @@
+export const POPUP_FIT = ".account-root[data-popup]{display:block;height:100dvh;overflow-x:hidden;overflow-y:auto}html:has(.account-root[data-popup]),html:has(.account-root[data-popup]) body{height:100dvh;overflow:hidden}";

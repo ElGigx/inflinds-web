@@ -4,6 +4,7 @@ import ClientPortal from "@/components/ClientPortal";
 import CreamPage from "@/components/CreamPage";
 import { Container, Eyebrow } from "@/components/ui";
 import { PORTAL_PARTNER } from "@/lib/merez";
+import { POPUP_FIT } from "@/lib/account-popup";
 
 export const metadata: Metadata = {
   title: "Entrar",
@@ -39,7 +40,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <style>{HIDE_CHROME}</style>
+      <style>{HIDE_CHROME + POPUP_FIT}</style>
       <AccountLogin />
     </>
   );

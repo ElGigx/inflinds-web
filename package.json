@@ -7,7 +7,8 @@
     "build": "node scripts/check-account-integrity.mjs && node scripts/content-dates.mjs && node node_modules/next/dist/bin/next build",
     "start": "next start",
     "lint": "eslint",
-    "check:links": "node scripts/check-link-paths.mjs"
+    "check:links": "node scripts/check-link-paths.mjs",
+    "test": "node --test scripts/popup-fit.test.mjs"
   },
   "dependencies": {
     "next": "16.4.5",

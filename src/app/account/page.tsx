@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import AccountPageMount from "@/components/AccountPageMount";
+import { POPUP_FIT } from "@/lib/account-popup";
 
 export const metadata: Metadata = {
   title: "Tu cuenta",
@@ -14,7 +15,7 @@ const HIDE_CHROME = "[data-site-chrome]{display:none!important}main{min-height:1
 export default function AccountPage() {
   return (
     <>
-      <style>{HIDE_CHROME}</style>
+      <style>{HIDE_CHROME + POPUP_FIT}</style>
       <AccountPageMount />
     </>
   );
