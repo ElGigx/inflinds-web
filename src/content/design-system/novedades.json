@@ -1,0 +1,170 @@
+[
+  {
+    "id": "d099",
+    "date": "2026-12-08",
+    "topic": "Estados del sistema",
+    "summary": "Sesión vencida en una hoja sobre la misma pantalla; banda fija «Sin conexión» con envíos que se reintentan solos; solo lectura con causa, salida en el mismo renglón e insignia mono; tope como banda con aviso desde el 80 %; plan vencido o suspendido con tres pasos fechados en tinta; éxito grande con fila marcada y «Listo · … · Deshacer» en Actividad; trabajos largos con avance real en segundo plano; pantalla «Esa pantalla no existe o se mudó»; páginas de error con titular claro, número como adorno y «Avisar»; pastilla «Hay N cambios · Actualizar»; «Ver un ejemplo» que no se guarda; todo vacío con baldosa y rojo óxido solo para lo roto."
+  },
+  {
+    "id": "d098",
+    "date": "2026-12-08",
+    "topic": "Chat y conversaciones",
+    "summary": "Conversaciones usa el compositor único (la nota interna es un modo, nunca otro chat); tandas rotuladas con hora, separadores de día, avatar amarillo de inicial para personas y cuadro verde «IA»; línea «Responde la IA · Tomar» / «Respondes tú · Devolver a la IA»; transcripción primero y «Escuchar»; entrega con «Reintentar»; fila de lista con ícono de canal, «Tú:» o «IA:» y no leídos; «Mías» y «Sin asignar» en Filtros; cerrar con «Deshacer»; «N nuevos» en vez de desplazar; búsqueda en el hilo; una bandeja con Castor por filtro."
+  },
+  {
+    "id": "d097",
+    "date": "2026-12-08",
+    "topic": "IA en el panel",
+    "summary": "Un solo compositor con modos; herramientas como trabajos de la IA por pantalla (fila deslizable, manual en amarillo y Castor con contorno verde); propuesta fija sobre el compositor con bloque verde claro «IA», «Aplicar» en tinta como botón doble, «Dame otras» con fichas de ajuste y «IA · editado por ti»; autonomía por nivel con límite duro; línea de trabajo con avatar y fase; bloque de fallo con Reintentar y Hacerlo a mano; aviso al 80 % y modo manual al agotarse; hoja de privacidad con registro; En curso y En cola en la Actividad."
+  },
+  {
+    "id": "d096",
+    "date": "2026-12-08",
+    "topic": "Navegación y búsqueda",
+    "summary": "Búsqueda con Ctrl o Cmd + K y «/» con la tecla según el sistema, Recientes y Frecuentes, «Crear …» que solo abre la pantalla; «?» con la ayuda y un lugar fijo en Preferencias, «g» y una letra, F6 y corchetes entre zonas; ?open= como única clave de registro con alias; volver al mismo lugar; riel de 72 px en tableta; encabezado compacto al subir; selector de productos en el menú de cuenta y al apuntar al logo; «Saltar al contenido» y enlaces reales."
+  },
+  {
+    "id": "d094",
+    "date": "2026-12-08",
+    "topic": "Formularios: una sola pieza de campo",
+    "summary": "Field (44 px, 16 px en teléfono, etiqueta, «(opcional)», ayuda, contador, error enlazado) con useForm: validación al salir y luego en vivo, resumen arriba con enlaces y «solo lo que falta», revisión antes de enviar, pasos con resumen, guardia de salida con «Guardar como borrador» y marca «Guardado»."
+  },
+  {
+    "id": "d093",
+    "date": "2026-12-08",
+    "topic": "Listas: Filtros como centro de control, filas apiladas en teléfono, orden, páginas de 25",
+    "summary": "RecordTable ordena por encabezado con aria-sort, apila las filas en teléfono (sin ⋯ por fila, › para abrir, acciones en la hoja) y desliza con la primera columna fija en modo tabla; Filtros reúne orden, modo, vista guardada, altura y columnas con Restablecer; 25 por página con «1 a 25 de 240»; barra de lote fija; foto de fila de 36 px; totales al pie donde suman."
+  },
+  {
+    "id": "d092",
+    "date": "2026-12-08",
+    "topic": "Formateadores compartidos y «la persona elige cómo ver»",
+    "summary": "merez-ui/format reúne dinero, números, créditos, porcentajes, pesos de archivo, fechas y horas. La preferencia Compacto o Detallado vive en merez-ui/format/display, se edita en Ajustes, Preferencias y se guarda en el navegador."
+  },
+  {
+    "id": "d091",
+    "date": "2026-12-08",
+    "topic": "Movimiento: tokens y un solo bloque de movimiento reducido",
+    "summary": "Un solo bloque prefers-reduced-motion lo importan el panel, Learn y merez.co. Una prueba impide duraciones crudas de 300 ms o más fuera de los tokens, con trinquete por archivo."
+  },
+  {
+    "id": "d090",
+    "date": "2026-12-08",
+    "topic": "Roles de color completos y pago",
+    "summary": "Tinta = acciones, amarillo = lo humano (human, human-ink para texto pequeño, figure para cifras), verde hoja = IA, gris azulado = estado, rojo óxido = lo roto y naranja = pago. El rol pay son pay-mark (señal) y pay-mark-soft (fondo), con alias pay y pay-soft; el botón de pagar es de tinta con una señal naranja."
+  },
+  {
+    "id": "d089",
+    "date": "2026-12-08",
+    "topic": "Todas las listas del panel con el patrón de lista",
+    "summary": "Clientes, Cotizaciones, Inventario, Páginas, Cobro por tiempo, Suscripciones, Certificados, Agenda y Códigos usan RecordTable (identidad primero, punto de estado, DetailPeek, tres columnas y selector de columnas, ⋯ agrupado). «Filtros» y la búsqueda van en la cabecera en las 16 listas que aún tenían la fila de chips."
+  },
+  {
+    "id": "d088",
+    "date": "2026-12-08",
+    "topic": "Fuentes propias",
+    "summary": "El panel y Learn ya no piden hojas de Google Fonts: cada @font-face lista el archivo propio primero y el de Google Fonts como respaldo, que solo se pide si el propio falla."
+  },
+  {
+    "id": "d087",
+    "date": "2026-12-08",
+    "topic": "Cifras destacadas en tinta humana",
+    "summary": "Los números grandes de tarjetas, tableros y totales usan el rol figure (text-figure): mostaza #8A7400 en claro y amarillo #FFD80A en oscuro. El texto pequeño sigue en human-ink."
+  },
+  {
+    "id": "d086",
+    "date": "2026-12-07",
+    "topic": "Unificación del panel con el sistema de diseño",
+    "summary": "Las herramientas manuales de la zona 4 son neutras; solo las que hace Castor van en verde hoja."
+  },
+  {
+    "id": "d085",
+    "date": "2026-12-07",
+    "topic": "Unificación del panel con el sistema de diseño",
+    "summary": "El ⓘ abre su tarjeta con hover o foco en escritorio y un clic la fija; en teléfono, solo al tocar, como hoja inferior."
+  },
+  {
+    "id": "d084",
+    "date": "2026-12-07",
+    "topic": "Unificación del panel con el sistema de diseño",
+    "summary": "Los avisos de Castor (CastorStack) aparecen arriba a la derecha, bajo la barra superior; en teléfono, arriba bajo la barra."
+  },
+  {
+    "id": "d083",
+    "date": "2026-12-07",
+    "topic": "Unificación del panel con el sistema de diseño",
+    "summary": "El compositor es una sola pastilla neutra: surface-container con borde fino, herramientas de IA en verde hoja, manuales en neutro y la activa en surface-high con tinta."
+  },
+  {
+    "id": "d012",
+    "date": "2026-12-07",
+    "topic": "Base unificada de Inflinds en el panel",
+    "summary": "Lanzador con tinte de categoría e isotipos reales con insignia WEB"
+  },
+  {
+    "id": "d011",
+    "date": "2026-12-07",
+    "topic": "Base unificada de Inflinds en el panel",
+    "summary": "Corona de tres ondas como marca de Merez"
+  },
+  {
+    "id": "d010",
+    "date": "2026-12-07",
+    "topic": "Base unificada de Inflinds en el panel",
+    "summary": "Raleway 800 y Lato reemplazan a Alegreya y Nunito; nombres de marca en Raleway ExtraBold itálica; el 900 sale"
+  },
+  {
+    "id": "d009",
+    "date": "2026-12-07",
+    "topic": "Base unificada de Inflinds en el panel",
+    "summary": "Verde hoja para la IA (#26541C / #74C163)"
+  },
+  {
+    "id": "d008",
+    "date": "2026-12-07",
+    "topic": "Base unificada de Inflinds en el panel",
+    "summary": "Lo humano es el amarillo de Inflinds (human #FFD80A; human-line #A07A03, human-ink #775300 en claro; amarillo en oscuro)."
+  },
+  {
+    "id": "d007",
+    "date": "2026-12-07",
+    "topic": "",
+    "summary": "Baldosa de categoría en la cabecera: una por pantalla."
+  },
+  {
+    "id": "d006",
+    "date": "2026-12-07",
+    "topic": "",
+    "summary": "Mitad de marca de la pantalla de entrar: noche con brillo, como momento de marca. Es la excepción a «sin noche en paneles»."
+  },
+  {
+    "id": "d005",
+    "date": "2026-12-07",
+    "topic": "",
+    "summary": "Degradado del CTA un paso más profundo, de #D40385 a #C2410C, con texto blanco (5,1:1). Solo en acceso."
+  },
+  {
+    "id": "d004",
+    "date": "2026-12-07",
+    "topic": "",
+    "summary": "merez.co/design-system se abre al público y se indexa con el primer paquete, aunque el resto de merez.co siga migrando."
+  },
+  {
+    "id": "d003",
+    "date": "2026-12-07",
+    "topic": "",
+    "summary": "Herramienta activa del compositor: surface-high con tinta. El amarillo no va sobre herramientas de IA."
+  },
+  {
+    "id": "d002",
+    "date": "2026-12-07",
+    "topic": "",
+    "summary": "Ajustes sigue como capa (ventana) encima del panel. Las pantallas de adentro se aplanan y las confirmaciones van en línea, sin capa sobre capa. Se descarta la toma de interfaz para Ajustes."
+  },
+  {
+    "id": "d001",
+    "date": "2026-12-07",
+    "topic": "Sistema de diseño de Merez",
+    "summary": "Merez es la capa de marca sobre la base de Inflinds."
+  }
+]

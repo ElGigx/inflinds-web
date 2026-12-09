@@ -1,0 +1,164 @@
+import { execFileSync } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const source = resolve(process.argv[2] ?? process.env.UI_SOURCE ?? join(root, "..", "merez-unified", "packages", "ui"));
+const contentDir = join(root, "src", "content", "design-system");
+const fontsDir = join(root, "public", "fonts");
+const styleDir = join(root, "src", "app", "ui");
+
+if (!existsSync(join(source, "design-system.json"))) {
+  console.error(`sync-ui: shared base not found at ${source}`);
+  process.exit(1);
+}
+
+const HARD_TERMS = /c[oó]ndor|antifraude|gating|prompt|gigx|\bADR\b|margen|costo|cuota de|openai|deepseek|wompi/i;
+const INTERNAL_REF = /apps\/|packages\/|\.test\.|\.mjs|\bcheck-[a-z]+|\bADR-?\d+|ronda \d+|\bd\d{3}\b/i;
+const NOVEDADES_FROM = "2026-12-07";
+
+const issues = [];
+
+function readJson(path) {
+  return JSON.parse(readFileSync(join(source, path), "utf8"));
+}
+
+function write(dir, name, value) {
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, name), JSON.stringify(value, null, 2) + "\n");
+}
+
+function clean(text, where) {
+  if (typeof text !== "string") return text;
+  const sentences = text.split(/(?<=[.;:])\s+/);
+  const kept = sentences.filter((sentence) => !INTERNAL_REF.test(sentence));
+  const out = kept.join(" ").replace(/\s*\((?:[^()]*(?:ADR|ronda)[^()]*)\)/gi, "").trim();
+  if (HARD_TERMS.test(out)) issues.push(`${where}: ${out.slice(0, 120)}`);
+  return out;
+}
+
+function cleanList(list, where) {
+  return (list ?? []).map((item, index) => clean(item, `${where}[${index}]`)).filter(Boolean);
+}
+
+const git = (args) => {
+  try {
+    return execFileSync("git", ["-C", source, ...args], { encoding: "utf8" }).trim();
+  } catch {
+    return "";
+  }
+};
+
+const base = readJson("design-system.json");
+const patternFile = readJson("patterns/patterns.json");
+const navigation = readJson("patterns/navigation.json");
+const decisions = readJson("patterns/decisions.json").decisions;
+const pkg = readJson("package.json");
+
+const rules = [
+  ...patternFile.rules.map((rule) => ({ id: rule.id, text: clean(rule.text, `rule ${rule.id}`) })),
+].filter((rule) => rule.text);
+
+const foundationRules = cleanList(base.rules, "foundation rule");
+const antiPatterns = cleanList(base.antiPatterns, "anti-pattern");
+
+const tokens = {
+  version: pkg.version,
+  meaning: base.meaning.map(({ name, description, light, dark }) => ({
+    name,
+    description: clean(description, `meaning ${name}`),
+    light,
+    dark,
+  })),
+  roles: base.roles,
+  category: base.category,
+  anchors: base.anchors,
+  status: base.status,
+  families: base.families,
+  fonts: base.fonts,
+  shape: base.shape,
+};
+
+const patterns = patternFile.patterns.map((pattern) => ({
+  id: pattern.id,
+  name: pattern.name,
+  summary: clean(pattern.summary, `${pattern.id}.summary`),
+  whenToUse: cleanList(pattern.whenToUse, `${pattern.id}.whenToUse`),
+  anatomy: cleanList(pattern.anatomy, `${pattern.id}.anatomy`),
+  states: cleanList(pattern.states, `${pattern.id}.states`),
+  desktop: clean(pattern.desktop, `${pattern.id}.desktop`),
+  phone: clean(pattern.phone, `${pattern.id}.phone`),
+  accessibility: cleanList(pattern.accessibility, `${pattern.id}.accessibility`),
+  yes: clean(pattern.yes, `${pattern.id}.yes`),
+  no: clean(pattern.no, `${pattern.id}.no`),
+  components: (pattern.components ?? []).map((component) => component.name),
+  rules: pattern.rules ?? [],
+  updatedOn: pattern.updatedOn ?? pattern.decidedOn ?? null,
+}));
+
+const nav = {
+  version: navigation.version,
+  levels: navigation.levels.map((level) => ({
+    id: level.id,
+    name: level.name,
+    what: clean(level.what, `nav ${level.id}.what`),
+    component: level.component,
+    desktop: clean(level.desktop, `nav ${level.id}.desktop`),
+    phone: clean(level.phone, `nav ${level.id}.phone`),
+  })),
+  rules: cleanList(
+    navigation.rules.map((rule) => (typeof rule === "string" ? rule : (rule.text ?? ""))),
+    "nav rule",
+  ),
+};
+
+const dropped = [];
+const news = decisions
+  .filter((entry) => entry.status === "Vigente" && entry.date >= NOVEDADES_FROM)
+  .filter((entry) => {
+    if (HARD_TERMS.test(`${entry.topic} ${entry.decision}`.replace(/\bADR-?\d+/g, ""))) {
+      dropped.push(entry.id);
+      return false;
+    }
+    return true;
+  })
+  .map((entry) => ({
+    id: entry.id,
+    date: entry.date,
+    topic: clean(entry.topic.replace(/\s*\([^)]*\)/g, ""), `${entry.id}.topic`),
+    summary: clean(entry.decision, `${entry.id}.decision`),
+  }))
+  .filter((entry) => entry.summary)
+  .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+
+const sourceInfo = {
+  package: pkg.name,
+  version: pkg.version,
+  branch: git(["branch", "--show-current"]),
+  commit: git(["rev-parse", "--short", "HEAD"]),
+};
+
+write(contentDir, "tokens.json", tokens);
+write(contentDir, "patterns.json", { version: patternFile.version, patterns });
+write(contentDir, "rules.json", { rules, foundation: foundationRules, antiPatterns });
+write(contentDir, "navigation.json", nav);
+write(contentDir, "novedades.json", news);
+write(contentDir, "source.json", sourceInfo);
+
+mkdirSync(fontsDir, { recursive: true });
+for (const name of readdirSync(join(source, "fonts"))) {
+  if (name.endsWith(".woff2") || name.startsWith("OFL-")) copyFileSync(join(source, "fonts", name), join(fontsDir, name));
+}
+mkdirSync(styleDir, { recursive: true });
+const fontsCss = readFileSync(join(source, "fonts", "fonts.css"), "utf8").replace(/url\("\.\//g, 'url("/fonts/');
+writeFileSync(join(styleDir, "fonts.css"), fontsCss);
+copyFileSync(join(source, "motion.css"), join(styleDir, "motion.css"));
+
+if (issues.length > 0) {
+  console.error("sync-ui: private terms found, nothing should be published until fixed:");
+  for (const issue of issues) console.error(` - ${issue}`);
+  process.exit(1);
+}
+if (dropped.length > 0) console.warn(`sync-ui: news dropped for private terms: ${dropped.join(", ")}`);
+console.log(`sync-ui: ${patterns.length} patterns, ${rules.length} rules, ${news.length} news from ${sourceInfo.package}@${sourceInfo.version} (${sourceInfo.branch} ${sourceInfo.commit})`);

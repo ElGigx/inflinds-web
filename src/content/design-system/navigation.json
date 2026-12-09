@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "levels": [
+    {
+      "id": "n1",
+      "name": "Área",
+      "what": "Inicio, Operación y Presencia. Tres y con esos nombres.",
+      "component": "AreaSwitcher",
+      "desktop": "Navegación superior centrada sobre el contenido; la activa en tinta.",
+      "phone": "Encabezados dentro del cajón; las tres áreas a la vez."
+    },
+    {
+      "id": "n2",
+      "name": "Sección",
+      "what": "Las secciones y destinos de un área.",
+      "component": "Sidebar",
+      "desktop": "Barra lateral de 264 px; el activo en surface-high. De 768 a 1023 px, riel de íconos de 72 px con la sección activa marcada y el nombre al apuntar o enfocar.",
+      "phone": "Dentro del cajón, cada sección se despliega en línea, de a una; la de un solo destino es un enlace. Fila «Frecuentes» arriba y pie con el engranaje de Ajustes."
+    },
+    {
+      "id": "n3",
+      "name": "Pantalla",
+      "what": "Una lista (ListTemplate) o una ficha (RecordTemplate). La ficha se abre desde su lista y vuelve con flecha, no con miga.",
+      "component": "ListTemplate y RecordTemplate",
+      "desktop": "Área de contenido de 896 px como máximo.",
+      "phone": "Una columna."
+    },
+    {
+      "id": "n4",
+      "name": "Pestañas arriba",
+      "what": "Las vistas de una sola pantalla.",
+      "component": "TabBar, variante underline, registrada con useRegisterPageNav",
+      "desktop": "Fila propia bajo el título, con la línea base.",
+      "phone": "Misma fila, con etiquetas adaptativas."
+    },
+    {
+      "id": "n5",
+      "name": "Capa",
+      "what": "El último nivel: detalle, formulario corto, confirmación, menú.",
+      "component": "Modal, BottomSheet, Popover, DetailPeek y ConfirmDialog",
+      "desktop": "Diálogo centrado o tarjeta anclada.",
+      "phone": "Hoja inferior."
+    },
+    {
+      "id": "n6",
+      "name": "Capa sobre capa",
+      "what": "No existe.",
+      "component": null,
+      "desktop": "Prohibido.",
+      "phone": "Prohibido."
+    }
+  ],
+  "rules": [
+    "El logo lleva a Inicio, en escritorio y en teléfono.",
+    "Una pantalla tiene una sola barra de pestañas. Nunca pestañas dentro de pestañas, ni un segundo tablist dentro de un panel.",
+    "Las pestañas son vistas, no filtros. «Lista | Tablero» son pestañas con subrayado. Los filtros van en el control «Filtros». Los filtros de estado dejan de ir en TabBar.",
+    "El último nivel se abre como diálogo en escritorio y como hoja inferior en teléfono. No existe otra forma de capa.",
+    "Una capa nunca abre otra. Si hace falta un segundo paso, la capa cambia su contenido o se cierra antes de abrir la siguiente.",
+    "Toma de interfaz (kits y apps internas). Una app o kit interno ocupa toda la interfaz: desaparecen la barra lateral, la navegación superior, la barra de Castor y el compositor, y queda una sola barra con el botón de volver y el nombre. Volver regresa al punto exacto de donde se entró. No es una capa: tiene su propia dirección. Componente: TakeoverShell (por construir).",
+    "Volver. En una ficha, flecha con backTo y backLabel (44 px). En una capa, Escape, tocar el velo o el «atrás» del teléfono. En una toma de interfaz, el único botón de la barra. El «atrás» del navegador siempre hace lo mismo que el botón visible.",
+    "Nada flota al pie de una pantalla de escritorio salvo el compositor. Lo fijo al pie usa .above-composer.",
+    "Ajustes sigue como capa (ventana) encima del panel, para que la persona pueda volver a su trabajo sin interrumpirlo para configurar algo. Las pantallas de adentro se aplanan: las confirmaciones van en línea, sin capa sobre capa. La toma de interfaz queda descartada para Ajustes (decisión de Miguel, 07-dic-2026).",
+    "Bloque Cuenta Inflinds y selector de productos. Al pie del menú, el rayo con el correo de la cuenta (recortado). La lista de productos (Merez, Learn y Llévalo, con «Ver todos») vive en el menú de cuenta bajo «Tus productos» y en un menú que se abre al apuntar al logo, sin cambiar que el logo lleva a Inicio. La marca del negocio es el selector de marcas; su subtítulo es la organización.",
+    "Selector de marca. El bloque de marca del menú muestra el nombre de la marca y la organización debajo; al abrirlo es un modal centrado con búsqueda en escritorio y una hoja con búsqueda en teléfono, agrupado por organización.",
+    "AnnouncementSlot. El espacio libre de la barra superior en teléfono es el hueco reservado para los anuncios de Merez (novedades, promociones, avisos de plataforma), alimentado por los avisos guardados del sitio de tipo announcement; sin anuncios no muestra nada. El logo se queda y enlaza a Inicio.",
+    "Las herramientas de pantalla de la zona 4 se distinguen por significado: verde hoja, las que hace Castor; neutras, las manuales. Lo temporal sale arriba a la derecha, bajo la barra superior.",
+    "En teléfono el cajón muestra las tres áreas a la vez como encabezados, con sus secciones desplegables en línea y sin segundo panel; el pie es una fila con el engranaje de Ajustes y el cajón se cierra antes de abrir Ajustes.",
+    "Buscar. Ctrl o Cmd + K y «/» (fuera de un campo) abren la misma búsqueda anclada arriba; el botón muestra la tecla del sistema. Mínimo dos letras, esqueleto, flechas y Enter. Con texto: Pantallas, «Crear …», registros por tipo (tres por grupo y «Ver todos») y Castor al final. Vacía: Recientes y luego Frecuentes. Solo lo que el negocio tiene activo y el perfil puede ver.",
+    "«Crear …» en la búsqueda solo abre la pantalla de crear que ya existe y exige módulo activo y permiso de escritura. Nunca ejecuta nada.",
+    "Atajos. «?» abre la ayuda con los de la pantalla y los globales; el lugar fijo con todos es Ajustes → Preferencias → Atajos de teclado. Los de una sola tecla (\"/\", \"?\", «g», «[», «]») solo actúan fuera de un campo, nunca con un diálogo abierto, nunca con Ctrl o Cmd más una letra que el navegador usa, y se apagan con un interruptor.",
+    "«g» y una letra va a cada pantalla; las letras salen de `go` en cada destino de navigation.ts, son únicas y una tarjeta las lista mientras se espera. Cuando hay un diálogo abierto no actúan.",
+    "El foco se mueve entre zonas (menú lateral, barra superior, contenido, panel de Castor) con F6 y Mayús F6, y con «]» y «[». Las flechas, Inicio y Fin recorren menús, el menú lateral y los resultados.",
+    "Volver conserva el lugar: al volver a una lista desde una ficha, con la flecha o con «atrás», se conservan desplazamiento del área interna, página, orden, filtros y búsqueda, y la fila abierta se resalta un momento. Entrar desde el menú, la búsqueda o el lanzador empieza arriba.",
+    "Una sola clave para abrir un registro, `?open=`, y una para la vista, `?tab=`. Los nombres antiguos (proposal, piece, idea, item, report, lead, app, product) se leen como alias para siempre. `?lead=` en Suscripciones, Clientes y Conversaciones es un filtro, no abre un registro.",
+    "De 768 a 1023 px el menú es un riel de íconos de 72 px, con capas de escritorio y el cambio de área arriba. Solo por debajo de 768 px hay cajón de teléfono.",
+    "El encabezado de la página se va al bajar; con un pequeño desplazamiento hacia arriba vuelve compacto con título, acción principal y las vistas. Las vistas del compacto son enlaces con aria-current, no un segundo tablist.",
+    "La entrada a los avisos está en el riel (escritorio y tableta), arriba a la izquierda junto al menú en teléfono, y en Inicio como fila de notificaciones.",
+    "«Saltar al contenido» es el primer elemento enfocable de cada producto, visible solo al enfocarlo, y lleva el foco al contenido.",
+    "Navegar es un enlace real: cambio de área, secciones de Learn y menús de cuenta son enlaces (un clic con Ctrl o Cmd abre otra pestaña); un botón es para acciones. La sección y la pantalla activas llevan aria-current."
+  ]
+}

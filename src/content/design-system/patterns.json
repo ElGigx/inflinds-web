@@ -1,0 +1,845 @@
+{
+  "version": 1,
+  "patterns": [
+    {
+      "id": "list-page",
+      "name": "Página de lista",
+      "summary": "Una colección que se filtra y cuyas filas llevan a una ficha.",
+      "whenToUse": [
+        "Una colección que se filtra y cuyas filas llevan a una ficha."
+      ],
+      "anatomy": [
+        "Cabecera con título, ⓘ y acción principal.",
+        "Pestañas de vista («Lista | Tablero»).",
+        "Buscar y «Filtros» en la cabecera de la página, a la derecha de la fila del título; chips de filtros activos justo debajo de la cabecera; ⋯ en la cabecera.",
+        "Filas compactas que empiezan por la identidad: [ ranura de completitud 12 px ] quién o qué es · contexto · [ estado ] [ › ]; el bloque de identidad es el disparador del DetailPeek.",
+        "Tres columnas visibles como máximo por defecto; el resto, por el selector de columnas."
+      ],
+      "states": [
+        "loading",
+        "empty-initial",
+        "empty-filtered",
+        "error",
+        "no-module",
+        "no-permission",
+        "ok",
+        "Fila con hover: revela el estado de completitud, sin mover el diseño"
+      ],
+      "desktop": "Fila de 44 px. Al pasar el cursor asoma el detalle (DetailPeek). La flecha del final significa «abre algo más».",
+      "phone": "Una columna; búsqueda y «Filtros» como botones de icono en la cabecera.",
+      "accessibility": [
+        "La fila es un enlace de fila completa.",
+        "El indicador de estado tiene nombre accesible.",
+        "El conteo se anuncia con el título."
+      ],
+      "yes": "La fila empieza por quién o qué es; el estado y la cifra van después.",
+      "no": "Más de tres columnas visibles por defecto, o una barra de filtros propia por pantalla.",
+      "components": [
+        "ListTemplate",
+        "PageHeader",
+        "BodyState",
+        "TableSkeleton",
+        "RecordTable"
+      ],
+      "rules": [
+        "identity-first",
+        "one-filters-control",
+        "tabs-are-views",
+        "no-loading-copy",
+        "touch-44",
+        "compact-table",
+        "grouped-more-menu",
+        "filters-phone-icons",
+        "shared-formatters",
+        "display-preference",
+        "read-only-names-cause"
+      ],
+      "updatedOn": "2026-12-08"
+    },
+    {
+      "id": "record-page",
+      "name": "Página de registro (ficha)",
+      "summary": "Un registro: se lee como ficha y se edita a demanda. Crear es formulario, ver es ficha.",
+      "whenToUse": [
+        "Un registro: se lee como ficha y se edita a demanda.",
+        "Crear es formulario, ver es ficha."
+      ],
+      "anatomy": [
+        "Flecha de volver.",
+        "Título con su ID copiable (CopyId).",
+        "Acciones en la línea del título.",
+        "Una barra de pestañas como máximo.",
+        "Secciones (Section) y filas plegables (FoldRow).",
+        "Raíl.",
+        "Barra de guardado que aparece solo con cambios."
+      ],
+      "states": [
+        "Lectura",
+        "Edición de un bloque",
+        "Con cambios sin guardar (StateDot)",
+        "Guardando",
+        "Error por campo"
+      ],
+      "desktop": "Secciones a una columna con raíl a la derecha, debajo de las pestañas.",
+      "phone": "Una columna. Título truncado en una línea de 44 px. La acción principal es un botón de icono (PrimaryAction) y el resto va a ⋯ (MoreMenu).",
+      "accessibility": [
+        "Un solo h1.",
+        "«Guardar» solo existe con cambios.",
+        "Salir con cambios pide confirmación y la opción segura es la primaria."
+      ],
+      "yes": "«Guardar» aparece solo cuando hay cambios.",
+      "no": "Un «Guardar» global fijo, o más de una barra de pestañas.",
+      "components": [
+        "RecordTemplate",
+        "FoldRow",
+        "CopyId",
+        "StateDot",
+        "MoreMenu"
+      ],
+      "rules": [
+        "tabs-on-top",
+        "safe-option-primary",
+        "one-fill-per-kind",
+        "touch-44",
+        "read-only-names-cause"
+      ],
+      "updatedOn": "2026-12-07"
+    },
+    {
+      "id": "detail-peek",
+      "name": "DetailPeek",
+      "summary": "El detalle de una fila o de un dato sin salir de la pantalla, y toda explicación tras un ⓘ.",
+      "whenToUse": [
+        "El detalle de una fila o de un dato sin salir de la pantalla.",
+        "Toda explicación (ⓘ): en línea solo van datos."
+      ],
+      "anatomy": [
+        "Título.",
+        "Cuerpo corto (datos con ActionField; los campos vacíos con un punto sutil, sin la palabra «Falta»).",
+        "Una acción como máximo.",
+        "Esqueleto de unos 140 ms y luego el contenido; se construye al abrirlo."
+      ],
+      "states": [
+        "Cerrado",
+        "Cargando (PeekSkeleton)",
+        "Abierto",
+        "Error"
+      ],
+      "desktop": "Tarjeta anclada que se abre con hover o foco y se cierra al salir del disparador y de la tarjeta tras 220 ms; un clic la fija (clic fuera, Esc o segundo clic la cierran). Se coloca sola en el lado visible y nunca se corta.",
+      "phone": "Hoja inferior, que se abre solo al tocar.",
+      "accessibility": [
+        "El disparador es un botón con aria-label («Más información sobre …»).",
+        "En la cabecera de página el disparador es el propio título (subrayado punteado al pasar o enfocar, sin ícono); en teléfono, el ⓘ.",
+        "Escape cierra y devuelve el foco.",
+        "Dentro de un diálogo se monta dentro de él.",
+        "No abre otra capa."
+      ],
+      "yes": "La explicación tras un ⓘ, abierta con hover o foco en escritorio y fijada con un clic.",
+      "no": "Un modal para explicar, un subtítulo explicativo en línea, o abrir otra capa desde el peek.",
+      "components": [
+        "DetailPeek",
+        "InfoPeek"
+      ],
+      "rules": [
+        "info-in-peek",
+        "one-layer",
+        "sheet-only-on-phone",
+        "peek-by-hover",
+        "compact-table"
+      ],
+      "updatedOn": "2026-12-07"
+    },
+    {
+      "id": "action-field",
+      "name": "ActionField",
+      "summary": "Un dato que se puede usar: teléfono, correo, dirección, ID, enlace.",
+      "whenToUse": [
+        "Un dato que se puede usar: teléfono, correo, dirección, ID, enlace.",
+        "Dentro de DetailPeek y de las fichas."
+      ],
+      "anatomy": [
+        "Etiqueta en mono.",
+        "Valor.",
+        "Acciones del dato: copiar, llamar, escribir, abrir."
+      ],
+      "states": [
+        "Reposo",
+        "Cursor encima",
+        "Copiado (confirmación breve en el mismo sitio)",
+        "Sin dato («—»)"
+      ],
+      "desktop": "Copiar aparece al pasar el cursor o al enfocar; un clic copia.",
+      "phone": "Las acciones van en ⋯ (hoja con las acciones del dato); el área táctil mide 44 px.",
+      "accessibility": [
+        "Los botones existen siempre en el árbol accesible aunque solo se vean al pasar el cursor.",
+        "«Copiado» se anuncia con aria-live polite.",
+        "El valor es texto seleccionable."
+      ],
+      "yes": "Copiar al pasar el cursor; ⋯ con las acciones del dato en teléfono.",
+      "no": "Acciones siempre visibles en cada dato, o botones fuera del árbol accesible.",
+      "components": [
+        "ActionField",
+        "CopyId"
+      ],
+      "rules": [
+        "touch-44",
+        "sheet-only-on-phone"
+      ],
+      "updatedOn": "2026-12-07"
+    },
+    {
+      "id": "filters",
+      "name": "Filtros",
+      "summary": "Un solo control «Filtros» por lista, con chips de los filtros activos.",
+      "whenToUse": [
+        "Cualquier lista que se filtra. Un solo control «Filtros» por lista."
+      ],
+      "anatomy": [
+        "Botón «Filtros» con el número de activos.",
+        "Panel con los grupos de filtro, cada grupo en .option-row.",
+        "Chips de los filtros activos justo debajo de la cabecera, cada uno con su ✕.",
+        "«Quitar filtros»."
+      ],
+      "states": [
+        "Sin filtros",
+        "Con N activos",
+        "Resultado vacío por filtro (empty-filtered: qué filtro lo dejó vacío y cuántos hay sin filtrar)"
+      ],
+      "desktop": "Botón «Filtros» en la cabecera de la página, a la derecha de la fila del título; popover anclado al botón.",
+      "phone": "Hoja inferior; la búsqueda y «Filtros» son botones de icono en la fila de la cabecera y la búsqueda se expande sobre ella.",
+      "accessibility": [
+        "El botón dice «Filtros, 2 activos».",
+        "Cada chip es un botón «Quitar filtro: …».",
+        "Los filtros viven en la URL."
+      ],
+      "yes": "Un botón «Filtros» en la cabecera con el número de activos y chips quitables debajo de la cabecera.",
+      "no": "Filtros de estado en pestañas, una barra de filtros propia por pantalla o el botón «Filtros» dentro de la columna de una lista.",
+      "components": [
+        "FilterPanel",
+        "ActiveFilterChips",
+        "FilterChip"
+      ],
+      "rules": [
+        "one-filters-control",
+        "option-row-slides",
+        "tabs-are-views",
+        "sheet-only-on-phone",
+        "filters-phone-icons"
+      ],
+      "updatedOn": "2026-12-07"
+    },
+    {
+      "id": "selection-mode",
+      "name": "Modo selección",
+      "summary": "Acciones sobre varias filas, detrás de ⋯.",
+      "whenToUse": [
+        "Acciones sobre varias filas. Es poco frecuente: vive detrás de ⋯, no hay casillas a la vista."
+      ],
+      "anatomy": [
+        "⋯ → «Seleccionar», en el grupo Organizar del menú agrupado.",
+        "Aparecen las casillas.",
+        "Barra de selección con el conteo y las acciones en lote.",
+        "«Listo» para salir."
+      ],
+      "states": [
+        "Apagado",
+        "Encendido sin selección",
+        "Con N seleccionadas",
+        "Ejecutando",
+        "Resultado"
+      ],
+      "desktop": "La barra de selección ocupa la fila de control.",
+      "phone": "La barra de selección va fija abajo con .above-composer; una acción rellena.",
+      "accessibility": [
+        "Casillas de 44 px con nombre de la fila.",
+        "El conteo en aria-live.",
+        "Escape sale del modo.",
+        "Una acción en lote irreversible o que gasta créditos pide confirmación con el número."
+      ],
+      "yes": "Casillas solo después de ⋯ → «Seleccionar», con barra de selección.",
+      "no": "Casillas a la vista en todas las filas.",
+      "components": [
+        "SelectionBar"
+      ],
+      "rules": [
+        "selection-behind-more",
+        "touch-44",
+        "safe-option-primary",
+        "grouped-more-menu"
+      ],
+      "updatedOn": "2026-12-07"
+    },
+    {
+      "id": "column-picker",
+      "name": "Selector de columnas",
+      "summary": "Una lista con más datos que las tres columnas por defecto.",
+      "whenToUse": [
+        "Una lista con más datos que las tres columnas por defecto."
+      ],
+      "anatomy": [
+        "Entrada «Columnas…» en ⋯, grupo Vista.",
+        "Diálogo pequeño (hoja en teléfono) con una casilla por columna.",
+        "«Restablecer».",
+        "La columna de identidad no se puede quitar."
+      ],
+      "states": [
+        "Por defecto",
+        "Personalizado (se guarda por persona y lista)"
+      ],
+      "desktop": "Popover.",
+      "phone": "Hoja inferior. En teléfono las columnas extra se muestran como segunda línea de la fila, no como tabla ancha.",
+      "accessibility": [
+        "Interruptores reales (Switch).",
+        "Orden cambiable con teclado."
+      ],
+      "yes": "Tres columnas por defecto y el resto por «Columnas».",
+      "no": "Una tabla ancha en teléfono.",
+      "components": [
+        "ColumnPicker",
+        "Switch"
+      ],
+      "rules": [
+        "identity-first",
+        "sheet-only-on-phone",
+        "grouped-more-menu"
+      ],
+      "updatedOn": "2026-12-07"
+    },
+    {
+      "id": "tabs",
+      "name": "Pestañas",
+      "summary": "Las vistas de una pantalla (N4), con subrayado corto en tinta.",
+      "whenToUse": [
+        "Las vistas de una pantalla (N4): secciones de una ficha, «Lista | Tablero», categorías de ajustes."
+      ],
+      "anatomy": [
+        "Fila propia bajo el título, de ancho completo, con la línea base.",
+        "Subrayado corto en tinta bajo la activa, que va en negrita.",
+        "Identidad de marca es una sola pantalla con pestañas Identidad · Voz · Recursos (?section=) en la cabecera de página."
+      ],
+      "states": [
+        "Activa",
+        "Inactiva",
+        "Con conteo",
+        "Etiquetas adaptativas en tres niveles: todas con nombre, solo la activa con nombre, todas con icono"
+      ],
+      "desktop": "Solo texto.",
+      "phone": "Iconos en modo compacto; la fila no envuelve.",
+      "accessibility": [
+        "role tablist con flechas para moverse.",
+        "aria-label con el nombre completo aunque se vea solo el icono.",
+        "Cada pestaña tiene su dirección."
+      ],
+      "yes": "TabBar con el subrayado corto en tinta bajo la activa.",
+      "no": "Pastillas para navegar y pestañas dentro de pestañas.",
+      "components": [
+        "TabBar",
+        "useRegisterPageNav"
+      ],
+      "rules": [
+        "tabs-on-top",
+        "tabs-are-views",
+        "actor-colors",
+        "touch-44",
+        "brand-identity-tabs"
+      ],
+      "updatedOn": "2026-12-07"
+    },
+    {
+      "id": "option-row",
+      "name": "Fila de opciones",
+      "summary": "Todo grupo de opciones, variantes, plantillas o acciones, en una fila que se desliza.",
+      "whenToUse": [
+        "Todo grupo de opciones, variantes, plantillas o acciones dentro de una pantalla o de una capa."
+      ],
+      "anatomy": [
+        "Una fila horizontal de chips u opciones.",
+        "Una activa."
+      ],
+      "states": [
+        "Activo: surface-high con tinta",
+        "Inactivo: contorno"
+      ],
+      "desktop": "Envuelve en filas.",
+      "phone": "Se desliza con el dedo; nunca se apila. El buscador de la fila pasa al frente.",
+      "accessibility": [
+        "Grupo con nombre.",
+        "Opciones de 44 px.",
+        "Dentro de un grid sin columnas lleva grid-cols-1."
+      ],
+      "yes": "Una fila que se desliza con el dedo a 375 px.",
+      "no": "Opciones apiladas en teléfono.",
+      "components": [
+        "FilterChip"
+      ],
+      "rules": [
+        "option-row-slides",
+        "actor-colors",
+        "touch-44"
+      ],
+      "updatedOn": "2026-12-07"
+    },
+    {
+      "id": "sheet-modal",
+      "name": "Hoja y diálogo",
+      "summary": "El último nivel (N5): un formulario corto, un detalle, una elección.",
+      "whenToUse": [
+        "El último nivel (N5): un formulario corto, un detalle, una elección."
+      ],
+      "anatomy": [
+        "Título.",
+        "Contenido con desplazamiento interno.",
+        "Barra de acciones con una rellena."
+      ],
+      "states": [
+        "Abierto",
+        "Enviando",
+        "Error en línea"
+      ],
+      "desktop": "Diálogo centrado, sin manija, sin pegarse al borde inferior.",
+      "phone": "Hoja inferior con manija.",
+      "accessibility": [
+        "dialog con showModal: fondo inerte, Escape, foco al primer control o a data-autofocus, foco devuelto al cerrar.",
+        "Velo con tokens, nunca negro."
+      ],
+      "yes": "Diálogo centrado en escritorio y hoja con manija en teléfono.",
+      "no": "Hoja inferior pegada al borde en escritorio, o diálogo centrado en teléfono.",
+      "components": [
+        "Modal",
+        "BottomSheet",
+        "Popover",
+        "ReviewDialog",
+        "FormDialog"
+      ],
+      "rules": [
+        "sheet-only-on-phone",
+        "one-layer",
+        "native-dialog",
+        "no-pure-black"
+      ],
+      "updatedOn": "2026-12-07"
+    },
+    {
+      "id": "settings-cockpit",
+      "name": "Cockpit de ajustes",
+      "summary": "Una pantalla de configuración con varias piezas independientes, dentro de la capa de Ajustes.",
+      "whenToUse": [
+        "Una pantalla de configuración con varias piezas independientes."
+      ],
+      "anatomy": [
+        "Pestañas por categoría con conteo, en la URL.",
+        "Una fila plegable por elemento (icono, nombre, StatusChip, Switch) que abre su detalle debajo, de a una.",
+        "Guardado por bloque.",
+        "Ajustes se abre como capa (ventana) encima del panel; las confirmaciones van en línea.",
+        "El menú de perfil usa el ícono gear y no lleva el selector de apariencia: Claro, Oscuro y Sistema viven en Ajustes → Preferencias."
+      ],
+      "states": [
+        "Apagado",
+        "Encendido",
+        "Requiere datos («Guardar y activar»)",
+        "Guardando",
+        "Error del bloque"
+      ],
+      "desktop": "Filas a una columna, 896 px.",
+      "phone": "Igual; el interruptor se queda a la derecha.",
+      "accessibility": [
+        "La fila es un botón de plegado con aria-expanded.",
+        "El interruptor es role switch.",
+        "Nunca un «Guardar» global."
+      ],
+      "yes": "Guardado por bloque y confirmaciones en línea.",
+      "no": "Un «Guardar» global, o un diálogo dentro de Ajustes.",
+      "components": [
+        "SettingsTemplate",
+        "SettingsShell",
+        "FoldRow",
+        "Switch",
+        "StatusChip"
+      ],
+      "rules": [
+        "no-layer-on-layer-in-settings",
+        "one-layer",
+        "tabs-on-top",
+        "status-by-shape",
+        "profile-gear",
+        "display-preference"
+      ],
+      "updatedOn": "2026-12-08"
+    },
+    {
+      "id": "empty-states",
+      "name": "Estados vacíos",
+      "summary": "Una pantalla o un bloque sin contenido: estreno, por filtro o al día.",
+      "whenToUse": [
+        "Una pantalla o un bloque sin contenido."
+      ],
+      "anatomy": [
+        "Estreno: qué es, para qué sirve y la primera acción.",
+        "Por filtro: qué filtro lo dejó vacío, cuántos hay sin filtrar y cómo quitarlo.",
+        "Todo vacío lleva su baldosa con ícono (la de categoría si la pantalla tiene una, la neutra si no) y el título en Raleway 800; la ilustración suave solo en el primer Inicio y el inicio guiado.",
+        "El vacío de estreno puede ofrecer «Ver un ejemplo»: un registro de solo lectura, marcado «Ejemplo · no se guarda», que nunca toca la API."
+      ],
+      "states": [
+        "empty-initial",
+        "empty-filtered",
+        "«Todo al día» (solo con respuesta buena y cero ítems, nunca por un fallo)"
+      ],
+      "desktop": "Centrado en el área de contenido; una sola acción.",
+      "phone": "Centrado en el área de contenido; una sola acción.",
+      "accessibility": [
+        "Texto real, no imagen.",
+        "Nunca «No hay X» ni «Cargando…».",
+        "Un dato que no existe se pinta como ausencia («—»), no como cero."
+      ],
+      "yes": "En el estreno: qué es, para qué sirve y la primera acción.",
+      "no": "«No hay X» y «Cargando…».",
+      "components": [
+        "BodyState",
+        "EmptyState"
+      ],
+      "rules": [
+        "no-loading-copy",
+        "rust-only-broken",
+        "error-page-shape"
+      ],
+      "updatedOn": "2026-12-07"
+    },
+    {
+      "id": "notifications",
+      "name": "Notificaciones",
+      "summary": "Lo que espera a la persona: conversaciones, «Lo que te necesita» y avisos.",
+      "whenToUse": [
+        "Lo que espera a la persona: conversaciones, «Lo que te necesita» y avisos."
+      ],
+      "anatomy": [
+        "Inicio muestra una fila con el número.",
+        "/notifications agrupa; la campana muestra los urgentes.",
+        "Filas con regla fina (InboxRow), agrupadas en Ahora, Hoy y Cuando puedas.",
+        "Los avisos temporales de Castor (CastorStack) salen arriba a la derecha, bajo la barra superior; en teléfono, arriba bajo la barra. Nunca abajo."
+      ],
+      "states": [
+        "Cargando",
+        "Error (ErrorBand con «Reintentar»)",
+        "Parcial (NoticeBand «Puede faltar algo»)",
+        "Al día"
+      ],
+      "desktop": "La campana abre un popover con 8 y «Ver las N».",
+      "phone": "La campana abre una hoja.",
+      "accessibility": [
+        "Un solo proveedor da el número a todas partes (NotificationsProvider, AttentionProvider): nunca dos conteos distintos.",
+        "El número va también en el título de la pestaña."
+      ],
+      "yes": "Un solo número, de una sola fuente, en todas partes.",
+      "no": "Dos conteos distintos del mismo pendiente.",
+      "components": [
+        "AttentionProvider",
+        "NotificationsRow",
+        "NeedsYou",
+        "ErrorBand",
+        "NoticeBand"
+      ],
+      "rules": [
+        "single-count-source",
+        "no-loading-copy",
+        "status-by-shape",
+        "castor-notices-top-right",
+        "state-keeps-typing",
+        "rust-only-broken"
+      ],
+      "updatedOn": "2026-12-07"
+    },
+    {
+      "id": "launcher",
+      "name": "Lanzador",
+      "summary": "Los accesos de Inicio como la pantalla de un teléfono, con carpetas.",
+      "whenToUse": [
+        "Los accesos de Inicio."
+      ],
+      "anatomy": [
+        "Cuadrícula de íconos como la pantalla de un teléfono, con carpetas.",
+        "Carpeta con tinte de categoría; apps de Inflinds con su isotipo real e insignia WEB o PC.",
+        "Accesos y carpetas salen de navigation.ts filtrados por módulos y rol; nunca una lista a mano.",
+        "Cada destino lleva su propio símbolo del sprite (mapa de íconos de destino); ninguno se repite entre áreas."
+      ],
+      "states": [
+        "Carpeta con un solo acceso visible se vuelve el acceso",
+        "Carpeta vacía desaparece"
+      ],
+      "desktop": "La carpeta abre una tarjeta anclada.",
+      "phone": "La carpeta abre una burbuja centrada con fondo atenuado; se cierra tocando fuera, con Escape o con «atrás».",
+      "accessibility": [
+        "Objetivos de 44 px.",
+        "Etiqueta de hasta dos líneas."
+      ],
+      "yes": "Accesos y carpetas que salen de navigation.ts, filtrados por módulos y rol.",
+      "no": "Una lista de accesos escrita a mano.",
+      "components": [
+        "Launcher",
+        "AppIsotype",
+        "AppTypeBadge"
+      ],
+      "rules": [
+        "touch-44",
+        "sheet-only-on-phone",
+        "destination-icon-map"
+      ],
+      "updatedOn": "2026-12-07"
+    },
+    {
+      "id": "composer",
+      "name": "Compositor y su barra de herramientas",
+      "summary": "La entrada única a Castor, en todo el panel.",
+      "whenToUse": [
+        "La entrada única a Castor, en todo el panel."
+      ],
+      "anatomy": [
+        "Campo de una línea con «+», micrófono y enviar.",
+        "Encima, la barra de herramientas: una sola pastilla delgada neutra (surface-container, borde de 1 px outline-variant, sombra mínima), 36 px de alto en escritorio y radio completo.",
+        "Botones de 28 × 28 px con íconos de 16 px, sin fondo en reposo (solo hover o pulsado rellenan) y un divisor de 1 × 16 px entre grupos; solo las herramientas de IA llevan el ícono en verde hoja (text-ai), las manuales van en on-surface-variant.",
+        "La herramienta activa va en surface-high con tinta, nunca amarillo; el ícono conserva su color.",
+        "Un solo compositor con modos (ComposerModeTabs): responder al cliente, nota interna y Castor; una línea de estado («Responde la IA · Tomar») y, si hay, la respuesta sugerida en verde suave con la marca IA.",
+        "La fila de herramientas del paquete 4a es deslizable: lo manual en amarillo (human-soft), lo de Castor con contorno verde; cada herramienta es un trabajo de la IA que devuelve una propuesta fija sobre el compositor."
+      ],
+      "states": [
+        "Expandido",
+        "Plegado a píldora de 44 px al desplazar (solo con el campo vacío)",
+        "Trabajando",
+        "Grabando (VoiceNoteBar)",
+        "Guiado (chips encadenados)",
+        "Nota interna (rayada, Solo tu equipo)",
+        "IA en pausa (sin créditos)",
+        "Propuesta pendiente",
+        "Fallo de la IA"
+      ],
+      "desktop": "Centrado con el contenido; íconos de 16 px; la pastilla mide 36 px de alto.",
+      "phone": "Fijo abajo con env(safe-area-inset-bottom); íconos de 18 px con área táctil de 44 px por padding; la pastilla se desliza sin barra visible (.tool-strip) y nunca envuelve.",
+      "accessibility": [
+        "role toolbar recorrible con flechas.",
+        "Cada botón con nombre y sugerencia.",
+        "Enter envía, Escape cancela.",
+        "Publica su altura en --composer-h."
+      ],
+      "yes": "Una sola pastilla neutra con las herramientas de IA en verde hoja, las manuales en neutro y la activa en surface-high con tinta.",
+      "no": "Dos contenedores de color por tipo, o amarillo sobre una herramienta activa.",
+      "components": [
+        "FloatingComposer",
+        "ScreenToolRow",
+        "ComposerPlus",
+        "ComposerModeTabs",
+        "ComposerHost",
+        "ToolRunHost",
+        "ProposalCard",
+        "AiErrorBlock",
+        "AiPrivacySheet"
+      ],
+      "rules": [
+        "actor-colors",
+        "leaf-only-ai",
+        "touch-44",
+        "motion-useful",
+        "one-composer",
+        "note-never-sent",
+        "ai-apply-in-ink",
+        "tools-are-ai-jobs",
+        "autonomy-hard-limit",
+        "ai-paused-manual",
+        "ai-failure-block"
+      ],
+      "updatedOn": "2026-12-08"
+    },
+    {
+      "id": "chat",
+      "name": "Chat",
+      "summary": "Una conversación con un agente o con una persona.",
+      "whenToUse": [
+        "Una conversación con un agente o con una persona."
+      ],
+      "anatomy": [
+        "Una sola barra compacta arriba: volver, avatar chico, nombre, estado y ⋯.",
+        "El resto es la lista de mensajes y sus herramientas.",
+        "La figura grande del personaje aparece solo cuando no hay chat (vacío, modo voz).",
+        "Hilo de Conversaciones (ConversationThread): role=log, tandas rotuladas con la hora (24 h por defecto), cliente a la izquierda, avatar amarillo de inicial para personas y cuadro verde «IA», separadores de día, mensajes del sistema centrados, estado de entrega con «Reintentar», notas de voz con la transcripción primero y «Escuchar».",
+        "Una sola bandeja: gente de fuera primero; las conversaciones con Castor se alcanzan con «Bandeja» en Filtros y se abren en el chat de Castor, sin duplicar la interfaz."
+      ],
+      "states": [
+        "Vacío",
+        "Con mensajes",
+        "El agente trabaja (una línea tenue)",
+        "Decisión pendiente (fija hasta decidir)",
+        "Respuesta larga resumida con «Ver completa»"
+      ],
+      "desktop": "Panel de 320 px en la barra de Castor, o página propia.",
+      "phone": "Ocupa la pantalla; no es modal porque su compositor vive fuera del panel.",
+      "accessibility": [
+        "Lista con aria-live para lo nuevo.",
+        "Lo que dice una persona y lo que dice la IA se distinguen por posición y etiqueta, no solo por color."
+      ],
+      "yes": "Una sola barra compacta arriba, con la figura grande solo cuando no hay chat.",
+      "no": "La figura grande ocupando el lugar de los mensajes.",
+      "components": [
+        "AssistantChat",
+        "ConversationHeader",
+        "ConversationThread"
+      ],
+      "rules": [
+        "actor-colors",
+        "touch-44",
+        "one-composer",
+        "ai-failure-block"
+      ],
+      "updatedOn": "2026-12-08"
+    },
+    {
+      "id": "status-chips",
+      "name": "Chips de estado",
+      "summary": "El estado de un registro o de una fila, por la forma y por el texto.",
+      "whenToUse": [
+        "El estado de un registro o de una fila."
+      ],
+      "anatomy": [
+        "Píldora en mayúsculas de 10 px (.status-chip) con su par -bg y -fg.",
+        "O forma: anillo vacío = apagado o propuesta, medio = tomado, lleno = en marcha, con marca = listo."
+      ],
+      "states": [
+        "neutral",
+        "go",
+        "watch",
+        "stop",
+        "info",
+        "progress",
+        "credits"
+      ],
+      "desktop": "Igual que en teléfono. Una fila lleva un solo indicador.",
+      "phone": "Igual que en escritorio. Una fila lleva un solo indicador.",
+      "accessibility": [
+        "El texto dice el estado; la forma lo repite.",
+        "Nunca tinta, amarillo ni verde hoja como color de estado.",
+        "Rojo solo para lo roto."
+      ],
+      "yes": "El texto dice el estado y la forma lo repite.",
+      "no": "Tinta, amarillo o verde hoja como color de estado.",
+      "components": [
+        "StatusChip",
+        "StateDot",
+        "StatusRing"
+      ],
+      "rules": [
+        "status-by-shape",
+        "actor-colors",
+        "leaf-only-ai"
+      ],
+      "updatedOn": "2026-12-07"
+    },
+    {
+      "id": "human-vs-ai",
+      "name": "Lo humano y la IA",
+      "summary": "Siempre que la interfaz muestre quién hizo o hará algo.",
+      "whenToUse": [
+        "Siempre que la interfaz muestre quién hizo o hará algo."
+      ],
+      "anatomy": [
+        "Amarillo = lo hace o decide una persona. Verde hoja = lo hace o sugiere la IA, y nada más. Tinta = acción.",
+        "Un cambio de la IA va en verde con subrayado; el comentario de una persona, en amarillo; lo quitado, tachado.",
+        "Un botón verde que gasta créditos lleva su coste al lado (CostButton)."
+      ],
+      "states": [
+        "Propuesta de la IA (pendiente)",
+        "Aceptada",
+        "Rechazada"
+      ],
+      "desktop": "Igual que en teléfono.",
+      "phone": "Igual que en escritorio.",
+      "accessibility": [
+        "El color nunca va solo: icono y etiqueta («Castor propone», «Tú»).",
+        "En claro el amarillo no es texto."
+      ],
+      "yes": "Etiqueta e icono junto al color: «Castor propone», «Tú».",
+      "no": "Verde como adorno, o amarillo como texto en claro.",
+      "components": [
+        "CostButton"
+      ],
+      "rules": [
+        "actor-colors",
+        "leaf-only-ai",
+        "one-fill-per-kind",
+        "pay-signal"
+      ],
+      "updatedOn": "2026-12-08"
+    },
+    {
+      "id": "confirmations",
+      "name": "Confirmaciones",
+      "summary": "Antes de algo irreversible, que gasta créditos o que llega a un cliente.",
+      "whenToUse": [
+        "Antes de algo irreversible, que gasta créditos, o que llega a un cliente."
+      ],
+      "anatomy": [
+        "Pregunta concreta como título.",
+        "Consecuencia en una línea.",
+        "Dos botones. La opción segura es la primaria y recibe el foco."
+      ],
+      "states": [
+        "Abierto",
+        "Ejecutando",
+        "Error"
+      ],
+      "desktop": "Diálogo centrado.",
+      "phone": "Hoja inferior.",
+      "accessibility": [
+        "data-autofocus en el botón seguro; Escape = cancelar.",
+        "Una confirmación no se abre desde otra capa: si la acción nace en un diálogo, la confirmación reemplaza su contenido."
+      ],
+      "yes": "La opción segura es la primaria y recibe el foco.",
+      "no": "Abrir una confirmación desde otra capa.",
+      "components": [
+        "ConfirmDialog"
+      ],
+      "rules": [
+        "safe-option-primary",
+        "one-layer",
+        "sheet-only-on-phone",
+        "native-dialog"
+      ],
+      "updatedOn": "2026-12-07"
+    },
+    {
+      "id": "toasts",
+      "name": "Avisos breves (toasts)",
+      "summary": "El resultado de una acción que ya se ve en pantalla, y la opción de deshacer.",
+      "whenToUse": [
+        "El resultado de una acción que ya se ve en pantalla, y la opción de deshacer."
+      ],
+      "anatomy": [
+        "Pastilla corta, una frase, una acción como máximo («Deshacer»).",
+        "Se desvanece sola."
+      ],
+      "states": [
+        "Aparece",
+        "Con deshacer",
+        "Se va",
+        "Un error no es un toast: es ErrorBand"
+      ],
+      "desktop": "Abajo a la derecha, sobre el compositor (CastorStack).",
+      "phone": "Sobre el compositor, con .above-composer.",
+      "accessibility": [
+        "role status.",
+        "No roba el foco.",
+        "El tiempo se detiene al pasar el cursor o al enfocar.",
+        "Lo que exige decisión no va en toast."
+      ],
+      "yes": "Una frase y, como mucho, «Deshacer».",
+      "no": "Un error en un toast, o algo que exige decisión.",
+      "components": [
+        "Toast",
+        "DecisionToast",
+        "VersionToast",
+        "CastorStack"
+      ],
+      "rules": [
+        "motion-useful",
+        "no-loading-copy"
+      ],
+      "updatedOn": "2026-12-07"
+    }
+  ]
+}

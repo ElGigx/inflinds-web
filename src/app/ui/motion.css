@@ -1,0 +1,22 @@
+:root {
+  --motion-fast: 100ms;
+  --motion-normal: 180ms;
+  --motion-slow: 300ms;
+  --motion-exit: 130ms;
+  --motion-layer-offset: 8px;
+  --ease-decelerate: cubic-bezier(0.2, 0, 0, 1);
+  --ease-accelerate: cubic-bezier(0.3, 0, 1, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}

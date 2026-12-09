@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "check:links": "node scripts/check-link-paths.mjs",
+    "sync:ui": "node scripts/sync-ui.mjs",
     "test": "node --test scripts/popup-fit.test.mjs"
   },
   "dependencies": {
