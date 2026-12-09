@@ -79,10 +79,12 @@ export const SERVICE_SECTIONS: ToolSection[] = [
 
 export type ProductKey = "merez" | "learn" | "llevalo";
 
-export const PRODUCTS: { key: ProductKey; label: string; href: string; external: string; host: string; tagline: string; icon: string; logo: string }[] = [
-  { key: "merez", label: "Merez", href: "/products/merez/", external: "https://www.merez.co/", host: "merez.co", tagline: "Catálogo, cotizaciones, pedidos y agentes: lo que la calculadora no guarda.", icon: "layers", logo: "/brand/products/merez.svg" },
-  { key: "learn", label: "Learn", href: "/products/learn/", external: "https://learn.inflinds.com/", host: "learn.inflinds.com", tagline: "Una academia adaptativa: cada persona recibe una ruta propia.", icon: "target", logo: "/brand/products/learn.svg" },
-  { key: "llevalo", label: "Llévalo", href: "/products/llevalo/", external: "https://llevalo.shop/", host: "llevalo.shop", tagline: "Marketplace multivendedor con curaduría propia.", icon: "truck", logo: "/brand/products/llevalo.svg" },
+export type ProductKind = "platform" | "marketplace";
+
+export const PRODUCTS: { key: ProductKey; kind: ProductKind; label: string; href: string; external: string; host: string; tagline: string; icon: string; logo: string }[] = [
+  { key: "merez", kind: "platform", label: "Merez", href: "/products/merez/", external: "https://www.merez.co/", host: "merez.co", tagline: "Catálogo, cotizaciones, pedidos y agentes: lo que la calculadora no guarda.", icon: "layers", logo: "/brand/products/merez.svg" },
+  { key: "learn", kind: "platform", label: "Learn", href: "/products/learn/", external: "https://learn.inflinds.com/", host: "learn.inflinds.com", tagline: "Una academia adaptativa: cada persona recibe una ruta propia.", icon: "target", logo: "/brand/products/learn.svg" },
+  { key: "llevalo", kind: "marketplace", label: "Llévalo", href: "/products/llevalo/", external: "https://llevalo.shop/", host: "llevalo.shop", tagline: "Marketplace multivendedor con curaduría propia.", icon: "truck", logo: "/brand/products/llevalo.svg" },
 ];
 
 const APP_SLUGS = ["time-billing", "accounts-receivable"] as const;
