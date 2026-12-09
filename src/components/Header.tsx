@@ -11,53 +11,61 @@ import { apps, services, toolbox } from "@/lib/site";
 import { PRODUCTS, areaOf, toolHref, toolKindLabel } from "@/lib/routes";
 import { FAMILIES, FAMILY_ORDER, familyOf } from "@/lib/tool-taxonomy";
 
-type MenuKey = "products" | "tools" | "services" | "blog";
+type MenuKey = "products" | "tools" | "services" | "resources";
 
-const merezLinks = [
+const quickLinks = [
+  { label: "Precios", href: "https://www.merez.co/pricing/", icon: "banknote" },
+  { label: "Entrar al panel", href: "https://app.merez.co", icon: "grid" },
+  { label: "Documentación", href: "https://docs.merez.co", icon: "file" },
+];
+
+const PRODUCT_GROUPS = [
   {
-    label: "La plataforma",
-    desc: "Qué es Merez y qué resuelve",
-    href: "https://www.merez.co/",
-    icon: "sparkles",
-    external: true,
+    kind: "platform",
+    label: "Plataformas",
+    desc: "Para operar tu negocio",
+    icon: "layers",
+    items: PRODUCTS.filter((product) => product.kind === "platform"),
   },
   {
-    label: "Precios",
-    desc: "Planes y módulos",
-    href: "https://www.merez.co/pricing/",
-    icon: "banknote",
-    external: true,
-  },
-  {
-    label: "Entrar al panel",
-    desc: "app.merez.co",
-    href: "https://app.merez.co",
-    icon: "grid",
-    external: true,
-  },
-  {
-    label: "Documentación",
-    desc: "Guías de Merez",
-    href: "https://docs.merez.co",
-    icon: "file",
-    external: true,
+    kind: "marketplace",
+    label: "Marketplace",
+    desc: "Para vender",
+    icon: "truck",
+    items: PRODUCTS.filter((product) => product.kind === "marketplace"),
   },
 ];
 
-const productLinks = PRODUCTS.map((product) => ({
-  label: product.label,
-  desc: product.tagline,
-  href: product.href,
-  icon: product.icon,
-  logo: product.logo,
-  external: false,
-}));
-
-const blogLinks = [
-  { label: "Artículos", desc: "Ideas y criterios de trabajo", href: "/blog/", icon: "edit" },
-  { label: "Guías", desc: "Respuestas claras para decidir y hacer", href: "/blog/#seccion-help", icon: "clipboard" },
-  { label: "Bitácora", desc: "Lo que construimos y aprendimos", href: "/log/", icon: "file" },
-  { label: "Autores", desc: "Quiénes escriben", href: "/blog/#authors", icon: "users" },
+const resourceGroups = [
+  {
+    label: "Blog",
+    desc: "Artículos y guías",
+    icon: "edit",
+    items: [
+      { label: "Artículos", desc: "Ideas y criterios de trabajo", href: "/blog/", icon: "edit" },
+      { label: "Guías", desc: "Respuestas claras para decidir y hacer", href: "/blog/#seccion-help", icon: "clipboard" },
+      { label: "Autores", desc: "Quiénes escriben", href: "/blog/#authors", icon: "users" },
+    ],
+    cta: { label: "Ver el blog", href: "/blog/" },
+  },
+  {
+    label: "Bitácora",
+    desc: "Registro de cambios",
+    icon: "file",
+    items: [
+      { label: "Bitácora", desc: "Lo que construimos y aprendimos", href: "/log/", icon: "file" },
+    ],
+    cta: { label: "Ver la bitácora", href: "/log/" },
+  },
+  {
+    label: "Design system",
+    desc: "Cómo se ve y se arma Inflinds",
+    icon: "layers",
+    items: [
+      { label: "Design system", desc: "Tokens, componentes y patrones de uso", href: "/design-system/", icon: "layers" },
+    ],
+    cta: { label: "Abrir el design system", href: "/design-system/" },
+  },
 ];
 
 const featuredTools = ["vat-and-totals", "percentages", "sale-price"].flatMap((slug) =>
@@ -125,62 +133,97 @@ export default function Header() {
               Productos
               <Icon
                 name="chevron-down"
-                className={`h-3.5 w-3.5 transition-transform ${
+                className={`h-3.5 w-3.5 transition-transform motion-reduce:transition-none ${
                   menu === "products" ? "rotate-180" : ""
                 }`}
               />
             </button>
 
             {menu === "products" && (
-              <div className="absolute left-0 top-full mt-2 w-[320px] rounded-3xl border border-white/10 bg-night-800 p-2 shadow-layer">
-                {[...productLinks, ...merezLinks.slice(1)].map((item) =>
-                  item.external ? (
-                    <a
-                      key={item.href}
-                      href={item.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      onClick={() => setMenu(null)}
-                      className="flex items-start gap-2 rounded-2xl px-3 py-2 hover:bg-white/5"
-                    >
-                      {"logo" in item && typeof item.logo === "string" ? (<Image src={item.logo} alt="" width={28} height={28} className="mt-0.5 h-7 w-7 shrink-0 rounded-lg ring-1 ring-white/10" />) : (<Icon name={item.icon} className="mt-0.5 h-4 w-4 shrink-0 text-yellow" />)}
-                      <span>
-                        <span className="block text-sm font-bold text-white">{item.label}</span>
-                        <span className="block text-[11px] text-fog-400">{item.desc}</span>
-                      </span>
-                      <span aria-hidden="true" className="ml-auto text-fog-500">
-                        ↗
-                      </span>
-                    </a>
-                  ) : (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setMenu(null)}
-                      className="flex items-start gap-2 rounded-2xl px-3 py-2 hover:bg-white/5"
-                    >
-                      {"logo" in item && typeof item.logo === "string" ? (<Image src={item.logo} alt="" width={28} height={28} className="mt-0.5 h-7 w-7 shrink-0 rounded-lg ring-1 ring-white/10" />) : (<Icon name={item.icon} className="mt-0.5 h-4 w-4 shrink-0 text-yellow" />)}
-                      <span>
-                        <span className="block text-sm font-bold text-white">{item.label}</span>
-                        <span className="block text-[11px] text-fog-400">{item.desc}</span>
-                      </span>
-                    </Link>
-                  ),
-                )}
-                <div className="mt-1 rounded-2xl bg-white/5 p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-yellow">
-                    Merez
-                  </p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-fog-400">
-                    La operación completa, sin cobro por usuario.
-                  </p>
-                  <a
-                    href="https://www.merez.co/"
+              <div className="fixed left-1/2 top-16 z-50 max-h-[calc(100vh-5rem)] w-[min(1120px,calc(100vw-2rem))] -translate-x-1/2 overflow-y-auto rounded-3xl border border-white/10 bg-night-800 p-4 shadow-layer">
+                <div className="mb-3 flex items-end justify-between gap-4 px-1">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-yellow">
+                      Productos
+                    </p>
+                    <p className="mt-1 font-display text-lg font-extrabold leading-tight text-white">
+                      Plataformas para operar y un marketplace para vender.
+                    </p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-[1.4fr_1fr] gap-3">
+                  {PRODUCT_GROUPS.map((group) => (
+                    <div key={group.kind} className="flex flex-col rounded-2xl bg-white/5 p-4">
+                      <div className="flex items-center gap-3">
+                        <span className="grid h-10 w-10 place-items-center rounded-2xl bg-yellow/15 text-yellow">
+                          <Icon name={group.icon} className="h-5 w-5" />
+                        </span>
+                        <div>
+                          <p className="font-display text-base font-bold text-white">{group.label}</p>
+                          <p className="text-xs text-fog-400">{group.desc}</p>
+                        </div>
+                      </div>
+                      <div className={`mt-3 grid gap-1.5 ${group.items.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
+                        {group.items.map((product) => (
+                          <div key={product.key} className="flex flex-col rounded-lg px-2.5 py-2.5 hover:bg-white/10">
+                            <Link
+                              href={product.href}
+                              onClick={() => setMenu(null)}
+                              className="flex items-start gap-2.5"
+                            >
+                              <Image
+                                src={product.logo}
+                                alt=""
+                                width={36}
+                                height={36}
+                                className="mt-0.5 h-9 w-9 shrink-0 rounded-lg ring-1 ring-white/10"
+                              />
+                              <span className="min-w-0">
+                                <span className="block text-xs font-bold text-white">{product.label}</span>
+                                <span className="mt-1 block text-[11px] leading-snug text-fog-300">
+                                  {product.tagline}
+                                </span>
+                              </span>
+                            </Link>
+                            <a
+                              href={product.external}
+                              target="_blank"
+                              rel="noreferrer"
+                              onClick={() => setMenu(null)}
+                              className="mt-2 inline-flex items-center gap-1 pl-[46px] text-[11px] font-bold text-yellow hover:underline"
+                            >
+                              {product.host} <span aria-hidden="true">↗</span>
+                            </a>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-night px-4 py-3">
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                    {quickLinks.map((item) => (
+                      <a
+                        key={item.href}
+                        href={item.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={() => setMenu(null)}
+                        className="inline-flex items-center gap-1.5 text-[13px] font-bold text-fog-200 hover:text-white"
+                      >
+                        <Icon name={item.icon} className="h-3.5 w-3.5 text-yellow" />
+                        {item.label}
+                      </a>
+                    ))}
+                  </div>
+                  <Link
+                    href="/products/"
                     onClick={() => setMenu(null)}
-                    className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-yellow hover:underline"
+                    className="inline-flex items-center gap-1 text-[13px] font-bold text-yellow hover:underline"
                   >
-                    Conocer Merez <span aria-hidden="true">→</span>
-                  </a>
+                    Ver todos los productos <span aria-hidden="true">→</span>
+                  </Link>
                 </div>
               </div>
             )}
@@ -204,7 +247,7 @@ export default function Header() {
               Herramientas
               <Icon
                 name="chevron-down"
-                className={`h-3.5 w-3.5 transition-transform ${
+                className={`h-3.5 w-3.5 transition-transform motion-reduce:transition-none ${
                   menu === "tools" ? "rotate-180" : ""
                 }`}
               />
@@ -422,7 +465,7 @@ export default function Header() {
               Servicios
               <Icon
                 name="chevron-down"
-                className={`h-3.5 w-3.5 transition-transform ${
+                className={`h-3.5 w-3.5 transition-transform motion-reduce:transition-none ${
                   menu === "services" ? "rotate-180" : ""
                 }`}
               />
@@ -605,44 +648,99 @@ export default function Header() {
 
           <div
             className="relative"
-            onMouseEnter={() => enter("blog")}
+            onMouseEnter={() => enter("resources")}
             onMouseLeave={leave}
           >
             <button
               type="button"
-              aria-expanded={menu === "blog"}
+              aria-expanded={menu === "resources"}
               aria-haspopup="true"
-              aria-current={current === "blog" ? "page" : undefined}
-              onClick={() => setMenu(menu === "blog" ? null : "blog")}
+              aria-current={current === "resources" ? "page" : undefined}
+              onClick={() => setMenu(menu === "resources" ? null : "resources")}
               className={`inline-flex items-center gap-1 ${linkBase} ${
-                current === "blog" || menu === "blog" ? active : inactive
+                current === "resources" || menu === "resources" ? active : inactive
               }`}
             >
-              Blog
+              Recursos
               <Icon
                 name="chevron-down"
-                className={`h-3.5 w-3.5 transition-transform ${
-                  menu === "blog" ? "rotate-180" : ""
+                className={`h-3.5 w-3.5 transition-transform motion-reduce:transition-none ${
+                  menu === "resources" ? "rotate-180" : ""
                 }`}
               />
             </button>
 
-            {menu === "blog" && (
-              <div className="absolute left-0 top-full mt-2 w-[280px] rounded-3xl border border-white/10 bg-night-800 p-2 shadow-layer">
-                {blogLinks.map((item) => (
+            {menu === "resources" && (
+              <div className="fixed left-1/2 top-16 z-50 max-h-[calc(100vh-5rem)] w-[min(1120px,calc(100vw-2rem))] -translate-x-1/2 overflow-y-auto rounded-3xl border border-white/10 bg-night-800 p-4 shadow-layer">
+                <div className="mb-3 flex items-end justify-between gap-4 px-1">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-yellow">
+                      Recursos
+                    </p>
+                    <p className="mt-1 font-display text-lg font-extrabold leading-tight text-white">
+                      Lo que aprendemos, lo que construimos y cómo lo hacemos.
+                    </p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-[1.2fr_1fr_1fr] gap-3">
+                  {resourceGroups.map((group) => (
+                    <div key={group.label} className="flex flex-col rounded-2xl bg-white/5 p-4">
+                      <div className="flex items-center gap-3">
+                        <span className="grid h-10 w-10 place-items-center rounded-2xl bg-yellow/15 text-yellow">
+                          <Icon name={group.icon} className="h-5 w-5" />
+                        </span>
+                        <div>
+                          <p className="font-display text-base font-bold text-white">{group.label}</p>
+                          <p className="text-xs text-fog-400">{group.desc}</p>
+                        </div>
+                      </div>
+                      <div className="mt-3 space-y-0.5">
+                        {group.items.map((item) => (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            onClick={() => setMenu(null)}
+                            className="flex items-start gap-2 rounded-lg px-2.5 py-2 hover:bg-white/10"
+                          >
+                            <Icon name={item.icon} className="mt-0.5 h-4 w-4 shrink-0 text-yellow" />
+                            <span>
+                              <span className="block text-xs font-bold text-white">{item.label}</span>
+                              <span className="block text-[11px] leading-snug text-fog-300">{item.desc}</span>
+                            </span>
+                          </Link>
+                        ))}
+                      </div>
+                      <div className="mt-auto pt-3">
+                        <Link
+                          href={group.cta.href}
+                          onClick={() => setMenu(null)}
+                          className="flex items-center justify-between rounded-lg bg-white/5 px-3 py-2.5 text-xs font-bold text-yellow hover:bg-white/10"
+                        >
+                          {group.cta.label}
+                          <span aria-hidden="true">→</span>
+                        </Link>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-night px-4 py-3">
                   <Link
-                    key={item.href}
-                    href={item.href}
+                    href="/blog/#seccion-help"
                     onClick={() => setMenu(null)}
-                    className="flex items-start gap-2 rounded-2xl px-3 py-2 hover:bg-white/5"
+                    className="text-[13px] font-bold text-fog-200 hover:text-white"
                   >
-                    <Icon name={item.icon} className="mt-0.5 h-4 w-4 shrink-0 text-yellow" />
-                    <span>
-                      <span className="block text-sm font-bold text-white">{item.label}</span>
-                      <span className="block text-[11px] text-fog-400">{item.desc}</span>
-                    </span>
+                    Guías <span className="text-fog-500">·</span>{" "}
+                    <span className="font-normal text-fog-400">respuestas claras para decidir</span>
                   </Link>
-                ))}
+                  <Link
+                    href="/blog/"
+                    onClick={() => setMenu(null)}
+                    className="inline-flex items-center gap-1 text-[13px] font-bold text-yellow hover:underline"
+                  >
+                    Ver el blog <span aria-hidden="true">→</span>
+                  </Link>
+                </div>
               </div>
             )}
           </div>

@@ -1,4 +1,4 @@
-export type AreaKey = "products" | "tools" | "services" | "blog" | "account";
+export type AreaKey = "products" | "tools" | "services" | "resources" | "account";
 
 export type Area = {
   key: AreaKey;
@@ -35,12 +35,12 @@ export const AREAS: Area[] = [
     blurb: "Construimos a medida: diseño, desarrollo, automatización e IA.",
   },
   {
-    key: "blog",
-    label: "Blog",
+    key: "resources",
+    label: "Recursos",
     href: "/blog/",
     icon: "edit",
-    match: ["/blog/", "/log/", "/authors/"],
-    blurb: "Artículos, guías y la bitácora del estudio.",
+    match: ["/blog/", "/log/", "/authors/", "/design-system/"],
+    blurb: "Blog, guías, bitácora y design system.",
   },
   {
     key: "account",
@@ -69,6 +69,7 @@ export const TOOL_SECTIONS: ToolSection[] = [
 export const BLOG_SECTIONS: ToolSection[] = [
   { label: "Artículos", href: "/blog/" },
   { label: "Bitácora", href: "/log/" },
+  { label: "Design system", href: "/design-system/" },
 ];
 
 export const SERVICE_SECTIONS: ToolSection[] = [

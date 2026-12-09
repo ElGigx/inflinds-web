@@ -8,7 +8,7 @@ type Group = { label: string; items: ToolSection[] };
 
 const GROUPS: Group[] = [
   { label: "Herramientas", items: TOOL_SECTIONS },
-  { label: "Blog", items: BLOG_SECTIONS },
+  { label: "Recursos", items: BLOG_SECTIONS },
   { label: "Servicios", items: SERVICE_SECTIONS },
 ];
 
