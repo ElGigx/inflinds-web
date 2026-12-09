@@ -21,6 +21,10 @@
       "text": "Las pestañas son vistas, no filtros. Los filtros van en el control Filtros."
     },
     {
+      "id": "one-view-switcher",
+      "text": "Excepción única a «pestañas son vistas»: una pantalla puede tener un solo selector rápido de vista (texto con chevron y menú corto al apuntar, tocar o con teclado). Cualquier otra faceta va en Filtros. Decidido por Miguel el 09-dic-2026; gana sobre las reglas de pestañas y de píldoras anteriores."
+    },
+    {
       "id": "option-row-slides",
       "text": "Los grupos de opciones van en una fila deslizable (.option-row). Nunca apilados en teléfono."
     },

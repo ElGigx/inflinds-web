@@ -229,6 +229,47 @@
       "updatedOn": "2026-12-07"
     },
     {
+      "id": "view-switcher",
+      "name": "Selector de vista",
+      "summary": "Un solo selector rápido por pantalla: se ve solo la vista actual con su conteo y un chevron; el menú corto con las otras vistas se abre al apuntar, tocar o con teclado.",
+      "whenToUse": [
+        "Una lista o tablero con dos a cinco vistas del mismo dato («Todas», «Sin decidir», «Decididas»).",
+        "Solo uno por pantalla. Rondas, tema, estado o recomendada contra no van en Filtros."
+      ],
+      "anatomy": [
+        "Disparador: la vista actual como texto de título (Raleway 800), su conteo en mono y un chevron.",
+        "Menú corto debajo con las demás vistas y su conteo; la actual lleva aria-checked.",
+        "Sin fondo ni borde en reposo; al apuntar, superficie alta."
+      ],
+      "states": [
+        "Cerrado",
+        "Abierto (hover con 120 ms de espera, clic, toque o ArrowDown)",
+        "Vista actual marcada",
+        "Sin resultados en la vista (conteo en 0)"
+      ],
+      "desktop": "Se abre al pasar el cursor con 120 ms de espera, y también con clic y teclado; se cierra al salir, con Escape o al hacer clic fuera.",
+      "phone": "Se abre con un toque; el menú sigue pegado debajo del disparador y cada opción mide 44 px.",
+      "accessibility": [
+        "El disparador es un botón con aria-haspopup=menu y aria-expanded.",
+        "El menú usa role=menu con opciones menuitemradio y aria-checked.",
+        "ArrowDown abre y mueve el foco; Escape cierra y devuelve el foco al disparador.",
+        "El nombre accesible incluye la vista actual."
+      ],
+      "yes": "«Todas 154 ▾» a la izquierda de la cabecera, y la ronda dentro de Filtros.",
+      "no": "Una fila de píldoras con todas las vistas, o dos selectores rápidos en la misma pantalla.",
+      "components": [
+        "ViewSwitcher"
+      ],
+      "rules": [
+        "one-view-switcher",
+        "one-filters-control",
+        "tabs-are-views",
+        "touch-44",
+        "motion-useful"
+      ],
+      "updatedOn": "2026-12-09"
+    },
+    {
       "id": "selection-mode",
       "name": "Modo selección",
       "summary": "Acciones sobre varias filas, detrás de ⋯.",
