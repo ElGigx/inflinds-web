@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Icon from "@/components/Icon";
 import Image from "next/image";
 
@@ -10,6 +10,24 @@ export type ShellSection = { key: string; label: string; href: string; pages: { 
 type Entry = { title: string; kind: string; url: string; text: string };
 
 const THEME_NAME = "inflinds.ds-theme";
+const THEME_EVENT = "inflinds:ds-theme";
+
+function readTheme(): "light" | "dark" {
+  try {
+    return window.localStorage.getItem(THEME_NAME) === "dark" ? "dark" : "light";
+  } catch {
+    return "light";
+  }
+}
+
+function subscribeTheme(onChange: () => void) {
+  window.addEventListener(THEME_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(THEME_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
 const PHONE_BAR = [
   { key: "foundations", label: "Fundamentos", href: "/design-system/foundations/", icon: "layers" },
   { key: "components", label: "Componentes", href: "/design-system/components/", icon: "grid" },
@@ -36,7 +54,7 @@ function matches(entry: Entry, terms: string[]): number {
 export default function DsShell({ sections, children }: { sections: ShellSection[]; children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const theme = useSyncExternalStore(subscribeTheme, readTheme, () => "light" as const);
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState<Entry[] | null>(null);
   const [active, setActive] = useState(0);
@@ -44,25 +62,13 @@ export default function DsShell({ sections, children }: { sections: ShellSection
   const moreRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
+  const flip = useCallback(() => {
     try {
-      const saved = window.localStorage.getItem(THEME_NAME);
-      if (saved === "dark" || saved === "light") setTheme(saved);
+      window.localStorage.setItem(THEME_NAME, readTheme() === "dark" ? "light" : "dark");
     } catch {
       return;
     }
-  }, []);
-
-  const flip = useCallback(() => {
-    setTheme((current) => {
-      const next = current === "dark" ? "light" : "dark";
-      try {
-        window.localStorage.setItem(THEME_NAME, next);
-      } catch {
-        return next;
-      }
-      return next;
-    });
+    window.dispatchEvent(new Event(THEME_EVENT));
   }, []);
 
   const openSearch = useCallback(() => {

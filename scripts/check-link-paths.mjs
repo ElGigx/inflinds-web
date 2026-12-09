@@ -14,9 +14,14 @@ const routesManifest = read("routes-manifest.json");
 const prerender = read("prerender-manifest.json");
 const appPaths = read("app-path-routes-manifest.json");
 
-const NOT_PAGES = new Set(["/_global-error", "/_not-found", "/feed.xml", "/llms.txt", "/robots.txt", "/sitemap.xml", "/icon.svg", "/opengraph-image.png"]);
+const NOT_PAGES = new Set(["/_global-error", "/_not-found", "/feed.xml", "/llms.txt", "/robots.txt", "/sitemap.xml", "/icon.svg", "/opengraph-image.png", "/design-system/llms.txt", "/design-system/tokens.json", "/design-system/patterns.json", "/design-system/search-index.json"]);
 
-const NO_ENTRY_POINT = new Map([["/account", "reached from /login/ once the person signs in; no link points to it today or on main"]]);
+const isEmbeddedExample = (route) => route.startsWith("/design-system/examples/");
+
+const NO_ENTRY_POINT = new Map([
+  ["/account", "reached from /login/ once the person signs in; no link points to it today or on main"],
+  ["/auth/google/done", "return address of the Google sign-in; no link points to it"],
+]);
 
 const REMOVED_PAGES_ON_MAIN = ["/tools/time-billing", "/tools/accounts-receivable"];
 
@@ -28,11 +33,11 @@ const redirects = new Map(
     .map((rule) => [trim(rule.source), trim(rule.destination)]),
 );
 
-const pageRoutes = new Set(Object.keys(prerender.routes).filter((route) => !NOT_PAGES.has(route)));
+const pageRoutes = new Set(Object.keys(prerender.routes).filter((route) => !NOT_PAGES.has(route) && !isEmbeddedExample(route)));
 for (const key of Object.keys(appPaths)) {
   if (!key.endsWith("/page") || key.includes("[")) continue;
-  const route = trim(key.replace(/\/page$/, "") || "/");
-  if (!NOT_PAGES.has(route)) pageRoutes.add(route);
+  const route = trim(key.replace(/\/page$/, "").replace(/\/\([^/]+\)/g, "") || "/");
+  if (!NOT_PAGES.has(route) && !isEmbeddedExample(route)) pageRoutes.add(route);
 }
 
 const htmlOf = (route) => {

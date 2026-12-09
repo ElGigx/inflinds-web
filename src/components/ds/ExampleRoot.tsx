@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 export default function ExampleRoot({ id, children }: { id: string; children: ReactNode }) {
-  const [theme, setTheme] = useState("light");
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setTheme(new URLSearchParams(window.location.search).get("theme") === "dark" ? "dark" : "light");
+    const node = root.current;
+    if (node) node.dataset.theme = new URLSearchParams(window.location.search).get("theme") === "dark" ? "dark" : "light";
   }, []);
 
   useEffect(() => {
@@ -21,7 +21,7 @@ export default function ExampleRoot({ id, children }: { id: string; children: Re
   }, [id]);
 
   return (
-    <div ref={root} data-ds-example data-theme={theme} className="ds-app bg-surface p-4 text-ink">
+    <div ref={root} data-ds-example data-theme="light" className="ds-app bg-surface p-4 text-ink">
       {children}
     </div>
   );
