@@ -94,12 +94,12 @@ export default function RootLayout({
         <MerezSdk />
         <MerezAnalytics />
         <MetaPixel />
-        <div data-site-chrome className="contents">
+        <div data-site-chrome data-site-frame className="contents">
           <Header />
           <SectionNav />
         </div>
         <main id="content" tabIndex={-1} className="flex-1 outline-none">{children}</main>
-        <div data-site-chrome className="contents">
+        <div data-site-chrome data-site-frame className="contents">
           <Footer />
           <TabBar />
         </div>

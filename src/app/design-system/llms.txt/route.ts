@@ -1,0 +1,27 @@
+import { PAGES, SECTIONS, newsEntries, pageHref } from "@/lib/ds/model";
+
+export const dynamic = "force-static";
+
+const BASE = "https://inflinds.com";
+
+export function GET() {
+  const lines = [
+    "# Sistema de diseño de Inflinds",
+    "",
+    "> La base común de Inflinds, Merez, Learn y Llévalo: fundamentos, componentes y patrones de panel y de sitio. Cada página tiene pestañas Uso, Comportamiento, Código y Accesibilidad, con direcciones estables.",
+    "",
+    "## Datos",
+    `- [Tokens](${BASE}/design-system/tokens.json): roles de color, tipografía y forma.`,
+    `- [Patrones](${BASE}/design-system/patterns.json): patrones de panel y reglas.`,
+    `- [Índice de búsqueda](${BASE}/design-system/search-index.json)`,
+    `- [Novedades](${BASE}/design-system/news/): decisiones fechadas.`,
+  ];
+  for (const section of SECTIONS) {
+    const pages = PAGES.filter((page) => page.section === section.key);
+    lines.push("", `## ${section.label}`, `- [${section.label}](${BASE}${section.href}): ${section.blurb}`);
+    for (const page of pages) lines.push(`- [${page.title}](${BASE}${pageHref(page)}): ${page.summary}`);
+  }
+  const latest = newsEntries()[0];
+  if (latest) lines.push("", `Última novedad: ${latest.date}, ${latest.topic}.`);
+  return new Response(lines.join("\n") + "\n", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+}

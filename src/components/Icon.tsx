@@ -269,6 +269,8 @@ const ICON_PATHS: Record<string, ReactNode> = {
   filter: <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />,
 };
 
+export const ICON_NAMES = Object.keys(ICON_PATHS);
+
 export default function Icon({ name, className = "h-5 w-5" }: { name: string; className?: string }) {
   return (
     <svg

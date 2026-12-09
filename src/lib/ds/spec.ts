@@ -1,0 +1,360 @@
+import type { DsPage } from "@/lib/ds/model";
+
+type Spec = Omit<DsPage, "section">;
+
+export const FOUNDATION_SPECS: Spec[] = [
+  {
+    id: "color",
+    title: "Color y sus roles",
+    summary: "Cada color dice quién hace qué: tinta para las acciones, amarillo para lo humano, verde hoja para la IA, azul gris para el estado, rojo óxido para lo roto y naranja para pagar.",
+    tabs: {
+      use: [
+        { type: "p", text: "Los colores no decoran: significan. La lista completa de roles va abajo, con su valor en claro y en oscuro." },
+        { type: "list", items: [
+          "Tinta = acciones.",
+          "Amarillo = lo humano. Relleno en #FFD80A; sobre claro, la línea y el texto usan human-line y human-ink.",
+          "Verde hoja = lo que hace la IA.",
+          "Azul gris = estado. Se lee por la forma y nunca es color de marca.",
+          "Rojo óxido = lo roto.",
+          "Naranja = pagar. Es una señal en el botón, el resumen y el paso del cobro; no rellena el botón.",
+        ] },
+        { type: "h", text: "Significado", id: "meaning" },
+        { type: "tokens", group: "meaning" },
+        { type: "h", text: "Estado", id: "status" },
+        { type: "tokens", group: "status" },
+        { type: "h", text: "Categorías", id: "category" },
+        { type: "tokens", group: "category" },
+      ],
+      behavior: [
+        { type: "ruleList", scope: "foundation" },
+        { type: "h", text: "Lo que no se hace" },
+        { type: "ruleList", scope: "antiPatterns" },
+      ],
+      code: [
+        { type: "p", text: "Los roles son variables CSS con el mismo nombre que en la tabla. En código se usan los roles, nunca el hexadecimal." },
+        { type: "code", text: "background: var(--color-action);\ncolor: var(--color-on-action);\ncolor: var(--color-human-ink);\nborder-color: var(--color-human-line);" },
+        { type: "h", text: "Roles medidos" },
+        { type: "tokens", group: "roles" },
+        { type: "h", text: "Anclas de la paleta" },
+        { type: "tokens", group: "anchors" },
+      ],
+      a11y: [
+        { type: "list", items: [
+          "La razón de contraste de cada rol va en la tabla de roles: texto normal 4,5:1, texto grande y cifras destacadas 3:1, líneas y bordes 3:1.",
+          "El amarillo nunca es texto ni línea sobre fondo claro; sobre noche o carbón sí.",
+          "El naranja de pago nunca lleva texto blanco en su paso claro ni es texto pequeño sobre oscuro.",
+          "Un estado nunca se distingue solo por color: lleva forma, texto o signo.",
+        ] },
+      ],
+    },
+  },
+  {
+    id: "typography",
+    title: "Tipografía",
+    summary: "Raleway para titulares, cifras grandes y nombres de marca; Lato para leer; JetBrains Mono para lo técnico.",
+    tabs: {
+      use: [
+        { type: "type" },
+        { type: "list", items: [
+          "Titulares y cifras grandes: Raleway ExtraBold (800). El peso 900 no existe en la escala.",
+          "Nombres de marca: Raleway ExtraBold itálica.",
+          "Texto de lectura y botones en paneles: Lato 400 y 700.",
+          "Conteos, códigos y etiquetas técnicas: JetBrains Mono.",
+          "Los títulos de pantalla van en frase, no en mayúsculas.",
+        ] },
+      ],
+      behavior: [
+        { type: "p", text: "Las fuentes se sirven desde el propio dominio, con su licencia OFL al lado. Si fallara la propia, queda un respaldo del sistema." },
+      ],
+      code: [
+        { type: "code", text: "font-family: var(--font-display); /* Raleway */\nfont-family: var(--font-sans); /* Lato */\nfont-family: var(--font-mono); /* JetBrains Mono */" },
+        { type: "p", text: "Las tres familias están en /fonts/ como woff2 y se declaran en una sola hoja de estilos sincronizada desde el paquete compartido." },
+      ],
+      a11y: [
+        { type: "list", items: [
+          "Texto de cuerpo desde 16 px; nada de lectura por debajo de 12 px.",
+          "Interlínea relajada en texto corrido.",
+          "Los nombres de marca en itálica no se usan en párrafos largos.",
+        ] },
+      ],
+    },
+  },
+  {
+    id: "shape",
+    title: "Forma",
+    summary: "Radios, alto de control y espaciado: una escala corta que no se redefine por pantalla.",
+    tabs: {
+      use: [
+        { type: "shape" },
+        { type: "list", items: [
+          "Control de 8 px y tarjeta de 12 px en paneles.",
+          "En sitios de venta, botón de 16 px, campo de 12 px y tarjeta de 24 px.",
+          "Todo control táctil mide 44 px como mínimo.",
+        ] },
+      ],
+      behavior: [
+        { type: "p", text: "Una tarjeta plana lleva regla fina. Si es un enlace, sube 2 px con la sombra de capa al apuntar, y no se mueve si la persona pide menos movimiento." },
+      ],
+      code: [{ type: "code", text: "border-radius: 0.5rem; /* control */\nmin-height: 2.75rem; /* 44 px */" }],
+      a11y: [{ type: "list", items: ["Zona táctil mínima de 44 por 44 px, aunque el ícono sea más pequeño."] }],
+    },
+  },
+  {
+    id: "motion",
+    title: "Movimiento",
+    summary: "Tres tiempos, una curva que entra frenando y un solo bloque de movimiento reducido.",
+    tabs: {
+      use: [
+        { type: "p", text: "El movimiento enseña algo o no existe. Las capas nacen con un fundido y 8 px desde donde vienen; los sitios no animan secciones al desplazar." },
+        { type: "motion" },
+      ],
+      behavior: [
+        { type: "list", items: [
+          "Capas: entrada de 180 ms y salida de 130 ms.",
+          "Listas: resalte suave al agregar y pliegue al quitar; nada se anima por un refresco automático.",
+          "Botones: tono al pasar con ratón y hundido al pulsar.",
+          "Portada de venta: profundidad fija y un solo movimiento lento, anillos que respiran fuera del centro. Se detienen en táctil, fuera de pantalla y con menos movimiento.",
+        ] },
+        { type: "example", id: "rings", title: "Anillos de portada", height: 300 },
+      ],
+      code: [
+        { type: "code", text: "transition: transform var(--motion-normal) var(--ease-decelerate);\n\n@media (prefers-reduced-motion: reduce) {\n  *, *::before, *::after {\n    animation-duration: 0.01ms !important;\n    transition-duration: 0.01ms !important;\n  }\n}" },
+      ],
+      a11y: [
+        { type: "list", items: [
+          "Con prefers-reduced-motion: reduce no hay elevación, desplazamiento suave ni animaciones.",
+          "Solo se animan transform y opacity.",
+          "Nada parpadea más de tres veces por segundo.",
+        ] },
+      ],
+    },
+  },
+  {
+    id: "icons",
+    title: "Íconos",
+    summary: "Un solo juego de trazo 1,5, en currentColor, decorativo por defecto.",
+    tabs: {
+      use: [
+        { type: "icons" },
+        { type: "list", items: [
+          "Trazo 1,5, terminaciones y uniones redondeadas, cuadrícula de 24.",
+          "Heredan el color del texto; tienen color propio solo si significan.",
+          "Un botón de solo ícono lleva nombre accesible y zona táctil de 44 px.",
+        ] },
+      ],
+      behavior: [{ type: "p", text: "El nombre de un ícono se muestra con una etiqueta propia al apuntar o enfocar." }],
+      code: [{ type: "code", text: "<Icon name=\"check\" className=\"h-5 w-5\" />" }],
+      a11y: [{ type: "list", items: ["Decorativos con aria-hidden; los que significan algo, con nombre accesible."] }],
+    },
+  },
+  {
+    id: "rules",
+    title: "Reglas",
+    summary: "Todas las reglas de comportamiento de la base, cada una con su enlace directo.",
+    tabs: {
+      use: [{ type: "ruleList", scope: "all" }],
+    },
+  },
+];
+
+export const COMPONENT_SPECS: Spec[] = [
+  {
+    id: "buttons",
+    title: "Botones",
+    summary: "Principal con degradado (uno por vista), secundario de tinta y botón pequeño de 44 px.",
+    tabs: {
+      use: [
+        { type: "example", id: "buttons", title: "Botones", height: 180 },
+        { type: "yesno", yes: "Un solo botón con degradado por vista, para entrar, registrarse o empezar. El resto, de tinta.", no: "Dos botones con degradado juntos, o un botón de pagar relleno de naranja." },
+      ],
+      behavior: [{ type: "list", items: ["Al pasar con ratón cambia el tono; al pulsar se hunde un poco.", "Si hay un botón con degradado en la página, el de la cabecera se vuelve de contorno."] }],
+      code: [{ type: "code", text: "<PrimaryButton href=\"/contact/\">Hablemos</PrimaryButton>\n<SecondaryButton href=\"/pricing/\">Ver precios</SecondaryButton>" }, { type: "p", text: "El degradado va de cta-from (#D40385) a cta-to (#C2410C) y el texto es blanco." }],
+      a11y: [{ type: "list", items: ["Altura mínima de 44 px también en tamaño pequeño.", "Foco visible con contorno de 2 px.", "Contraste del texto blanco sobre el degradado: 4,6:1 o más."] }],
+    },
+  },
+  {
+    id: "eyebrow",
+    title: "Etiqueta de sección",
+    summary: "El chip amarillo que abre una sección: Raleway 800, mayúsculas espaciadas, borde human-line sobre claro.",
+    tabs: {
+      use: [
+        { type: "example", id: "eyebrow", title: "Etiqueta de sección", height: 160 },
+        { type: "yesno", yes: "Amarillo como fondo con texto de tinta sobre claro; amarillo como texto solo sobre noche.", no: "Amarillo como texto sobre un fondo claro." },
+      ],
+      code: [{ type: "code", text: "<Eyebrow>Productos</Eyebrow>\n<Eyebrow tone=\"dark\">Productos</Eyebrow>" }],
+      a11y: [{ type: "list", items: ["El texto mide más de 14:1 sobre el amarillo."] }],
+    },
+  },
+  {
+    id: "links",
+    title: "Enlaces",
+    summary: "Una regla para tres lugares: en un párrafo, suelto en una venta, y en menús y tablas.",
+    tabs: {
+      use: [
+        { type: "example", id: "links", title: "Los tres enlaces", height: 260 },
+        { type: "table", head: ["Dónde", "Cómo se ve"], rows: [
+          ["Dentro de un párrafo", "Tinta con subrayado mostaza, siempre visible."],
+          ["Enlace suelto de venta", "Mostaza oscuro en negrita con flecha; amarillo sobre noche."],
+          ["Menús, tablas y paneles", "Tinta que se subraya al apuntar."],
+        ] },
+        { type: "yesno", yes: "Todo enlace dentro de un párrafo lleva subrayado.", no: "Magenta como color de enlace." },
+      ],
+      code: [{ type: "code", text: "<a className=\"link-sales\">Ver servicios →</a>\n<a className=\"link-sales-night\">Ver servicios →</a>" }],
+      a11y: [{ type: "list", items: ["El subrayado no depende solo del color (WCAG 1.4.1).", "El enlace suelto mide 6,3:1 sobre claro."] }],
+    },
+  },
+  {
+    id: "cards",
+    title: "Tarjetas",
+    summary: "Planas en reposo; si son enlace suben 2 px con la sombra de capa.",
+    tabs: {
+      use: [
+        { type: "example", id: "cards", title: "Tarjetas", height: 240 },
+        { type: "yesno", yes: "Regla fina, sin sombra en reposo, una cifra de color por tarjeta sobre noche.", no: "Franja lateral de acento, sombra difusa o elevación en una tarjeta que no se abre." },
+      ],
+      behavior: [{ type: "list", items: ["Con puntero fino, el enlace sube 2 px y gana la sombra de capa.", "Sin elevación si la persona pide menos movimiento.", "Sobre noche no hay sombra: el borde se aclara."] }],
+      code: [{ type: "code", text: "<a className=\"card-link rounded-3xl border border-line\">…</a>" }],
+      a11y: [{ type: "list", items: ["Toda la tarjeta enlace es un solo destino con un solo nombre accesible."] }],
+    },
+  },
+  {
+    id: "fields",
+    title: "Campos",
+    summary: "Borde de 3:1, foco con anillo de 2 px y etiqueta encima.",
+    tabs: {
+      use: [
+        { type: "example", id: "fields", title: "Campos", height: 240 },
+        { type: "list", items: ["Se marca lo opcional con «(opcional)».", "El error va bajo el campo y el foco pasa al primero."] },
+      ],
+      code: [{ type: "code", text: "<input className=\"field\" />\n<input className=\"field field-sm\" />" }],
+      a11y: [{ type: "list", items: ["Etiqueta visible siempre; el marcador de posición no la reemplaza.", "Borde de 3:1 como mínimo contra el fondo."] }],
+    },
+  },
+  {
+    id: "price",
+    title: "Precio",
+    summary: "Desde 100.000 se muestra con K; el valor completo, a un toque o foco.",
+    tabs: {
+      use: [
+        { type: "example", id: "price", title: "Precio", height: 160 },
+        { type: "list", items: ["Símbolo con espacio y sin código de moneda.", "K desde cien mil y M desde un millón en tarjetas y resúmenes; el valor completo en tablas y documentos.", "El código COP solo en pago, factura, lo legal y cuando hay dos monedas."] },
+      ],
+      code: [{ type: "code", text: "<PriceTag value={248000} />" }],
+      a11y: [{ type: "list", items: ["El valor completo es el nombre accesible, para que un lector de pantalla no lea «K»."] }],
+    },
+  },
+  {
+    id: "tabs",
+    title: "Pestañas",
+    summary: "Pestañas arriba con subrayado de tinta; nunca pastillas ni pestañas dentro de pestañas.",
+    tabs: {
+      use: [
+        { type: "example", id: "tabs", title: "Pestañas", height: 160 },
+        { type: "yesno", yes: "Cada pestaña es una vista con su propia dirección.", no: "Pestañas dentro de pestañas." },
+      ],
+      code: [{ type: "code", text: "<UnderlineTabs items={items} />" }],
+      a11y: [{ type: "list", items: ["La activa lleva aria-current=\"page\" y un subrayado de 2,5 px.", "Zona táctil de 44 px de alto."] }],
+    },
+  },
+  {
+    id: "option-row",
+    title: "Fila de opciones",
+    summary: "Opciones en una fila deslizable; en teléfono nunca se apilan.",
+    tabs: {
+      use: [
+        { type: "example", id: "option-row", title: "Fila de opciones", height: 160 },
+        { type: "p", text: "La opción activa se rellena de tinta; las demás llevan contorno." },
+      ],
+      code: [{ type: "code", text: "<ul className=\"option-row\"><li><a className=\"option-pill\">Todas</a></li></ul>" }],
+      a11y: [{ type: "list", items: ["La opción activa lleva aria-current=\"page\".", "Cada opción mide 44 px de alto."] }],
+    },
+  },
+  {
+    id: "skip-link",
+    title: "Saltar al contenido",
+    summary: "El primer elemento enfocable de cada página lleva al contenido principal.",
+    tabs: {
+      use: [{ type: "p", text: "Aparece al recibir el foco con el teclado y lleva al contenido principal, sin pasar por la navegación." }],
+      code: [{ type: "code", text: "<a href=\"#content\" className=\"skip-link\">Saltar al contenido</a>\n<main id=\"content\" tabIndex={-1}>" }],
+      a11y: [{ type: "list", items: ["Es el primer enfocable del documento.", "El destino recibe el foco al activarlo."] }],
+    },
+  },
+];
+
+export const SITE_PATTERN_SPECS: Spec[] = [
+  {
+    id: "navigation",
+    title: "Navegación del sitio",
+    summary: "Cinco áreas: megamenú en escritorio, barra inferior en teléfono, y el logo lleva al inicio.",
+    tabs: {
+      use: [
+        { type: "example", id: "area-bar", title: "Barra inferior de áreas", height: 140 },
+        { type: "list", items: [
+          "Productos, Herramientas, Servicios, Blog y Cuenta.",
+          "En escritorio, el megamenú: cada área abre un panel con sus secciones.",
+          "En teléfono, barra inferior de cinco destinos con ícono y palabra, y una fila deslizable para las secciones.",
+          "La pestaña de cabecera de una pantalla lleva subrayado de tinta.",
+        ] },
+      ],
+      behavior: [{ type: "list", items: ["El megamenú se abre al pasar el cursor con 120 ms de espera, y también con clic y teclado.", "Una capa nunca abre otra capa; en teléfono es hoja inferior."] }],
+      code: [{ type: "p", text: "El mapa de áreas vive en un solo manifiesto de rutas que alimenta la cabecera, la barra inferior y el mapa del sitio." }],
+      a11y: [{ type: "list", items: ["La barra tiene nombre accesible «Áreas» y marca la activa con aria-current.", "No cambia de tema por la preferencia del sistema operativo: el sitio es de un solo tema."] }],
+    },
+  },
+  {
+    id: "hero",
+    title: "Portada de venta",
+    summary: "Fondo noche con brillo, titular en frase y anillos que respiran lejos del centro.",
+    tabs: {
+      use: [
+        { type: "example", id: "rings", title: "Portada", height: 320 },
+        { type: "list", items: ["La palabra resaltada sobre noche va en amarillo; sobre claro, en tinta humana.", "Un solo movimiento lento y sin parallax."] },
+      ],
+      behavior: [{ type: "list", items: ["Los anillos se detienen en pantallas táctiles, fuera de pantalla y con menos movimiento."] }],
+      code: [{ type: "code", text: "<HeroRings className=\"-bottom-40 -left-44 h-[30rem] w-[30rem]\" />" }],
+      a11y: [{ type: "list", items: ["Los anillos son decorativos y no reciben foco."] }],
+    },
+  },
+  {
+    id: "product-card",
+    title: "Tarjeta de producto",
+    summary: "Logo, nombre en itálica, una línea, «by Inflinds» y el enlace al dominio propio.",
+    tabs: {
+      use: [
+        { type: "example", id: "product-card", title: "Tarjeta de producto", height: 260 },
+        { type: "list", items: ["Plataformas por un lado y marketplace por otro.", "El respaldo es texto, nunca parte del logo del producto."] },
+      ],
+      code: [{ type: "p", text: "Los productos salen de una lista con clase, logo y dominio." }],
+      a11y: [{ type: "list", items: ["El logo lleva texto alternativo con el nombre del producto."] }],
+    },
+  },
+  {
+    id: "endorsement",
+    title: "Respaldo de marca",
+    summary: "La misma línea «by Inflinds» en todos los productos y «Cuenta Inflinds» siempre con mayúscula.",
+    tabs: {
+      use: [
+        { type: "list", items: [
+          "Cada producto lleva su nombre y la misma línea de respaldo.",
+          "Se escribe «Cuenta Inflinds» y nunca «tu cuenta» de un producto.",
+          "El selector de productos vive en el menú de cuenta de cada panel; los sitios de venta solo llevan el respaldo y la lista del pie.",
+        ] },
+      ],
+    },
+  },
+  {
+    id: "lead-capture",
+    title: "Captación y consentimiento",
+    summary: "Los formularios envían el lead; la medición solo ocurre con consentimiento.",
+    tabs: {
+      use: [
+        { type: "list", items: [
+          "Aceptar y Rechazar pesan lo mismo en el aviso.",
+          "Sin consentimiento, el lead viaja sin seguimiento.",
+          "Con consentimiento, el formulario añade los parámetros de campaña y la página de aterrizaje.",
+        ] },
+      ],
+      a11y: [{ type: "list", items: ["Las preferencias se pueden cambiar desde el pie."] }],
+    },
+  },
+];

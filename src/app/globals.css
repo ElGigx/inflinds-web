@@ -401,3 +401,65 @@ body:has(main .bg-gradient-cta) .header-cta {
   font-style: italic;
   font-weight: 800;
 }
+
+body:has([data-ds-app]) [data-site-frame],
+body:has([data-ds-example]) [data-site-frame],
+body:has([data-ds-example]) [data-site-chrome],
+body:has([data-ds-example]) .skip-link {
+  display: none;
+}
+
+body:has([data-ds-app]) main,
+body:has([data-ds-example]) main {
+  flex: none;
+}
+
+.ds-app[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #0b0d0e;
+  --color-paper: #16191d;
+  --color-paper-soft: #1d2126;
+  --color-ink: #f9f4ec;
+  --color-ink-900: #f9f4ec;
+  --color-ink-700: #c6ccd2;
+  --color-slate: #b8bfc7;
+  --color-muted: #a9b2bc;
+  --color-line: #2d3339;
+  --color-field-border: #7a838c;
+  --color-action: #f9f4ec;
+  --color-on-action: #080a12;
+  --color-human-ink: #ffd80a;
+  --color-human-line: #ffd80a;
+  --color-figure: #ffd80a;
+  --color-pay: #ff8e00;
+  --color-brand-100: #2d3339;
+  --color-fog-100: #22262b;
+}
+
+.ds-app {
+  background: var(--surface);
+  color: var(--color-ink);
+}
+
+@layer components {
+  .ds-tab {
+    @apply relative flex h-[var(--tabbar-h)] flex-col items-center justify-center gap-1 text-[11px] font-bold leading-none text-ink-700 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-action;
+  }
+  .ds-tab[aria-current="page"] {
+    @apply text-ink;
+  }
+  .ds-tab[aria-current="page"]::before {
+    content: "";
+    @apply absolute inset-x-5 top-0 h-0.5 rounded-b-full bg-action;
+  }
+  dialog.ds-sheet {
+    @apply fixed inset-x-0 bottom-0 top-auto m-0 w-full max-w-none rounded-t-3xl border border-line bg-paper p-0 text-ink shadow-layer;
+  }
+  dialog.ds-search {
+    @apply fixed left-1/2 top-[10vh] m-0 w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 rounded-2xl border border-line bg-paper p-0 text-ink shadow-layer;
+  }
+  dialog.ds-sheet::backdrop,
+  dialog.ds-search::backdrop {
+    background: rgb(8 10 18 / 0.45);
+  }
+}

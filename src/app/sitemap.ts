@@ -16,6 +16,7 @@ import { allAuthors, allEntries, allPosts, authorPath, entryPath, postPath } fro
 export const revalidate = 300;
 
 import { CONTENT_DATES } from "@/lib/content-dates";
+import { PAGES, SECTIONS, pageHref } from "@/lib/ds/model";
 
 const BASE = "https://inflinds.com";
 
@@ -99,6 +100,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: CONTENT_DATES[path] ? new Date(CONTENT_DATES[path]) : lastModified,
       changeFrequency,
       priority,
+    })),
+    ...["/design-system/news/", ...SECTIONS.filter((section) => section.key !== "start").map((section) => section.href), ...PAGES.map(pageHref)].map((path) => ({
+      url: `${BASE}${path}`,
+      lastModified,
+      changeFrequency: "monthly" as const,
+      priority: 0.4,
     })),
     ...posts.map((p) => ({
       url: `${BASE}${postPath(p)}`,
