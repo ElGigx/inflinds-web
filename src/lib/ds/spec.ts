@@ -161,13 +161,13 @@ export const COMPONENT_SPECS: Spec[] = [
   {
     id: "buttons",
     title: "Botones",
-    summary: "Principal con degradado (uno por vista), secundario de tinta y botón pequeño de 44 px.",
+    summary: "Principal con degradado (el del encabezado incluido), secundario de tinta y botón pequeño de 44 px.",
     tabs: {
       use: [
         { type: "example", id: "buttons", title: "Botones", height: 180 },
-        { type: "yesno", yes: "Un solo botón con degradado por vista, para entrar, registrarse o empezar. El resto, de tinta.", no: "Dos botones con degradado juntos, o un botón de pagar relleno de naranja." },
+        { type: "yesno", yes: "El degradado es la acción de empezar (entrar, registrarse, empezar), también en el encabezado. El resto, de tinta; si dos compiten en la misma vista, cede el del contenido.", no: "Dos botones con degradado juntos, o un botón de pagar relleno de naranja." },
       ],
-      behavior: [{ type: "list", items: ["Al pasar con ratón cambia el tono; al pulsar se hunde un poco.", "Si hay un botón con degradado en la página, el de la cabecera se vuelve de contorno."] }],
+      behavior: [{ type: "list", items: ["Al pasar con ratón cambia el tono; al pulsar se hunde un poco.", "El botón de la cabecera pinta el degradado de la casa y no se apaga cuando el contenido trae otro."] }],
       code: [{ type: "code", text: "<PrimaryButton href=\"/contact/\">Hablemos</PrimaryButton>\n<SecondaryButton href=\"/pricing/\">Ver precios</SecondaryButton>" }, { type: "p", text: "El degradado va de cta-from (#D40385) a cta-to (#C2410C) y el texto es blanco." }],
       a11y: [{ type: "list", items: ["Altura mínima de 44 px también en tamaño pequeño.", "Foco visible con contorno de 2 px.", "Contraste del texto blanco sobre el degradado: 4,6:1 o más."] }],
     },
