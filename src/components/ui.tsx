@@ -16,7 +16,7 @@ export function Eyebrow({ children, tone = "light" }: { children: ReactNode; ton
     );
   }
   return (
-    <span className="inline-block rounded-md border border-human-line bg-human px-2.5 py-1 font-display font-extrabold text-xs uppercase tracking-[0.18em] text-action">
+    <span className="inline-block rounded-md border border-human-line bg-human px-2.5 py-1 font-display font-extrabold text-xs uppercase tracking-[0.18em] text-on-human">
       {children}
     </span>
   );
@@ -89,7 +89,7 @@ export function SecondaryButton({ href, children, className = "", tone = "light"
   return (
     <Link
       href={href}
-      className={`inline-flex items-center justify-center rounded-2xl min-h-12 border-2 border-action bg-white px-6 py-3 font-bold text-action transition-colors duration-100 hover:bg-action hover:text-on-action ${className}`}
+      className={`inline-flex items-center justify-center rounded-2xl min-h-12 border-2 border-action bg-paper px-6 py-3 font-bold text-ink transition-colors duration-100 hover:bg-action hover:text-on-action ${className}`}
     >
       {children}
     </Link>

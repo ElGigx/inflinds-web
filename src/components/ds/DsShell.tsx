@@ -133,6 +133,10 @@ export default function DsShell({ sections, children }: { sections: ShellSection
     }
   }
 
+  // El logo de Inflinds tiene dos assets en /public/brand: el de color y el
+  // blanco, que es el que se usa sobre fondo oscuro (encabezado y pie del sitio).
+  const logo = theme === "dark" ? "/brand/logo-blanco.svg" : "/brand/logo.svg";
+
   const here = (href: string) => pathname === href || (href !== "/design-system/" && pathname.startsWith(href));
   const patternsActive = pathname.startsWith("/design-system/panel-patterns/") || pathname.startsWith("/design-system/site-patterns/");
   const mod = useSyncExternalStore(
@@ -145,7 +149,7 @@ export default function DsShell({ sections, children }: { sections: ShellSection
     <div data-ds-app data-theme={theme} className="ds-app min-h-screen bg-surface text-ink">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-72 flex-col overflow-y-auto border-r border-line bg-paper px-4 py-5 lg:flex" aria-label="Sistema de diseño">
         <Link href="/design-system/" className="flex items-center gap-2 px-2" aria-label="Sistema de diseño, empezar">
-          <Image src="/brand/logo.svg" alt="" width={430} height={108} className="h-7 w-auto" />
+          <Image src={logo} alt="" width={430} height={108} className="h-7 w-auto" />
           <span className="font-display text-sm font-extrabold text-ink">Sistema de diseño</span>
         </Link>
         <button
@@ -200,7 +204,7 @@ export default function DsShell({ sections, children }: { sections: ShellSection
 
       <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-paper px-4 py-2 lg:hidden">
         <Link href="/design-system/" className="flex min-h-11 items-center gap-2" aria-label="Sistema de diseño, empezar">
-          <Image src="/brand/logo.svg" alt="" width={430} height={108} className="h-7 w-auto" />
+          <Image src={logo} alt="" width={430} height={108} className="h-7 w-auto" />
           <span className="font-display text-sm font-extrabold">Sistema de diseño</span>
         </Link>
       </header>

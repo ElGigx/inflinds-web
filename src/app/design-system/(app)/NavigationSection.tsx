@@ -31,7 +31,7 @@ export default function NavigationSection() {
         />
 
         <div className="mt-10 grid gap-5 lg:grid-cols-2">
-          <article className="rounded-3xl border border-line bg-white p-6">
+          <article className="rounded-3xl border border-line bg-paper p-6">
             <h3 className="font-display font-extrabold text-xl text-ink">Las cinco áreas</h3>
             <p className="mt-2 text-sm text-slate">
               Escritorio: megamenú. Cada área abre un panel con el estilo de tarjeta noche del encabezado: Productos (Merez, Learn, Llévalo), Herramientas (gratis y apps), Servicios (servicios, quién está detrás, contacto) y Blog (artículos, guías, bitácora, autores).
@@ -39,7 +39,7 @@ export default function NavigationSection() {
             <ul className="mt-4 divide-y divide-line">
               {AREAS.map((area) => (
                 <li key={area.key} className="flex items-start gap-3 py-3">
-                  <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">
+                  <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600 dark:bg-white/10 dark:text-brand-300">
                     <Icon name={area.icon} className="h-5 w-5" />
                   </span>
                   <span>
@@ -52,12 +52,12 @@ export default function NavigationSection() {
             </ul>
           </article>
 
-          <article className="rounded-3xl border border-line bg-white p-6">
+          <article className="rounded-3xl border border-line bg-paper p-6">
             <h3 className="font-display font-extrabold text-xl text-ink">Barra inferior (solo teléfono)</h3>
             <div className="mt-4 overflow-hidden rounded-2xl border border-ink/20 bg-paper dark:border-white/15 dark:bg-night-800">
               <ul className="grid grid-cols-5">
                 {AREAS.map((area) => (
-                  <li key={area.key} className="flex h-[var(--tabbar-h)] flex-col items-center justify-center gap-1 text-[11px] font-bold leading-none text-ink-700 aria-[current=true]:text-brand-600" aria-current={area.key === "tools" ? "true" : undefined}>
+                  <li key={area.key} className="flex h-[var(--tabbar-h)] flex-col items-center justify-center gap-1 text-[11px] font-bold leading-none text-ink-700 aria-[current=true]:text-brand-600 dark:aria-[current=true]:text-brand-300" aria-current={area.key === "tools" ? "true" : undefined}>
                     <Icon name={area.icon} className="h-5 w-5" />
                     <span>{area.label}</span>
                   </li>
@@ -92,10 +92,10 @@ export default function NavigationSection() {
         </div>
 
         <h3 className="mt-12 font-display font-extrabold text-xl text-ink">Los cinco niveles</h3>
-        <dl className="mt-4 divide-y divide-line rounded-3xl border border-line bg-white">
+        <dl className="mt-4 divide-y divide-line rounded-3xl border border-line bg-paper">
           {levels.map(([code, name, text]) => (
             <div key={code} className="grid gap-1 p-5 md:grid-cols-[4rem_10rem_1fr] md:gap-4">
-              <dt className="font-display text-2xl font-extrabold text-brand-600">{code}</dt>
+              <dt className="font-display text-2xl font-extrabold text-brand-600 dark:text-brand-300">{code}</dt>
               <dd className="font-display font-extrabold text-ink">{name}</dd>
               <dd className="text-slate leading-relaxed">{text}</dd>
             </div>
@@ -103,7 +103,7 @@ export default function NavigationSection() {
         </dl>
 
         <h3 className="mt-12 font-display font-extrabold text-xl text-ink">Vocabulario</h3>
-        <dl className="mt-4 divide-y divide-line rounded-3xl border border-line bg-white">
+        <dl className="mt-4 divide-y divide-line rounded-3xl border border-line bg-paper">
           {vocabulary.map(([term, text]) => (
             <div key={term} className="grid gap-1 p-5 md:grid-cols-[12rem_1fr] md:gap-4">
               <dt className="font-display font-extrabold text-ink">{term}</dt>
