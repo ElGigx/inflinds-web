@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Eyebrow } from "@/components/ui";
+import Breadcrumbs, { type Crumb } from "@/components/Breadcrumbs";
+import InfoPeek from "@/components/InfoPeek";
 
 export function PatternsTabs({ current }: { current: "panel-patterns" | "site-patterns" }) {
   const items = [
@@ -17,12 +18,26 @@ export function PatternsTabs({ current }: { current: "panel-patterns" | "site-pa
   );
 }
 
-export function PageHead({ eyebrow, title, summary }: { eyebrow: string; title: string; summary?: string }) {
+export function PageHead({ trail, title, summary }: { trail: Crumb[]; title: string; summary?: string }) {
   return (
-    <header className="mb-8">
-      <Eyebrow>{eyebrow}</Eyebrow>
-      <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-ink">{title}</h1>
-      {summary && <p className="mt-3 max-w-2xl text-lg leading-relaxed text-slate">{summary}</p>}
+    <header className="page-head mb-8">
+      <Breadcrumbs items={trail} />
+      <div className="page-head-title-line">
+        <h1 className="page-head-title font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-ink">
+          {summary ? (
+            <InfoPeek variant="title" title={title}>
+              {summary}
+            </InfoPeek>
+          ) : (
+            title
+          )}
+        </h1>
+        {summary && (
+          <InfoPeek variant="icon" className="page-head-peek" title={title} label={`Más información sobre ${title}`}>
+            {summary}
+          </InfoPeek>
+        )}
+      </div>
     </header>
   );
 }

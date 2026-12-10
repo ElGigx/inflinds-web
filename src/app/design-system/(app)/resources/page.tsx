@@ -23,7 +23,11 @@ export default function ResourcesPage() {
   const info = sourceInfo();
   return (
     <>
-      <PageHead eyebrow="Sistema de diseño" title="Recursos" summary="Todo lo que sirve a una persona, a un socio o a un agente para usar esta base." />
+      <PageHead
+        trail={[{ label: "Sistema de diseño", href: "/design-system/" }, { label: "Recursos" }]}
+        title="Recursos"
+        summary="Todo lo que sirve a una persona, a un socio o a un agente para usar esta base."
+      />
       <ul className="divide-y divide-line rounded-2xl border border-line">
         {FILES.map(([name, href, what]) => (
           <li key={href} className="flex flex-wrap items-baseline justify-between gap-2 p-4">

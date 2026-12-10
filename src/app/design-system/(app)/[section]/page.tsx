@@ -25,7 +25,7 @@ export default async function SectionPage({ params }: { params: Promise<{ sectio
   return (
     <>
       {(def.key === "panel-patterns" || def.key === "site-patterns") && <PatternsTabs current={def.key} />}
-      <PageHead eyebrow="Sistema de diseño" title={def.label} summary={def.blurb} />
+      <PageHead trail={[{ label: "Sistema de diseño", href: "/design-system/" }, { label: def.label }]} title={def.label} summary={def.blurb} />
       <ul className="grid gap-3 sm:grid-cols-2">
         {pages.map((page) => (
           <li key={page.id}>

@@ -13,7 +13,11 @@ export const metadata: Metadata = {
 export default function ProductsSystemPage() {
   return (
     <>
-      <PageHead eyebrow="Sistema de diseño" title="Productos" summary="Cada producto documenta solo lo muy suyo y enlaza a esta base sin duplicarla." />
+      <PageHead
+        trail={[{ label: "Sistema de diseño", href: "/design-system/" }, { label: "Productos" }]}
+        title="Productos"
+        summary="Cada producto documenta solo lo muy suyo y enlaza a esta base sin duplicarla."
+      />
       <ul className="grid gap-4 sm:grid-cols-2">
         {PRODUCT_SYSTEMS.map((system) => {
           const product = PRODUCTS.find((item) => item.key === system.key);

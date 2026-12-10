@@ -354,6 +354,53 @@ body {
     position: absolute;
     pointer-events: none;
   }
+
+  /* Cabecera del sistema de diseño: miga de pan y título. La explicación vive
+     en un InfoPeek: en escritorio el disparador es el propio título (subrayado
+     punteado al pasar o enfocar, sin ícono); en teléfono, el ⓘ de 44 px. */
+  .page-head-title-line {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .page-head-title {
+    min-width: 0;
+  }
+  .page-head-trigger {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    cursor: help;
+    border-radius: 2px;
+  }
+  @media (hover: hover) {
+    .page-head-trigger:hover {
+      text-decoration: underline dotted;
+      text-decoration-color: var(--color-slate);
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.16em;
+    }
+  }
+  .page-head-trigger:focus-visible {
+    outline: 2px solid var(--color-action);
+    outline-offset: 3px;
+    text-decoration: underline dotted;
+    text-decoration-color: var(--color-slate);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.16em;
+  }
+  /* El ⓘ es solo de teléfono; en escritorio no se pinta ni antes de hidratar. */
+  .page-head-peek {
+    flex: none;
+  }
+  @media (min-width: 768px) {
+    .page-head-peek {
+      display: none;
+    }
+  }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {

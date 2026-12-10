@@ -230,6 +230,14 @@ La base es de Merez y la marca es del sitio (ADR-016). Estos patrones pertenecen
 
 Cómo llega la marca a una pieza que pinta Merez: las variables `--mzp-accent`, `--mzp-accent-text`, `--mzp-surface`, `--mzp-text`, `--mzp-line`, `--mzp-soft`, `--mzp-muted` y `--mzp-radius` que `globals.css` fija sobre `.client-portal.mzp` y `.mzc`.
 
+### 10.1 Cabecera de una página del sistema de diseño (10-dic-2026)
+
+Las páginas interiores de `/design-system/` son páginas públicas: la cabecera lleva **miga de pan**, no chip de sección. Miguel: «ese chip acá como que no funciona, acá en este tipo de páginas necesitamos es la miga de pan porque son sitios públicos».
+
+- **Miga** (`Breadcrumbs`): `Sistema de diseño / Fundamentos / Tipografía`; el último tramo es el actual, en texto y con `aria-current="page"`; los anteriores son enlaces con su ruta real. Lato 12 px atenuada (`slate`), una sola línea; en teléfono se recorta el tramo intermedio (puntos suspensivos) y el último queda entero. `aria-label="Miga de pan"`.
+- **Título** sin chip al lado. En escritorio **el título es el disparador** de la explicación (subrayado punteado al pasar el puntero o al enfocar con teclado, sin ícono); la tarjeta anclada de 336 px repite el título dentro, encima del párrafo.
+- **En teléfono** el disparador es el **ⓘ de 44 px** al lado del título, siempre visible, y abre hoja inferior. No se muestran los dos disparadores a la vez (`InfoPeek` variantes `title` e `icon`; el panel de Merez ya lo hacía así).
+
 ## 11. Lo que sigue abierto
 
 Corregido el 29-nov-2026 en la rama `feat/design-system-page`: radio del CTA, escala de radios, anatomía de campo, peso 600 de Lato, título de la tarjeta del portal, contraste del magenta y del naranja en texto pequeño, borde de campo, hex y colores fuera de los tokens. El texto blanco sobre el degradado del CTA es una excepción de marca decidida por Miguel (§2.4).

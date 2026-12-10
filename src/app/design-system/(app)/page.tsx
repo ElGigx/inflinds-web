@@ -24,7 +24,7 @@ export default function StartPage() {
   return (
     <>
       <PageHead
-        eyebrow="Empezar"
+        trail={[{ label: "Sistema de diseño" }]}
         title="Una base, cuatro productos"
         summary="Inflinds, Merez, Learn y Llévalo comparten los mismos fundamentos, componentes y patrones. Esta página se pinta con la misma base que explica."
       />

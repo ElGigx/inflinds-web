@@ -267,6 +267,13 @@ const ICON_PATHS: Record<string, ReactNode> = {
   ),
   "chevron-down": <polyline points="6 9 12 15 18 9" />,
   filter: <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />,
+  info: (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <line x1="12" y1="16" x2="12" y2="11" />
+      <line x1="12" y1="8" x2="12.01" y2="8" />
+    </>
+  ),
 };
 
 export const ICON_NAMES = Object.keys(ICON_PATHS);
