@@ -1,15 +1,46 @@
 import type { NextConfig } from "next";
 
+function originOf(value: string | undefined, fallback: string): string {
+  try {
+    return new URL(value ?? fallback).origin;
+  } catch {
+    return new URL(fallback).origin;
+  }
+}
+
+const formTargets = Array.from(
+  new Set([
+    "'self'",
+    originOf(process.env.NEXT_PUBLIC_MEREZ_API_URL, "https://api.merez.co"),
+    originOf(process.env.NEXT_PUBLIC_MEREZ_ACCOUNT_HOME, "https://inflinds.com"),
+  ]),
+);
+
 const nextConfig: NextConfig = {
   images: { unoptimized: true },
   trailingSlash: true,
   async headers() {
+    const policy = (ancestors: string) =>
+      `object-src 'none'; base-uri 'self'; frame-ancestors ${ancestors}; form-action ${formTargets.join(" ")}`;
+    const hardened = [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+    ];
     const frame = [
       { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
       { key: "X-Frame-Options", value: "DENY" },
       { key: "Referrer-Policy", value: "no-referrer" },
+      { key: "X-Content-Type-Options", value: "nosniff" },
     ];
     return [
+      {
+        source: "/((?!login/|account/|design-system/examples/).*)",
+        headers: [{ key: "Content-Security-Policy", value: policy("'none'") }, ...hardened],
+      },
+      {
+        source: "/design-system/examples/:path*",
+        headers: [{ key: "Content-Security-Policy", value: policy("'self'") }, { key: "X-Frame-Options", value: "SAMEORIGIN" }, ...hardened],
+      },
       { source: "/login/:path*", headers: frame },
       { source: "/account/:path*", headers: frame },
     ];
