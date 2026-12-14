@@ -1,7 +1,9 @@
 import Link from "next/link";
+import ContactBar from "./ContactBar";
 import Logo from "./Logo";
 import { PrimaryButton } from "./ui";
 import CookiePreferencesLink from "./CookiePreferencesLink";
+import { CONTACT } from "@/lib/contact";
 import { apps, services, site, toolbox } from "@/lib/site";
 
 const fronts = [
@@ -221,6 +223,14 @@ export default function Footer() {
               </li>
               <li>
                 <Link
+                  href="/how-it-works/"
+                  className="text-fog-300/80 transition-colors hover:text-white"
+                >
+                  Cómo funciona
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/gigx/"
                   className="text-fog-300/80 transition-colors hover:text-white"
                 >
@@ -250,9 +260,17 @@ export default function Footer() {
             <h3 className="font-display text-sm font-bold uppercase tracking-wider text-magenta">
               Estudio
             </h3>
+            <div className="-ml-2 mt-3">
+              <ContactBar />
+            </div>
             <ul className="mt-4 space-y-2 text-sm text-fog-300/80">
               <li>{site.legalName}</li>
               <li>NIT {site.nit}</li>
+              <li>
+                <a href={`mailto:${CONTACT.email}`} className="transition-colors hover:text-white">
+                  {CONTACT.email}
+                </a>
+              </li>
               <li>{site.country}</li>
               <li>
                 <a href={site.website} className="transition-colors hover:text-white">

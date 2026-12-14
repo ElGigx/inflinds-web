@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
+import ContactBar from "./ContactBar";
 import Logo from "./Logo";
 import { PrimaryButton } from "./ui";
 import { apps, services, toolbox } from "@/lib/site";
@@ -113,6 +114,10 @@ export default function Header() {
     <header className="sticky top-0 z-50 bg-night/90 backdrop-blur-md border-b border-white/10">
       <div className="mx-auto max-w-6xl px-5 h-16 flex items-center justify-between">
         <Logo light />
+
+        <div className="flex items-center gap-1 lg:hidden">
+          <ContactBar />
+        </div>
 
         <nav className="hidden lg:flex items-center gap-1" aria-label="Principal">
           <div
@@ -547,6 +552,17 @@ export default function Header() {
                         </span>
                       </Link>
                       <Link
+                        href="/how-it-works/"
+                        onClick={() => setMenu(null)}
+                        className="flex items-start gap-2 rounded-lg px-2.5 py-2 hover:bg-white/10"
+                      >
+                        <Icon name="flag" className="mt-0.5 h-4 w-4 shrink-0 text-yellow" />
+                        <span>
+                          <span className="block text-xs font-bold text-white">Cómo funciona</span>
+                          <span className="block text-[11px] leading-snug text-fog-300">Pasos, pagos y casos</span>
+                        </span>
+                      </Link>
+                      <Link
                         href="/gigx/portfolio/"
                         onClick={() => setMenu(null)}
                         className="flex items-start gap-2 rounded-lg px-2.5 py-2 hover:bg-white/10"
@@ -743,6 +759,18 @@ export default function Header() {
                 </div>
               </div>
             )}
+          </div>
+
+          <Link
+            href="/how-it-works/"
+            aria-current={pathname.startsWith("/how-it-works") ? "page" : undefined}
+            className={`${linkBase} ${pathname.startsWith("/how-it-works") ? active : inactive}`}
+          >
+            Cómo funciona
+          </Link>
+
+          <div className="ml-1 border-l border-white/10 pl-1">
+            <ContactBar />
           </div>
 
           <PrimaryButton href="/login/" size="sm" className="header-cta ml-2">

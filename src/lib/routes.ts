@@ -31,7 +31,7 @@ export const AREAS: Area[] = [
     label: "Servicios",
     href: "/services/",
     icon: "briefcase",
-    match: ["/services/", "/gigx/", "/contact/"],
+    match: ["/services/", "/gigx/", "/contact/", "/how-it-works/"],
     blurb: "Construimos a medida: diseño, desarrollo, automatización e IA.",
   },
   {
