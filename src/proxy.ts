@@ -27,7 +27,7 @@ export function proxy(request: NextRequest) {
     `script-src ${sources.join(" ")}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
-    "font-src 'self' data:",
+    "font-src 'self' data: https://fonts.gstatic.com",
     `connect-src 'self' ${api} ${TURNSTILE}${dev ? " ws: http://127.0.0.1:* http://localhost:*" : ""}`,
     `frame-src ${TURNSTILE}`,
     "object-src 'none'",
