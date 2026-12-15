@@ -39,6 +39,7 @@ export type ServicePage = {
   tag: string;
   title: string;
   promise: string;
+  description: string;
   intro: string;
   signals: string[];
   deliverables: string[];
@@ -57,6 +58,7 @@ export const servicePages: ServicePage[] = [
     tag: "Diseño",
     title: "Diseño de producto y experiencia",
     promise: "Que quien llega entienda qué vendes y pueda decidir sin preguntarte.",
+    description: "Diseño de producto y experiencia: investigación con usuarios, arquitectura de información, interfaz responsive y un design system que tu equipo puede reutilizar.",
     intro:
       "Diseñamos la experiencia antes de dibujar pantallas: qué necesita saber el cliente, en qué orden y qué lo hace dudar. Después queda una interfaz y un sistema de componentes que tu equipo puede reutilizar sin volver a empezar en cada página.",
     signals: [
@@ -136,6 +138,7 @@ export const servicePages: ServicePage[] = [
     tag: "Desarrollo",
     title: "Desarrollo web y de plataformas",
     promise: "Sitios, tiendas y plataformas que aguantan la operación real, no solo la demo.",
+    description: "Desarrollo web: desde una landing hasta un panel administrativo con permisos, historial y cobros, sobre Merez o a la medida, con pruebas y despliegue configurados.",
     intro:
       "Construimos desde una landing hasta un panel administrativo con permisos, historial y cobros. Lo hacemos sobre Merez cuando el problema ya está resuelto ahí, y a la medida cuando la operación tiene reglas propias.",
     signals: [
@@ -216,6 +219,7 @@ export const servicePages: ServicePage[] = [
     tag: "Automatización",
     title: "Automatización de procesos",
     promise: "Que el trabajo repetitivo deje de depender de que alguien se acuerde.",
+    description: "Automatización: conectamos las herramientas que ya usas por API o webhook para que el dato pase solo, con notificaciones y registro de lo que corrió y lo que falló.",
     intro:
       "Conectamos las herramientas que ya usas para que el dato pase solo de una a otra. Cada automatización nace de una tarea concreta, con un dueño y una forma de comprobar que corrió.",
     signals: [
@@ -296,6 +300,7 @@ export const servicePages: ServicePage[] = [
     tag: "Inteligencia Artificial",
     title: "Inteligencia artificial aplicada",
     promise: "IA que responde con tus datos y se detiene cuando hace falta una persona.",
+    description: "IA aplicada: agentes y asistentes que responden con tu catálogo y tus documentos, con escalamiento a una persona y sin inventar lo que no está en tu información.",
     intro:
       "Usamos modelos generativos donde ahorran trabajo real: responder con el catálogo, preparar una cotización, clasificar lo que llega. La regla es la misma en todos los casos: la IA no inventa lo que no está en tu información y deja rastro de lo que hizo.",
     signals: [
@@ -376,6 +381,7 @@ export const servicePages: ServicePage[] = [
     tag: "Consultoría",
     title: "Consultoría y transformación digital",
     promise: "Decidir qué se construye, qué se compra y qué se deja quieto.",
+    description: "Consultoría: diagnóstico, inventario de iniciativas y una hoja de ruta priorizada, con costos y una recomendación escrita sobre qué se hace, qué no y por qué.",
     intro:
       "Antes de contratar desarrollo, conviene saber qué problema se está resolviendo y en qué orden. El diagnóstico termina en una hoja de ruta con prioridades, costos y una recomendación escrita: qué se hace, qué no y por qué.",
     signals: [
@@ -456,6 +462,7 @@ export const servicePages: ServicePage[] = [
     tag: "Visibilidad",
     title: "SEO técnico y GEO: que te encuentren Google y los asistentes",
     promise: "Aparecer cuando buscan lo que vendes, también cuando preguntan a una IA.",
+    description: "SEO técnico y GEO: auditoría, datos estructurados, llms.txt y contenido con fuente y fecha para aparecer en buscadores y en las respuestas de asistentes de IA.",
     intro:
       "El tráfico ya no empieza solo en Google: empieza en una pregunta a un asistente. Trabajamos las dos puertas con la misma base: un sitio que se puede rastrear, páginas que responden una intención concreta y datos estructurados que cualquier motor puede leer. Sin trucos ni contenido inflado.",
     signals: [

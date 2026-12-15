@@ -4,6 +4,8 @@ import CreamPage from "@/components/CreamPage";
 import { apps, clients, merezModules, plans, services, toolbox } from "@/lib/site";
 import { FAMILIES, FAMILY_ORDER, familyOf } from "@/lib/tool-taxonomy";
 import Icon from "@/components/Icon";
+import JsonLd from "@/components/JsonLd";
+import { servicePages, servicePath } from "@/lib/service-pages";
 import HeroRings from "@/components/HeroRings";
 import {
   Container,
@@ -143,11 +145,24 @@ const processSteps = [
   },
 ];
 
+const servicesList = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: "Servicios de Inflinds",
+  itemListElement: servicePages.map((page, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name: page.title,
+    url: `https://inflinds.com${servicePath(page.slug)}`,
+  })),
+};
+
 export default function Home() {
   const landing = plans.find((plan) => plan.slug === "landing");
 
   return (
     <>
+      <JsonLd data={servicesList} />
       <CreamPage />
       {/* ---------- HERO ---------- */}
       <section className="relative overflow-hidden bg-night text-white">

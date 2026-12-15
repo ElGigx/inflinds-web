@@ -175,6 +175,15 @@ export function findPage(section: SectionKey, id: string): DsPage | undefined {
   return PAGES.find((page) => page.section === section && page.id === id);
 }
 
+export function pageSentences(page: DsPage): string[] {
+  const found: string[] = [];
+  for (const block of page.tabs.use ?? []) {
+    if (block.type === "p" && block.text !== page.summary) found.push(block.text);
+    if (block.type === "list" && !block.ordered) found.push(...block.items.slice(0, 2));
+  }
+  return found;
+}
+
 export function pageHref(page: { section: SectionKey; id: string }): string {
   return `/design-system/${page.section}/${page.id}/`;
 }
