@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container, Eyebrow } from "@/components/ui";
 import JsonLd from "@/components/JsonLd";
+import { pageMetadata } from "@/lib/page-metadata";
 import { allAuthors, authorPage, authorPath, CONTENT_TYPES, EMPTY_SLUG, longDate, postPath, typeOf, type PostCard } from "@/lib/content";
 
 const BASE = "https://inflinds.com";
@@ -25,12 +26,14 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!page) return { title: "Autor", robots: { index: false } };
   const { author } = page;
 
-  return {
+  return pageMetadata({
     title: `${author.name}${author.role ? `, ${author.role}` : ""}`,
     description: author.bio ?? `Artículos de ${author.name} en el blog de Inflinds.`,
-    alternates: { canonical: authorPath(author) },
-    openGraph: { type: "profile", title: author.name, images: author.photo_url ? [author.photo_url] : undefined },
-  };
+    descriptionExtras: ["Guías y análisis sobre producto digital, desarrollo web, automatización e inteligencia artificial."],
+    path: authorPath(author),
+    type: "profile",
+    image: author.photo_url ? { url: author.photo_url, alt: author.name } : undefined,
+  });
 }
 
 function PostList({ title, posts }: { title: string; posts: PostCard[] }) {

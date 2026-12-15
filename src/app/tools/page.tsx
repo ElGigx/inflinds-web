@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 import CreamPage from "@/components/CreamPage";
 import Link from "next/link";
 import { apps, toolbox } from "@/lib/site";
@@ -7,12 +8,12 @@ import { Container, Eyebrow, PrimaryButton } from "@/components/ui";
 import Icon from "@/components/Icon";
 import ToolsExplorer from "@/components/tools/ToolsExplorer";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Herramientas",
   description:
-    "41 herramientas —muchas de ellas calculadoras— y 2 aplicaciones para el día a día: IVA, nómina, retenciones, inventario, plazos, precios, cobro por tiempo y cuentas claras. Sin cuenta.",
-  alternates: { canonical: "https://inflinds.com/tools/" },
-};
+    "41 herramientas —muchas de ellas calculadoras— y 2 aplicaciones para el día a día: IVA, nómina, retenciones, inventario, plazos y precios. Sin cuenta.",
+  path: "/tools/",
+});
 
 export default function ToolsPage() {
   const explorerTools = toolbox.map((tool) => ({

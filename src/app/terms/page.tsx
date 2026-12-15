@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 import { Container, Eyebrow } from "@/components/ui";
 import { site } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Términos y Condiciones",
   description:
-    "Términos y Condiciones de los servicios de Inflinds (INFLINDS S.A.S.), Digital Product Studio en Colombia.",
-};
+    "Términos y Condiciones de los servicios de Inflinds (INFLINDS S.A.S.): objeto, cotizaciones, pagos, entregables, garantía, confidencialidad y ley aplicable.",
+  path: "/terms/",
+});
 
 const UPDATED = "22 de julio de 2026";
 const CONTACT_EMAIL = "contacto@inflinds.com";

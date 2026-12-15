@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { PageHead } from "../PageHead";
 import { sourceInfo } from "@/lib/ds/model";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Recursos · Sistema de diseño",
   description: "Tokens y patrones en JSON, llms.txt, índice de búsqueda y logos de Inflinds.",
-  alternates: { canonical: "/design-system/resources/" },
-};
+  descriptionExtras: ["Todo con direcciones estables, para personas y para agentes de IA."],
+  path: "/design-system/resources/",
+});
 
 const FILES = [
   ["Tokens", "/design-system/tokens.json", "Roles de color, familias, tipografía y forma, en claro y oscuro."],

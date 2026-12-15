@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 import { clients, services } from "@/lib/site";
 import ProcessStrip from "@/components/ProcessStrip";
@@ -6,12 +7,12 @@ import ServiceArt from "@/components/services/ServiceArt";
 import ServiceFinder from "@/components/services/ServiceFinder";
 import { Container, Eyebrow, PrimaryButton } from "@/components/ui";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Servicios",
   description:
     "Diseño, desarrollo, automatización, IA, consultoría y visibilidad en buscadores: seis líneas que se combinan según el problema.",
-  alternates: { canonical: "https://inflinds.com/services/" },
-};
+  path: "/services/",
+});
 
 const cases = [
   {

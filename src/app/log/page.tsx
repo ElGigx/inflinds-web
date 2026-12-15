@@ -2,28 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Container, Eyebrow } from "@/components/ui";
 import JsonLd from "@/components/JsonLd";
+import { pageMetadata } from "@/lib/page-metadata";
 import { allEntries, entryPath, longDate, paragraphs, plainText } from "@/lib/content";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Bitácora",
-  description: "Los proyectos, lanzamientos y aprendizajes de Inflinds, contados a medida que pasan.",
-  alternates: { canonical: "/log/" },
-  openGraph: {
-    title: "Bitácora — Inflinds",
-    description: "Los proyectos, lanzamientos y aprendizajes de Inflinds, contados a medida que pasan.",
-    url: "https://inflinds.com/log/",
-    siteName: "Inflinds",
-    type: "website",
-    locale: "es_CO",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Bitácora — Inflinds",
-    description: "Los proyectos, lanzamientos y aprendizajes de Inflinds, contados a medida que pasan.",
-  },
-};
+  description:
+    "Bitácora de Inflinds: los proyectos, lanzamientos y aprendizajes del estudio, contados a medida que pasan y ordenados por fecha.",
+  path: "/log/",
+});
 
 export default async function LogPage() {
   const entries = await allEntries();

@@ -3,12 +3,14 @@ import Image from "next/image";
 import { PageHead } from "../PageHead";
 import { PRODUCT_SYSTEMS } from "@/lib/ds/model";
 import { PRODUCTS } from "@/lib/routes";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Productos · Sistema de diseño",
   description: "Lo específico de cada producto. Las reglas comunes viven aquí y no se copian.",
-  alternates: { canonical: "/design-system/products/" },
-};
+  descriptionExtras: ["Cada producto documenta solo lo muy suyo y enlaza a esta base sin duplicarla."],
+  path: "/design-system/products/",
+});
 
 export default function ProductsSystemPage() {
   return (

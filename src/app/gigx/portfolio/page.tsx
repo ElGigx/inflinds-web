@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container, Eyebrow, PrimaryButton } from "@/components/ui";
-import { cases, merezFeatures, ogImage, profile, type CaseImage } from "../_data";
+import { cases, merezFeatures, profile, type CaseImage } from "../_data";
+import { pageMetadata } from "@/lib/page-metadata";
 import { ExternalLink } from "../_components/parts";
 import EvidenceGallery from "./_components/EvidenceGallery";
 import SelectedCase, { type SelectedStudy } from "./_components/SelectedCase";
@@ -10,21 +11,7 @@ const title = "Portafolio — Miguel Angel Yañez";
 const description =
   "Casos seleccionados de Miguel Angel Yañez: Merez, Llévalo, Inflinds Learn, Fusion Pipe Tools, Kreditime y Acertar. Producto, diseño y código con evidencia visual.";
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: "/gigx/portfolio/" },
-  openGraph: {
-    title,
-    description,
-    url: "/gigx/portfolio/",
-    type: "website",
-    siteName: "Inflinds",
-    locale: "es_CO",
-    images: [ogImage],
-  },
-  twitter: { card: "summary_large_image", title, description, images: [ogImage.url] },
-};
+export const metadata: Metadata = pageMetadata({ title, description, path: "/gigx/portfolio/" });
 
 const fusion = cases.find((study) => study.id === "fusion-pipe-tools")!;
 const kreditime = cases.find((study) => study.id === "kreditime")!;

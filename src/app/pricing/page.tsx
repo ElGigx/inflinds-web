@@ -3,6 +3,8 @@ import { customQuoted, extraPages, futureServices, renewals } from "@/lib/site";
 import PriceTag from "@/components/PriceTag";
 import { plansForPricing } from "@/lib/plans";
 import Icon from "@/components/Icon";
+import JsonLd from "@/components/JsonLd";
+import { pageMetadata } from "@/lib/page-metadata";
 import {
   Container,
   SectionHeading,
@@ -11,11 +13,12 @@ import {
   SecondaryButton,
 } from "@/components/ui";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Precios",
   description:
     "Planes y precios de Inflinds en pesos colombianos: landing page, sitio informativo, e-commerce y proyectos personalizados.",
-};
+  path: "/pricing/",
+});
 
 // Razones de valor del hero (columna derecha).
 const valueProps = [
@@ -49,9 +52,25 @@ const heroChecks = [
 
 export default async function PricingPage() {
   const pricingPlans = await plansForPricing();
+  const offerCatalog = {
+    "@context": "https://schema.org",
+    "@type": "OfferCatalog",
+    name: "Planes de Inflinds",
+    url: "https://inflinds.com/pricing/",
+    itemListElement: pricingPlans.map((plan, index) => ({
+      "@type": "Offer",
+      position: index + 1,
+      name: plan.name,
+      description: plan.desc,
+      url: "https://inflinds.com/pricing/",
+      ...(plan.price != null ? { price: String(plan.price), priceCurrency: "COP" } : {}),
+      seller: { "@id": "https://inflinds.com/#organization" },
+    })),
+  };
 
   return (
     <>
+      <JsonLd data={offerCatalog} />
       {/* ---------- HERO (oscuro) ---------- */}
       <section className="relative overflow-hidden bg-night text-white">
         <div className="absolute inset-0 hero-glow-night" aria-hidden="true" />

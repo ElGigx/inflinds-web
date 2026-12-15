@@ -4,12 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/check-account-integrity.mjs && node scripts/content-dates.mjs && node node_modules/next/dist/bin/next build",
+    "build": "node scripts/check-account-integrity.mjs && node scripts/content-dates.mjs && node node_modules/next/dist/bin/next build && node scripts/check-built-metadata.mjs",
     "start": "next start",
     "lint": "eslint",
     "check:links": "node scripts/check-link-paths.mjs",
     "sync:ui": "node scripts/sync-ui.mjs",
-    "test": "node --test scripts/popup-fit.test.mjs"
+    "test": "node --test scripts/popup-fit.test.mjs scripts/metadata.test.mjs"
   },
   "dependencies": {
     "next": "16.4.5",

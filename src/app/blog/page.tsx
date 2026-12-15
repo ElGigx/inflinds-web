@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Container, Eyebrow } from "@/components/ui";
 import JsonLd from "@/components/JsonLd";
 import Byline from "@/components/Byline";
+import { pageMetadata } from "@/lib/page-metadata";
 import { allAuthors, allPosts, authorPath, CONTENT_TYPES, longDate, postPath, TYPE_ORDER, typeOf, type PostCard } from "@/lib/content";
 
 function Card({ p }: { p: PostCard }) {
@@ -33,11 +34,12 @@ function Card({ p }: { p: PostCard }) {
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Blog",
   description:
     "Guías y análisis de Inflinds sobre producto digital, desarrollo web, automatización e inteligencia artificial para empresas en Colombia.",
-};
+  path: "/blog/",
+});
 
 export default async function BlogPage() {
   const [posts, authors] = await Promise.all([allPosts(), allAuthors()]);

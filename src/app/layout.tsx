@@ -8,6 +8,9 @@ import MetaPixel from "@/components/MetaPixel";
 import ConsentBanner from "@/components/ConsentBanner";
 import SectionNav from "@/components/SectionNav";
 import TabBar from "@/components/TabBar";
+import { SHARE_IMAGE } from "@/lib/page-metadata";
+import { CONTACT } from "@/lib/contact";
+import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://inflinds.com"),
@@ -35,12 +38,14 @@ export const metadata: Metadata = {
     siteName: "Inflinds",
     type: "website",
     locale: "es_CO",
+    images: [SHARE_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: "Inflinds — Digital Product Studio",
     description:
       "Diseño, desarrollo, automatización e IA. Construimos productos digitales, no solo páginas web.",
+    images: [SHARE_IMAGE.url],
   },
   robots: {
     index: true,
@@ -56,8 +61,18 @@ const jsonLd = {
       "@type": "Organization",
       "@id": "https://inflinds.com/#organization",
       name: "Inflinds",
+      legalName: site.legalName,
+      taxID: site.nit,
       url: "https://inflinds.com",
       logo: "https://inflinds.com/icon.svg",
+      email: CONTACT.email,
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer support",
+        email: CONTACT.email,
+        availableLanguage: "es",
+        areaServed: "CO",
+      },
       description:
         "Digital Product Studio: diseño, desarrollo, automatización e IA para la transformación digital de empresas y emprendedores.",
       areaServed: "CO",

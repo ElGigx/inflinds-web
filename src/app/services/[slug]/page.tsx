@@ -8,6 +8,7 @@ import ServiceProcess from "@/components/services/ServiceProcess";
 import SeoScope from "@/components/services/SeoScope";
 import { Container, Eyebrow, PrimaryButton, SecondaryButton } from "@/components/ui";
 import { getServicePage, servicePages, servicePath, type ServicePage } from "@/lib/service-pages";
+import { pageMetadata } from "@/lib/page-metadata";
 
 const BASE = "https://inflinds.com";
 
@@ -24,20 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const page = getServicePage(slug);
   if (!page) return { title: "Servicios", robots: { index: false } };
 
-  const url = `${BASE}${servicePath(page.slug)}`;
-  return {
-    title: page.title,
-    description: page.promise,
-    alternates: { canonical: url },
-    openGraph: {
-      type: "website",
-      title: `${page.title} · Inflinds`,
-      description: page.promise,
-      url,
-      siteName: "Inflinds",
-      locale: "es_CO",
-    },
-  };
+  return pageMetadata({ title: page.title, description: page.description, path: servicePath(page.slug) });
 }
 
 export default async function ServiceDetailPage({ params }: { params: Promise<Params> }) {

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHead, PatternsTabs } from "../PageHead";
 import { SECTIONS, pageHref, pagesOf, type SectionKey } from "@/lib/ds/model";
+import { pageMetadata } from "@/lib/page-metadata";
 
 const LISTED: SectionKey[] = ["foundations", "components", "panel-patterns", "site-patterns"];
 
@@ -14,7 +15,9 @@ export async function generateMetadata({ params }: { params: Promise<{ section: 
   const { section } = await params;
   const def = SECTIONS.find((item) => item.key === section);
   if (!def) return {};
-  return { title: `${def.label} · Sistema de diseño`, description: def.blurb, alternates: { canonical: def.href } };
+  const count = pagesOf(def.key).length;
+  const extras = count > 0 ? [`${count} páginas de referencia del sistema de diseño de Inflinds.`] : [];
+  return pageMetadata({ title: `${def.label} · Sistema de diseño`, description: def.blurb, descriptionExtras: extras, path: def.href });
 }
 
 export default async function SectionPage({ params }: { params: Promise<{ section: string }> }) {

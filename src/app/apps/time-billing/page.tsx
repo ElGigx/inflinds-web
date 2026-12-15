@@ -8,23 +8,17 @@ import { Container, Eyebrow } from "@/components/ui";
 import { getTool } from "@/lib/tools";
 import { FAMILIES, familyOf, iconOf, relatedSlugs } from "@/lib/tool-taxonomy";
 import { toolHref } from "@/lib/routes";
+import { pageMetadata } from "@/lib/page-metadata";
 
 const CANONICAL = "https://inflinds.com/apps/time-billing/";
 const APP = "/tools/time-billing/app.html";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Cobro por tiempo",
   description:
     "Cobra por hora, por bloque o por día desde el teléfono. Sin cuenta: los datos se quedan en tu teléfono. Para parqueadero, inflables o alquiler.",
-  alternates: { canonical: CANONICAL },
-  openGraph: {
-    title: "Cobro por tiempo · Inflinds",
-    description:
-      "Cobra por hora, por bloque o por día desde el teléfono. Sin cuenta y con los datos en tu teléfono.",
-    url: CANONICAL,
-    type: "website",
-  },
-};
+  path: "/apps/time-billing/",
+});
 
 const FAQ = [
   {

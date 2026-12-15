@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 import Image from "next/image";
 import Link from "next/link";
 import { Container, Eyebrow } from "@/components/ui";
 import { PRODUCTS, type ProductKind } from "@/lib/routes";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Productos",
-  description: "Merez, Learn y Llévalo: las plataformas y el marketplace de Inflinds, cada uno en su propio sitio.",
-  alternates: { canonical: "https://inflinds.com/products/" },
-};
+  description:
+    "Merez, Learn y Llévalo: las plataformas y el marketplace de Inflinds, cada uno con su propio público y en su propio sitio web.",
+  path: "/products/",
+});
 
 const GROUPS: { kind: ProductKind; title: string; intro: string }[] = [
   { kind: "platform", title: "Plataformas", intro: "Sistemas completos con su propio público y su propio sitio." },

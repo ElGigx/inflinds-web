@@ -15,9 +15,6 @@ export const profile = {
   ],
 } as const;
 
-// La imagen para compartir del sitio: al definir su propio openGraph, la página deja de heredarla.
-export const ogImage = { url: "/opengraph-image.png", width: 1200, height: 630 };
-
 export type Figure = { value: string; label: string };
 
 export type CaseImage = {

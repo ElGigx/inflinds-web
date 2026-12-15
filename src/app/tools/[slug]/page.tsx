@@ -8,6 +8,7 @@ import { Container, Eyebrow, PrimaryButton } from "@/components/ui";
 import { getTool, tools } from "@/lib/tools";
 import { isAppSlug, toolHref } from "@/lib/routes";
 import { FAMILIES, familyOf, iconOf, relatedSlugs } from "@/lib/tool-taxonomy";
+import { pageMetadata } from "@/lib/page-metadata";
 
 export const dynamicParams = false;
 
@@ -23,13 +24,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const tool = getTool(slug);
   if (!tool) return {};
-  const url = `https://inflinds.com/tools/${slug}/`;
-  return {
-    title: tool.title,
-    description: tool.description,
-    alternates: { canonical: url },
-    openGraph: { title: tool.title, description: tool.description, url, type: "website" },
-  };
+  return pageMetadata({ title: tool.title, description: tool.description, path: `/tools/${slug}/` });
 }
 
 const FAQ = [

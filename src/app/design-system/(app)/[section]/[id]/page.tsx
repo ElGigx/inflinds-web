@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { PageHead, PatternsTabs } from "../../PageHead";
 import DsBlocks from "@/components/ds/DsBlocks";
 import DsTabs from "@/components/ds/DsTabs";
-import { PAGES, SECTIONS, TAB_LABELS, TAB_ORDER, findPage, pageHref, type SectionKey } from "@/lib/ds/model";
+import { PAGES, SECTIONS, TAB_LABELS, TAB_ORDER, findPage, pageHref, pageSentences, type SectionKey } from "@/lib/ds/model";
+import { pageMetadata } from "@/lib/page-metadata";
 
 export function generateStaticParams() {
   return PAGES.map((page) => ({ section: page.section, id: page.id }));
@@ -13,7 +14,12 @@ export async function generateMetadata({ params }: { params: Promise<{ section: 
   const { section, id } = await params;
   const page = findPage(section as SectionKey, id);
   if (!page) return {};
-  return { title: `${page.title} · Sistema de diseño`, description: page.summary, alternates: { canonical: pageHref(page) } };
+  return pageMetadata({
+    title: `${page.title} · Sistema de diseño`,
+    description: page.summary,
+    descriptionExtras: [...pageSentences(page), "Parte del sistema de diseño de Inflinds, la base común de sus productos."],
+    path: pageHref(page),
+  });
 }
 
 export default async function DesignSystemPage({ params }: { params: Promise<{ section: string; id: string }> }) {

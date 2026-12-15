@@ -8,22 +8,17 @@ import { Container, Eyebrow } from "@/components/ui";
 import { getTool } from "@/lib/tools";
 import { FAMILIES, familyOf, iconOf, relatedSlugs } from "@/lib/tool-taxonomy";
 import { toolHref } from "@/lib/routes";
+import { pageMetadata } from "@/lib/page-metadata";
 
 const CANONICAL = "https://inflinds.com/apps/accounts-receivable/";
 const APP = "/tools/accounts-receivable/app.html";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Cuentas claras",
   description:
     "Quién te debe, cuánto y desde cuándo. Fía, cobra, abona y recuerda por WhatsApp desde el teléfono. Sin cuenta y con los datos en tu teléfono.",
-  alternates: { canonical: CANONICAL },
-  openGraph: {
-    title: "Cuentas claras · Inflinds",
-    description: "Quién te debe, cuánto y desde cuándo. Sin cuaderno y sin cuenta.",
-    url: CANONICAL,
-    type: "website",
-  },
-};
+  path: "/apps/accounts-receivable/",
+});
 
 const FAQ = [
   {

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Container, PrimaryButton } from "@/components/ui";
 import RichText from "@/components/RichText";
 import JsonLd from "@/components/JsonLd";
+import { pageMetadata } from "@/lib/page-metadata";
 import { allEntries, EMPTY_SLUG, entryPath, longDate, paragraphs, plainText } from "@/lib/content";
 
 const BASE = "https://inflinds.com";
@@ -30,30 +31,15 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const entry = await entryFor(slug);
   if (!entry) return { title: "Bitácora", robots: { index: false } };
   const summary = plainText(paragraphs(entry.body)[0]).slice(0, 155) || "Una entrada de la bitácora de Inflinds.";
-  const image = entry.main_image
-    ? [{ url: entry.main_image, width: 1200, height: 630, alt: entry.headline }]
-    : undefined;
-
-  return {
+  return pageMetadata({
     title: entry.headline,
     description: summary,
-    alternates: { canonical: entryPath(entry) },
-    openGraph: {
-      type: "article",
-      title: entry.headline,
-      description: summary,
-      url: entryPath(entry),
-      images: image,
-      publishedTime: entry.happened_on.slice(0, 10),
-      modifiedTime: (entry.updated_at ?? entry.happened_on).slice(0, 10),
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: entry.headline,
-      description: summary,
-      images: entry.main_image ? [entry.main_image] : undefined,
-    },
-  };
+    path: entryPath(entry),
+    type: "article",
+    publishedTime: entry.happened_on.slice(0, 10),
+    modifiedTime: (entry.updated_at ?? entry.happened_on).slice(0, 10),
+    image: entry.main_image ? { url: entry.main_image, width: 1200, height: 630, alt: entry.headline } : undefined,
+  });
 }
 
 export default async function LogEntryPage({ params }: { params: Promise<Params> }) {

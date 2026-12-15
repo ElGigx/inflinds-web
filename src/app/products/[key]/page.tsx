@@ -5,7 +5,9 @@ import { notFound } from "next/navigation";
 import { cases } from "@/app/gigx/_data";
 import Icon from "@/components/Icon";
 import { Container, Eyebrow, PrimaryButton, SectionHeading } from "@/components/ui";
+import JsonLd from "@/components/JsonLd";
 import { PRODUCTS } from "@/lib/routes";
+import { pageMetadata } from "@/lib/page-metadata";
 
 export const dynamicParams = false;
 
@@ -21,11 +23,11 @@ export async function generateMetadata({ params }: { params: Promise<{ key: stri
   const { key } = await params;
   const product = find(key);
   if (!product) return {};
-  return {
+  return pageMetadata({
     title: product.label,
-    description: product.tagline,
-    alternates: { canonical: `https://inflinds.com/products/${key}/` },
-  };
+    description: `${product.tagline} ${product.label} es un producto de Inflinds y vive en su propio sitio: ${product.host}.`,
+    path: product.href,
+  });
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ key: string }> }) {
@@ -34,9 +36,22 @@ export default async function ProductPage({ params }: { params: Promise<{ key: s
   if (!product) notFound();
   const study = cases.find((item) => item.id === key);
   const shot = study?.images[0];
+  const entity = {
+    "@context": "https://schema.org",
+    "@type": product.kind === "marketplace" ? "OnlineStore" : "SoftwareApplication",
+    "@id": `https://inflinds.com${product.href}#product`,
+    name: product.label,
+    description: product.tagline,
+    url: product.external,
+    inLanguage: "es-CO",
+    ...(product.kind === "marketplace"
+      ? { parentOrganization: { "@id": "https://inflinds.com/#organization" } }
+      : { applicationCategory: "BusinessApplication", operatingSystem: "Web", publisher: { "@id": "https://inflinds.com/#organization" } }),
+  };
 
   return (
     <>
+      <JsonLd data={entity} />
       <section className="relative overflow-hidden bg-night text-white">
         <div className="absolute inset-0 hero-glow-night" aria-hidden="true" />
         <Container className="relative py-16 sm:py-20">

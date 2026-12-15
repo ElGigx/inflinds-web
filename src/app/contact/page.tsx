@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 import CreamPage from "@/components/CreamPage";
 import ContactForm from "@/components/ContactForm";
 import { Container, Eyebrow } from "@/components/ui";
 import { site } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Contacto",
   description:
     "Cuéntanos sobre tu proyecto: diseño, desarrollo, automatización o IA. Te respondemos para diseñar la solución correcta.",
-};
+  path: "/contact/",
+});
 
 export default function ContactPage() {
   return (

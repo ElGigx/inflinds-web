@@ -11,22 +11,14 @@ import {
   PrimaryButton,
   SecondaryButton,
 } from "@/components/ui";
+import { pageMetadata } from "@/lib/page-metadata";
 
-const CANONICAL = "https://inflinds.com/apps/";
-
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Aplicaciones",
   description:
-    "Dos aplicaciones que se quedan abiertas: Cobro por tiempo y Cuentas claras. Instalables, sin cuenta y con los datos en tu navegador. Exportan a JSON y se llevan a Merez cuando quieras.",
-  alternates: { canonical: CANONICAL },
-  openGraph: {
-    title: "Aplicaciones · Inflinds",
-    description:
-      "Cobro por tiempo y Cuentas claras: las dos apps que no se cierran. Local-first, PWA y export.",
-    url: CANONICAL,
-    type: "website",
-  },
-};
+    "Dos aplicaciones que se quedan abiertas: Cobro por tiempo y Cuentas claras. Sin cuenta, con los datos en tu navegador y exportables a JSON para llevarlos a Merez.",
+  path: "/apps/",
+});
 
 const appDetails: Record<string, string[]> = {
   "time-billing": [

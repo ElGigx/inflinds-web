@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { PageHead } from "../PageHead";
 import { newsEntries } from "@/lib/ds/model";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Novedades · Sistema de diseño",
   description: "Decisiones fechadas de la base común: qué cambió en cómo se ve y cómo se comporta.",
-  alternates: { canonical: "/design-system/news/" },
-};
+  descriptionExtras: ["Sistema de diseño de Inflinds: la base que comparten sus productos."],
+  path: "/design-system/news/",
+});
 
 export default function NewsPage() {
   const entries = newsEntries();

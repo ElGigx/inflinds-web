@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 import CreamPage from "@/components/CreamPage";
 import Link from "next/link";
 import { apps, toolbox } from "@/lib/site";
@@ -6,12 +7,12 @@ import { familyOf } from "@/lib/tool-taxonomy";
 import { Container, Eyebrow, PrimaryButton } from "@/components/ui";
 import ToolsExplorer from "@/components/tools/ToolsExplorer";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Herramientas gratis",
   description:
     "Herramientas gratis —muchas de ellas calculadoras— para el día a día: IVA, nómina, retenciones, inventario, plazos y precios. Sin cuenta.",
-  alternates: { canonical: "https://inflinds.com/tools/free/" },
-};
+  path: "/tools/free/",
+});
 
 export default function FreeToolsPage() {
   const explorerTools = toolbox.map((tool) => ({

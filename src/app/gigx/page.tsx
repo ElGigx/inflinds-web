@@ -3,27 +3,14 @@ import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
 import { Container, Eyebrow, PrimaryButton } from "@/components/ui";
 import { ExternalLink, Kicker } from "./_components/parts";
-import { doing, faq, featured, ogImage, path, profile, stack, teaching } from "./_data";
+import { doing, faq, featured, path, profile, stack, teaching } from "./_data";
+import { pageMetadata } from "@/lib/page-metadata";
 
 const title = "Miguel Angel Yañez — Founder & Product Designer";
 const description =
   "Portafolio de Miguel Angel Yañez, founder y product designer en Bogotá: diseño y construyo producto digital, design systems, sitios, plataformas y agentes de IA.";
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: "/gigx/" },
-  openGraph: {
-    title,
-    description,
-    url: "/gigx/",
-    type: "profile",
-    siteName: "Inflinds",
-    locale: "es_CO",
-    images: [ogImage],
-  },
-  twitter: { card: "summary_large_image", title, description, images: [ogImage.url] },
-};
+export const metadata: Metadata = pageMetadata({ title, description, path: "/gigx/", type: "profile" });
 
 const jsonLd = {
   "@context": "https://schema.org",

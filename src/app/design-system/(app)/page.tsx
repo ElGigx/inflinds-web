@@ -3,12 +3,13 @@ import Link from "next/link";
 import { PageHead } from "./PageHead";
 import NavigationSection from "./NavigationSection";
 import { SECTIONS, newsEntries } from "@/lib/ds/model";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Sistema de diseño",
   description: "La base común de Inflinds, Merez, Learn y Llévalo: fundamentos, componentes y patrones de panel y de sitio, con ejemplos vivos.",
-  alternates: { canonical: "/design-system/" },
-};
+  path: "/design-system/",
+});
 
 const bridge = [
   ["Raleway 800 y Lato", "Titulares, cifras y marcas en Raleway ExtraBold; lectura en Lato; lo técnico en mono. El 900 no existe."],

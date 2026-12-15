@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/page-metadata";
 import { Container, Eyebrow } from "@/components/ui";
 import { site } from "@/lib/site";
 import { POLICY_UPDATED } from "@/lib/policy";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Política de Privacidad",
   description:
     "Política de Privacidad y Tratamiento de Datos Personales de Inflinds, conforme a la Ley 1581 de 2012 de Colombia (Habeas Data).",
-};
+  path: "/privacy/",
+});
 
 const UPDATED = POLICY_UPDATED;
 const CONTACT_EMAIL = "contacto@inflinds.com";

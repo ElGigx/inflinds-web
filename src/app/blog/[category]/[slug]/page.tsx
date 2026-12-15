@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Container, PrimaryButton } from "@/components/ui";
 import JsonLd from "@/components/JsonLd";
 import Byline from "@/components/Byline";
+import { pageMetadata } from "@/lib/page-metadata";
 import { allPosts, authorPath, CONTENT_TYPES, EMPTY_SLUG, longDate, postPage, postPath, typeOf, type Author } from "@/lib/content";
 
 function person(a: Author) {
@@ -40,19 +41,15 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { post } = page;
   const image = post.og_image ?? post.featured_image ?? undefined;
 
-  return {
+  return pageMetadata({
     title: post.meta_title ?? post.title,
-    description: post.meta_description ?? post.excerpt ?? undefined,
-    alternates: { canonical: postPath(post) },
-    openGraph: {
-      type: "article",
-      title: post.meta_title ?? post.title,
-      description: post.meta_description ?? post.excerpt ?? undefined,
-      publishedTime: post.published_at ?? undefined,
-      modifiedTime: post.updated_at ?? undefined,
-      images: image ? [image] : undefined,
-    },
-  };
+    description: post.meta_description ?? post.excerpt ?? post.title,
+    path: postPath(post),
+    type: "article",
+    publishedTime: post.published_at ?? undefined,
+    modifiedTime: post.updated_at ?? undefined,
+    image: image ? { url: image, alt: post.featured_image_alt ?? post.title } : undefined,
+  });
 }
 
 export default async function BlogPostPage({ params }: { params: Promise<Params> }) {

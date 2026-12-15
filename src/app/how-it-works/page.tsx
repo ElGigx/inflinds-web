@@ -6,17 +6,13 @@ import Icon from "@/components/Icon";
 import { Container, Eyebrow, PrimaryButton } from "@/components/ui";
 import { contactChannels } from "@/lib/contact";
 import { site } from "@/lib/site";
+import { pageMetadata } from "@/lib/page-metadata";
 
 const title = "Cómo funciona Inflinds";
 const description =
   "Quién está detrás de Inflinds, qué hacemos, cómo trabajamos en cuatro pasos, cómo se paga y cómo hablar con nosotros.";
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: "/how-it-works/" },
-  openGraph: { title, description, url: "/how-it-works/", type: "website", siteName: "Inflinds", locale: "es_CO" },
-};
+export const metadata: Metadata = pageMetadata({ title, description, path: "/how-it-works/" });
 
 const steps = [
   { title: "Conversación", text: "Hablamos de tu negocio. No tiene costo." },
