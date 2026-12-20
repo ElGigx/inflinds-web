@@ -3,6 +3,7 @@ import ContactBar from "./ContactBar";
 import Logo from "./Logo";
 import { PrimaryButton } from "./ui";
 import CookiePreferencesLink from "./CookiePreferencesLink";
+import Icon from "./Icon";
 import { CONTACT, SOCIALS } from "@/lib/contact";
 import { apps, services, site, toolbox } from "@/lib/site";
 
@@ -115,7 +116,7 @@ export default function Footer() {
                   aria-label={`${network.label} de Inflinds`}
                   className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 font-display text-sm font-bold text-fog-300 transition-colors hover:border-white/30 hover:text-white"
                 >
-                  {network.label.slice(0, 1)}
+                  <Icon name={network.key} className="h-4 w-4" />
                 </a>
               ))}
               <Link
