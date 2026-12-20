@@ -6,7 +6,7 @@ export const CONTACT = {
 };
 
 export type SocialNetwork = {
-  key: "facebook";
+  key: "facebook" | "instagram" | "x";
   label: string;
   handle: string;
   href: string;
@@ -18,6 +18,18 @@ export const SOCIALS: SocialNetwork[] = [
     label: "Facebook",
     handle: "Inflinds",
     href: "https://www.facebook.com/Inflinds",
+  },
+  {
+    key: "instagram",
+    label: "Instagram",
+    handle: "inflindscol",
+    href: "https://www.instagram.com/inflindscol/",
+  },
+  {
+    key: "x",
+    label: "X",
+    handle: "inflinds",
+    href: "https://x.com/inflinds",
   },
 ];
 
