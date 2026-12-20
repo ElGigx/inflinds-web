@@ -33,17 +33,15 @@ export default function ContactPage() {
             <div className="mt-6 rounded-3xl border border-line bg-white p-5">
               <p className="font-display text-sm font-extrabold text-ink">¿Eres reclutador?</p>
               <p className="mt-1 text-sm leading-relaxed text-slate">
-                Este formulario es para proyectos del estudio. Para roles, escríbeme por LinkedIn o
-                descarga el CV.
+                Este formulario es para proyectos del estudio. Para roles, descarga el CV o
+                conoce el perfil de Miguel.
               </p>
               <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm font-bold">
                 <a
-                  href="https://www.linkedin.com/in/gigx"
-                  target="_blank"
-                  rel="noreferrer"
+                  href="/gigx/"
                   className="inline-flex min-h-11 items-center text-brand-600 hover:underline"
                 >
-                  LinkedIn ↗
+                  Perfil de Miguel
                 </a>
                 <a
                   href="/gigx/miguel-yanez-cv.pdf"

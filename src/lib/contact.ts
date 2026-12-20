@@ -1,9 +1,25 @@
 export const CONTACT = {
   email: "info@inflinds.com",
-  whatsappDigits: "",
+  whatsappDigits: "573227147635",
   phoneDigits: "",
   whatsappText: "Hola, quiero saber cómo funciona Inflinds.",
 };
+
+export type SocialNetwork = {
+  key: "facebook";
+  label: string;
+  handle: string;
+  href: string;
+};
+
+export const SOCIALS: SocialNetwork[] = [
+  {
+    key: "facebook",
+    label: "Facebook",
+    handle: "Inflinds",
+    href: "https://www.facebook.com/Inflinds",
+  },
+];
 
 export type ContactChannel = {
   key: "whatsapp" | "email" | "phone";

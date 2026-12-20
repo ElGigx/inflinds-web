@@ -9,7 +9,7 @@ import ConsentBanner from "@/components/ConsentBanner";
 import SectionNav from "@/components/SectionNav";
 import TabBar from "@/components/TabBar";
 import { SHARE_IMAGE } from "@/lib/page-metadata";
-import { CONTACT } from "@/lib/contact";
+import { CONTACT, SOCIALS } from "@/lib/contact";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -66,6 +66,7 @@ const jsonLd = {
       url: "https://inflinds.com",
       logo: "https://inflinds.com/icon.svg",
       email: CONTACT.email,
+      sameAs: SOCIALS.map((network) => network.href),
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "customer support",

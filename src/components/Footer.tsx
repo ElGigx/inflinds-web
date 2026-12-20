@@ -3,7 +3,7 @@ import ContactBar from "./ContactBar";
 import Logo from "./Logo";
 import { PrimaryButton } from "./ui";
 import CookiePreferencesLink from "./CookiePreferencesLink";
-import { CONTACT } from "@/lib/contact";
+import { CONTACT, SOCIALS } from "@/lib/contact";
 import { apps, services, site, toolbox } from "@/lib/site";
 
 const fronts = [
@@ -106,16 +106,18 @@ export default function Footer() {
               negocio.
             </p>
             <div className="mt-5 flex items-center gap-3">
-              <a
-                href="https://x.com/Gigx"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="X de Inflinds"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 font-display text-sm font-bold text-fog-300 transition-colors hover:border-white/30 hover:text-white"
-              >
-                X
-              </a>
-              <span className="text-xs text-fog-400">@Gigx</span>
+              {SOCIALS.map((network) => (
+                <a
+                  key={network.key}
+                  href={network.href}
+                  target="_blank"
+                  rel="noopener noreferrer me"
+                  aria-label={`${network.label} de Inflinds`}
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 font-display text-sm font-bold text-fog-300 transition-colors hover:border-white/30 hover:text-white"
+                >
+                  {network.label.slice(0, 1)}
+                </a>
+              ))}
               <Link
                 href="/gigx/"
                 className="ml-auto text-xs font-bold text-fog-400 underline decoration-white/20 underline-offset-4 transition-colors hover:text-white"
@@ -339,14 +341,6 @@ export default function Footer() {
                   className="block border-t border-white/10 px-3 py-2 text-fog-200 hover:bg-white/5"
                 >
                   API · api.merez.co
-                </a>
-                <a
-                  href="https://x.com/Gigx"
-                  target="_blank"
-                  rel="noopener me"
-                  className="block border-t border-white/10 px-3 py-2 text-fog-200 hover:bg-white/5"
-                >
-                  Diseño · gigx
                 </a>
                 <a
                   href="/humans.txt"
