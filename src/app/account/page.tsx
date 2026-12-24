@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import AccountPageMount from "@/components/AccountPageMount";
+import CreamPage from "@/components/CreamPage";
 import { POPUP_FIT } from "@/lib/account-popup";
 
 export const metadata: Metadata = {
@@ -15,6 +16,7 @@ const HIDE_CHROME = "[data-site-chrome]{display:none!important}main{min-height:1
 export default function AccountPage() {
   return (
     <>
+      <CreamPage />
       <style>{HIDE_CHROME + POPUP_FIT}</style>
       <AccountPageMount />
     </>

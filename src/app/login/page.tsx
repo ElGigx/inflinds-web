@@ -40,6 +40,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
+      <CreamPage />
       <style>{HIDE_CHROME + POPUP_FIT}</style>
       <AccountLogin />
     </>
