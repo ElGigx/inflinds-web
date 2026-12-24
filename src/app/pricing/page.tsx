@@ -17,94 +17,26 @@ export const metadata: Metadata = {
     "Planes y precios de Inflinds en pesos colombianos: landing page, sitio informativo, e-commerce y proyectos personalizados.",
 };
 
-// Razones de valor del hero (columna derecha).
-const valueProps = [
-  {
-    icon: "trending",
-    title: "No solo entregamos un producto, construimos crecimiento.",
-    desc: "Estrategia, tecnología y diseño trabajando para tus objetivos.",
-  },
-  {
-    icon: "zap",
-    title: "Automatizamos y optimizamos para que ahorres tiempo y dinero.",
-    desc: "Menos procesos manuales, más productividad.",
-  },
-  {
-    icon: "sparkles",
-    title: "Integramos IA y datos para decisiones más inteligentes.",
-    desc: "Convierte información en ventajas competitivas.",
-  },
-  {
-    icon: "users",
-    title: "Te acompañamos en cada etapa.",
-    desc: "No te dejamos solo después del lanzamiento.",
-  },
-];
-
-const heroChecks = [
-  { k: "Precios claros", v: "sin letras pequeñas" },
-  { k: "Acompañamiento", v: "cercano y continuo" },
-  { k: "Enfoque en resultados", v: "y crecimiento" },
-];
-
 export default async function PricingPage() {
   const pricingPlans = await plansForPricing();
 
   return (
     <>
-      {/* ---------- HERO (oscuro) ---------- */}
       <section className="relative overflow-hidden bg-night text-white">
         <div className="absolute inset-0 hero-glow-night" aria-hidden="true" />
-        <Container className="relative py-16 sm:py-20">
-          <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
-            <div>
-              <Eyebrow tone="dark">Precios transparentes</Eyebrow>
-              <h1 className="mt-4 font-display font-extrabold text-4xl sm:text-5xl leading-[1.08] tracking-tight">
-                Soluciones a la medida de <span className="text-magenta">tu negocio</span> y tu
-                etapa de <span className="text-orange">crecimiento</span>.
-              </h1>
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-fog-300">
-                Planes flexibles pensados para emprendedores, pymes y empresas que quieren
-                resultados reales con tecnología, diseño e IA.
-              </p>
-              <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-4">
-                {heroChecks.map((c) => (
-                  <li key={c.k} className="flex items-start gap-2.5">
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-white/20 text-yellow">
-                      <Icon name="tick" className="h-3.5 w-3.5" />
-                    </span>
-                    <span className="text-sm leading-snug">
-                      <strong className="block font-bold text-white">{c.k}</strong>
-                      <span className="text-fog-400">{c.v}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="rounded-3xl border border-white/10 bg-night-800/80 p-7 sm:p-8">
-              <h2 className="font-display font-bold text-lg text-white">
-                ¿Por qué nuestros precios son una inversión inteligente?
-              </h2>
-              <ul className="mt-6 space-y-5">
-                {valueProps.map((v) => (
-                  <li key={v.icon} className="flex items-start gap-4">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-magenta">
-                      <Icon name={v.icon} className="h-4 w-4" />
-                    </span>
-                    <div>
-                      <p className="text-sm font-bold text-white leading-snug">{v.title}</p>
-                      <p className="mt-1 text-sm text-fog-400 leading-snug">{v.desc}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+        <Container className="relative py-12 sm:py-16">
+          <Eyebrow tone="dark">Precios</Eyebrow>
+          <h1 className="mt-4 max-w-3xl font-display font-extrabold text-4xl sm:text-5xl leading-[1.08] tracking-tight">
+            Precios claros, <span className="text-human">sin letras pequeñas</span>.
+          </h1>
+          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-fog-300">
+            Dos planes de precio fijo para sitios web. Lo demás se cotiza según el alcance.
+            Todo en pesos colombianos, antes de IVA.
+          </p>
         </Container>
       </section>
 
-      {/* ---------- PLANES ---------- */}
+      
       <section className="py-16 sm:py-20">
         <Container>
           <SectionHeading
@@ -121,7 +53,7 @@ export default async function PricingPage() {
                   className="flex flex-col overflow-hidden rounded-3xl bg-night text-white shadow-[0_30px_70px_-20px_rgba(117,28,180,0.55)] xl:-my-5"
                 >
                   <p className="bg-gradient-cta py-2.5 text-center font-display text-xs font-bold uppercase tracking-[0.18em] text-white">
-                    Más popular
+                    El más completo de precio fijo
                   </p>
                   <div className="flex flex-1 flex-col p-8">
                     <h3 className="font-display font-extrabold text-2xl">{plan.name}</h3>
@@ -131,7 +63,7 @@ export default async function PricingPage() {
                       <span className="text-sm font-bold text-orange">COP</span>
                     </p>
                     {plan.medida && (
-                      <p className="mt-2 text-xs text-slate-400">
+                      <p className="mt-2 text-sm text-fog-300">
                         A la medida: <PriceTag value={plan.medida.from} /> a <PriceTag value={plan.medida.to} />
                       </p>
                     )}
@@ -169,7 +101,7 @@ export default async function PricingPage() {
                         <span className="text-sm font-bold text-muted">COP</span>
                       </p>
                       {plan.medida && (
-                        <p className="mt-2 text-xs text-muted">
+                        <p className="mt-2 text-sm text-muted">
                           A la medida: <PriceTag value={plan.medida.from} /> a <PriceTag value={plan.medida.to} />
                         </p>
                       )}
