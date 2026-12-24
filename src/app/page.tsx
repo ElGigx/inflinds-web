@@ -163,13 +163,13 @@ const works = [
     h: 1000,
   },
   {
-    id: "ardipieles",
-    name: "Ardipieles",
-    line: "Una tienda en línea que se sostuvo tres años.",
-    src: "/gigx/ardipieles/banner-bolsos.webp",
-    alt: "Banner de la línea de bolsos de Ardipieles",
-    w: 1170,
-    h: 450,
+    id: "colibri",
+    name: "Colibri",
+    line: "La campaña de un jabón líquido en sachet: portada, perfil y piezas.",
+    src: "/gigx/colibri/portada-facebook.webp",
+    alt: "Portada de Facebook de la campaña de Colibri, con la marca y el producto",
+    w: 1600,
+    h: 835,
   },
 ];
 
@@ -385,7 +385,7 @@ export default function Home() {
       </section>
 
       {/* ---------- APLICACIONES ---------- */}
-      <section id="aplicaciones" className="bg-paper-soft py-20">
+      <section id="aplicaciones" className="py-20">
         <Container>
           <SectionHeading
             eyebrow="Aplicaciones"
