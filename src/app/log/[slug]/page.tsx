@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import CreamPage from "@/components/CreamPage";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container, PrimaryButton } from "@/components/ui";
@@ -65,6 +66,7 @@ export default async function LogEntryPage({ params }: { params: Promise<Params>
 
   return (
     <>
+      <CreamPage />
       <JsonLd
         data={[
           {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import CreamPage from "@/components/CreamPage";
 import { Container, Eyebrow } from "@/components/ui";
 import { site } from "@/lib/site";
 
@@ -13,6 +14,8 @@ const CONTACT_EMAIL = "contacto@inflinds.com";
 
 export default function TermsPage() {
   return (
+    <>
+      <CreamPage />
     <section className="relative overflow-hidden">
       <div className="absolute inset-0 hero-glow" aria-hidden="true" />
       <Container className="relative py-16 sm:py-20">
@@ -110,5 +113,6 @@ export default function TermsPage() {
         </div>
       </Container>
     </section>
+    </>
   );
 }

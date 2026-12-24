@@ -1,6 +1,5 @@
 import PriceTag from "@/components/PriceTag";
 import Link from "next/link";
-import CreamPage from "@/components/CreamPage";
 import { apps, clients, merezModules, plans, services, toolbox } from "@/lib/site";
 import { FAMILIES, FAMILY_ORDER, familyOf } from "@/lib/tool-taxonomy";
 import Icon from "@/components/Icon";
@@ -148,7 +147,6 @@ export default function Home() {
 
   return (
     <>
-      <CreamPage />
       {/* ---------- HERO ---------- */}
       <section className="relative overflow-hidden bg-night text-white">
         <div className="absolute inset-0 hero-glow-night" aria-hidden="true" />

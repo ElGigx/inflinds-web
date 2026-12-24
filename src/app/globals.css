@@ -85,13 +85,16 @@
 
 :root {
   color-scheme: light;
-  --surface: var(--color-paper);
+  --surface: #f6f9f8;
+  --color-paper-soft: #f0f5f3;
+  --color-line: #d1e0db;
   --background: var(--surface);
   --foreground: var(--color-ink);
 }
 
 :root[data-surface="cream"],
 :root:has(.cream-page),
+:root:has(.client-portal),
 .surface-cream {
   --surface: var(--color-paper-cream);
   --color-paper-soft: var(--color-paper-cream-deep);

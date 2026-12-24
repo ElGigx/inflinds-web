@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import CreamPage from "@/components/CreamPage";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container, Eyebrow } from "@/components/ui";
@@ -62,6 +63,7 @@ export default async function AuthorPage({ params }: { params: Promise<Params> }
 
   return (
     <>
+      <CreamPage />
       <JsonLd
         data={{
           "@context": "https://schema.org",
