@@ -442,7 +442,7 @@ export default function Home() {
                     >
                       Abrir la app <span aria-hidden="true">→</span>
                     </Link>
-                    <Link href="/apps/" className="text-sm font-bold text-slate hover:text-ink">
+                    <Link href="/apps/" className="inline-flex min-h-11 items-center text-sm font-bold text-slate hover:text-ink">
                       Cómo funciona
                     </Link>
                   </div>
@@ -453,7 +453,7 @@ export default function Home() {
           <div className="mt-8 text-center">
             <Link
               href="/apps/"
-              className="inline-flex items-center gap-1 text-sm font-bold text-ink underline decoration-magenta decoration-[3px] underline-offset-4"
+              className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-ink underline decoration-magenta decoration-[3px] underline-offset-4"
             >
               Ver las {apps.length} aplicaciones <span aria-hidden="true">→</span>
             </Link>
@@ -486,7 +486,7 @@ export default function Home() {
               <PrimaryButton href="/tools/">Explorar las {toolbox.length} herramientas</PrimaryButton>
               <Link
                 href="/tools/"
-                className="inline-flex items-center gap-1 text-sm font-bold text-fog-300 transition-colors hover:text-white"
+                className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-fog-300 transition-colors hover:text-white"
               >
                 Ver por familia <span aria-hidden="true">→</span>
               </Link>
@@ -548,7 +548,7 @@ export default function Home() {
                 </p>
                 <a
                   href="https://www.merez.co/"
-                  className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-magenta-text hover:underline"
+                  className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-magenta-text hover:underline"
                 >
                   Conocer Merez <span aria-hidden="true">→</span>
                 </a>
