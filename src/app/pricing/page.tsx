@@ -132,7 +132,7 @@ export default async function PricingPage() {
                     </p>
                     {plan.medida && (
                       <p className="mt-2 text-xs text-slate-400">
-                        A la medida: <PriceTag value={plan.medida.from} /> a <PriceTag value={plan.medida.to} align="right" />
+                        A la medida: <PriceTag value={plan.medida.from} /> a <PriceTag value={plan.medida.to} />
                       </p>
                     )}
                     <hr className="my-5 border-white/10" />
@@ -170,7 +170,7 @@ export default async function PricingPage() {
                       </p>
                       {plan.medida && (
                         <p className="mt-2 text-xs text-muted">
-                          A la medida: <PriceTag value={plan.medida.from} /> a <PriceTag value={plan.medida.to} align="right" />
+                          A la medida: <PriceTag value={plan.medida.from} /> a <PriceTag value={plan.medida.to} />
                         </p>
                       )}
                     </>
@@ -220,7 +220,7 @@ export default async function PricingPage() {
                   <li key={r.name} className="flex items-baseline justify-between gap-4 py-2.5 text-sm">
                     <span className="text-ink">{r.name}</span>
                     <span className="whitespace-nowrap font-bold text-ink">
-                      <PriceTag value={r.value} align="right" /> <span className="font-normal text-muted">{r.note}</span>
+                      <PriceTag value={r.value} /> <span className="font-normal text-muted">{r.note}</span>
                     </span>
                   </li>
                 ))}
@@ -236,7 +236,7 @@ export default async function PricingPage() {
                   <li key={p.name} className="flex items-baseline justify-between gap-4 py-2.5 text-sm">
                     <span className="text-ink">{p.name}</span>
                     <span className="whitespace-nowrap font-bold text-ink">
-                      <PriceTag value={p.value} align="right" />
+                      <PriceTag value={p.value} />
                     </span>
                   </li>
                 ))}
@@ -302,7 +302,7 @@ export default async function PricingPage() {
           <div className="rounded-3xl border border-line bg-paper-soft p-6 text-sm text-slate leading-relaxed">
             <h2 className="font-display font-bold text-ink">Notas comerciales</h2>
             <ul className="mt-3 space-y-2 list-disc pl-5">
-              <li>Todos los precios están expresados en pesos colombianos (COP), antes de IVA, y son valores base de referencia. Los valores completos de los planes son $ 990.000 (Landing Page) y $ 1.530.000 (Sitio informativo); pasa el cursor o toca una cifra abreviada para ver su valor completo.</li>
+              <li>Todos los precios están expresados en pesos colombianos (COP), antes de IVA, y son valores base de referencia.</li>
               <li>Los valores pueden ajustarse según alcance, complejidad y necesidades de cada cliente, y pueden cambiar sin previo aviso.</li>
               <li>Toda propuesta comercial firmada tiene prioridad sobre esta lista cuando existan acuerdos específicos.</li>
               <li>Los proyectos personalizados requieren cotización independiente.</li>

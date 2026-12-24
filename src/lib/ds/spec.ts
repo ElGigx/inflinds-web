@@ -233,14 +233,14 @@ export const COMPONENT_SPECS: Spec[] = [
   {
     id: "price",
     title: "Precio",
-    summary: "Desde 100.000 se muestra con K; el valor completo, a un toque o foco.",
+    summary: "El valor completo siempre; la K solo en cifras sueltas de un resumen.",
     tabs: {
       use: [
         { type: "example", id: "price", title: "Precio", height: 160 },
-        { type: "list", items: ["Símbolo con espacio y sin código de moneda.", "K desde cien mil y M desde un millón en tarjetas y resúmenes; el valor completo en tablas y documentos.", "El código COP solo en pago, factura, lo legal y cuando hay dos monedas."] },
+        { type: "list", items: ["Símbolo con espacio y sin código de moneda.", "Valor completo en precios, tablas, tarjetas y documentos; K solo en un resumen de analíticas.", "El código COP solo en pago, factura, lo legal y cuando hay dos monedas."] },
       ],
       code: [{ type: "code", text: "<PriceTag value={248000} />" }],
-      a11y: [{ type: "list", items: ["El valor completo es el nombre accesible, para que un lector de pantalla no lea «K»."] }],
+      a11y: [{ type: "list", items: ["El texto visible ya es el valor completo: ningún lector de pantalla lee «K»."] }],
     },
   },
   {
