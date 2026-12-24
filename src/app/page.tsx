@@ -1,5 +1,6 @@
 import PriceTag from "@/components/PriceTag";
 import Link from "next/link";
+import Image from "next/image";
 import { apps, clients, merezModules, plans, services, toolbox } from "@/lib/site";
 import { FAMILIES, FAMILY_ORDER, familyOf } from "@/lib/tool-taxonomy";
 import Icon from "@/components/Icon";
@@ -34,8 +35,8 @@ const merezShort: Record<string, string> = {
   "Blog / SEO": "Contenido que posiciona",
   Analítica: "Embudo y conversión",
   Segmentación: "Contactos por perfil",
-  Integraciones: "Meta, GA4 y Clarity",
-  Pagos: "Wompi conciliado",
+  Integraciones: "Tus anuncios y tu analítica",
+  Pagos: "Cobros conciliados",
 };
 
 /* ---------- Mockup decorativo del hero (datos reales del catálogo) ---------- */
@@ -142,7 +143,38 @@ const processSteps = [
   },
 ];
 
+const works = [
+  {
+    id: "fusion-pipe-tools",
+    name: "Fusion Pipe Tools",
+    line: "Un catálogo en PDF convertido en un buscador por medida, con cotización.",
+    src: "/gigx/shots/fusion-home.webp",
+    alt: "Página de inicio de Fusion Pipe Tools con su catálogo de herramientas de termofusión",
+    w: 1440,
+    h: 900,
+  },
+  {
+    id: "amatu",
+    name: "Amatu",
+    line: "Una calculadora de ración para que el cliente no compre mal.",
+    src: "/gigx/amatu/calculadora.webp",
+    alt: "Calculadora de ración de Amatu en el sitio",
+    w: 1440,
+    h: 1000,
+  },
+  {
+    id: "ardipieles",
+    name: "Ardipieles",
+    line: "Una tienda en línea que se sostuvo tres años.",
+    src: "/gigx/ardipieles/banner-bolsos.webp",
+    alt: "Banner de la línea de bolsos de Ardipieles",
+    w: 1170,
+    h: 450,
+  },
+];
+
 export default function Home() {
+
   const landing = plans.find((plan) => plan.slug === "landing");
 
   return (
@@ -151,7 +183,7 @@ export default function Home() {
       <section className="relative overflow-hidden bg-night text-white">
         <div className="absolute inset-0 hero-glow-night" aria-hidden="true" />
         <HeroRings className="-bottom-40 -left-44 h-[30rem] w-[30rem] sm:-left-32 lg:-bottom-56 lg:-left-52 lg:h-[40rem] lg:w-[40rem]" />
-        <Container className="relative py-20 sm:py-24">
+        <Container className="relative py-12 sm:py-24">
           <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr]">
             <div>
               <Eyebrow tone="dark">Digital Product Studio</Eyebrow>
@@ -161,9 +193,8 @@ export default function Home() {
                 web.
               </h1>
               <p className="mt-6 max-w-xl text-lg sm:text-xl leading-relaxed text-fog-300">
-                Combinamos negocio, diseño, tecnología e inteligencia artificial para acelerar la
-                transformación digital de empresas y emprendedores. Un lanzamiento nunca es el
-                final del proyecto: es donde empieza la evolución.
+                Negocio, diseño, tecnología e inteligencia artificial para que tu empresa venda y opere
+                mejor. Un lanzamiento nunca es el final: es donde empieza la evolución.
               </p>
               <div className="mt-8 flex flex-wrap gap-4">
                 <PrimaryButton href="/contact/">
@@ -179,9 +210,18 @@ export default function Home() {
                   </span>
                 </SecondaryButton>
               </div>
+              {landing?.price != null && (
+                <p className="mt-6 text-sm text-fog-300">
+                  Sitios desde <PriceTag value={landing.price} className="font-bold text-white" />, sin IVA.{" "}
+                  <Link href="/pricing/" className="font-bold text-white underline decoration-human decoration-2 underline-offset-4">
+                    Ver precios
+                  </Link>
+                </p>
+              )}
             </div>
 
             <HeroMockup />
+
           </div>
         </Container>
       </section>
@@ -306,6 +346,41 @@ export default function Home() {
               </Link>
             </div>
           </div>
+        </Container>
+      </section>
+
+      <section className="bg-paper-soft py-20">
+        <Container>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <Eyebrow>Trabajos</Eyebrow>
+              <h2 className="mt-3 font-display text-3xl font-extrabold leading-tight text-ink sm:text-4xl">
+                Lo que ya construimos.
+              </h2>
+            </div>
+            <Link href="/gigx/portfolio/" className="text-sm link-sales">
+              Ver todos los trabajos <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+          <ul className="mt-10 grid gap-8 md:grid-cols-3">
+            {works.map((work) => (
+              <li key={work.id}>
+                <Link href={`/gigx/#${work.id}`} className="group block">
+                  <Image
+                    src={work.src}
+                    alt={work.alt}
+                    width={work.w}
+                    height={work.h}
+                    className="aspect-[16/10] w-full rounded-lg border border-line object-cover object-top"
+                  />
+                  <span className="mt-4 block font-display text-xl font-extrabold text-ink group-hover:underline">
+                    {work.name}
+                  </span>
+                  <span className="mt-1 block text-sm leading-relaxed text-slate">{work.line}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </Container>
       </section>
 
