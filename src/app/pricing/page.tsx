@@ -5,7 +5,6 @@ import { plansForPricing } from "@/lib/plans";
 import Icon from "@/components/Icon";
 import {
   Container,
-  SectionHeading,
   Eyebrow,
   PrimaryButton,
   SecondaryButton,
@@ -37,14 +36,9 @@ export default async function PricingPage() {
       </section>
 
       
-      <section className="py-16 sm:py-20">
+      <section className="py-12 sm:py-16">
         <Container>
-          <SectionHeading
-            eyebrow="Elige tu plan"
-            title="Planes diseñados para cada etapa de tu negocio"
-            intro="Precios en pesos colombianos. Los dos primeros son de precio fijo; el e-commerce y los proyectos personalizados se cotizan según el alcance."
-          />
-          <div className="mt-12 grid items-stretch gap-6 md:grid-cols-2 xl:grid-cols-4">
+          <div className="grid items-stretch gap-6 md:grid-cols-2 xl:grid-cols-4">
             {pricingPlans.map((plan) =>
               plan.popular ? (
                 /* Tarjeta destacada (oscura) */
@@ -132,8 +126,8 @@ export default async function PricingPage() {
               )
             )}
           </div>
-          <p className="mt-8 flex items-center justify-center gap-2 text-center text-sm text-muted">
-            <Icon name="check" className="h-4 w-4 shrink-0" />
+          <p className="mx-auto mt-8 flex max-w-xl items-start gap-2 text-sm text-muted">
+            <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0" />
             Todos los planes incluyen: acompañamiento, seguridad y respaldo, y mejora continua.
           </p>
         </Container>

@@ -152,6 +152,7 @@ const works = [
     alt: "Página de inicio de Fusion Pipe Tools con su catálogo de herramientas de termofusión",
     w: 1440,
     h: 900,
+    fit: "object-cover object-top",
   },
   {
     id: "amatu",
@@ -161,6 +162,7 @@ const works = [
     alt: "Calculadora de ración de Amatu en el sitio",
     w: 1440,
     h: 1000,
+    fit: "object-cover object-top",
   },
   {
     id: "colibri",
@@ -170,6 +172,7 @@ const works = [
     alt: "Portada de Facebook de la campaña de Colibri, con la marca y el producto",
     w: 1600,
     h: 835,
+    fit: "object-contain bg-white",
   },
 ];
 
@@ -236,6 +239,41 @@ export default function Home() {
             {clients.map((c) => (
               <li key={c} className="font-display font-bold tracking-wide text-white/55">
                 {c}
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </section>
+
+      <section className="bg-paper-soft py-20">
+        <Container>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <Eyebrow>Trabajos</Eyebrow>
+              <h2 className="mt-3 font-display text-3xl font-extrabold leading-tight text-ink sm:text-4xl">
+                Lo que ya construimos.
+              </h2>
+            </div>
+            <Link href="/gigx/portfolio/" className="text-sm link-sales">
+              Ver todos los trabajos <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+          <ul className="mt-10 grid gap-8 md:grid-cols-3">
+            {works.map((work) => (
+              <li key={work.id}>
+                <Link href={`/gigx/#${work.id}`} className="group block">
+                  <Image
+                    src={work.src}
+                    alt={work.alt}
+                    width={work.w}
+                    height={work.h}
+                    className={`aspect-[16/10] w-full rounded-lg border border-line ${work.fit}`}
+                  />
+                  <span className="mt-4 block font-display text-xl font-extrabold text-ink group-hover:underline">
+                    {work.name}
+                  </span>
+                  <span className="mt-1 block text-sm leading-relaxed text-slate">{work.line}</span>
+                </Link>
               </li>
             ))}
           </ul>
@@ -349,43 +387,8 @@ export default function Home() {
         </Container>
       </section>
 
-      <section className="bg-paper-soft py-20">
-        <Container>
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <Eyebrow>Trabajos</Eyebrow>
-              <h2 className="mt-3 font-display text-3xl font-extrabold leading-tight text-ink sm:text-4xl">
-                Lo que ya construimos.
-              </h2>
-            </div>
-            <Link href="/gigx/portfolio/" className="text-sm link-sales">
-              Ver todos los trabajos <span aria-hidden="true">→</span>
-            </Link>
-          </div>
-          <ul className="mt-10 grid gap-8 md:grid-cols-3">
-            {works.map((work) => (
-              <li key={work.id}>
-                <Link href={`/gigx/#${work.id}`} className="group block">
-                  <Image
-                    src={work.src}
-                    alt={work.alt}
-                    width={work.w}
-                    height={work.h}
-                    className="aspect-[16/10] w-full rounded-lg border border-line object-cover object-top"
-                  />
-                  <span className="mt-4 block font-display text-xl font-extrabold text-ink group-hover:underline">
-                    {work.name}
-                  </span>
-                  <span className="mt-1 block text-sm leading-relaxed text-slate">{work.line}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Container>
-      </section>
-
       {/* ---------- APLICACIONES ---------- */}
-      <section id="aplicaciones" className="py-20">
+      <section id="aplicaciones" className="bg-paper-soft py-20">
         <Container>
           <SectionHeading
             eyebrow="Aplicaciones"

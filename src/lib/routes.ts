@@ -23,7 +23,7 @@ export const AREAS: Area[] = [
     label: "Herramientas",
     href: "/tools/",
     icon: "calculator",
-    match: ["/tools/", "/apps/", "/pricing/"],
+    match: ["/tools/", "/apps/"],
     blurb: "Lo que usas hoy: herramientas gratis y apps.",
   },
   {
@@ -31,7 +31,7 @@ export const AREAS: Area[] = [
     label: "Servicios",
     href: "/services/",
     icon: "briefcase",
-    match: ["/services/", "/gigx/", "/contact/"],
+    match: ["/services/", "/pricing/", "/gigx/", "/contact/"],
     blurb: "Construimos a medida: diseño, desarrollo, automatización e IA.",
   },
   {
@@ -74,6 +74,7 @@ export const BLOG_SECTIONS: ToolSection[] = [
 
 export const SERVICE_SECTIONS: ToolSection[] = [
   { label: "Servicios", href: "/services/" },
+  { label: "Precios", href: "/pricing/" },
   { label: "Quién está detrás", href: "/gigx/" },
   { label: "Contacto", href: "/contact/" },
 ];
