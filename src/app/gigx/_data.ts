@@ -624,7 +624,7 @@ export const cases: CaseStudy[] = [
     ],
     links: [{ label: "Ver el sitio ↗", href: "https://arizas.co" }],
     footnote:
-      "El manual se detuvo en el traspaso a WhatsApp: para diseñar el paso siguiente hacía falta información que solo tenía el equipo del cliente. La pedí varias veces y no llegó. Sin ese dato no se puede diseñar, así que se abandonó. El sitio y el portafolio sí se entregaron.",
+      "El manual de venta quedó diseñado y no se implementó. El sitio y el portafolio sí se entregaron.",
     stack: ["FigJam", "Illustrator", "Photoshop", "WordPress", "Premiere"],
   },
   {
@@ -1316,7 +1316,7 @@ export const faq = [
   },
   {
     q: "¿Qué pasa cuando un proyecto no sale?",
-    a: "Se dice. En Arizas el flujo de venta quedó diseñado y no se implementó porque faltaba información que solo tenía el equipo del cliente: la pedí varias veces y no llegó. El sitio y el portafolio sí se entregaron.",
+    a: "Se dice. En Arizas el flujo de venta quedó diseñado y no se implementó. El sitio y el portafolio sí se entregaron.",
     href: "/gigx/portfolio/#arizas",
     link: "Ver Arizas",
   },
