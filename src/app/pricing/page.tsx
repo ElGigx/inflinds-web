@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { customQuoted, extraPages, futureServices, renewals } from "@/lib/site";
+import { customQuoted, extraPages, futureServices, planIncludes, pricingPoints, pricingReasons, renewals } from "@/lib/site";
 import PriceTag from "@/components/PriceTag";
 import { plansForPricing } from "@/lib/plans";
 import Icon from "@/components/Icon";
@@ -24,21 +24,25 @@ export default async function PricingPage() {
       <section className="relative overflow-hidden bg-night text-white">
         <div className="absolute inset-0 hero-glow-night" aria-hidden="true" />
         <Container className="relative py-12 sm:py-16">
-          <Eyebrow tone="dark">Precios</Eyebrow>
+          <Eyebrow tone="dark">Precios transparentes</Eyebrow>
           <h1 className="mt-4 max-w-3xl font-display font-extrabold text-4xl sm:text-5xl leading-[1.08] tracking-tight">
-            Precios claros, <span className="text-human">sin letras pequeñas</span>.
+            Soluciones a la medida de <span className="text-magenta">tu negocio</span> y tu etapa de{" "}
+            <span className="text-orange">crecimiento</span>.
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-fog-300">
-            Dos planes de precio fijo para sitios web. Lo demás se cotiza según el alcance.
-            Todo en pesos colombianos, antes de IVA.
+            Planes flexibles pensados para emprendedores, pymes y empresas que quieren resultados
+            reales con tecnología, diseño e IA.
           </p>
         </Container>
       </section>
 
-      
       <section className="py-12 sm:py-16">
         <Container>
-          <div className="grid items-stretch gap-6 md:grid-cols-2 xl:grid-cols-4">
+          <p className="max-w-2xl text-lg leading-relaxed text-slate">
+            Precios en pesos colombianos. Los dos primeros son de precio fijo; el e-commerce y los
+            proyectos personalizados se cotizan según el alcance.
+          </p>
+          <div className="mt-8 grid items-stretch gap-6 md:grid-cols-2 xl:grid-cols-4">
             {pricingPlans.map((plan) =>
               plan.popular ? (
                 /* Tarjeta destacada (oscura) */
@@ -47,7 +51,7 @@ export default async function PricingPage() {
                   className="flex flex-col overflow-hidden rounded-3xl bg-night text-white shadow-[0_30px_70px_-20px_rgba(117,28,180,0.55)] xl:-my-5"
                 >
                   <p className="bg-gradient-cta py-2.5 text-center font-display text-xs font-bold uppercase tracking-[0.18em] text-white">
-                    El más completo de precio fijo
+                    {plan.badge}
                   </p>
                   <div className="flex flex-1 flex-col p-8">
                     <h3 className="font-display font-extrabold text-2xl">{plan.name}</h3>
@@ -128,8 +132,34 @@ export default async function PricingPage() {
           </div>
           <p className="mx-auto mt-8 flex max-w-xl items-start gap-2 text-sm text-muted">
             <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0" />
-            Todos los planes incluyen: acompañamiento, seguridad y respaldo, y mejora continua.
+            {planIncludes}
           </p>
+          <ul className="mt-12 grid gap-x-8 gap-y-6 border-t border-line pt-10 sm:grid-cols-2">
+            {pricingReasons.map((reason) => (
+              <li key={reason.icon} className="flex items-start gap-4">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-paper text-magenta-text">
+                  <Icon name={reason.icon} className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="font-bold leading-snug text-ink">{reason.title}</p>
+                  <p className="mt-1 text-sm leading-snug text-slate">{reason.desc}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-4">
+            {pricingPoints.map((point) => (
+              <li key={point.k} className="flex items-start gap-2.5">
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-line text-human-ink">
+                  <Icon name="tick" className="h-3.5 w-3.5" />
+                </span>
+                <span className="text-sm leading-snug">
+                  <strong className="block font-bold text-ink">{point.k}</strong>
+                  <span className="text-slate">{point.v}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
         </Container>
       </section>
 

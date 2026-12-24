@@ -173,6 +173,7 @@ export type Plan = {
   features: string[];
   cta: string;
   popular?: boolean;
+  badge?: string;
 };
 
 export const plans: Plan[] = [
@@ -201,6 +202,7 @@ export const plans: Plan[] = [
     price: 1530000,
     medida: { from: 2650000, to: 5300000 },
     popular: true,
+    badge: "El más completo",
     featuresIntro: "Todo lo de Landing, más:",
     features: [
       "Hasta 5 páginas: inicio, servicios, quiénes somos, contacto y blog",
@@ -295,4 +297,19 @@ export const projectTypes = [
   "Proyecto con IA / agentes",
   "Consultoría / estrategia digital",
   "Otro",
+];
+
+export const planIncludes = "Todos los planes incluyen: acompañamiento, seguridad y respaldo, y mejora continua.";
+
+export const pricingReasons: { icon: string; title: string; desc: string }[] = [
+  { icon: "trending", title: "Más que un producto: crecimiento.", desc: "Estrategia, tecnología y diseño para tus objetivos." },
+  { icon: "zap", title: "Automatizamos para que ahorres tiempo.", desc: "Menos procesos manuales, más productividad." },
+  { icon: "sparkles", title: "IA y datos para decidir mejor.", desc: "Tu información, a tu favor." },
+  { icon: "users", title: "Te acompañamos en cada etapa.", desc: "No te dejamos solo tras el lanzamiento." },
+];
+
+export const pricingPoints: { k: string; v: string }[] = [
+  { k: "Precios claros", v: "sin letras pequeñas" },
+  { k: "Acompañamiento", v: "cercano y continuo" },
+  { k: "Enfoque en resultados", v: "y crecimiento" },
 ];
