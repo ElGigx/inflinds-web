@@ -88,6 +88,8 @@
   --surface: #f6f9f8;
   --color-paper-soft: #f0f5f3;
   --color-line: #d1e0db;
+  --color-muted: #626977;
+  --color-orange-text: #9a5600;
   --background: var(--surface);
   --foreground: var(--color-ink);
 }
