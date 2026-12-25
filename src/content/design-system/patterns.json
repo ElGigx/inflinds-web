@@ -13,7 +13,8 @@
         "Pestañas de vista («Lista | Tablero»).",
         "Buscar y «Filtros» en la cabecera de la página, a la derecha de la fila del título; chips de filtros activos justo debajo de la cabecera; ⋯ en la cabecera.",
         "Filas compactas que empiezan por la identidad: [ ranura de completitud 12 px ] quién o qué es · contexto · [ estado ] [ › ]; el bloque de identidad es el disparador del DetailPeek.",
-        "Tres columnas visibles como máximo por defecto; el resto, por el selector de columnas."
+        "Tres columnas visibles como máximo por defecto; el resto, por el selector de columnas.",
+        "La fila con estado lleva un punto solo si pide atención y una acción siguiente."
       ],
       "states": [
         "loading",
@@ -26,7 +27,7 @@
         "Fila con hover: revela el estado de completitud, sin mover el diseño"
       ],
       "desktop": "Fila de 44 px. Al pasar el cursor asoma el detalle (DetailPeek). La flecha del final significa «abre algo más».",
-      "phone": "Una columna; búsqueda y «Filtros» como botones de icono en la cabecera.",
+      "phone": "Una columna; «Filtros» como botón de icono en la cabecera.",
       "accessibility": [
         "La fila es un enlace de fila completa.",
         "El indicador de estado tiene nombre accesible.",
@@ -52,9 +53,15 @@
         "filters-phone-icons",
         "shared-formatters",
         "display-preference",
-        "read-only-names-cause"
+        "read-only-names-cause",
+        "status-dot-on-exception",
+        "two-visible-actions",
+        "phone-primary-bottom"
       ],
-      "updatedOn": "2026-12-08"
+      "updatedOn": "2026-12-24",
+      "status": "live",
+      "statusNote": "La lista está en producción. La acción siguiente en cada fila está aprobada y todavía no la usan todas las listas.",
+      "area": "panel"
     },
     {
       "id": "record-page",
@@ -103,7 +110,10 @@
         "touch-44",
         "read-only-names-cause"
       ],
-      "updatedOn": "2026-12-07"
+      "updatedOn": "2026-12-07",
+      "status": "live",
+      "statusNote": null,
+      "area": "panel"
     },
     {
       "id": "detail-peek",
@@ -117,7 +127,8 @@
         "Título.",
         "Cuerpo corto (datos con ActionField; los campos vacíos con un punto sutil, sin la palabra «Falta»).",
         "Una acción como máximo.",
-        "Esqueleto de unos 140 ms y luego el contenido; se construye al abrirlo."
+        "Esqueleto de unos 140 ms y luego el contenido; se construye al abrirlo.",
+        "La tarjeta es .detail-peek (con __head, __title y __close de 44 px) y el disparador .detail-peek__trigger; el ⓘ pasa a 24 px solo desde 1024 px."
       ],
       "states": [
         "Cerrado",
@@ -147,7 +158,10 @@
         "peek-by-hover",
         "compact-table"
       ],
-      "updatedOn": "2026-12-07"
+      "updatedOn": "2026-12-07",
+      "status": "live",
+      "statusNote": null,
+      "area": "panel"
     },
     {
       "id": "action-field",
@@ -185,7 +199,10 @@
         "touch-44",
         "sheet-only-on-phone"
       ],
-      "updatedOn": "2026-12-07"
+      "updatedOn": "2026-12-07",
+      "status": "live",
+      "statusNote": null,
+      "area": "panel"
     },
     {
       "id": "filters",
@@ -206,7 +223,7 @@
         "Resultado vacío por filtro (empty-filtered: qué filtro lo dejó vacío y cuántos hay sin filtrar)"
       ],
       "desktop": "Botón «Filtros» en la cabecera de la página, a la derecha de la fila del título; popover anclado al botón.",
-      "phone": "Hoja inferior; la búsqueda y «Filtros» son botones de icono en la fila de la cabecera y la búsqueda se expande sobre ella.",
+      "phone": "Hoja inferior; «Filtros» es un botón de icono en la fila de la cabecera.",
       "accessibility": [
         "El botón dice «Filtros, 2 activos».",
         "Cada chip es un botón «Quitar filtro: …».",
@@ -215,6 +232,8 @@
       "yes": "Un botón «Filtros» en la cabecera con el número de activos y chips quitables debajo de la cabecera.",
       "no": "Filtros de estado en pestañas, una barra de filtros propia por pantalla o el botón «Filtros» dentro de la columna de una lista.",
       "components": [
+        "filterControl",
+        "optionChip",
         "FilterPanel",
         "ActiveFilterChips",
         "FilterChip"
@@ -224,9 +243,14 @@
         "option-row-slides",
         "tabs-are-views",
         "sheet-only-on-phone",
-        "filters-phone-icons"
+        "filters-phone-icons",
+        "selected-surface-high",
+        "touch-44"
       ],
-      "updatedOn": "2026-12-07"
+      "updatedOn": "2026-12-13",
+      "status": "live",
+      "statusNote": null,
+      "area": "panel"
     },
     {
       "id": "view-switcher",
@@ -258,16 +282,22 @@
       "yes": "«Todas 154 ▾» a la izquierda de la cabecera, y la ronda dentro de Filtros.",
       "no": "Una fila de píldoras con todas las vistas, o dos selectores rápidos en la misma pantalla.",
       "components": [
-        "ViewSwitcher"
+        "viewSwitcher",
+        "layerMenu"
       ],
       "rules": [
         "one-view-switcher",
         "one-filters-control",
         "tabs-are-views",
         "touch-44",
-        "motion-useful"
+        "motion-useful",
+        "selected-surface-high",
+        "single-count-source"
       ],
-      "updatedOn": "2026-12-09"
+      "updatedOn": "2026-12-13",
+      "status": "building",
+      "statusNote": "La pieza existe en la base compartida; todavía no está en una pantalla en producción.",
+      "area": "panel"
     },
     {
       "id": "selection-mode",
@@ -299,16 +329,17 @@
       ],
       "yes": "Casillas solo después de ⋯ → «Seleccionar», con barra de selección.",
       "no": "Casillas a la vista en todas las filas.",
-      "components": [
-        "SelectionBar"
-      ],
+      "components": [],
       "rules": [
         "selection-behind-more",
         "touch-44",
         "safe-option-primary",
         "grouped-more-menu"
       ],
-      "updatedOn": "2026-12-07"
+      "updatedOn": "2026-12-07",
+      "status": "live",
+      "statusNote": null,
+      "area": "panel"
     },
     {
       "id": "column-picker",
@@ -336,7 +367,6 @@
       "yes": "Tres columnas por defecto y el resto por «Columnas».",
       "no": "Una tabla ancha en teléfono.",
       "components": [
-        "ColumnPicker",
         "Switch"
       ],
       "rules": [
@@ -344,7 +374,10 @@
         "sheet-only-on-phone",
         "grouped-more-menu"
       ],
-      "updatedOn": "2026-12-07"
+      "updatedOn": "2026-12-07",
+      "status": "live",
+      "statusNote": null,
+      "area": "panel"
     },
     {
       "id": "tabs",
@@ -356,6 +389,7 @@
       "anatomy": [
         "Fila propia bajo el título, de ancho completo, con la línea base.",
         "Subrayado corto en tinta bajo la activa, que va en negrita.",
+        "La fila es .tab-bar y cada pestaña .tab-bar__tab de 44 px (36 px desde 640 px); el subrayado es una sombra interior, nunca un relleno de color.",
         "Identidad de marca es una sola pantalla con pestañas Identidad · Voz · Recursos (?section=) en la cabecera de página."
       ],
       "states": [
@@ -382,24 +416,29 @@
         "tabs-are-views",
         "actor-colors",
         "touch-44",
-        "brand-identity-tabs"
+        "brand-identity-tabs",
+        "underline-for-content",
+        "no-bordered-ovals"
       ],
-      "updatedOn": "2026-12-07"
+      "updatedOn": "2026-12-24",
+      "status": "live",
+      "statusNote": "En producción en el panel y en merez.co. En los demás sitios, aprobado y en construcción.",
+      "area": "panel"
     },
     {
       "id": "option-row",
       "name": "Fila de opciones",
-      "summary": "Todo grupo de opciones, variantes, plantillas o acciones, en una fila que se desliza.",
+      "summary": "Un grupo de filtros o de acciones, en una fila que se desliza.",
       "whenToUse": [
-        "Todo grupo de opciones, variantes, plantillas o acciones dentro de una pantalla o de una capa."
+        "Varios filtros o acciones del mismo nivel que no caben a lo ancho. Para escoger un valor se usa el bloque de opciones; para cambiar lo que se lee, las pestañas."
       ],
       "anatomy": [
-        "Una fila horizontal de chips u opciones.",
-        "Una activa."
+        "Una fila horizontal que se desliza.",
+        "Cada elemento sin óvalo con borde."
       ],
       "states": [
         "Activo: surface-high con tinta",
-        "Inactivo: contorno"
+        "Inactivo: texto en tinta, sin borde ovalado"
       ],
       "desktop": "Envuelve en filas.",
       "phone": "Se desliza con el dedo; nunca se apila. El buscador de la fila pasa al frente.",
@@ -409,23 +448,27 @@
         "Dentro de un grid sin columnas lleva grid-cols-1."
       ],
       "yes": "Una fila que se desliza con el dedo a 375 px.",
-      "no": "Opciones apiladas en teléfono.",
+      "no": "Opciones apiladas en teléfono u óvalos con borde.",
       "components": [
         "FilterChip"
       ],
       "rules": [
         "option-row-slides",
         "actor-colors",
-        "touch-44"
+        "touch-44",
+        "no-bordered-ovals"
       ],
-      "updatedOn": "2026-12-07"
+      "updatedOn": "2026-12-24",
+      "status": "building",
+      "statusNote": "La fila deslizable está en producción; el retiro de los chips con borde está aprobado y en construcción.",
+      "area": "panel"
     },
     {
       "id": "sheet-modal",
       "name": "Hoja y diálogo",
-      "summary": "El último nivel (N5): un formulario corto, un detalle, una elección.",
+      "summary": "El último nivel: un formulario corto, un detalle, una comparación o una elección.",
       "whenToUse": [
-        "El último nivel (N5): un formulario corto, un detalle, una elección."
+        "Lo que compara varias cosas, pide un formulario corto o una elección. Lo que solo explica un dato se abre en el mismo sitio."
       ],
       "anatomy": [
         "Título.",
@@ -449,16 +492,19 @@
         "Modal",
         "BottomSheet",
         "Popover",
-        "ReviewDialog",
-        "FormDialog"
+        "ReviewDialog"
       ],
       "rules": [
         "sheet-only-on-phone",
         "one-layer",
         "native-dialog",
-        "no-pure-black"
+        "no-pure-black",
+        "progressive-disclosure"
       ],
-      "updatedOn": "2026-12-07"
+      "updatedOn": "2026-12-24",
+      "status": "live",
+      "statusNote": null,
+      "area": "panel"
     },
     {
       "id": "settings-cockpit",
@@ -505,7 +551,10 @@
         "profile-gear",
         "display-preference"
       ],
-      "updatedOn": "2026-12-08"
+      "updatedOn": "2026-12-08",
+      "status": "live",
+      "statusNote": null,
+      "area": "panel"
     },
     {
       "id": "empty-states",
@@ -535,15 +584,17 @@
       "yes": "En el estreno: qué es, para qué sirve y la primera acción.",
       "no": "«No hay X» y «Cargando…».",
       "components": [
-        "BodyState",
-        "EmptyState"
+        "BodyState"
       ],
       "rules": [
         "no-loading-copy",
         "rust-only-broken",
         "error-page-shape"
       ],
-      "updatedOn": "2026-12-07"
+      "updatedOn": "2026-12-07",
+      "status": "live",
+      "statusNote": null,
+      "area": "panel"
     },
     {
       "id": "notifications",
@@ -585,37 +636,46 @@
         "status-by-shape",
         "castor-notices-top-right",
         "state-keeps-typing",
-        "rust-only-broken"
+        "rust-only-broken",
+        "one-attention-strip"
       ],
-      "updatedOn": "2026-12-07"
+      "updatedOn": "2026-12-07",
+      "status": "live",
+      "statusNote": null,
+      "area": "panel"
     },
     {
       "id": "launcher",
       "name": "Lanzador",
-      "summary": "Los accesos de Inicio como la pantalla de un teléfono, con carpetas.",
+      "summary": "El escritorio de Inicio: una tesela por app, con las fijadas arriba.",
       "whenToUse": [
         "Los accesos de Inicio."
       ],
       "anatomy": [
-        "Cuadrícula de íconos como la pantalla de un teléfono, con carpetas.",
-        "Carpeta con tinte de categoría; apps de Inflinds con su isotipo real e insignia WEB o PC.",
-        "Accesos y carpetas salen de navigation.ts filtrados por módulos y rol; nunca una lista a mano.",
-        "Cada destino lleva su propio símbolo del sprite (mapa de íconos de destino); ninguno se repite entre áreas."
+        "Cuadrícula .app-grid de teselas .app-tile (4, 6 y 8 columnas); la fila de arriba son las fijadas por la persona.",
+        "Una tesela por app, con su contador de pendientes (.app-tile__badge) que sale de la misma lectura de Pendientes.",
+        "Tinte de categoría por data-category; apps de Inflinds con su isotipo real e insignia WEB o PC.",
+        "Las apps salen de apps.ts filtradas por módulos y rol; nunca una lista a mano. Un negocio nuevo ve Chat, Clientes, Sitio y Añadir apps.",
+        "Fijar y ordenar: botón «Ordenar», se elige una tesela y se fija o se mueve con botones (también se arrastra con ratón); se guarda en el servidor por persona y por negocio."
       ],
       "states": [
-        "Carpeta con un solo acceso visible se vuelve el acceso",
-        "Carpeta vacía desaparece"
+        "Sin fijadas: la fila de arriba se llena sola por uso",
+        "Con fijadas: la fila de arriba es la de la persona",
+        "App con un solo acceso visible se vuelve ese acceso",
+        "App sin accesos desaparece"
       ],
-      "desktop": "La carpeta abre una tarjeta anclada.",
-      "phone": "La carpeta abre una burbuja centrada con fondo atenuado; se cierra tocando fuera, con Escape o con «atrás».",
+      "desktop": "La app con varias pantallas abre una tarjeta anclada.",
+      "phone": "La app con varias pantallas abre una burbuja centrada con fondo atenuado; se cierra tocando fuera, con Escape o con «atrás».",
       "accessibility": [
-        "Objetivos de 44 px.",
-        "Etiqueta de hasta dos líneas."
+        "Teselas de 88 px de alto, muy por encima de los 44 px táctiles.",
+        "Etiqueta de hasta dos líneas.",
+        "El orden se cambia con botones de 44 px; arrastrar es solo un atajo."
       ],
-      "yes": "Accesos y carpetas que salen de navigation.ts, filtrados por módulos y rol.",
+      "yes": "Una tesela por app que sale de apps.ts, filtrada por módulos y rol.",
       "no": "Una lista de accesos escrita a mano.",
       "components": [
         "Launcher",
+        "StartWorking",
         "AppIsotype",
         "AppTypeBadge"
       ],
@@ -624,7 +684,10 @@
         "sheet-only-on-phone",
         "destination-icon-map"
       ],
-      "updatedOn": "2026-12-07"
+      "updatedOn": "2026-12-15",
+      "status": "live",
+      "statusNote": null,
+      "area": "panel"
     },
     {
       "id": "composer",
@@ -638,7 +701,7 @@
         "Encima, la barra de herramientas: una sola pastilla delgada neutra (surface-container, borde de 1 px outline-variant, sombra mínima), 36 px de alto en escritorio y radio completo.",
         "Botones de 28 × 28 px con íconos de 16 px, sin fondo en reposo (solo hover o pulsado rellenan) y un divisor de 1 × 16 px entre grupos; solo las herramientas de IA llevan el ícono en verde hoja (text-ai), las manuales van en on-surface-variant.",
         "La herramienta activa va en surface-high con tinta, nunca amarillo; el ícono conserva su color.",
-        "Un solo compositor con modos (ComposerModeTabs): responder al cliente, nota interna y Castor; una línea de estado («Responde la IA · Tomar») y, si hay, la respuesta sugerida en verde suave con la marca IA.",
+        "Un solo compositor con modos (ComposerDestination, el destino dentro del campo): responder al cliente, nota interna y Castor; una línea de estado («Responde la IA · Tomar») y, si hay, la respuesta sugerida en verde suave con la marca IA.",
         "La fila de herramientas del paquete 4a es deslizable: lo manual en amarillo (human-soft), lo de Castor con contorno verde; cada herramienta es un trabajo de la IA que devuelve una propuesta fija sobre el compositor."
       ],
       "states": [
@@ -666,7 +729,7 @@
         "FloatingComposer",
         "ScreenToolRow",
         "ComposerPlus",
-        "ComposerModeTabs",
+        "ComposerDestination",
         "ComposerHost",
         "ToolRunHost",
         "ProposalCard",
@@ -686,7 +749,10 @@
         "ai-paused-manual",
         "ai-failure-block"
       ],
-      "updatedOn": "2026-12-08"
+      "updatedOn": "2026-12-08",
+      "status": "live",
+      "statusNote": null,
+      "area": "panel"
     },
     {
       "id": "chat",
@@ -719,8 +785,8 @@
       "no": "La figura grande ocupando el lugar de los mensajes.",
       "components": [
         "AssistantChat",
-        "ConversationHeader",
-        "ConversationThread"
+        "ChatBar",
+        "ChatThread"
       ],
       "rules": [
         "actor-colors",
@@ -728,7 +794,10 @@
         "one-composer",
         "ai-failure-block"
       ],
-      "updatedOn": "2026-12-08"
+      "updatedOn": "2026-12-08",
+      "status": "live",
+      "statusNote": null,
+      "area": "panel"
     },
     {
       "id": "status-chips",
@@ -738,7 +807,7 @@
         "El estado de un registro o de una fila."
       ],
       "anatomy": [
-        "Píldora en mayúsculas de 10 px (.status-chip) con su par -bg y -fg.",
+        "Etiqueta pequeña, casi cuadrada (.status-chip), con su par -bg y -fg. No es un control.",
         "O forma: anillo vacío = apagado o propuesta, medio = tomado, lleno = en marcha, con marca = listo."
       ],
       "states": [
@@ -767,9 +836,13 @@
       "rules": [
         "status-by-shape",
         "actor-colors",
-        "leaf-only-ai"
+        "leaf-only-ai",
+        "status-dot-on-exception"
       ],
-      "updatedOn": "2026-12-07"
+      "updatedOn": "2026-12-24",
+      "status": "live",
+      "statusNote": null,
+      "area": "panel"
     },
     {
       "id": "human-vs-ai",
@@ -803,9 +876,13 @@
         "actor-colors",
         "leaf-only-ai",
         "one-fill-per-kind",
-        "pay-signal"
+        "pay-signal",
+        "figures-in-ink-on-dark"
       ],
-      "updatedOn": "2026-12-08"
+      "updatedOn": "2026-12-08",
+      "status": "live",
+      "statusNote": null,
+      "area": "panel"
     },
     {
       "id": "confirmations",
@@ -841,7 +918,10 @@
         "sheet-only-on-phone",
         "native-dialog"
       ],
-      "updatedOn": "2026-12-07"
+      "updatedOn": "2026-12-07",
+      "status": "live",
+      "statusNote": null,
+      "area": "panel"
     },
     {
       "id": "toasts",
@@ -871,7 +951,6 @@
       "yes": "Una frase y, como mucho, «Deshacer».",
       "no": "Un error en un toast, o algo que exige decisión.",
       "components": [
-        "Toast",
         "DecisionToast",
         "VersionToast",
         "CastorStack"
@@ -880,7 +959,552 @@
         "motion-useful",
         "no-loading-copy"
       ],
-      "updatedOn": "2026-12-07"
+      "updatedOn": "2026-12-07",
+      "status": "live",
+      "statusNote": null,
+      "area": "panel"
+    },
+    {
+      "id": "option-choice",
+      "name": "Fila de opción con Recomendada",
+      "summary": "Una opción entre varias, en una fila de 44 px con su letra, su nombre y su explicación; la recomendada va primero con su etiqueta.",
+      "whenToUse": [
+        "Una decisión con opciones A, B, C: una sola se elige.",
+        "La recomendada debe distinguirse sin empujar a elegirla."
+      ],
+      "anatomy": [
+        "Letra de la opción en mono dentro de un recuadro.",
+        "Nombre en negrita y, si es la recomendada, la etiqueta «Recomendada».",
+        "Explicación corta en gris.",
+        "Seleccionada: surface-container-high con tinta."
+      ],
+      "states": [
+        "Sin elegir",
+        "Con el puntero encima",
+        "Elegida",
+        "Guardando (apagada)"
+      ],
+      "desktop": "Lista vertical a la izquierda del panel «Qué pasa».",
+      "phone": "Lista vertical a ancho completo; cada fila mide 44 px o más.",
+      "accessibility": [
+        "role=radiogroup con opciones role=radio y aria-checked.",
+        "La etiqueta «Recomendada» es texto, no solo posición.",
+        "Foco visible."
+      ],
+      "yes": "«A · Tarjeta en Hoy · Recomendada» como primera fila, elegida con fondo alto y tinta.",
+      "no": "Marcar la recomendada con relleno amarillo o verde, o ponerla como botón primario.",
+      "components": [
+        "optionChoice"
+      ],
+      "rules": [
+        "recommended-tagged",
+        "selected-surface-high",
+        "touch-44",
+        "actor-colors"
+      ],
+      "updatedOn": "2026-12-13",
+      "status": "live",
+      "statusNote": null,
+      "area": "panel"
+    },
+    {
+      "id": "pending-card",
+      "name": "Tarjeta de pendiente",
+      "summary": "Una cosa que espera a una persona: tipo, origen, área, pregunta, contexto, responsable y fecha, con su acción a la vista.",
+      "whenToUse": [
+        "Cada elemento de la pantalla de Pendientes, sea decisión, firma, aprobación o aviso.",
+        "Cualquier cola de cosas por resolver con origen distinto."
+      ],
+      "anatomy": [
+        "Línea mono con tipo, origen y área, y el estado como etiqueta con contorno.",
+        "Pregunta en título de 2 a 4 líneas.",
+        "Contexto en gris, hasta tres líneas.",
+        "Responsable y fecha como pares.",
+        "Acciones al final; si es decisión, opciones y «Qué pasa»."
+      ],
+      "states": [
+        "Por resolver",
+        "Resuelta (más compacta)",
+        "Vencida (la fecha se dice en texto)",
+        "Con la acción en curso"
+      ],
+      "desktop": "Una columna; si lleva opciones, dos columnas: opciones y «Qué pasa».",
+      "phone": "Una columna; padding de 16 px y título de 17 px.",
+      "accessibility": [
+        "article con encabezado.",
+        "El estado es texto con contorno, no solo color.",
+        "La acción primaria es la única rellena."
+      ],
+      "yes": "Una tarjeta con tipo, origen, pregunta y su acción, sin sombra.",
+      "no": "Una tarjeta con borde lateral de acento, sombra grande o un solo título sin origen.",
+      "components": [
+        "pendingCard"
+      ],
+      "rules": [
+        "no-ai-card",
+        "status-by-shape",
+        "info-in-peek",
+        "touch-44"
+      ],
+      "updatedOn": "2026-12-13",
+      "status": "live",
+      "statusNote": null,
+      "area": "panel"
+    },
+    {
+      "id": "outcome-panel",
+      "name": "Panel «Qué pasa»",
+      "summary": "Lo que ocurre si eliges esta opción, mostrado como pasos, efectos, ejemplos o frases, junto a las opciones.",
+      "whenToUse": [
+        "Una decisión cuyas opciones tienen consecuencias que conviene ver antes de elegir."
+      ],
+      "anatomy": [
+        "Cabecera con la etiqueta «Qué pasa» y para qué opción.",
+        "Cuerpo según el tipo: pasos numerados, efectos, pares de ejemplo, frases entre comillas o una muestra enmarcada."
+      ],
+      "states": [
+        "Sin opción enfocada (muestra la recomendada)",
+        "Con una opción enfocada",
+        "Muestra visual cargando"
+      ],
+      "desktop": "Columna derecha de la tarjeta, junto a las opciones.",
+      "phone": "Debajo de las opciones, a ancho completo.",
+      "accessibility": [
+        "region con nombre «Qué pasa».",
+        "Los pasos son una lista ordenada.",
+        "La muestra enmarcada tiene título."
+      ],
+      "yes": "Tres pasos numerados y dos ejemplos con cifras en mono.",
+      "no": "Abrir un diálogo encima para explicar la opción.",
+      "components": [
+        "outcomePanel"
+      ],
+      "rules": [
+        "outcome-before-confirm",
+        "one-layer",
+        "info-in-peek"
+      ],
+      "updatedOn": "2026-12-13",
+      "status": "live",
+      "statusNote": null,
+      "area": "panel"
+    },
+    {
+      "id": "note-field",
+      "name": "Nota",
+      "summary": "Nota interna sobre un registro: contorno amarillo discontinuo y «Solo tu equipo»; nunca viaja al canal.",
+      "whenToUse": [
+        "Cualquier ficha o conversación donde el equipo deja una nota que el cliente no debe ver."
+      ],
+      "anatomy": [
+        "Etiqueta «Solo tu equipo» en mono.",
+        "Campo de texto de 72 px como mínimo.",
+        "Pie con la aclaración y la acción de guardar."
+      ],
+      "states": [
+        "Vacía",
+        "Escribiendo",
+        "Guardando",
+        "Apagada con su razón"
+      ],
+      "desktop": "Ocupa el ancho de la columna de la ficha.",
+      "phone": "A ancho completo; la acción de guardar mide 44 px.",
+      "accessibility": [
+        "El campo tiene nombre accesible.",
+        "El texto va sobre el fondo neutro del campo y mide 7 a 1 o más.",
+        "La razón de apagada es texto."
+      ],
+      "yes": "Un campo con contorno amarillo discontinuo y «Solo tu equipo».",
+      "no": "Una nota con el mismo aspecto que un mensaje al cliente.",
+      "components": [
+        "noteField"
+      ],
+      "rules": [
+        "note-never-sent",
+        "actor-colors",
+        "touch-44"
+      ],
+      "updatedOn": "2026-12-24",
+      "status": "live",
+      "statusNote": null,
+      "area": "panel"
+    },
+    {
+      "id": "archive-band",
+      "name": "Banda Archivada y Viene de",
+      "summary": "Dos bandas que enlazan una cosa archivada con la que la reemplazó, en los dos sentidos.",
+      "whenToUse": [
+        "Un registro archivado que pasó a otro.",
+        "Un registro nuevo que nace de otro anterior."
+      ],
+      "anatomy": [
+        "Etiqueta mono («Archivada» o «Viene de»).",
+        "Texto con el enlace al otro registro.",
+        "Quién archivó y cuándo, en mono.",
+        "Acción de desarchivar, con contorno."
+      ],
+      "states": [
+        "Archivada con sucesor",
+        "Archivada sin sucesor",
+        "Archivada con el sucesor ya fuera de la lista",
+        "Viene de uno o varios"
+      ],
+      "desktop": "Encima de la ficha, a ancho de contenido.",
+      "phone": "A ancho completo; el enlace mide 44 px.",
+      "accessibility": [
+        "role=note.",
+        "El enlace es un botón o ancla con el nombre del otro registro.",
+        "Sin borde lateral de acento."
+      ],
+      "yes": "«Archivada · pasó a» con el nombre del sucesor como enlace.",
+      "no": "Una franja con borde lateral de color o un texto sin enlace.",
+      "components": [
+        "archiveBand"
+      ],
+      "rules": [
+        "archive-links-both-ways",
+        "no-ai-card",
+        "touch-44"
+      ],
+      "updatedOn": "2026-12-13",
+      "status": "live",
+      "statusNote": null,
+      "area": "panel"
+    },
+    {
+      "id": "signature",
+      "name": "Aceptar con evidencia",
+      "summary": "Se acepta viendo el documento: visor completo, huella corta, método y estado; el botón de aceptar se habilita al llegar al final.",
+      "whenToUse": [
+        "Cualquier «lo leí y estoy de acuerdo»: conocimiento, cotizaciones, consentimientos, publicaciones.",
+        "Persona interna o externa; el método depende del nivel de riesgo."
+      ],
+      "anatomy": [
+        "Cabecera con la huella corta del contenido, el método y el estado.",
+        "Visor del documento completo, con desplazamiento propio y «Abrir completo».",
+        "Aviso de si el documento se mostró entero.",
+        "Acciones: «Pido cambios» (secundaria) y «Acepto» (principal)."
+      ],
+      "states": [
+        "Por aceptar",
+        "Cambió después (vuelve a por aceptar)",
+        "Cambios pedidos",
+        "Aceptada"
+      ],
+      "desktop": "El visor ocupa hasta el 60 % de la altura; las acciones quedan debajo.",
+      "phone": "El visor y las acciones a ancho completo; el código se pide en hoja inferior solo si hace falta.",
+      "accessibility": [
+        "El visor es una región enfocable con el título del documento.",
+        "«Acepto» apagado dice por qué en texto con role=status.",
+        "El estado se lee por forma y texto."
+      ],
+      "yes": "Huella, visor, «Falta ver el documento entero» y «Acepto» apagado hasta el final.",
+      "no": "Pedir la aceptación sobre un título o un resumen, o llamarla firma.",
+      "components": [
+        "signPanel"
+      ],
+      "rules": [
+        "sign-after-viewing",
+        "status-by-shape",
+        "safe-option-primary",
+        "touch-44"
+      ],
+      "updatedOn": "2026-12-24",
+      "status": "building",
+      "statusNote": "La pieza existe en la base compartida; todavía no está en una pantalla en producción. El cambio de nombre a «aceptar» está aprobado.",
+      "area": "panel"
+    },
+    {
+      "id": "knowledge-card",
+      "name": "Lo que Merez sabe de tu negocio",
+      "summary": "Tarjeta del Escritorio con el avance de lo que la base del negocio ya tiene y lo que falta, con un enlace a cada lugar donde se completa.",
+      "whenToUse": [
+        "El Escritorio, como inicio guiado permanente después del arranque.",
+        "Cualquier lugar donde conviene mostrar qué le falta al negocio para que el sitio y el agente digan lo correcto."
+      ],
+      "anatomy": [
+        "Título y porcentaje.",
+        "Medidor de avance en tinta.",
+        "Resumen en mono («faltan 3 cosas»).",
+        "Lista: cada fila con el nombre y «listo» o un enlace «Completar»."
+      ],
+      "states": [
+        "Con faltantes",
+        "Completa",
+        "Sin datos aún"
+      ],
+      "desktop": "Tarjeta de ancho de columna en el Escritorio.",
+      "phone": "A ancho completo; cada enlace mide 44 px.",
+      "accessibility": [
+        "El medidor es role=meter con valor y texto.",
+        "«Listo» es texto, no solo una marca.",
+        "El color del medidor no comunica el estado."
+      ],
+      "yes": "62 %, faltan 3 cosas, y «Completar →» en las tres filas que faltan.",
+      "no": "Un porcentaje sin decir qué falta ni dónde se completa.",
+      "components": [
+        "knowledgeCard"
+      ],
+      "rules": [
+        "knowledge-shows-gaps",
+        "status-by-shape",
+        "touch-44",
+        "actor-colors"
+      ],
+      "updatedOn": "2026-12-13",
+      "status": "live",
+      "statusNote": null,
+      "area": "panel"
+    },
+    {
+      "id": "assisted-work",
+      "name": "Trabajo asistido",
+      "summary": "Cuatro piezas para ayudar en un trabajo manual sin quitarle el control a la persona: Propuesta, lote, estado de sincronización y barra de tarea.",
+      "whenToUse": [
+        "Un campo o una fila donde la IA o una regla puede proponer un valor o avisar de algo raro.",
+        "Un lote de acciones que se aprueba todo, parte o nada.",
+        "Trabajo sin conexión que sube después.",
+        "Una tarea de captura en teléfono (contar, recibir, vender)."
+      ],
+      "anatomy": [
+        "Propuesta (AssistHint): marca de IA de 16 px, texto de la propuesta, motivo en una línea, aceptar y descartar.",
+        "Lote (AssistBatch): cabecera con conteo y créditos si usa modelo, renglones marcables, «Aprobar seleccionadas» como única acción rellena, «Descartar».",
+        "Estado de sincronización (SyncStatus): marca por fila con forma y texto, y contador en la banda.",
+        "Barra de tarea (TaskBar): acción secundaria con contorno, acción primaria ancha y cámara o escáner."
+      ],
+      "states": [
+        "Propuesta: idle, offered, accepted, dismissed, unavailable",
+        "Lote: loading, ready, partly-approved, applied con «Deshacer», empty",
+        "Sincronización: offline, pending, synced, failed",
+        "Barra: ready, busy, blocked con el motivo"
+      ],
+      "desktop": "La propuesta reserva su línea bajo el campo; el lote es un diálogo centrado o un panel lateral.",
+      "phone": "El lote es hoja inferior solo en teléfono; la barra de tarea es fija abajo y respeta el área segura.",
+      "accessibility": [
+        "La propuesta se anuncia con aria-live=polite y nunca roba el foco.",
+        "Aceptar y descartar miden 44 px.",
+        "La sincronización se lee por forma y texto.",
+        "Contraste de 4,5 o más en claro y oscuro."
+      ],
+      "yes": "«Propuesta: Bebidas · vendes 6 por semana» con Aceptar y Descartar, sin mover nada.",
+      "no": "Un botón relleno o amarillo para la IA, o un diálogo que se abre solo.",
+      "components": [
+        "assistHint",
+        "assistBatch",
+        "syncMark",
+        "taskBar"
+      ],
+      "rules": [
+        "assist-is-proposal",
+        "assist-cost-visible",
+        "assist-no-jump",
+        "sync-not-by-color",
+        "task-bar-replaces-composer",
+        "sheet-only-on-phone",
+        "touch-44",
+        "motion-useful",
+        "leaf-only-ai"
+      ],
+      "updatedOn": "2026-12-13",
+      "status": "building",
+      "statusNote": "La pieza existe en la base compartida; todavía no está en una pantalla en producción.",
+      "area": "panel"
+    },
+    {
+      "id": "build-and-summarize",
+      "name": "Armar y resumir",
+      "summary": "Dos superficies: lo que se escoge en una tarjeta clara y el resumen aparte en una tarjeta azul noche.",
+      "whenToUse": [
+        "La persona arma algo y necesita ver en qué queda: un plan, módulos, una cotización, un pedido."
+      ],
+      "anatomy": [
+        "Una sola tarjeta clara con lo que se escoge; sus partes se separan con una línea, sin cajas repetidas.",
+        "Si son muchas opciones, se agrupan en 3 a 5 etapas y se ve una a la vez.",
+        "Separación amplia entre armador y resumen.",
+        "Tarjeta azul noche con lo elegido, el valor completo y la única acción llena."
+      ],
+      "states": [
+        "Vacío: dice qué marcar y desde cuánto cuesta",
+        "Normal: lo elegido, el plan que alcanza y por qué",
+        "Todo marcado: resume en vez de listar y sigue cabiendo"
+      ],
+      "desktop": "Armador y resumen lado a lado; una tarea por columna (etapa, contenido, resultado); el resumen queda siempre visible.",
+      "phone": "El resumen es una barra oscura fija abajo que se abre en hoja; las etapas son pestañas y se deslizan.",
+      "accessibility": [
+        "Cada opción es un botón con aria-pressed y 44 px o más.",
+        "El resumen tiene nombre accesible.",
+        "El cambio se entiende sin depender del color."
+      ],
+      "yes": "Un solo bloque oscuro que es el resumen, separado del armador.",
+      "no": "Tres bloques iguales donde no se sabe cuál es el resumen, o todo en una cuadrícula.",
+      "components": [],
+      "rules": [
+        "build-and-summary-apart",
+        "progressive-disclosure",
+        "full-values",
+        "underline-secondary-action",
+        "swipe-has-visible-control",
+        "touch-44"
+      ],
+      "updatedOn": "2026-12-24",
+      "status": "building",
+      "statusNote": "Aprobado y en construcción; todavía no está en producción.",
+      "area": "site"
+    },
+    {
+      "id": "value-choice",
+      "name": "Bloque de opciones",
+      "summary": "Escoger un valor entre pocos: un bloque con las opciones adentro y la elegida rellena de azul noche.",
+      "whenToUse": [
+        "Escoger un plan o una cantidad. Para un plazo se usa la línea de tiempo; para cambiar lo que se lee, las pestañas."
+      ],
+      "anatomy": [
+        "Bloque de esquinas de 12 px con borde fino.",
+        "Opciones en una sola línea.",
+        "La elegida con relleno azul noche y letra blanca.",
+        "El valor debajo de cada opción cuando cambia el precio."
+      ],
+      "states": [
+        "Elegida: relleno selected con on-selected",
+        "Sin elegir: texto atenuado, sin contorno propio",
+        "Foco visible"
+      ],
+      "desktop": "Máximo 420 px con dos opciones y 560 px con tres o más.",
+      "phone": "A lo ancho; si no cabe, se desliza. Nunca se apila.",
+      "accessibility": [
+        "radiogroup con nombre; cada opción es un radio.",
+        "Flechas, Inicio y Fin.",
+        "Opciones de 44 px o más (62 px con valor debajo)."
+      ],
+      "yes": "Un bloque con dos o tres opciones y la elegida rellena.",
+      "no": "Óvalos sueltos con borde, o el relleno amarillo o verde.",
+      "components": [],
+      "rules": [
+        "value-in-choice-block",
+        "no-bordered-ovals",
+        "few-options-visible",
+        "actor-colors",
+        "touch-44"
+      ],
+      "updatedOn": "2026-12-24",
+      "status": "live",
+      "statusNote": "En producción en merez.co. En inflinds.com, el panel y los demás productos, aprobado y en construcción.",
+      "area": "panel"
+    },
+    {
+      "id": "term-timeline",
+      "name": "Plazo en línea de tiempo",
+      "summary": "El plazo se escoge en una línea desde hoy hasta la fecha exacta en que vence.",
+      "whenToUse": [
+        "Escoger hasta cuándo queda cubierto algo: armar un plan o renovar."
+      ],
+      "anatomy": [
+        "«Hoy» a la izquierda con su fecha.",
+        "Una parada por plazo, ubicada según sus meses, con la fecha en que vence.",
+        "Relleno hasta la parada elegida, con el punto más grande.",
+        "El valor arriba y debajo la nota «Fechas si pagas hoy»."
+      ],
+      "states": [
+        "Elegida: relleno selected y punto grande",
+        "Anterior a la elegida: punto lleno",
+        "Posterior: punto vacío",
+        "Foco visible en el punto"
+      ],
+      "desktop": "Línea de hasta 560 px.",
+      "phone": "A lo ancho; la etiqueta de cada parada también se toca.",
+      "accessibility": [
+        "radiogroup con nombre; cada parada es un radio que dice plazo y fecha completa.",
+        "Flechas para moverse.",
+        "Parada de 44 px."
+      ],
+      "yes": "Dos paradas con su fecha exacta y la elegida resaltada.",
+      "no": "Un calendario, fechas sin año o una segunda línea de tiempo propia.",
+      "components": [],
+      "rules": [
+        "term-on-timeline",
+        "full-values",
+        "touch-44"
+      ],
+      "updatedOn": "2026-12-24",
+      "status": "building",
+      "statusNote": "Aprobado y en construcción; todavía no está en producción.",
+      "area": "site"
+    },
+    {
+      "id": "sibling-swipe",
+      "name": "Deslizar entre hermanas",
+      "summary": "En teléfono, 2 a 5 opciones hermanas se recorren deslizando, con un control visible que hace lo mismo.",
+      "whenToUse": [
+        "Planes, etapas o variantes del mismo tipo que no caben lado a lado."
+      ],
+      "anatomy": [
+        "Control visible arriba (pestañas con línea) con todas las opciones.",
+        "Una opción por vista, con ajuste al soltar.",
+        "La acción principal fija abajo con su valor o su resultado."
+      ],
+      "states": [
+        "La pestaña activa sigue al gesto y el gesto sigue a la pestaña"
+      ],
+      "desktop": "Las opciones van lado a lado, sin carrusel.",
+      "phone": "Una opción a la vez; se desliza o se toca la pestaña.",
+      "accessibility": [
+        "El control visible es un tablist con flechas.",
+        "Nada depende solo del gesto.",
+        "Con movimiento reducido no hay desplazamiento animado."
+      ],
+      "yes": "Deslizar y tocar la pestaña llevan al mismo lugar.",
+      "no": "Tarjetas apiladas en teléfono, o un gesto sin control visible.",
+      "components": [],
+      "rules": [
+        "swipe-has-visible-control",
+        "phone-primary-bottom",
+        "few-options-visible",
+        "motion-useful",
+        "touch-44"
+      ],
+      "updatedOn": "2026-12-24",
+      "status": "building",
+      "statusNote": "Aprobado y en construcción; todavía no está en producción.",
+      "area": "site"
+    },
+    {
+      "id": "action-hierarchy",
+      "name": "Acción principal y secundaria",
+      "summary": "Una sola acción llena; la secundaria es texto subrayado.",
+      "whenToUse": [
+        "Cualquier pantalla, tarjeta o capa con más de una acción."
+      ],
+      "anatomy": [
+        "Acción principal: botón lleno con verbo y objeto.",
+        "Acción secundaria: texto subrayado.",
+        "Lo demás en «⋯»."
+      ],
+      "states": [
+        "Normal",
+        "Foco visible",
+        "Apagada con su razón"
+      ],
+      "desktop": "La principal y la secundaria juntas; lo poco frecuente en «⋯».",
+      "phone": "La principal al pie, con su valor o su resultado.",
+      "accessibility": [
+        "Área táctil de 44 px en las dos.",
+        "El enlace subrayado no depende solo del color."
+      ],
+      "yes": "Un botón lleno y un texto subrayado.",
+      "no": "Dos botones llenos juntos o un botón ovalado con borde.",
+      "components": [],
+      "rules": [
+        "underline-secondary-action",
+        "one-fill-per-kind",
+        "no-bordered-ovals",
+        "two-visible-actions",
+        "phone-primary-bottom",
+        "touch-44"
+      ],
+      "updatedOn": "2026-12-24",
+      "status": "live",
+      "statusNote": "En producción en merez.co. En el panel y los demás sitios, aprobado y en construcción.",
+      "area": "panel"
     }
   ]
 }

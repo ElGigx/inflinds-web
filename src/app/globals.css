@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./ui/fonts.css";
 @import "./ui/motion.css";
+@import "../composer/choice.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
@@ -311,7 +312,8 @@ body {
   .underline-tab {
     @apply relative inline-flex min-h-11 items-center whitespace-nowrap border-b-[2.5px] border-transparent px-0.5 text-sm font-bold text-slate transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action;
   }
-  .underline-tab[aria-current="page"] {
+  .underline-tab[aria-current="page"],
+  .underline-tab[aria-selected="true"] {
     @apply border-action text-ink;
   }
   .tabbar {
@@ -474,10 +476,135 @@ body:has([data-ds-example]) main {
   --color-human-ink: #ffd80a;
   --color-human-line: #ffd80a;
   --color-on-human: #040506;
-  --color-figure: #ffd80a;
+  --color-figure: var(--color-ink);
   --color-pay: #ff8e00;
   --color-brand-100: #2d3339;
   --color-fog-100: #22262b;
+}
+
+.ds-app {
+  --selected: 252 48% 13%;
+  --on-selected: 0 0% 100%;
+  --on-background: 210 10% 23%;
+  --on-surface-variant: 210 10% 32%;
+  --surface-container-lowest: 0 0% 100%;
+}
+
+.ds-app[data-theme="dark"] {
+  --selected: 40 50% 98%;
+  --on-selected: 228 38% 5%;
+  --on-background: 36 50% 95%;
+  --on-surface-variant: 207 11% 80%;
+  --surface-container-lowest: 213 12% 11%;
+}
+
+.ds-night {
+  background: #171130;
+  color: #fff;
+  border: 1px solid rgb(255 255 255 / 0.14);
+}
+
+.ds-app .btn-ink {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  border-radius: 1rem;
+  background: var(--color-action);
+  padding: 0.625rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-on-action);
+}
+
+.link-text {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-human-line);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.ds-timeline {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  max-width: 35rem;
+  font-size: 0.875rem;
+}
+
+.ds-timeline::before,
+.ds-timeline::after {
+  content: "";
+  position: absolute;
+  top: 20px;
+  left: 22px;
+  right: 22px;
+  height: 4px;
+  border-radius: 4px;
+  background: hsl(var(--on-background) / 0.16);
+}
+
+.ds-timeline::after {
+  background: hsl(var(--selected));
+}
+
+.ds-timeline[data-end="half"]::after {
+  right: 50%;
+}
+
+.ds-stop {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-width: 2.75rem;
+  flex-direction: column;
+  align-items: center;
+  color: var(--color-slate);
+}
+
+.ds-stop:first-child {
+  align-items: flex-start;
+}
+
+.ds-stop:last-child {
+  align-items: flex-end;
+}
+
+.ds-stop b {
+  color: var(--color-ink);
+}
+
+.ds-stop i {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+}
+
+.ds-stop i::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 3px solid hsl(var(--on-background) / 0.55);
+  background: hsl(var(--surface-container-lowest));
+}
+
+.ds-stop[data-reached="true"] i::before {
+  border-color: hsl(var(--selected));
+  background: hsl(var(--selected));
+}
+
+.ds-stop[aria-checked="true"] i::before {
+  width: 28px;
+  height: 28px;
+  border-width: 9px;
+  background: hsl(var(--on-selected));
 }
 
 .ds-app {

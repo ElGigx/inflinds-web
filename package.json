@@ -9,7 +9,9 @@
     "lint": "eslint",
     "check:links": "node scripts/check-link-paths.mjs",
     "sync:ui": "node scripts/sync-ui.mjs",
-    "test": "node --test scripts/popup-fit.test.mjs"
+    "check:ui-sync": "node scripts/sync-ui.mjs --check",
+    "check:llms": "node scripts/check-llms-full.mjs",
+    "test": "node --test \"scripts/*.test.mjs\""
   },
   "dependencies": {
     "next": "16.4.5",

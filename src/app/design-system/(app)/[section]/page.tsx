@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHead, PatternsTabs } from "../PageHead";
-import { SECTIONS, pageHref, pagesOf, type SectionKey } from "@/lib/ds/model";
+import { SECTIONS, STATUS_LABELS, pageHref, pagesOf, type SectionKey } from "@/lib/ds/model";
 
-const LISTED: SectionKey[] = ["foundations", "components", "panel-patterns", "site-patterns"];
+const LISTED: SectionKey[] = ["method", "foundations", "components", "panel-patterns", "site-patterns"];
 
 export function generateStaticParams() {
   return LISTED.map((section) => ({ section }));
@@ -32,6 +32,7 @@ export default async function SectionPage({ params }: { params: Promise<{ sectio
             <Link href={pageHref(page)} className="card-link block h-full rounded-2xl border border-line bg-paper p-5">
               <span className="block font-display text-lg font-extrabold text-ink">{page.title}</span>
               <span className="mt-1 block text-sm leading-snug text-slate">{page.summary}</span>
+              {page.status && <span className="mt-3 block text-xs font-bold text-slate">{STATUS_LABELS[page.status]}</span>}
             </Link>
           </li>
         ))}

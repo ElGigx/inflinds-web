@@ -2,9 +2,10 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import Icon from "@/components/Icon";
 import HeroRings from "@/components/HeroRings";
-import PriceTag from "@/components/PriceTag";
-import { Eyebrow, PrimaryButton, SecondaryButton } from "@/components/ui";
-import { AREAS, PRODUCTS, TOOL_SECTIONS } from "@/lib/routes";
+import { Eyebrow, PrimaryButton } from "@/components/ui";
+import { cop } from "@/lib/format";
+import { ActionSample, BuildSample, ChoiceSample, SwipeSample, TimelineSample, WhichPiece } from "./DsSamples";
+import { AREAS, PRODUCTS } from "@/lib/routes";
 import patternsFile from "@/content/design-system/patterns.json";
 
 function Sketch({ id }: { id: string }) {
@@ -33,7 +34,9 @@ const registry: Record<string, () => ReactNode> = {
       <PrimaryButton href="#buttons" size="sm">
         Hablemos →
       </PrimaryButton>
-      <SecondaryButton href="#buttons">Ver precios</SecondaryButton>
+      <a href="#buttons" className="link-text">
+        Ver precios
+      </a>
     </div>
   ),
   eyebrow: () => (
@@ -92,14 +95,15 @@ const registry: Record<string, () => ReactNode> = {
   ),
   price: () => (
     <ul className="space-y-2 text-ink">
-      <li className="flex items-baseline justify-between gap-4">
-        <span className="text-sm text-slate">Menos de 100.000</span>
-        <PriceTag value={71800} className="font-display text-xl font-extrabold" />
-      </li>
-      <li className="flex items-baseline justify-between gap-4">
-        <span className="text-sm text-slate">Desde 100.000</span>
-        <PriceTag value={248000} className="font-display text-xl font-extrabold" />
-      </li>
+      {[
+        ["En una tarjeta de plan", 120000],
+        ["En una tabla o en la compra", 1250000],
+      ].map(([label, value]) => (
+        <li key={label} className="flex items-baseline justify-between gap-4">
+          <span className="text-sm text-slate">{label}</span>
+          <span className="font-display text-xl font-extrabold tabular-nums">{cop(Number(value))}</span>
+        </li>
+      ))}
     </ul>
   ),
   tabs: () => (
@@ -112,25 +116,23 @@ const registry: Record<string, () => ReactNode> = {
     </div>
   ),
   "option-row": () => (
-    <ul className="option-row">
-      {TOOL_SECTIONS.map((section, index) => (
-        <li key={section.href}>
-          <span aria-current={index === 0 ? "page" : undefined} className="option-pill">
-            {section.label}
-          </span>
+    <ul className="flex gap-6 overflow-x-auto">
+      {["Exportar", "Duplicar", "Archivar", "Compartir", "Imprimir", "Mover"].map((label) => (
+        <li key={label} className="flex-none">
+          <button type="button" className="link-text whitespace-nowrap">
+            {label}
+          </button>
         </li>
       ))}
-      <li>
-        <span className="option-pill">Cuentas</span>
-      </li>
-      <li>
-        <span className="option-pill">Operación</span>
-      </li>
-      <li>
-        <span className="option-pill">Plazos</span>
-      </li>
     </ul>
   ),
+  choice: () => <ChoiceSample />,
+  "which-piece": () => <WhichPiece />,
+  "sketch-build-and-summarize": () => <BuildSample />,
+  "sketch-value-choice": () => <ChoiceSample />,
+  "sketch-term-timeline": () => <TimelineSample />,
+  "sketch-sibling-swipe": () => <SwipeSample />,
+  "sketch-action-hierarchy": () => <ActionSample />,
   "area-bar": () => (
     <nav aria-label="Áreas (muestra)" className="rounded-xl border border-ink/20 bg-paper">
       <ul className="grid grid-cols-5">
@@ -178,9 +180,9 @@ const registry: Record<string, () => ReactNode> = {
   ),
 };
 
-export const EXAMPLE_IDS = [...Object.keys(registry), ...patternsFile.patterns.map((pattern) => `sketch-${pattern.id}`)];
+export const EXAMPLE_IDS = [...new Set([...Object.keys(registry), ...patternsFile.patterns.map((pattern) => `sketch-${pattern.id}`)])];
 
 export function renderExample(id: string): ReactNode {
-  if (id.startsWith("sketch-")) return <Sketch id={id.slice(7)} />;
-  return registry[id]?.() ?? null;
+  if (registry[id]) return registry[id]();
+  return id.startsWith("sketch-") ? <Sketch id={id.slice(7)} /> : null;
 }

@@ -245,7 +245,7 @@ export default function DsShell({ sections, children }: { sections: ShellSection
         <div className="p-5">
           <p className="font-display text-lg font-extrabold">Más</p>
           <ul className="mt-3 divide-y divide-line">
-            {["start", "products", "resources"].map((key) => {
+            {["start", "method", "products", "resources"].map((key) => {
               const section = sections.find((item) => item.key === key);
               if (!section) return null;
               return (

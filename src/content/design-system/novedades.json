@@ -1,5 +1,77 @@
 [
   {
+    "id": "d111",
+    "date": "2026-12-24",
+    "topic": "Cómo diseñamos",
+    "summary": "El sistema publica el método: una pantalla a la vez desde datos, primero el patrón y luego la pantalla, y una prueba de carga con límites."
+  },
+  {
+    "id": "d110",
+    "date": "2026-12-24",
+    "topic": "Armar y resumir",
+    "summary": "El armador va en una tarjeta clara y el resumen aparte en una tarjeta azul noche; en teléfono, barra oscura que se abre. Aprobado y en construcción."
+  },
+  {
+    "id": "d109",
+    "date": "2026-12-24",
+    "topic": "Plazo",
+    "summary": "El plazo se escoge en una línea de tiempo desde hoy hasta la fecha en que vence. Aprobado y en construcción."
+  },
+  {
+    "id": "d108",
+    "date": "2026-12-24",
+    "topic": "Controles",
+    "summary": "Cambiar información usa pestañas con línea; escoger un valor usa un bloque con la opción elegida en azul noche; la acción secundaria es texto subrayado; ningún control es un óvalo con borde."
+  },
+  {
+    "id": "d107",
+    "date": "2026-12-22",
+    "topic": "Pantallas limpias",
+    "summary": "Punto de estado solo en lo que pide atención, etiqueta de estado casi cuadrada, dos acciones a la vista y la principal al pie en teléfono."
+  },
+  {
+    "id": "d106",
+    "date": "2026-12-22",
+    "topic": "Cifras en oscuro",
+    "summary": "En oscuro las cifras destacadas pasan a tinta: una cifra no es una acción humana."
+  },
+  {
+    "id": "d105",
+    "date": "2026-12-14",
+    "topic": "Valores completos",
+    "summary": "Los valores van completos en tablas, compra y detalle; la K queda solo para cifras sueltas que resumen una analítica."
+  },
+  {
+    "id": "d104",
+    "date": "2026-12-13",
+    "topic": "El Constructor en una sola entrada y una vista previa de lectura por tipo",
+    "summary": "Constructor y Páginas libres son una entrada de Sitio (/site/builder) con dos pestañas arriba (Construidas y Libres, /site/builder/pages) y un aviso «En evolución»; no recibe funciones nuevas. La vista previa de blog, producto, bitácora y página es un solo esqueleto de lectura por tipo (ReadingPreview, sobre ReadingView del centro de revisión), con un enlace «Ver en el sitio». Las rutas /builder y /pages dan 404. La insignia de Pendientes sale de meta.counts.open de /pending."
+  },
+  {
+    "id": "d103",
+    "date": "2026-12-13",
+    "topic": "Ajustes pierde lo del sitio y lo de las apps",
+    "summary": "Ajustes queda en cinco grupos (Mi cuenta, Negocio, Equipo, Conexiones, Plan y consumo), más Agencia y Plataforma según el rol. Dominio y publicación pasa a Sitio (/site/domain), Etapas del embudo a Clientes › Configurar (/customers/setup), los agentes y Capacidades y huecos a Chat › Agentes (/chat/agents/*) y el diseño del certificado a Documentos (/documents/certificate-design). Las rutas viejas dan 404."
+  },
+  {
+    "id": "d102",
+    "date": "2026-12-13",
+    "topic": "Los nombres de pantalla no repiten el de su app ni el de su pantalla madre, y el panel no redirige",
+    "summary": "Studio › Piezas, Chat › Bandeja, Mostrador › Vender, Clientes › Compradores, Logo y colores, Lecturas, Preferencias de avisos y Documentos de consulta (Studio › Biblioteca). Las rutas nuevas son /<app>/<pantalla> en inglés y la vieja deja de existir; se actualizan enlaces, atajos y pruebas."
+  },
+  {
+    "id": "d101",
+    "date": "2026-12-10",
+    "topic": "Cada superficie tiene su navegación: menú a la izquierda del isotipo, barra inferior solo en aplicaciones",
+    "summary": "En sitios comerciales y en paneles el icono de menú va a la izquierda del isotipo y abre el menú (o el riel). La barra inferior de cinco destinos queda para las aplicaciones: las internas de un sitio y las internas de un panel."
+  },
+  {
+    "id": "d100",
+    "date": "2026-12-10",
+    "topic": "El degradado es la acción de empezar",
+    "summary": "El CTA de empezar (entrar, registrarse, empezar) lleva el degradado de la casa en el encabezado y en la portada, y la regla vale igual en merez.co, inflinds.com y learn.inflinds.com. El del encabezado no se apaga porque la página tenga otro en el contenido."
+  },
+  {
     "id": "d099",
     "date": "2026-12-08",
     "topic": "Estados del sistema",
@@ -57,13 +129,7 @@
     "id": "d088",
     "date": "2026-12-08",
     "topic": "Fuentes propias",
-    "summary": "El panel y Learn ya no piden hojas de Google Fonts: cada @font-face lista el archivo propio primero y el de Google Fonts como respaldo, que solo se pide si el propio falla."
-  },
-  {
-    "id": "d087",
-    "date": "2026-12-08",
-    "topic": "Cifras destacadas en tinta humana",
-    "summary": "Los números grandes de tarjetas, tableros y totales usan el rol figure (text-figure): mostaza #8A7400 en claro y amarillo #FFD80A en oscuro. El texto pequeño sigue en human-ink."
+    "summary": "El panel y Learn ya no piden hojas de fuentes externas: cada @font-face lista el archivo propio primero y una fuente externa como respaldo, que solo se pide si el propio falla."
   },
   {
     "id": "d086",

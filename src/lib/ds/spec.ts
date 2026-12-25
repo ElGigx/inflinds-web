@@ -17,6 +17,15 @@ export const FOUNDATION_SPECS: Spec[] = [
           "Azul gris = estado. Se lee por la forma y nunca es color de marca.",
           "Rojo óxido = lo roto.",
           "Naranja = pagar. Es una señal en el botón, el resumen y el paso del cobro; no rellena el botón.",
+          "Azul noche con letra blanca = el valor escogido en un bloque de opciones (selected y on-selected). En oscuro, claro con tinta.",
+          "Las cifras destacadas usan figure: mostaza en claro y tinta en oscuro.",
+          "Dentro de los ejercicios de aprendizaje, y solo ahí, el acierto es verde y el error rojizo, siempre con su signo.",
+        ] },
+        { type: "h", text: "Fondo según la página", id: "background" },
+        { type: "list", items: [
+          "Páginas comerciales: fondo frío.",
+          "Páginas de texto (términos, privacidad) y aplicaciones: fondo crema.",
+          "Estado: aprobado, en construcción.",
         ] },
         { type: "h", text: "Significado", id: "meaning" },
         { type: "tokens", group: "meaning" },
@@ -161,14 +170,15 @@ export const COMPONENT_SPECS: Spec[] = [
   {
     id: "buttons",
     title: "Botones",
-    summary: "Principal con degradado (el del encabezado incluido), secundario de tinta y botón pequeño de 44 px.",
+    summary: "Una acción principal llena, con degradado si es la de empezar; la secundaria es texto subrayado.",
     tabs: {
       use: [
         { type: "example", id: "buttons", title: "Botones", height: 180 },
-        { type: "yesno", yes: "El degradado es la acción de empezar (entrar, registrarse, empezar), también en el encabezado. El resto, de tinta; si dos compiten en la misma vista, cede el del contenido.", no: "Dos botones con degradado juntos, o un botón de pagar relleno de naranja." },
+        { type: "yesno", yes: "El degradado es la acción de empezar (entrar, registrarse, empezar), también en el encabezado. La principal que no es de empezar va en tinta y la secundaria como texto subrayado.", no: "Dos botones llenos juntos, un botón ovalado con borde o un botón de pagar relleno de naranja." },
+        { type: "p", text: "Estado: aprobado. Algunos sitios todavía muestran la secundaria como botón con borde." },
       ],
       behavior: [{ type: "list", items: ["Al pasar con ratón cambia el tono; al pulsar se hunde un poco.", "El botón de la cabecera pinta el degradado de la casa y no se apaga cuando el contenido trae otro."] }],
-      code: [{ type: "code", text: "<PrimaryButton href=\"/contact/\">Hablemos</PrimaryButton>\n<SecondaryButton href=\"/pricing/\">Ver precios</SecondaryButton>" }, { type: "p", text: "El degradado va de cta-from (#D40385) a cta-to (#C2410C) y el texto es blanco." }],
+      code: [{ type: "code", text: "<PrimaryButton href=\"/contact/\">Hablemos</PrimaryButton>\n<a className=\"link-text\" href=\"/pricing/\">Ver precios</a>" }, { type: "p", text: "El degradado va de cta-from (#D40385) a cta-to (#C2410C) y el texto es blanco." }],
       a11y: [{ type: "list", items: ["Altura mínima de 44 px también en tamaño pequeño.", "Foco visible con contorno de 2 px.", "Contraste del texto blanco sobre el degradado: 4,6:1 o más."] }],
     },
   },
@@ -233,20 +243,20 @@ export const COMPONENT_SPECS: Spec[] = [
   {
     id: "price",
     title: "Precio",
-    summary: "Desde 100.000 se muestra con K; el valor completo, a un toque o foco.",
+    summary: "El valor va completo en precios, tablas y compra; la K queda solo para cifras que resumen.",
     tabs: {
       use: [
         { type: "example", id: "price", title: "Precio", height: 160 },
-        { type: "list", items: ["Símbolo con espacio y sin código de moneda.", "K desde cien mil y M desde un millón en tarjetas y resúmenes; el valor completo en tablas y documentos.", "El código COP solo en pago, factura, lo legal y cuando hay dos monedas."] },
+        { type: "list", items: ["Símbolo con espacio y sin código de moneda.", "Valor completo en tarjetas de plan, tablas, compra, cotizaciones, detalle y documentos.", "K y M solo en cifras sueltas que resumen, como el encabezado de una analítica.", "El código COP solo en pago, factura, lo legal y cuando hay dos monedas."] },
       ],
-      code: [{ type: "code", text: "<PriceTag value={248000} />" }],
-      a11y: [{ type: "list", items: ["El valor completo es el nombre accesible, para que un lector de pantalla no lea «K»."] }],
+      code: [{ type: "code", text: "<span className=\"tabular-nums\">{cop(value)}</span>" }],
+      a11y: [{ type: "list", items: ["Donde un resumen abrevie, el valor completo es el nombre accesible."] }],
     },
   },
   {
     id: "tabs",
     title: "Pestañas",
-    summary: "Pestañas arriba con subrayado de tinta; nunca pastillas ni pestañas dentro de pestañas.",
+    summary: "Para cambiar la información que se lee: pestañas arriba con línea de tinta; nunca pastillas ni pestañas dentro de pestañas.",
     tabs: {
       use: [
         { type: "example", id: "tabs", title: "Pestañas", height: 160 },
@@ -259,14 +269,46 @@ export const COMPONENT_SPECS: Spec[] = [
   {
     id: "option-row",
     title: "Fila de opciones",
-    summary: "Opciones en una fila deslizable; en teléfono nunca se apilan.",
+    summary: "Filtros y acciones en una fila que se desliza. No sirve para escoger un valor y no autoriza óvalos con borde.",
     tabs: {
       use: [
         { type: "example", id: "option-row", title: "Fila de opciones", height: 160 },
-        { type: "p", text: "La opción activa se rellena de tinta; las demás llevan contorno." },
+        { type: "p", text: "Aprobado, en construcción: hoy algunas pantallas todavía muestran opciones con contorno." },
       ],
-      code: [{ type: "code", text: "<ul className=\"option-row\"><li><a className=\"option-pill\">Todas</a></li></ul>" }],
-      a11y: [{ type: "list", items: ["La opción activa lleva aria-current=\"page\".", "Cada opción mide 44 px de alto."] }],
+      code: [{ type: "code", text: "<ul className=\"option-row\"><li><button className=\"link-text\">Exportar</button></li></ul>" }],
+      a11y: [{ type: "list", items: ["Cada elemento mide 44 px de alto.", "La fila se puede recorrer con el teclado."] }],
+    },
+  },
+  {
+    id: "which-piece",
+    title: "¿Qué pieza uso?",
+    summary: "Cambiar información, escoger un valor, escoger un plazo, actuar o informar: cada cosa tiene su pieza.",
+    tabs: {
+      use: [
+        { type: "example", id: "which-piece", title: "Las cinco piezas", height: 720 },
+        { type: "table", head: ["Necesidad", "Pieza", "No"], rows: [
+          ["Cambiar la información que se lee", "Pestañas con línea", "Pastillas ni pestañas dentro de pestañas"],
+          ["Escoger un valor", "Bloque de opciones con la elegida en azul noche", "Óvalos con borde ni opciones apiladas"],
+          ["Escoger un plazo", "Línea de tiempo con la fecha en que vence", "Calendario ni fechas sin año"],
+          ["Actuar", "Un botón lleno y, si hace falta, texto subrayado", "Dos botones llenos juntos"],
+          ["Informar", "Texto o lista simple", "Algo que parezca botón"],
+        ] },
+      ],
+      a11y: [{ type: "list", items: ["Toda zona táctil mide 44 px o más.", "Pestañas, bloque y línea de tiempo se recorren con las flechas.", "El foco siempre se ve."] }],
+    },
+  },
+  {
+    id: "choice",
+    title: "Bloque de opciones",
+    summary: "Escoger un valor entre pocos: un bloque, la elegida en azul noche.",
+    tabs: {
+      use: [
+        { type: "example", id: "choice", title: "Bloque de opciones", height: 160 },
+        { type: "p", text: "Publicado en merez.co. En los demás productos, aprobado y en construcción." },
+        { type: "yesno", yes: "Una línea; si no cabe, se desliza.", no: "Opciones apiladas u óvalos con borde." },
+      ],
+      code: [{ type: "code", text: "<Choice label=\"Cuántas marcas\" value={value} options={options} onChange={setValue} />" }],
+      a11y: [{ type: "list", items: ["Es un radiogroup con nombre.", "Las flechas, Inicio y Fin cambian la opción y el foco.", "Cada opción mide 44 px o más."] }],
     },
   },
   {
@@ -285,20 +327,20 @@ export const SITE_PATTERN_SPECS: Spec[] = [
   {
     id: "navigation",
     title: "Navegación del sitio",
-    summary: "Cinco áreas: megamenú en escritorio, barra inferior en teléfono, y el logo lleva al inicio.",
+    summary: "Megamenú en escritorio y, en teléfono, el menú a la izquierda del isotipo; el logo lleva al inicio.",
     tabs: {
       use: [
-        { type: "example", id: "area-bar", title: "Barra inferior de áreas", height: 140 },
-        { type: "list", items: [
+                { type: "list", items: [
           "Productos, Herramientas, Servicios, Blog y Cuenta.",
           "En escritorio, el megamenú: cada área abre un panel con sus secciones.",
-          "En teléfono, barra inferior de cinco destinos con ícono y palabra, y una fila deslizable para las secciones.",
+          "En teléfono, el icono de menú va a la izquierda del isotipo y abre el menú. La barra inferior de cinco destinos queda para las aplicaciones.",
+          "Estado: aprobado, en construcción. Hoy inflinds.com todavía usa barra inferior en teléfono.",
           "La pestaña de cabecera de una pantalla lleva subrayado de tinta.",
         ] },
       ],
       behavior: [{ type: "list", items: ["El megamenú se abre al pasar el cursor con 120 ms de espera, y también con clic y teclado.", "Una capa nunca abre otra capa; en teléfono es hoja inferior."] }],
       code: [{ type: "p", text: "El mapa de áreas vive en un solo manifiesto de rutas que alimenta la cabecera, la barra inferior y el mapa del sitio." }],
-      a11y: [{ type: "list", items: ["La barra tiene nombre accesible «Áreas» y marca la activa con aria-current.", "No cambia de tema por la preferencia del sistema operativo: el sitio es de un solo tema."] }],
+      a11y: [{ type: "list", items: ["El botón de menú tiene nombre accesible y la sección activa se marca con aria-current.", "No cambia de tema por la preferencia del sistema operativo: el sitio es de un solo tema."] }],
     },
   },
   {

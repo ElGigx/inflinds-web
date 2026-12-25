@@ -1,0 +1,85 @@
+.choice {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 2px;
+  max-width: min(420px, 100%);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  padding: 4px;
+  border: 1px solid hsl(var(--on-background) / 0.16);
+  border-radius: 12px;
+  background: hsl(var(--surface-container-lowest));
+}
+
+.choice:has(> :nth-child(3)) {
+  max-width: min(560px, 100%);
+}
+
+.choice:has(> :nth-child(5)) {
+  max-width: min(720px, 100%);
+}
+
+.choice::-webkit-scrollbar {
+  display: none;
+}
+
+.choice .choice-option {
+  display: flex;
+  flex: 1 0 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: max-content;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: hsl(var(--on-surface-variant));
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+  scroll-snap-align: start;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.choice .choice-option:has(small) {
+  min-height: 62px;
+}
+
+.choice .choice-option small {
+  font-size: 13px;
+  font-weight: 400;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.choice .choice-option[aria-checked="true"] {
+  background: hsl(var(--selected, var(--on-background)));
+  color: hsl(var(--on-selected, var(--surface-container-lowest)));
+}
+
+.choice .choice-option:focus-visible {
+  outline: 2px solid hsl(var(--on-background));
+  outline-offset: -3px;
+}
+
+.choice .choice-option[aria-checked="true"]:focus-visible {
+  outline-color: hsl(var(--on-selected, var(--surface-container-lowest)));
+}
+
+.choice .choice-option:disabled {
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choice .choice-option {
+    transition: none;
+  }
+}

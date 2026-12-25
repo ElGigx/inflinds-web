@@ -9,6 +9,7 @@ export const metadata: Metadata = {
 };
 
 const FILES = [
+  ["Todo para una IA", "/design-system/llms-full.txt", "Método, reglas, patrones y tokens completos en un solo texto plano."],
   ["Tokens", "/design-system/tokens.json", "Roles de color, familias, tipografía y forma, en claro y oscuro."],
   ["Patrones", "/design-system/patterns.json", "Los patrones de panel y las reglas que los gobiernan."],
   ["Índice de búsqueda", "/design-system/search-index.json", "Todas las páginas, tokens y reglas con su dirección estable."],

@@ -22,11 +22,11 @@
     },
     {
       "id": "one-view-switcher",
-      "text": "Excepción única a «pestañas son vistas»: una pantalla puede tener un solo selector rápido de vista (texto con chevron y menú corto al apuntar, tocar o con teclado). Cualquier otra faceta va en Filtros. Decidido por Miguel el 09-dic-2026; gana sobre las reglas de pestañas y de píldoras anteriores."
+      "text": "Excepción única a «pestañas son vistas»: una pantalla puede tener un solo selector rápido de vista (texto con chevron y menú corto al apuntar, tocar o con teclado). Cualquier otra faceta va en Filtros. Esta excepción gana sobre las reglas anteriores de pestañas y de píldoras."
     },
     {
       "id": "option-row-slides",
-      "text": "Los grupos de opciones van en una fila deslizable (.option-row). Nunca apilados en teléfono."
+      "text": "Los grupos de filtros y acciones van en una fila que se desliza (.option-row) y nunca se apilan en teléfono. La fila no autoriza óvalos con borde: escoger un valor va en el bloque de opciones."
     },
     {
       "id": "info-in-peek",
@@ -46,7 +46,7 @@
     },
     {
       "id": "actor-colors",
-      "text": "Amarillo = lo hace o decide una persona. Verde hoja = lo hace o sugiere la IA, y nada más. Tinta = acción. Seleccionado = surface-high con tinta."
+      "text": "Amarillo = lo hace o decide una persona. Verde hoja = lo hace o sugiere la IA, y nada más. Tinta = acción. El valor escogido usa selected y on-selected (azul noche con letra blanca), y la navegación activa usa superficie alta o pestaña con línea."
     },
     {
       "id": "leaf-only-ai",
@@ -106,7 +106,7 @@
     },
     {
       "id": "filters-phone-icons",
-      "text": "En teléfono la búsqueda y «Filtros» son botones de icono en la fila de la cabecera, y la búsqueda se expande sobre esa fila. Lo activo se sigue viendo como chips quitables debajo de la cabecera."
+      "text": "En teléfono «Filtros» es un botón de icono en la fila de la cabecera. Lo activo se sigue viendo como chips quitables debajo de la cabecera. Buscar no vive en la lista: está en el compositor, en «/» y en Ctrl K, y arranca acotado a la colección de la lista."
     },
     {
       "id": "castor-notices-top-right",
@@ -130,7 +130,7 @@
     },
     {
       "id": "shared-formatters",
-      "text": "«$ 12.500» sin código salvo en pago, factura y lo legal; K y M solo en tarjetas y resúmenes; relativo hasta siete días y luego «26 nov»; la hora exacta al apuntar."
+      "text": "Dinero, números, fechas, horas, créditos, porcentajes y pesos de archivo salen de un formateador compartido. «$ 12.500» sin código salvo en pago, factura y lo legal. Los valores van completos en precios, tablas, compra y detalle; K y M solo en cifras sueltas que resumen, como el encabezado de una analítica. Fechas relativas hasta siete días y luego «26 nov»; la hora exacta al apuntar."
     },
     {
       "id": "display-preference",
@@ -142,7 +142,7 @@
     },
     {
       "id": "note-never-sent",
-      "text": "La nota interna va rayada en amarillo suave con «Solo tu equipo» y nunca viaja al canal. Si el servidor no la guarda aún, el modo queda apagado con su razón."
+      "text": "La nota interna se distingue por un contorno amarillo discontinuo de 1 px sobre el fondo neutro del campo, sin relleno ni trama, con «Solo tu equipo», y nunca viaja al canal. Si el servidor no la guarda aún, el modo queda apagado con su razón."
     },
     {
       "id": "ai-apply-in-ink",
@@ -179,38 +179,142 @@
     {
       "id": "error-page-shape",
       "text": "Una página de error dice qué pasó y qué hacer en el titular, deja el número grande solo como adorno, muestra la referencia en mono y ofrece «Avisar»."
+    },
+    {
+      "id": "selected-surface-high",
+      "text": "La sección, la pantalla o la fila en la que se está lleva surface-container-high con tinta y borde de contorno. No es un valor escogido: el valor escogido en un bloque de opciones se rellena con selected y on-selected. Ninguno usa amarillo ni verde hoja."
+    },
+    {
+      "id": "recommended-tagged",
+      "text": "La opción recomendada va primero y lleva la etiqueta «Recomendada» en mono con contorno. La etiqueta no es un botón ni cambia el color de la fila."
+    },
+    {
+      "id": "outcome-before-confirm",
+      "text": "Antes de decidir se ve qué pasa con cada opción, en el panel «Qué pasa», en la misma pantalla."
+    },
+    {
+      "id": "sign-after-viewing",
+      "text": "Ninguna aceptación se pide sobre un título o un resumen: el documento se muestra entero y el botón de aceptar se habilita cuando llegó al final o se abrió completo. Se llama aceptar o confirmar, nunca firmar: es una evidencia de aceptación, no una firma electrónica."
+    },
+    {
+      "id": "archive-links-both-ways",
+      "text": "Lo archivado dice a qué pasó y lo que lo reemplaza dice de dónde viene, los dos con enlace. La banda no usa borde lateral de acento."
+    },
+    {
+      "id": "knowledge-shows-gaps",
+      "text": "La tarjeta de lo que Merez sabe del negocio muestra el avance y, por cada cosa que falta, un enlace al lugar donde se completa."
+    },
+    {
+      "id": "assist-is-proposal",
+      "text": "Toda ayuda de la IA dentro de un trabajo manual se llama «Propuesta». Nunca es un botón relleno ni usa el amarillo; el verde solo va en la marca y el borde. Nada se escribe sin un gesto de la persona."
+    },
+    {
+      "id": "assist-cost-visible",
+      "text": "La propuesta por reglas es gratis en todos los planes. La que llama a un modelo gasta créditos y dice cuántos antes de correr; sin saldo se ve apagada con «Recarga para usarla»."
+    },
+    {
+      "id": "assist-no-jump",
+      "text": "Una propuesta no desplaza el contenido al aparecer: reserva su línea. Movimiento solo al aceptar y al subir."
+    },
+    {
+      "id": "sync-not-by-color",
+      "text": "El estado de sincronización se lee por la forma y el texto, no solo por el color. Lo ya guardado no ocupa lugar en la fila."
+    },
+    {
+      "id": "task-bar-replaces-composer",
+      "text": "La barra de tarea reemplaza a la del compositor, no se apila sobre ella, y respeta el área segura del teléfono."
+    },
+    {
+      "id": "no-bordered-ovals",
+      "text": "Ningún control es un óvalo con borde: ni selector, ni pestaña, ni botón. Las excepciones son los botones redondos de solo icono, los interruptores y los avisos."
+    },
+    {
+      "id": "value-in-choice-block",
+      "text": "Escoger entre pocos valores (plan, cantidad) se hace dentro de un bloque: la opción elegida va rellena de azul noche con letra blanca (selected y on-selected; sobre fondo oscuro, claro con tinta) y su valor debajo. Sin valor, el mismo bloque sin cifra."
+    },
+    {
+      "id": "term-on-timeline",
+      "text": "Un plazo se escoge en una línea de tiempo desde hoy hasta la fecha exacta en que vence, con el valor arriba. En una página de precios, el otro plazo se ofrece como texto de un toque con su valor."
+    },
+    {
+      "id": "underline-for-content",
+      "text": "Cambiar la información que se lee usa pestañas con una línea bajo la activa. El bloque relleno se reserva para escoger un valor."
+    },
+    {
+      "id": "underline-secondary-action",
+      "text": "Solo la acción principal lleva relleno. La secundaria es texto subrayado con 44 px de área táctil."
+    },
+    {
+      "id": "build-and-summary-apart",
+      "text": "Donde se arma algo y se resume (plan, módulos, cotización, pedido), lo que se escoge va en una sola tarjeta clara y el resumen aparte, con más espacio entre ambas, en una tarjeta azul noche con lo elegido, el valor y la única acción llena."
+    },
+    {
+      "id": "swipe-has-visible-control",
+      "text": "Deslizar entre opciones hermanas en teléfono siempre tiene un control visible que hace lo mismo. Nada depende solo del gesto. En computador las opciones van lado a lado, sin carrusel."
+    },
+    {
+      "id": "few-options-visible",
+      "text": "Con 2 a 5 opciones se muestran todas; no van en una lista desplegable."
+    },
+    {
+      "id": "full-values",
+      "text": "Precios, tablas de planes, pantalla de compra, cotizaciones y detalle muestran el valor completo. La K queda solo para cifras sueltas que resumen."
+    },
+    {
+      "id": "progressive-disclosure",
+      "text": "La superficie muestra lo que decide la persona; lo que explica se abre a un toque en el mismo sitio, lo que compara en hoja o diálogo y lo de referencia va más abajo o en su página. Nada se elimina sin decir dónde quedó."
+    },
+    {
+      "id": "two-visible-actions",
+      "text": "En una fila o ficha quedan a la vista la acción principal y la segunda más usada; lo plegado dice qué guarda."
+    },
+    {
+      "id": "phone-primary-bottom",
+      "text": "En teléfono la acción principal baja al pie de la pantalla; «⋯» y volver siguen arriba."
+    },
+    {
+      "id": "status-dot-on-exception",
+      "text": "En una lista solo lleva punto quien necesita atención, en un espacio reservado que no mueve la rejilla. El estado normal no se anuncia."
+    },
+    {
+      "id": "one-attention-strip",
+      "text": "Los avisos que compiten no se apilan: una franja de una línea muestra el de mayor prioridad con su acción y un «+N» despliega el resto."
+    },
+    {
+      "id": "figures-in-ink-on-dark",
+      "text": "Las cifras destacadas usan el color figure: mostaza en claro y tinta en oscuro. Una cifra no es una acción humana."
     }
   ],
   "foundation": [
-    "Un solo relleno por tipo y pantalla. No hay más de un botón relleno neutro, uno dorado y uno verde. El relleno es la acción principal de ese tipo; lo que se repite en cada fila va en versión suave (bg-manual-soft, bg-ai-soft, bg-surface-high) o con contorno.",
+    "Un solo relleno por tipo y pantalla. No hay más de un botón relleno neutro, uno amarillo y uno verde. El relleno es la acción principal de ese tipo; lo que se repite en cada fila va en versión suave (bg-manual-soft, bg-ai-soft, bg-surface-high) o con contorno.",
     "secondary no se escribe en el panel. El verde se escribe ai; una acción neutra, primary.",
-    "El amarillo humano (human, #FFD80A) nunca es texto ni línea en el tema claro: es relleno. La línea y el ícono son human-line (#A07A03); el texto pequeño es human-ink (#775300) y las cifras destacadas (números grandes de tarjetas, tableros y totales) son figure (text-figure, #8A7400, texto grande medido a 3:1). En oscuro los tres son el amarillo. Un fondo suave en claro lleva borde human-line.",
-    "Seleccionado o activo es navegación, no acción: fondo surface-high y texto en tinta, nunca verde ni dorado. Lo mismo la pestaña activa de la navegación superior.",
+    "El amarillo humano (human, #FFD80A) nunca es texto ni línea en el tema claro: es relleno. La línea y el ícono son human-line (#A07A03); el texto pequeño es human-ink (#775300) y las cifras destacadas (números grandes de tarjetas, tableros y totales) son figure (text-figure, #8A7400 en claro, tinta en oscuro; texto grande medido a 3:1). En oscuro human, human-line y human-ink son el amarillo; figure pasa a tinta (una cifra no es una acción humana). Un fondo suave en claro lleva borde human-line.",
+    "Navegación activa y valor elegido no son lo mismo, y ninguno es una acción. Navegación activa (la sección o pantalla donde estás, incluida la navegación superior): fondo surface-high con texto en tinta, o pestaña con línea. Valor elegido en un bloque de opciones (plazo, plan, cantidad): relleno selected con texto on-selected (azul noche con blanco en claro, fondo claro con tinta en oscuro). Nunca verde ni dorado: el amarillo sigue siendo solo lo humano.",
     "Estados por forma: anillo vacío = apagado o propuesta · medio lleno = tomado · lleno = en marcha · con marca = listo · rojo solo para un fallo. Nunca tinta, dorado ni verde.",
     "Un botón verde que gasta créditos lleva su coste al lado.",
     "El amarillo decorativo (avatar, icono de marca, selección en Studio) no es un botón y se escribe bg-human.",
     "Un token tiene un papel y no se usa en otro. outline no es tinta de texto (el secundario es on-surface-variant); el oro no es tinta en claro; un estado se pinta con su par completo (status-*-bg con status-*-fg).",
-    "texto principal 7:1, texto secundario y texto sobre botones 4,5:1, bordes y gráficos 3:1.",
+    "Contraste obligatorio (WCAG): texto principal 7:1, texto secundario y texto sobre botones 4,5:1, bordes y gráficos 3:1.",
     "Un color que la marca limita a un contexto (por ejemplo, el naranja de Inflinds, «solo en el logo») no aparece fuera de él: ni en fondos, ni en textos, ni en piezas. El logo no cambia mientras no se decida.",
     "Tinta dorada del sitio público (merez.co). gold y gold-line quedan para superficie, línea y tinta sobre fondo oscuro: sobre claro no llegan a 4,5:1. Los objetivos táctiles del sitio miden al menos 44 px (min-h-11, y min-w-11 si el texto es corto); solo los enlaces dentro de texto corrido quedan exentos.",
-    "Tinte de categoría: category-sell, category-run, category-publish y category-assist (alias de ai) viven solo en el lanzador y en la cabecera de su carpeta; nunca en botones, estados ni texto corrido. Tres matices y no más; se escriben únicamente en lib/category-tone.ts.",
+    "Tinte de categoría: category-sell, category-run, category-publish y category-assist (alias de ai) viven solo en el lanzador y en la cabecera de su app; nunca en botones, estados ni texto corrido. Tres matices y no más; se escriben únicamente en lib/category-tone.ts.",
     "Marca de Merez: la Corona de tres ondas (logo/merez-mark.svg, merez-mark-dark.svg), con las ondas en mark-outer, mark-middle y mark-inner. Junto a ella, «Merez» en Raleway ExtraBold itálica.",
-    "Tabla compacta: IdentityCell + RowHover. Una fila muestra solo lo que identifica el registro: nombre y, como mucho, una línea secundaria. Todo el bloque de identidad es el disparador del DetailPeek (hover o foco en escritorio, toque en teléfono); el resto de la fila y el chevrón abren el registro. Sin ícono ⓘ. A la izquierda del nombre hay una ranura fija de 12 px (CompletenessSlot), así todos los nombres empiezan en la misma x. En ella va un punto de estado, nunca texto: relleno human = por completar (faltan dos o más datos básicos), contorno neutro = incompleto (falta uno), state-done = completo. Los dos primeros se ven siempre; el completo aparece solo al pasar el cursor por la fila (group/row, REVEAL_ON_ROW_HOVER), que revela el estado de cualquier fila. El peek lleva los demás datos con ActionField (copiar con «Copiado», llamar, WhatsApp, correo; en teléfono un ⋯ por campo con las opciones en la misma hoja) y marca con un punto sutil los campos vacíos, sin la palabra «Falta». El hover de fila es una capa de comportamiento: revela, nunca mueve el diseño; en táctil esas cosas viven en el peek. Las tablas de Merez son compactas (Contacto, Etapa y Responsable por defecto); las extensas son de los sitios de los clientes.",
+    "Tabla compacta: IdentityCell + RowHover. Una fila muestra solo lo que identifica el registro: nombre y, como mucho, una línea secundaria. Todo el bloque de identidad es el disparador del DetailPeek (hover o foco en escritorio, toque en teléfono); el resto de la fila y el chevrón abren el registro. Sin ícono ⓘ. A la izquierda del nombre hay una ranura fija de 12 px (CompletenessSlot), así todos los nombres empiezan en la misma x. En ella va un punto de estado, nunca texto: relleno human = por completar (faltan dos o más datos básicos), contorno neutro = incompleto (falta uno), state-done = completo. Los dos primeros se ven siempre; el completo aparece solo al pasar el cursor por la fila (group/row, REVEAL_ON_ROW_HOVER), que revela el estado de cualquier fila. El peek lleva los demás datos con ActionField (copiar con «Copiado», llamar, escribir un mensaje, correo; en teléfono un ⋯ por campo con las opciones en la misma hoja) y marca con un punto sutil los campos vacíos, sin la palabra «Falta». El hover de fila es una capa de comportamiento: revela, nunca mueve el diseño; en táctil esas cosas viven en el peek. Las tablas de Merez son compactas (Contacto, Etapa y Responsable por defecto); las extensas son de los sitios de los clientes.",
     "Mapa de íconos de destino (cada destino tiene su propio símbolo del sprite; ninguno se repite entre áreas ni entre barra y rail): Inicio home · Notificaciones bell · Conversaciones chat-bubbles · Asistencia y chat de Castor assistant · Marketplace layers · Agentes user-group · Leads y Clientes user-group · Contactos building-office · Correo envelope · Tareas inbox · Automatizaciones bolt · Ventas y cobros banknotes · Inventario cube · Calendario y Citas calendar/clock · Sitio globe · Marca sparkles · Ajustes gear (nunca sun, que es solo del tema claro) · Cuenta Inflinds bolt · Corona MerezMark para lo del negocio en Merez.",
     "Bloque Cuenta Inflinds y selector de productos: al pie del menú, el rayo con el correo de la cuenta (recortado) y una fila «Productos» que lista Merez, Learn y Llévalo. La marca del negocio es el selector de marcas (modal con búsqueda en escritorio, hoja con búsqueda en teléfono); su subtítulo es la organización.",
     "Peek por hover (DetailPeek con hover). Abierto por hover o foco, se cierra cuando el puntero o el foco salen del disparador y de la tarjeta, tras una gracia de 220 ms, como un tooltip normal; un clic lo fija (queda hasta clic fuera, Esc o segundo clic). Muestra primero un esqueleto (≈140 ms) y luego el contenido. Se coloca solo en el lado visible (placement=\"auto\": arriba si abajo no cabe), nunca se corta y su alto máximo es el espacio disponible, con desplazamiento interno. Título de página con explicación: en escritorio el propio título abre el tooltip enriquecido al pasar o enfocar (subrayado punteado al pasar, sin ícono); en teléfono se conserva el ⓘ que abre la hoja inferior.",
     "Menú ⋯ agrupado. Las acciones de una pantalla se agrupan por tipo, con etiqueta mono y separador entre grupos (MoreMenuItem.group): Agregar, Organizar, Vista, Papelera. «Columnas…» abre un diálogo pequeño (hoja en teléfono) con casillas en vez de una entrada por columna; «Papelera» es un cambio de vista; no hay «Actualizar» (los datos se refrescan solos).",
-    "Filtros en un solo control. Todo lo que filtra vive en «Filtros» (popover en escritorio, hoja en teléfono) y lo activo se ve como chips quitables justo debajo de la cabecera. El botón «Filtros» (y la búsqueda, si la pantalla la tiene) vive siempre en la cabecera de la página, a la derecha de la fila del título (PageHeader tools, chips en chips), nunca dentro de la columna de una lista ni en una barra propia. En teléfono la búsqueda y «Filtros» son botones de icono en la fila de la cabecera, y la búsqueda se expande sobre esa fila. Seleccionar es un modo que se activa desde ⋯: solo ahí aparecen casillas y acciones en lote.",
+    "Filtros en un solo control. Todo lo que filtra vive en «Filtros» (popover en escritorio, hoja en teléfono) y lo activo se ve como chips quitables justo debajo de la cabecera. El botón «Filtros» vive siempre en la cabecera de la página, a la derecha de la fila del título (PageHeader tools, chips en chips), nunca dentro de la columna de una lista ni en una barra propia. En teléfono «Filtros» es un botón de icono en la fila de la cabecera. La búsqueda no vive en las listas ni en «Filtros»: está en el compositor, en «/» y en Ctrl K, y arranca acotada a la colección de la lista (sección 5-nonies, «Búsqueda con ámbito»). Seleccionar es un modo que se activa desde ⋯: solo ahí aparecen casillas y acciones en lote.",
     "AnnouncementSlot. El espacio libre de la barra superior en teléfono es el hueco reservado para los anuncios de Merez (novedades, promociones, avisos de plataforma), alimentado por los avisos guardados del sitio de tipo announcement; sin anuncios no muestra nada. El logo se queda y enlaza a Inicio.",
     "Selector de marca. El bloque de marca del menú muestra el nombre de la marca y la organización debajo; al abrirlo es un modal centrado con búsqueda en escritorio y una hoja con búsqueda en teléfono, agrupado por organización.",
     "Avisos de Castor (CastorStack). Aparecen arriba a la derecha, bajo la barra superior, en escritorio; en teléfono, arriba bajo la barra. Nunca abajo.",
     "Perfil y ajustes. El menú de perfil usa el ícono gear (nunca sun) y no lleva el selector de apariencia: Claro/Oscuro/Sistema vive en Ajustes → Preferencias.",
-    "Identidad de marca (una sola pantalla). «Identidad y voz» y «Kit de marca» son una pantalla con pestañas subrayadas Identidad · Voz · Recursos (?section=), en la cabecera de página. Recursos (la antigua biblioteca) solo aparece a quien puede usar el Estudio; las rutas viejas redirigen (/brand/library → ?section=resources, ?tab=voice → Voz).",
+    "Identidad de marca (una sola pantalla). «Identidad y voz» y «Kit de marca» son una pantalla con pestañas subrayadas Logo y colores · Voz · Recursos (?section=), en la cabecera de página. Recursos (la antigua biblioteca) solo aparece a quien puede usar el Estudio; las rutas viejas redirigen (/brand/library → ?section=resources, ?tab=voice → Voz).",
     "Toda lista de registros usa RecordTable. Es la tabla compartida de la regla 14: IdentityCell a la izquierda (con el punto de completitud o, donde el estado es lo que importa, StatusSlot con un StateDot), tres columnas visibles como máximo y el resto en el selector de columnas (useColumnPrefs guarda la elección por pantalla y ColumnsDialog la ofrece desde «Columnas…» en el ⋯). Las acciones por fila van en un ⋯ agrupado (MoreMenu con group), nunca como tira de botones. La búsqueda y «Filtros» (ListFilters con FilterPanel) viven en la cabecera de la página con los filtros activos como chips; ListTemplate ya no acepta una fila propia de filtros (filters). Los cambios de vista (Cobros | Suscripciones, Día | Calendario, Códigos | Campañas) son TabBar en tabs. Excepciones: Medios y Fotos (rejillas), Correo y Documentos (lista y lectura lado a lado) y Solicitudes y Por cobrar (filas que se despliegan) cambian solo la cabecera.",
-    "«Filtros» es el centro de control de la lista: filtros, «Ordenar por» y «Cómo ver la lista» (filas o tabla completa) solo en teléfono, vista guardada en las listas grandes (Leads, Clientes, Cotizaciones, Inventario y Productos), altura de las filas (Cómoda o Compacta, de la preferencia de visualización pero cambiable por lista) y «Columnas…» con «Restablecer». En teléfono las filas van apiladas: identidad con su línea a la izquierda, un dato a la derecha y › al final; sin ⋯ por fila; tocar la identidad abre la hoja con los datos y las acciones del registro. La tabla completa desliza de lado con la primera columna fija. En escritorio el encabezado ordena con aria-sort (orden en el cliente cuando la lista cabe entera; sort y direction al servidor cuando el recurso lo acepta, ver lib/list-capabilities.ts), el encabezado queda fijo y la fila de totales solo existe donde sumar significa algo. La celda de identidad lleva una ranura de foto de 36 px (baldosa neutra si no hay imagen o es un PDF, punto de estado en la esquina, isImageUrl). Páginas de 25 en todas las listas («1 a 25 de 240»; tocar el número de página permite escribir otra; al cambiar de página se vuelve al inicio de la lista y al cambiar un filtro, a la página 1). La selección es un modo desde ⋯ de la página; la barra de lote (BulkBar) queda fija abajo y ofrece «Elegir las N» del filtro. Exportar CSV vive en ⋯ de la página, solo con permiso y capacidad del servidor. Decisiones del paquete 2: Inventario va siempre en tabla completa (no hay filas apiladas) y su fila se edita ahí mismo, única excepción a «tocar la identidad abre la hoja»; el orden en el cliente solo existe cuando la lista cabe entera (si el servidor pagina, el orden lo hace el servidor o no se ofrece); la vista guardada vive en el dispositivo (localStorage) hasta que el servidor guarde vistas por persona."
+    "Listas. «Filtros» es el centro de control de la lista: filtros, «Ordenar por» y «Cómo ver la lista» (filas o tabla completa) solo en teléfono, vista guardada en las listas grandes (Leads, Clientes, Cotizaciones, Inventario y Productos), altura de las filas (Cómoda o Compacta, de la preferencia de visualización pero cambiable por lista) y «Columnas…» con «Restablecer». En teléfono las filas van apiladas: identidad con su línea a la izquierda, un dato a la derecha y › al final; sin ⋯ por fila; tocar la identidad abre la hoja con los datos y las acciones del registro. La tabla completa desliza de lado con la primera columna fija. En escritorio el encabezado ordena con aria-sort (orden en el cliente cuando la lista cabe entera; sort y direction al servidor cuando el recurso lo acepta, ver lib/list-capabilities.ts), el encabezado queda fijo y la fila de totales solo existe donde sumar significa algo. La celda de identidad lleva una ranura de foto de 36 px (baldosa neutra si no hay imagen o es un PDF, punto de estado en la esquina, isImageUrl). Páginas de 25 en todas las listas («1 a 25 de 240»; tocar el número de página permite escribir otra; al cambiar de página se vuelve al inicio de la lista y al cambiar un filtro, a la página 1). La selección es un modo desde ⋯ de la página; la barra de lote (BulkBar) queda fija abajo y ofrece «Elegir las N» del filtro. Exportar CSV vive en ⋯ de la página, solo con permiso y capacidad del servidor. Decisiones del paquete 2: Inventario va siempre en tabla completa (no hay filas apiladas) y su fila se edita ahí mismo, única excepción a «tocar la identidad abre la hoja»; el orden en el cliente solo existe cuando la lista cabe entera (si el servidor pagina, el orden lo hace el servidor o no se ofrece); la vista guardada vive en el dispositivo (localStorage) hasta que el servidor guarde vistas por persona."
   ],
   "antiPatterns": [
-    "Tarjeta típica de IA: franja lateral de acento, sombra difusa y rounded-2xl como adorno. Se usan reglas finas, kickers en mono, números grandes en dorado y el lenguaje editorial del sitio. Un border-l en un blockquote sí es legítimo.",
+    "Tarjeta típica de IA: franja lateral de acento, sombra difusa y rounded-2xl como adorno. Se usan reglas finas, kickers en mono, números grandes en el color de cifra y el lenguaje editorial del sitio. Un border-l en un blockquote sí es legítimo.",
     "Color decorativo: verde o dorado como acento sin decir quién hace el trabajo.",
     "Candados en destinos que están cerrados por módulo.",
     "El texto «Cargando…» y el «No hay X».",

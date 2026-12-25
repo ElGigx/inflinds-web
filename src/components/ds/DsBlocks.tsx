@@ -132,7 +132,7 @@ export default function DsBlocks({ blocks }: { blocks: Block[] }) {
           case "table":
             return (
               <div key={index} className="overflow-x-auto rounded-xl border border-line">
-                <table className="w-full border-collapse text-left text-sm">
+                <table className={`w-full border-collapse text-left text-sm ${block.head.length > 2 ? "min-w-[34rem]" : ""}`}>
                   <thead className="bg-paper-soft text-xs text-slate">
                     <tr>
                       {block.head.map((cell) => (

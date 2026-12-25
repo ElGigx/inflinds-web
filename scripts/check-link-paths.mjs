@@ -14,7 +14,7 @@ const routesManifest = read("routes-manifest.json");
 const prerender = read("prerender-manifest.json");
 const appPaths = read("app-path-routes-manifest.json");
 
-const NOT_PAGES = new Set(["/_global-error", "/_not-found", "/feed.xml", "/llms.txt", "/robots.txt", "/sitemap.xml", "/icon.svg", "/opengraph-image.png", "/design-system/llms.txt", "/design-system/tokens.json", "/design-system/patterns.json", "/design-system/search-index.json"]);
+const NOT_PAGES = new Set(["/_global-error", "/_not-found", "/feed.xml", "/llms.txt", "/robots.txt", "/sitemap.xml", "/icon.svg", "/opengraph-image.png", "/design-system/llms.txt", "/design-system/llms-full.txt", "/design-system/tokens.json", "/design-system/patterns.json", "/design-system/search-index.json"]);
 
 const isEmbeddedExample = (route) => route.startsWith("/design-system/examples/");
 

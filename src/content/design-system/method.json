@@ -1,0 +1,261 @@
+{
+  "version": 1,
+  "updatedOn": "2026-12-24",
+  "summary": "Cómo se diseña antes de dibujar: desde datos, una pantalla a la vez, corrigiendo el patrón y contando la carga.",
+  "pages": [
+    {
+      "id": "one-screen",
+      "title": "El proceso de una pantalla",
+      "summary": "Entender y decidir sin bajar: diez pasos desde la pregunta hasta comprobar el resultado.",
+      "sections": [
+        {
+          "title": "Cuándo se aplica",
+          "ordered": false,
+          "items": [
+            "Una pantalla larga o cargada que sirve para decidir o para actuar.",
+            "No todo lo largo está mal: un artículo, un texto legal o una lista de trabajo pueden ser largos."
+          ],
+          "table": null
+        },
+        {
+          "title": "Los pasos",
+          "ordered": true,
+          "items": [
+            "La pregunta: una frase que diga qué vino a decidir o a hacer la persona. Si salen dos, son dos pantallas o dos pestañas.",
+            "Los datos, en este orden: uso real, medida propia (pantallas de alto, palabras y controles a 375 y 1280), estudios publicados y, al final, opinión dicha como opinión.",
+            "Lo que ya sirve: leer el componente actual, el sistema y las decisiones. Se evoluciona, no se bota.",
+            "Repartir la información: lo que decide queda siempre visible; lo que explica, a un toque en el mismo sitio; lo que compara, en hoja o diálogo; la referencia, más abajo o en su página. Nada se elimina sin decirlo.",
+            "Elegir el gesto: en teléfono, deslizar entre 2 a 5 opciones hermanas con un control visible, hoja para comparar y acción principal fija abajo; en computador, usar el ancho sin carruseles.",
+            "Una sola recomendación, en una muestra que se toca, con datos reales y la marca real. Todo dato de la muestra debe existir; si no existe, se avisa.",
+            "Medir la muestra a 320, 375 y 1280×720: desbordes, qué cabe sin bajar, toques hasta la acción y sincronía del gesto. Mirar la captura y pasar la prueba de carga.",
+            "Enseñar y preguntar: captura, muestra y pregunta con la recomendada primero.",
+            "Encargar la construcción con metas medibles, qué se conserva y cómo se verá antes y después. Publicar solo con aprobación.",
+            "Comprobar el resultado con la misma medida del segundo paso y, si hay tráfico, con uso real. Si empeora, se devuelve."
+          ],
+          "table": null
+        }
+      ]
+    },
+    {
+      "id": "pattern-first",
+      "title": "Primero el patrón",
+      "summary": "Se corrige el patrón compartido, no pantalla por pantalla.",
+      "sections": [
+        {
+          "title": "Cómo se corrige un patrón",
+          "ordered": true,
+          "items": [
+            "Antes de empezar, buscar a qué patrón pertenece la pantalla y cuántas lo heredan.",
+            "Escogerlo por cuántas pantallas lo usan y por las tareas principales, no por gusto.",
+            "Diseñarlo una vez, en su pantalla más difícil.",
+            "Cambiar la pieza compartida y revisar todas las que la usan, con capturas de antes y después.",
+            "Poner una prueba que impida volver atrás: los casos viejos solo pueden bajar.",
+            "Publicarlo en este sistema de diseño. Sin eso, el patrón no está cerrado."
+          ],
+          "table": null
+        },
+        {
+          "title": "Estado de cada patrón",
+          "ordered": false,
+          "items": [
+            "Publicado: la gente ya lo usa en producción.",
+            "Aprobado, en construcción: está decidido y se diseña así, pero todavía no se presenta como disponible."
+          ],
+          "table": null
+        }
+      ]
+    },
+    {
+      "id": "principles",
+      "title": "Principios",
+      "summary": "Interfaz limpia en la superficie y completa por dentro.",
+      "sections": [
+        {
+          "title": "Lo que se busca",
+          "ordered": false,
+          "items": [
+            "La superficie muestra lo esencial y el resto está a un toque, donde uno lo esperaría. Limpio no es vacío ni pobre.",
+            "Cada cosa vive en un solo sitio: antes de sumar un campo, un resumen o una etiqueta, se busca si ya existe.",
+            "Una cosa a la vez: la pantalla tiene un foco.",
+            "Debe caber: la tarea principal se hace sin bajar a 1280×800 y a 375×812.",
+            "Lo que no pide atención no se anuncia: se marca la excepción, no la norma.",
+            "Coherencia antes que gusto: si el sistema ya tiene la pieza, se usa esa.",
+            "Evolucionar, no botar: todo rediseño dice dónde quedó cada función.",
+            "El color significa algo, y poco.",
+            "Lo reversible no pregunta: se hace con «Deshacer». Solo lo irreversible se confirma."
+          ],
+          "table": null
+        }
+      ]
+    },
+    {
+      "id": "load-test",
+      "title": "Prueba de carga",
+      "summary": "Quince límites que se cuentan en el primer pantallazo y tres preguntas al mirar la captura.",
+      "sections": [
+        {
+          "title": "Cómo se cuenta",
+          "ordered": false,
+          "items": [
+            "Se cuenta la zona de contenido, sin la barra lateral ni la superior, a 1280×800 y 375×812, con datos reales y sin tocar nada.",
+            "Las excepciones existen (un editor, una caja de cobro, un texto de lectura), pero se escriben: qué límite se pasa y por qué."
+          ],
+          "table": null
+        },
+        {
+          "title": "Límites",
+          "ordered": false,
+          "items": [],
+          "table": {
+            "head": [
+              "Qué se cuenta",
+              "1280",
+              "375",
+              "Si se pasa"
+            ],
+            "rows": [
+              [
+                "C1 Zonas de contenido",
+                "3 o menos, más una franja de aviso",
+                "3 o menos, más una franja",
+                "Fusionar o pasar una zona a pestaña"
+              ],
+              [
+                "C2 Acciones en la cabecera",
+                "3 o menos, una sola rellena",
+                "1 más ⋯",
+                "El resto a ⋯"
+              ],
+              [
+                "C3 Navegación local",
+                "Una fila de pestañas, 7 o menos",
+                "La misma, compacta",
+                "Ni pastillas ni segunda barra"
+              ],
+              [
+                "C4 Filtros a la vista sin filtrar",
+                "0: un botón Filtros",
+                "0",
+                "Chips solo de filtros activos"
+              ],
+              [
+                "C5 Controles fuera de filas",
+                "10 o menos",
+                "8 o menos",
+                "Bajar una capa"
+              ],
+              [
+                "C6 Columnas de una lista",
+                "3 o menos",
+                "1, apilada",
+                "El resto al detalle"
+              ],
+              [
+                "C7 Fila o tarjeta repetida",
+                "2 líneas y como mucho una acción",
+                "Igual",
+                "Acciones al detalle o a ⋯"
+              ],
+              [
+                "C8 Contenedores con borde",
+                "1 por zona, ningún borde dentro de borde",
+                "Igual",
+                "Separar con línea o espacio"
+              ],
+              [
+                "C9 Botones rellenos",
+                "1",
+                "1",
+                "Los demás, texto"
+              ],
+              [
+                "C10 Tamaños de texto",
+                "4 en lista, 5 en ficha",
+                "4",
+                "Unificar"
+              ],
+              [
+                "C11 Párrafos de ayuda en línea",
+                "0",
+                "0",
+                "Van en el ⓘ"
+              ],
+              [
+                "C12 Datos o etiquetas repetidos",
+                "0",
+                "0",
+                "Una vez, o una por grupo"
+              ],
+              [
+                "C13 Filas sobre el campo de escritura",
+                "1 o menos",
+                "1 o menos",
+                "Dentro del campo"
+              ],
+              [
+                "C14 Detalle de un registro",
+                "Cerrado por defecto",
+                "Cerrado",
+                "Se abre al tocar la fila"
+              ],
+              [
+                "C15 La tarea principal",
+                "Cabe sin desplazar la página",
+                "Cabe, sin desborde horizontal",
+                "Recortar o pasar a pestaña"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "La prueba del ojo",
+          "ordered": true,
+          "items": [
+            "¿Qué se mira primero? Debe haber una sola respuesta.",
+            "¿Qué acción principal hay? Una.",
+            "¿Qué se puede quitar sin que nadie lo extrañe? Si hay respuesta, se quita y se vuelve a mirar."
+          ],
+          "table": null
+        },
+        {
+          "title": "Lo que esta prueba no asegura",
+          "ordered": false,
+          "items": [
+            "Los límites salen de contar pantallas propias ya corregidas, sobre capturas y código, no de un estudio ni de una medición en uso real. Son una vara de trabajo y pueden cambiar.",
+            "Pasar los conteos no basta: si la primera pregunta del ojo tiene dos respuestas, la pantalla sigue cargada."
+          ],
+          "table": null
+        }
+      ]
+    },
+    {
+      "id": "data-use",
+      "title": "Cómo se usan los datos",
+      "summary": "El dato corrige al gusto, y cada afirmación dice de dónde sale.",
+      "sections": [
+        {
+          "title": "Tres niveles, siempre a la vista",
+          "ordered": true,
+          "items": [
+            "Medido en el producto: en el código, en capturas, en el recorrido de prueba o en el uso real.",
+            "Investigación: estudio con autor, año y enlace, leído en su fuente, diciendo en quién se probó y qué no cubre.",
+            "Criterio sin dato: se dice así."
+          ],
+          "table": null
+        },
+        {
+          "title": "Reglas",
+          "ordered": false,
+          "items": [
+            "Un estudio se cita solo si se abrió y se leyó. El resumen de un buscador no cuenta.",
+            "Nunca se inventa evidencia. Si no hay datos de uso, se dice.",
+            "Un estudio ajeno sirve para proponer una prueba, no para decidir solo.",
+            "Cada cambio lleva su medida: qué se va a contar y qué cifra hace que se quede o se quite.",
+            "Se mide uso agregado (conteos y tiempos), nunca contenido ni datos de clientes."
+          ],
+          "table": null
+        }
+      ]
+    }
+  ]
+}

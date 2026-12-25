@@ -52,7 +52,7 @@ Tailwind 4 sin archivo de configuración: los tokens viven en `@theme` dentro de
 | `Eyebrow` (chip amarillo) | Sí | Sí |
 | `PrimaryButton` (degradado) | Sí | No |
 | Botón sólido púrpura | Portal de clientes | Sí: la acción principal |
-| `SecondaryButton` (contorno) | Sí | Sí, como acción secundaria |
+| Texto subrayado (`.link-text`): acción secundaria | Sí | Sí |
 | Enlace con subrayado amarillo | Sí | Sí |
 | Tarjetas noche con cifras de color | Sí | No |
 | Ritmo de secciones claras y oscuras | Sí | No: una superficie continua |
@@ -174,7 +174,7 @@ Aplicativo (propuesto), a elegir en la maqueta:
 | Enlace de texto | `ink` 700, 14 px, subrayado `yellow` de 3 px a 4 px del texto; en hover la flecha se separa | Ambos |
 | Enlace de prosa | `magenta-text`, 700, subrayado | Expresivo (blog, legales) |
 
-En el registro aplicativo hay un solo botón relleno por pantalla; lo que se repite por fila va en contorno.
+En el registro aplicativo hay un solo botón relleno por pantalla. Desde el 14-dic-2026 la acción secundaria es texto subrayado (`.link-text`): `SecondaryButton` con contorno sigue en páginas ya publicadas y no se usa en pantallas nuevas.
 
 ## 6. Chips
 
@@ -237,6 +237,21 @@ Las páginas interiores de `/design-system/` son páginas públicas: la cabecera
 - **Miga** (`Breadcrumbs`): `Sistema de diseño / Fundamentos / Tipografía`; el último tramo es el actual, en texto y con `aria-current="page"`; los anteriores son enlaces con su ruta real. Lato 12 px atenuada (`slate`), una sola línea; en teléfono se recorta el tramo intermedio (puntos suspensivos) y el último queda entero. `aria-label="Miga de pan"`.
 - **Título** sin chip al lado. En escritorio **el título es el disparador** de la explicación (subrayado punteado al pasar el puntero o al enfocar con teclado, sin ícono); la tarjeta anclada de 336 px repite el título dentro, encima del párrafo.
 - **En teléfono** el disparador es el **ⓘ de 44 px** al lado del título, siempre visible, y abre hoja inferior. No se muestran los dos disparadores a la vez (`InfoPeek` variantes `title` e `icon`; el panel de Merez ya lo hacía así).
+
+### 10.2 ¿Qué pieza uso? (24-dic-2026)
+
+Ejemplo vivo en `/design-system/components/which-piece/`.
+
+| Necesidad | Pieza | Accesibilidad | No |
+|---|---|---|---|
+| Cambiar la información que se lee | Pestañas con línea | Enlaces: `nav` y `aria-current`. Paneles: `tablist` con flechas | Pastillas, pestañas dentro de pestañas |
+| Escoger un valor | Bloque de elección (`Choice`), la elegida en azul noche | `radiogroup` con flechas; opciones de 44 px | Óvalos con borde, opciones apiladas |
+| Escoger un plazo | Línea de tiempo con la fecha en que vence | `radiogroup`; fechas con año | Calendario, óvalos |
+| Acción principal | Un solo botón lleno (`.btn-ink`, o el degradado si es la de empezar) | Verbo y objeto; foco visible | Dos botones llenos juntos |
+| Acción secundaria | `.link-text` | Zona de 44 px | Botón ovalado con borde |
+| Informar | Texto o lista simple | Lista real (`ul`) | Algo que parezca botón |
+
+El contenido de `/design-system/` sale de `packages/ui` con `npm run sync:ui`; `npm run check:ui-sync` falla si lo publicado quedó atrás. El texto completo para una IA es `/design-system/llms-full.txt` y `npm run check:llms` comprueba que no le falte ningún patrón ni regla.
 
 ## 11. Lo que sigue abierto
 

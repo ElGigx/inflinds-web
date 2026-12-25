@@ -1,40 +1,47 @@
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const source = resolve(process.argv[2] ?? process.env.UI_SOURCE ?? join(root, "..", "merez-unified", "packages", "ui"));
+const args = process.argv.slice(2);
+const checking = args.includes("--check");
+const source = resolve(args.find((arg) => !arg.startsWith("--")) ?? process.env.UI_SOURCE ?? join(root, "..", "merez-unified", "packages", "ui"));
 const contentDir = join(root, "src", "content", "design-system");
 const fontsDir = join(root, "public", "fonts");
 const styleDir = join(root, "src", "app", "ui");
 
-if (!existsSync(join(source, "design-system.json"))) {
-  console.error(`sync-ui: shared base not found at ${source}`);
+const REQUIRED = ["design-system.json", "package.json", "patterns/patterns.json", "patterns/navigation.json", "patterns/decisions.json", "patterns/method.json", "fonts/fonts.css", "motion.css"];
+const absent = REQUIRED.filter((file) => !existsSync(join(source, file)));
+if (absent.length > 0) {
+  console.error(`sync-ui: the shared base at ${source} is missing or too old: ${absent.join(", ")}`);
+  console.error("sync-ui: pass the path of an up to date packages/ui as argument or in UI_SOURCE");
   process.exit(1);
 }
 
-const HARD_TERMS = /c[oó]ndor|antifraude|gating|prompt|gigx|\bADR\b|margen|costo|cuota de|openai|deepseek|wompi/i;
+const HARD_TERMS = /c[oó]ndor|antifraude|gating|prompt|gigx|\bADR\b|margen|costo|cuota de|openai|deepseek|wompi|\bmiguel\b|gigxos|inflinds3|\b[a-z]:[\\/]/i;
 const NEWS_TERMS = /miguel|decidi[oó]|eligi[oó]|cr[eé]ditos?\b|\bcr\b|merez-ui|precio|\$/i;
 const INTERNAL_REF = /apps\/|packages\/|merez-ui|\.test\.|\.mjs|\bcheck-[a-z]+|\bADR-?\d+|ronda \d+|\bd\d{3}\b/i;
 const NOVEDADES_FROM = "2026-12-07";
 
 const issues = [];
+const omitted = [];
+const outputs = new Map();
 
 function readJson(path) {
   return JSON.parse(readFileSync(join(source, path), "utf8"));
 }
 
 function write(dir, name, value) {
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, name), JSON.stringify(value, null, 2) + "\n");
+  outputs.set(join(dir, name), JSON.stringify(value, null, 2) + "\n");
 }
 
 function clean(text, where) {
   if (typeof text !== "string") return text;
-  const sentences = text.split(/(?<=[.;:])\s+/);
+  const sentences = text.replace(/\s*\((?:[^()]*(?:ADR|ronda)[^()]*)\)/gi, "").split(/(?<=[.;:])\s+/);
   const kept = sentences.filter((sentence) => !INTERNAL_REF.test(sentence));
-  const out = kept.join(" ").replace(/\s*\((?:[^()]*(?:ADR|ronda)[^()]*)\)/gi, "").trim();
+  for (const sentence of sentences) if (INTERNAL_REF.test(sentence)) omitted.push(`${where}: ${sentence.slice(0, 120)}`);
+  const out = kept.join(" ").trim();
   if (HARD_TERMS.test(out)) issues.push(`${where}: ${out.slice(0, 120)}`);
   return out;
 }
@@ -55,6 +62,7 @@ const base = readJson("design-system.json");
 const patternFile = readJson("patterns/patterns.json");
 const navigation = readJson("patterns/navigation.json");
 const decisions = readJson("patterns/decisions.json").decisions;
+const methodFile = readJson("patterns/method.json");
 const pkg = readJson("package.json");
 
 const rules = [
@@ -93,10 +101,35 @@ const patterns = patternFile.patterns.map((pattern) => ({
   accessibility: cleanList(pattern.accessibility, `${pattern.id}.accessibility`),
   yes: clean(pattern.yes, `${pattern.id}.yes`),
   no: clean(pattern.no, `${pattern.id}.no`),
-  components: (pattern.components ?? []).map((component) => component.name),
+  components: (pattern.components ?? []).filter((component) => component.status === "built").map((component) => component.name),
   rules: pattern.rules ?? [],
   updatedOn: pattern.updatedOn ?? pattern.decidedOn ?? null,
+  status: pattern.status,
+  statusNote: clean(pattern.statusNote, `${pattern.id}.statusNote`) ?? null,
+  area: pattern.area ?? "panel",
 }));
+
+const method = {
+  version: methodFile.version,
+  updatedOn: methodFile.updatedOn,
+  summary: clean(methodFile.summary, "method.summary"),
+  pages: methodFile.pages.map((page) => ({
+    id: page.id,
+    title: clean(page.title, `method ${page.id}.title`),
+    summary: clean(page.summary, `method ${page.id}.summary`),
+    sections: page.sections.map((section) => ({
+      title: clean(section.title, `method ${page.id}.section`),
+      ordered: section.ordered === true,
+      items: cleanList(section.items, `method ${page.id}.items`),
+      table: section.table
+        ? {
+            head: cleanList(section.table.head, `method ${page.id}.head`),
+            rows: section.table.rows.map((row, index) => cleanList(row, `method ${page.id}.row[${index}]`)),
+          }
+        : null,
+    })),
+  })),
+};
 
 const nav = {
   version: navigation.version,
@@ -145,17 +178,16 @@ write(contentDir, "tokens.json", tokens);
 write(contentDir, "patterns.json", { version: patternFile.version, patterns });
 write(contentDir, "rules.json", { rules, foundation: foundationRules, antiPatterns });
 write(contentDir, "navigation.json", nav);
+write(contentDir, "method.json", method);
 write(contentDir, "novedades.json", news);
 write(contentDir, "source.json", sourceInfo);
 
-mkdirSync(fontsDir, { recursive: true });
 for (const name of readdirSync(join(source, "fonts"))) {
-  if (name.endsWith(".woff2") || name.startsWith("OFL-")) copyFileSync(join(source, "fonts", name), join(fontsDir, name));
+  if (name.endsWith(".woff2")) outputs.set(join(fontsDir, name), readFileSync(join(source, "fonts", name)));
+  else if (name.startsWith("OFL-")) outputs.set(join(fontsDir, name), readFileSync(join(source, "fonts", name), "utf8"));
 }
-mkdirSync(styleDir, { recursive: true });
-const fontsCss = readFileSync(join(source, "fonts", "fonts.css"), "utf8").replace(/url\("\.\//g, 'url("/fonts/');
-writeFileSync(join(styleDir, "fonts.css"), fontsCss);
-copyFileSync(join(source, "motion.css"), join(styleDir, "motion.css"));
+outputs.set(join(styleDir, "fonts.css"), readFileSync(join(source, "fonts", "fonts.css"), "utf8").replace(/url\("\.\//g, 'url("/fonts/'));
+outputs.set(join(styleDir, "motion.css"), readFileSync(join(source, "motion.css"), "utf8"));
 
 if (issues.length > 0) {
   console.error("sync-ui: private terms found, nothing should be published until fixed:");
@@ -163,4 +195,35 @@ if (issues.length > 0) {
   process.exit(1);
 }
 if (dropped.length > 0) console.warn(`sync-ui: news dropped for private terms: ${dropped.join(", ")}`);
-console.log(`sync-ui: ${patterns.length} patterns, ${rules.length} rules, ${news.length} news from ${sourceInfo.package}@${sourceInfo.version} (${sourceInfo.branch} ${sourceInfo.commit})`);
+if (args.includes("--verbose")) for (const line of omitted) console.warn(`sync-ui: internal sentence omitted: ${line}`);
+
+const summary = `${patterns.length} patterns, ${rules.length} rules, ${method.pages.length} method pages, ${news.length} news from ${sourceInfo.package}@${sourceInfo.version} (${sourceInfo.branch} ${sourceInfo.commit})`;
+const lf = (value) => value.replace(/\r\n/g, "\n");
+
+function differs(path, expected) {
+  if (!existsSync(path)) return true;
+  if (typeof expected !== "string") return !readFileSync(path).equals(expected);
+  const actual = readFileSync(path, "utf8");
+  if (path === join(contentDir, "source.json")) return JSON.parse(actual).version !== JSON.parse(expected).version;
+  return lf(actual) !== lf(expected);
+}
+
+if (checking) {
+  const stale = [...outputs].filter(([path, expected]) => differs(path, expected)).map(([path]) => relative(root, path).replaceAll("\\", "/"));
+  const counted = git(["rev-list", "--count", "HEAD..origin/main", "--", "."]);
+  const behind = counted === "" ? -1 : Number(counted);
+  if (behind < 0) console.error("check:ui-sync: could not compare the source with origin/main");
+  if (behind > 0) console.error(`check:ui-sync: the source is ${behind} commits behind origin/main in packages/ui; update it first`);
+  if (stale.length > 0) {
+    console.error("check:ui-sync: published files are behind packages/ui, run npm run sync:ui:");
+    for (const path of stale) console.error(` - ${path}`);
+  }
+  if (behind !== 0 || stale.length > 0) process.exit(1);
+  console.log(`check:ui-sync: up to date, ${summary}`);
+} else {
+  for (const [path, value] of outputs) {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, value);
+  }
+  console.log(`sync-ui: ${summary}`);
+}
