@@ -53,7 +53,7 @@ export function BuildSample() {
           <p className="hidden font-display text-2xl font-extrabold sm:block">{plan}</p>
           <p className="mt-1 text-sm opacity-80">{names.length ? names.join(", ") : "Marca lo que necesitas."}</p>
           <p className="mt-3 hidden font-display text-xl font-extrabold tabular-nums sm:block">{value}</p>
-          <p className="text-xs opacity-70">Valor de muestra.</p>
+          <p className="text-xs opacity-70 sm:mb-4">Valor de muestra.</p>
           <button type="button" className="mt-4 min-h-11 rounded-2xl bg-white px-4 text-sm font-bold text-night-800 sm:mt-auto">
             Armar mi plan
           </button>
