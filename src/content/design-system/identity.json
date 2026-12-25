@@ -5,22 +5,22 @@
   "updatedOn": "2026-12-25",
   "labels": "Cada decisión dice su origen: «Decidido» es una decisión de marca, «Estándar» ya estaba en el sistema y «Propuesta» espera aprobación.",
   "brand": [
-    { "name": "Inflinds", "color": "Morado", "token": "purple-600", "onLight": "#751CB4", "onNight": "#B982EA", "status": "Decidido · 25-dic-2026" },
-    { "name": "Merez", "color": "Amarillo", "token": "yellow-500", "onLight": "#775300", "onNight": "#FFD80A", "status": "Decidido · 25-dic-2026" },
-    { "name": "Learn", "color": "Fucsia", "token": "magenta-500", "onLight": "#C4037B", "onNight": "#F8049C", "status": "Decidido · 25-dic-2026" },
-    { "name": "Llévalo", "color": "Verde", "token": "mint-500", "onLight": "#0A7A5C", "onNight": "#22F5B8", "status": "Decidido · 25-dic-2026" }
+    { "name": "Inflinds", "color": "Morado", "token": "purple-600", "onLight": "#751CB4", "onNight": "#B982EA", "status": "Color decidido · 25-dic-2026; tintas propuestas" },
+    { "name": "Merez", "color": "Amarillo", "token": "yellow-500", "onLight": "#775300", "onNight": "#FFD80A", "status": "Color decidido · 25-dic-2026; tintas propuestas" },
+    { "name": "Learn", "color": "Fucsia", "token": "magenta-500", "onLight": "#C4037B", "onNight": "#F8049C", "status": "Color decidido · 25-dic-2026; tintas propuestas" },
+    { "name": "Llévalo", "color": "Verde", "token": "mint-500", "onLight": "#0A7A5C", "onNight": "#22F5B8", "status": "Color decidido · 25-dic-2026; tintas propuestas" }
   ],
   "brandNote": "Cada marca tiene un solo color de relleno, igual en claro y en oscuro. Las otras dos columnas son la tinta que se lee sobre cada fondo.",
-  "brandYes": "En la luz ambiental, el logo y la palabra que nombra el producto.",
-  "brandNo": "Para decir qué hace una función, ni como color de texto largo.",
+  "brandYes": "Propuesta: en la luz ambiental, el logo y la palabra que nombra el producto. El logo de Inflinds sobre noche va en blanco.",
+  "brandNo": "Propuesta: para decir qué hace una función, ni como color de texto largo.",
   "role": [
     { "name": "Vender", "color": "Rosado", "token": "category-sell", "status": "Estándar" },
     { "name": "Operar", "color": "Morado", "token": "category-run", "status": "Estándar" },
     { "name": "Publicar y sitios", "color": "Azul", "token": "category-publish", "status": "Estándar" },
     { "name": "IA", "color": "Verde hoja", "token": "ai", "status": "Estándar" }
   ],
-  "roleYes": "En la baldosa, el ícono o la etiqueta de una función dentro de un producto.",
-  "roleNo": "Como fondo de una pieza completa ni para firmar una marca.",
+  "roleYes": "Propuesta: en la baldosa, el ícono o la etiqueta de una función dentro de un producto.",
+  "roleNo": "Propuesta: como fondo de una pieza completa ni para firmar una marca.",
   "coexistence": [
     "La marca vive en la luz ambiental y en el logo.",
     "El rol vive en la baldosa, el ícono o la etiqueta de una función dentro de un producto.",
@@ -48,7 +48,7 @@
     { "name": "Noche elevada", "token": "night-800", "use": "Superficie sobre el azul noche.", "status": "Estándar" },
     { "name": "Noche borde", "token": "night-700", "use": "Segundo nivel y separadores.", "status": "Estándar" }
   ],
-  "backgroundNote": "El morado no es fondo de comunicación. El panel y el sitio conservan sus fondos claros de hoy.",
+  "backgroundNote": "El morado no es fondo de comunicación. En claro: fondo frío en las páginas comerciales y crema en las páginas de texto y en las aplicaciones.",
   "light": [
     "La luz nace en la esquina superior derecha.",
     "Menos saturada que cualquier referencia: es una adaptación, nunca una copia.",
@@ -84,6 +84,7 @@
   ],
   "button": "El botón de compra con degradado se queda como está: de #D40385 a #C2410C, clase bg-gradient-cta.",
   "missing": [
+    "El verde de Llévalo de la base común (#22F5B8) no es el que sirve hoy su sitio (#10D873). Falta unificar.",
     "La tinta de Inflinds sobre noche (#B982EA) no es token de la base común.",
     "La tinta de Llévalo sobre claro (#0A7A5C) vive en su sitio, no en la base común.",
     "La tinta fucsia sobre claro (#C4037B) es del sitio de Inflinds, no de la base común.",

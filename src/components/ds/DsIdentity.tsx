@@ -65,7 +65,7 @@ function Logo() {
         <svg viewBox={IDENTITY.bolt.viewBox} className="h-14 w-auto" fill="#FFFFFF" aria-hidden="true">
           <path d={IDENTITY.bolt.path} />
         </svg>
-        <span className="brand-name text-4xl text-paper">Inflinds</span>
+        <span className="brand-name text-4xl text-white">Inflinds</span>
       </div>
       <div className="overflow-x-auto rounded-xl border border-line">
         <table className="w-full border-collapse text-left text-sm">
@@ -125,7 +125,7 @@ function Light() {
 function CtaButton() {
   return (
     <div className="flex flex-wrap items-center gap-4 rounded-xl border border-line p-4">
-      <span className="bg-gradient-cta rounded-full px-6 py-3 font-display font-extrabold text-paper" data-swatch="cta">
+      <span className="bg-gradient-cta rounded-full px-6 py-3 font-display font-extrabold text-white" data-swatch="cta">
         Empezar
       </span>
       <p className="min-w-0 flex-1 text-sm text-ink">{IDENTITY.button}</p>
