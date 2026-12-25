@@ -656,10 +656,10 @@ body:has([data-ds-example]) main {
 }
 
 .iso-folder {
-  background: var(--iso-full, var(--iso-night));
+  background: var(--iso-full);
   color: var(--iso-glyph);
   --isotype-dot: var(--iso-glyph);
-  box-shadow: 3px -3px 0 -1px var(--color-paper), 4px -4px 0 -1px var(--iso-ink, var(--iso-night));
+  box-shadow: 3px -3px 0 -1px var(--color-paper), 4px -4px 0 -1px var(--iso-ink);
 }
 
 .iso-app {
@@ -680,7 +680,7 @@ body:has([data-ds-example]) main {
 
 .ds-app[data-theme="dark"] .iso-folder,
 .iso-folder.iso-force-dark {
-  box-shadow: 3px -3px 0 -1px var(--color-paper), 4px -4px 0 -1px var(--iso-ink-dark, var(--iso-border));
+  box-shadow: 3px -3px 0 -1px var(--color-paper), 4px -4px 0 -1px var(--iso-ink-dark);
 }
 
 .ds-app[data-theme="dark"] .iso-night,
@@ -700,7 +700,7 @@ body:has([data-ds-example]) main {
 }
 
 .ds-app[data-theme="dark"] .iso-folder.iso-force-light {
-  box-shadow: 3px -3px 0 -1px var(--color-paper), 4px -4px 0 -1px var(--iso-ink, var(--iso-night));
+  box-shadow: 3px -3px 0 -1px var(--color-paper), 4px -4px 0 -1px var(--iso-ink);
 }
 
 .iso-stage {

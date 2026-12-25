@@ -7,7 +7,7 @@
   "statusNote": "Las apps del panel todavía no muestran todos estos dibujos.",
   "behavior": [
     "La app conserva su baldosa noche en claro y en oscuro; sobre fondo oscuro suma el borde de la noche.",
-    "El elemento y la carpeta cambian de tinta con el tema; el dibujo no cambia.",
+    "El elemento cambia de fondo y de tinta con el tema; la carpeta conserva su color lleno y solo cambia el borde de atrás. El dibujo no cambia.",
     "En gris, la forma sigue diciendo qué es: el color no es la única señal.",
     "A 64, 32 y 24 px el dibujo se reconoce sin agregar ni quitar trazos."
   ],
@@ -109,6 +109,13 @@
     "tolerance": {
       "lightnessChroma": 0.006,
       "hue": 2
+    },
+    "assist": {
+      "full": "leaf-800",
+      "soft": "leaf-100",
+      "ink": "leaf-800",
+      "softDark": "leaf-950",
+      "inkDark": "leaf-400"
     },
     "families": [
       {
@@ -942,6 +949,9 @@
     "yellow-500": "#FFD80A",
     "run-500": "#7D70B5",
     "leaf-400": "#74C163",
+    "leaf-800": "#26541C",
+    "leaf-100": "#DCF3D7",
+    "leaf-950": "#192C14",
     "sell-100": "#F9DCE6",
     "sell-300": "#F1A3C3",
     "sell-700": "#A61067",

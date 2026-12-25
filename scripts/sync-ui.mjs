@@ -195,7 +195,7 @@ for (const entry of guide.apps) {
 for (const entry of guide.web) outputs.set(join(isotypeDir, `${entry.key}.png`), readFileSync(join(source, "apps", entry.key, "isotype-192.png")));
 outputs.set(join(isotypeDir, "sprite.svg"), sprite.replace(/\r\n/g, "\n"));
 
-const tokenNames = [guide.colors.tile, guide.colors.glyph, guide.colors.dot, guide.colors.nightBorder.token, "leaf-400"];
+const tokenNames = [guide.colors.tile, guide.colors.glyph, guide.colors.dot, guide.colors.nightBorder.token, "leaf-400", ...Object.values(guide.colors.assist)];
 for (const family of guide.colors.families) for (const { step } of guide.colors.steps) tokenNames.push(`${family.id}-${step}`);
 const isotypes = {
   ...guide,

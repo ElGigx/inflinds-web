@@ -10,7 +10,10 @@ const symbols = ISOTYPES.symbols as Record<string, string>;
 const DOT_STYLE = /style="fill:var\(--isotype-dot[^"]*"/g;
 
 function familyVars(family: string): CSSProperties {
-  if (!ISOTYPES.colors.families.some((entry) => entry.id === family)) return {};
+  if (family === "assist") {
+    const { soft, ink, softDark, inkDark, full } = ISOTYPES.colors.assist;
+    return { "--iso-soft": hex(soft), "--iso-ink": hex(ink), "--iso-soft-dark": hex(softDark), "--iso-ink-dark": hex(inkDark), "--iso-full": hex(full) } as CSSProperties;
+  }
   return {
     "--iso-soft": hex(`${family}-100`),
     "--iso-ink": hex(`${family}-700`),
