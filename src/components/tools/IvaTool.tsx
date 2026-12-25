@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Choice from "@/components/Choice";
 import { cop } from "@/lib/format";
 import { Field, Result, cardClass } from "./ui";
 
@@ -19,21 +20,16 @@ export default function IvaTool() {
       <div className={`${cardClass} space-y-4`}>
         <div>
           <span className="text-sm font-bold text-ink">¿Qué tienes?</span>
-          <div className="mt-2 grid grid-cols-2 gap-2 rounded-2xl bg-paper-soft p-1">
-            {(["sumar", "quitar"] as const).map((option) => (
-              <button
-                key={option}
-                type="button"
-                onClick={() => setMode(option)}
-                aria-pressed={mode === option}
-                className={`rounded-lg px-3 py-2 text-sm font-bold transition ${
-                  mode === option ? "bg-night text-white" : "text-ink hover:bg-white"
-                }`}
-              >
-                {option === "sumar" ? "Monto sin IVA" : "Total con IVA"}
-              </button>
-            ))}
-          </div>
+          <Choice
+            className="mt-2"
+            label="¿Qué tienes?"
+            value={mode}
+            onChange={setMode}
+            options={[
+              { value: "sumar", label: "Monto sin IVA" },
+              { value: "quitar", label: "Total con IVA" },
+            ]}
+          />
         </div>
         <Field label="Monto" value={amount} onChange={setAmount} step={1000} suffix="COP" />
         <Field label="Tarifa de IVA" value={rate} onChange={setRate} max={50} suffix="%" hint="19 % es la general en Colombia." />

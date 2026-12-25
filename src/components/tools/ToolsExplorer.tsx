@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Icon from "@/components/Icon";
+import PanelTabs from "@/components/PanelTabs";
 import ToolMark from "./ToolMark";
 import { FAMILIES, FAMILY_ORDER, type FamilyKey } from "@/lib/tool-taxonomy";
 
@@ -137,37 +138,21 @@ export default function ToolsExplorer({ tools }: { tools: ExplorerTool[] }) {
               </kbd>
             </div>
 
-            <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-3">
-              <button
-                type="button"
-                onClick={() => setFamily("todas")}
-                aria-pressed={family === "todas"}
-                className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
-                  family === "todas" ? "bg-night text-white" : "bg-paper-soft text-ink hover:bg-line/60"
-                }`}
-              >
-                Todas · {tools.length}
-              </button>
-              {FAMILY_ORDER.map((key) => {
-                const meta = FAMILIES[key];
-                const count = tools.filter((tool) => tool.family === key).length;
-                const active = family === key;
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setFamily(active ? "todas" : key)}
-                    aria-pressed={active}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${
-                      active ? "bg-night text-white" : `${meta.chip} hover:brightness-95`
-                    }`}
-                  >
-                    <Icon name={meta.icon} className="h-3.5 w-3.5" />
-                    {meta.label} · {count}
-                  </button>
-                );
-              })}
-            </div>
+            <PanelTabs
+              className="mt-1"
+              label="Familias de herramientas"
+              active={family}
+              onPick={(key) => setFamily(key as FamilyKey | "todas")}
+              idPrefix="tool-family"
+              panelId={() => "tool-results"}
+              tabs={[
+                { key: "todas", label: `Todas · ${tools.length}` },
+                ...FAMILY_ORDER.map((key) => ({
+                  key,
+                  label: `${FAMILIES[key].label} · ${tools.filter((tool) => tool.family === key).length}`,
+                })),
+              ]}
+            />
 
             {compact && (
               <button
@@ -182,6 +167,7 @@ export default function ToolsExplorer({ tools }: { tools: ExplorerTool[] }) {
         )}
       </div>
 
+      <div id="tool-results" role="tabpanel" aria-labelledby={`tool-family-${family}`}>
       <p className="mt-4 text-sm text-slate" aria-live="polite">
         {results.length} herramienta{results.length === 1 ? "" : "s"}
         {query.trim() && <> para «{query.trim()}»</>}
@@ -278,6 +264,7 @@ export default function ToolsExplorer({ tools }: { tools: ExplorerTool[] }) {
           Limpiar búsqueda y ver las {tools.length}
         </button>
       )}
+      </div>
     </div>
   );
 }

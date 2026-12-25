@@ -1,5 +1,6 @@
 "use client";
 
+import PanelTabs from "@/components/PanelTabs";
 import { useEffect, useState, type ReactNode } from "react";
 
 export type DsTab = { key: string; label: string; content: ReactNode };
@@ -36,26 +37,17 @@ export default function DsTabs({ tabs }: { tabs: DsTab[] }) {
 
   return (
     <div>
-      <div role="tablist" aria-label="Secciones de la página" className="underline-tabs">
-        {tabs.map((tab) => (
-          <button
-            key={tab.key}
-            role="tab"
-            id={`tab-${tab.key}`}
-            type="button"
-            aria-selected={current === tab.key}
-            aria-controls={`panel-${tab.key}`}
-            aria-current={current === tab.key ? "page" : undefined}
-            className="underline-tab"
-            onClick={() => {
-              setCurrent(tab.key);
-              window.history.replaceState(null, "", `#${tab.key}`);
-            }}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      <PanelTabs
+        label="Secciones de la página"
+        tabs={tabs}
+        active={current}
+        onPick={(key) => {
+          setCurrent(key);
+          window.history.replaceState(null, "", `#${key}`);
+        }}
+        idPrefix="tab"
+        panelId={(key) => `panel-${key}`}
+      />
       {tabs.map((tab) => (
         <div
           key={tab.key}

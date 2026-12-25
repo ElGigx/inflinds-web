@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Choice from "@/components/Choice";
 
 const pageOptions = [
   { label: "Hasta 20", value: 20 },
@@ -45,80 +46,45 @@ export default function SeoScope() {
       </div>
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
-        <div>
+        <div className="min-w-0">
           <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink">Páginas del sitio</p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {pageOptions.map((option) => (
-              <button
-                key={option.label}
-                type="button"
-                onClick={() => setPages(option.value)}
-                aria-pressed={pages === option.value}
-                className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
-                  pages === option.value ? "bg-night text-white" : "bg-paper-soft text-ink hover:bg-line/60"
-                }`}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
+          <Choice
+            className="mt-2"
+            label="Páginas del sitio"
+            value={String(pages)}
+            onChange={(value) => setPages(Number(value))}
+            options={pageOptions.map((option) => ({ value: String(option.value), label: option.label }))}
+          />
         </div>
-
-        <div>
+        <div className="min-w-0">
           <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink">Idiomas</p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {languageOptions.map((option) => (
-              <button
-                key={option}
-                type="button"
-                onClick={() => setLanguages(option)}
-                aria-pressed={languages === option}
-                className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
-                  languages === option ? "bg-night text-white" : "bg-paper-soft text-ink hover:bg-line/60"
-                }`}
-              >
-                {option === 3 ? "3 o más" : option}
-              </button>
-            ))}
-          </div>
+          <Choice
+            className="mt-2"
+            label="Idiomas"
+            value={String(languages)}
+            onChange={(value) => setLanguages(Number(value))}
+            options={languageOptions.map((option) => ({ value: String(option), label: option === 3 ? "3 o más" : String(option) }))}
+          />
         </div>
-
-        <div>
+        <div className="min-w-0">
           <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink">Plataforma</p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {platformOptions.map((option) => (
-              <button
-                key={option.label}
-                type="button"
-                onClick={() => setPlatform(option)}
-                aria-pressed={platform.label === option.label}
-                className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
-                  platform.label === option.label ? "bg-night text-white" : "bg-paper-soft text-ink hover:bg-line/60"
-                }`}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
+          <Choice
+            className="mt-2"
+            label="Plataforma"
+            value={platform.label}
+            onChange={(value) => setPlatform(platformOptions.find((option) => option.label === value) ?? platformOptions[0])}
+            options={platformOptions.map((option) => ({ value: option.label, label: option.label }))}
+          />
         </div>
-
-        <div>
+        <div className="min-w-0">
           <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink">Qué necesitas</p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {scopeOptions.map((option) => (
-              <button
-                key={option.label}
-                type="button"
-                onClick={() => setScope(option)}
-                aria-pressed={scope.label === option.label}
-                className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
-                  scope.label === option.label ? "bg-night text-white" : "bg-paper-soft text-ink hover:bg-line/60"
-                }`}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
+          <Choice
+            className="mt-2"
+            label="Qué necesitas"
+            value={scope.label}
+            onChange={(value) => setScope(scopeOptions.find((option) => option.label === value) ?? scopeOptions[0])}
+            options={scopeOptions.map((option) => ({ value: option.label, label: option.label }))}
+          />
         </div>
       </div>
 

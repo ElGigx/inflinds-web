@@ -219,9 +219,9 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
             <h2 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">Con qué se construye</h2>
             <p className="mt-2 text-slate">Herramientas y estándares reales, no una lista de deseos.</p>
           </div>
-          <ul className="mt-6 flex flex-wrap gap-2">
+          <ul className="mt-6 grid max-w-3xl gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
             {page.stack.map((tool) => (
-              <li key={tool} className="rounded-full border border-line bg-paper px-4 py-2 text-sm font-bold text-ink">
+              <li key={tool} className="border-b border-line py-2 text-sm font-bold text-ink">
                 {tool}
               </li>
             ))}

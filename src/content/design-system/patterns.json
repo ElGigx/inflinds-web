@@ -196,7 +196,7 @@
       ],
       "anatomy": [
         "Botón «Filtros» con el número de activos.",
-        "Panel con los grupos de filtro, cada grupo en .option-row.",
+        "Panel con los grupos de filtro, cada grupo en un bloque de elección (.choice) o en una lista con casillas.",
         "Chips de los filtros activos justo debajo de la cabecera, cada uno con su ✕.",
         "«Quitar filtros»."
       ],
@@ -221,7 +221,7 @@
       ],
       "rules": [
         "one-filters-control",
-        "option-row-slides",
+        "choice-one-line",
         "tabs-are-views",
         "sheet-only-on-phone",
         "filters-phone-icons"
@@ -387,38 +387,40 @@
       "updatedOn": "2026-12-07"
     },
     {
-      "id": "option-row",
-      "name": "Fila de opciones",
-      "summary": "Todo grupo de opciones, variantes, plantillas o acciones, en una fila que se desliza.",
+      "id": "choice",
+      "name": "Bloque de elección",
+      "summary": "Escoger un valor entre pocos: un bloque de una línea con el escogido relleno.",
       "whenToUse": [
-        "Todo grupo de opciones, variantes, plantillas o acciones dentro de una pantalla o de una capa."
+        "Escoger un valor que cambia un resultado o un precio. Para cambiar la información que se lee se usan pestañas."
       ],
       "anatomy": [
-        "Una fila horizontal de chips u opciones.",
-        "Una activa."
+        "Bloque con esquinas de 12 px y borde fino.",
+        "Opciones en una línea, la escogida rellena de amarillo.",
+        "Cifra debajo de la opción cuando cambia el precio."
       ],
       "states": [
-        "Activo: surface-high con tinta",
-        "Inactivo: contorno"
+        "Escogida: relleno amarillo con tinta",
+        "Sin escoger: texto atenuado, sin contorno",
+        "Foco: contorno de tinta por dentro"
       ],
-      "desktop": "Envuelve en filas.",
-      "phone": "Se desliza con el dedo; nunca se apila. El buscador de la fila pasa al frente.",
+      "desktop": "Máximo 420 px con dos opciones y 560 px con tres o más.",
+      "phone": "Ancho completo; si no cabe, se desliza. Nunca se apila.",
       "accessibility": [
-        "Grupo con nombre.",
-        "Opciones de 44 px.",
-        "Dentro de un grid sin columnas lleva grid-cols-1."
+        "radiogroup con nombre; cada opción es radio.",
+        "Flechas, Inicio y Fin.",
+        "Opciones de 44 px o más."
       ],
-      "yes": "Una fila que se desliza con el dedo a 375 px.",
-      "no": "Opciones apiladas en teléfono.",
+      "yes": "Un bloque con dos o tres opciones y la escogida rellena.",
+      "no": "Varios óvalos con contorno sueltos.",
       "components": [
-        "FilterChip"
+        "Choice"
       ],
       "rules": [
-        "option-row-slides",
+        "choice-one-line",
         "actor-colors",
         "touch-44"
       ],
-      "updatedOn": "2026-12-07"
+      "updatedOn": "2026-12-24"
     },
     {
       "id": "sheet-modal",

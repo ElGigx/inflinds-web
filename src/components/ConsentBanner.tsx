@@ -9,8 +9,7 @@ import {
   usePreferencesOpen,
 } from "@/lib/consent";
 
-const BUTTON =
-  "inline-flex min-h-11 flex-1 items-center justify-center rounded-full border-2 border-ink bg-ink px-5 py-2 text-sm font-bold text-white transition hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:min-w-32 sm:flex-none";
+const BUTTON = "btn-ink flex-1 sm:min-w-32 sm:flex-none";
 
 export default function ConsentBanner() {
   const status = useConsentStatus();
@@ -48,7 +47,7 @@ export default function ConsentBanner() {
       aria-labelledby="consent-title"
       aria-describedby="consent-text"
       tabIndex={-1}
-      className="fixed inset-x-0 bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] z-[60] lg:bottom-0 px-3 pb-3 outline-none sm:px-5 sm:pb-5"
+      className="fixed inset-x-0 bottom-0 z-[60] px-3 pb-3 outline-none sm:px-5 sm:pb-5"
     >
       <div className="mx-auto flex max-w-3xl flex-col gap-3 rounded-3xl border border-line bg-white p-4 shadow-layer sm:flex-row sm:items-center sm:gap-5 sm:p-5">
         <div className="min-w-0 flex-1">

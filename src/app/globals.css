@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "./ui/fonts.css";
 @import "./ui/motion.css";
+@import "../composer/choice.css";
+@import "../composer/composer.css";
+@import "./composer-theme.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
@@ -297,47 +300,43 @@ body {
 }
 
 @layer components {
-  .option-row {
-    @apply flex gap-2 overflow-x-auto py-1 [scrollbar-width:thin] snap-x;
-    -webkit-overflow-scrolling: touch;
-  }
-  .option-row > li {
-    @apply flex-none snap-start;
-  }
-  .option-pill {
-    @apply inline-flex min-h-11 items-center whitespace-nowrap rounded-full border-[1.5px] border-ink/55 px-4 text-sm font-bold text-ink transition-colors hover:border-action focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action;
-  }
-  .option-pill[aria-current="page"] {
-    @apply border-action bg-action text-on-action hover:text-on-action;
-  }
   .underline-tabs {
     @apply flex gap-6 overflow-x-auto border-b border-line [scrollbar-width:none];
   }
-  .underline-tab {
-    @apply relative inline-flex min-h-11 items-center whitespace-nowrap border-b-[2.5px] border-transparent px-0.5 text-sm font-bold text-slate transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action;
+  .underline-tabs > li {
+    @apply flex-none;
   }
-  .underline-tab[aria-current="page"] {
+  .underline-tab {
+    @apply relative inline-flex min-h-11 min-w-11 items-center justify-center whitespace-nowrap border-b-[2.5px] border-transparent px-0.5 text-sm font-bold text-slate transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action;
+  }
+  .underline-tab[aria-current="page"],
+  .underline-tab[aria-selected="true"] {
     @apply border-action text-ink;
   }
-  .tabbar {
-    @apply fixed inset-x-0 bottom-0 z-50 border-t border-ink/20 bg-paper pb-[env(safe-area-inset-bottom)] lg:hidden;
+  .btn-ink {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-action px-5 py-2.5 text-sm font-bold text-on-action transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action;
   }
-  .tabbar-link {
-    @apply relative flex h-[var(--tabbar-h)] flex-col items-center justify-center gap-1 text-[11px] font-bold leading-none text-ink-700 transition-colors hover:text-action focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-action;
-  }
-  .tabbar-link[aria-current="page"] {
-    @apply text-action;
-  }
-  .tabbar-link[aria-current="page"]::before {
-    content: "";
-    @apply absolute inset-x-5 top-0 h-0.5 rounded-b-full bg-action;
+  .link-text {
+    @apply inline-flex min-h-11 items-center justify-center text-sm font-bold text-ink underline decoration-human-line decoration-2 underline-offset-4 hover:decoration-human-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action;
   }
 }
 
-@media (max-width: 1023px) {
-  .mzc {
-    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 0.75rem) !important;
+html[data-mzb] .mzc > .mzc-bubble {
+  display: none;
+}
+
+@media (min-width: 481px) {
+  html[data-mzb] .mzc {
+    bottom: calc(var(--mzb-h, 76px) + 12px);
   }
+}
+
+html[data-mzb] {
+  scroll-padding-bottom: calc(var(--mzb-h, 76px) + 8px);
+}
+
+html[data-mzb] footer {
+  padding-bottom: calc(var(--mzb-h, 76px) + 24px);
 }
 
 @layer components {

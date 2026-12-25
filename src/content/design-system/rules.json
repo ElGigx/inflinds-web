@@ -25,8 +25,8 @@
       "text": "Excepción única a «pestañas son vistas»: una pantalla puede tener un solo selector rápido de vista (texto con chevron y menú corto al apuntar, tocar o con teclado). Cualquier otra faceta va en Filtros. Decidido por Miguel el 09-dic-2026; gana sobre las reglas de pestañas y de píldoras anteriores."
     },
     {
-      "id": "option-row-slides",
-      "text": "Los grupos de opciones van en una fila deslizable (.option-row). Nunca apilados en teléfono."
+      "id": "choice-one-line",
+      "text": "Escoger un valor se hace en un bloque de elección de una sola línea, con el escogido relleno de azul noche y letra blanca (claro con tinta sobre fondos oscuros); si no cabe, se desliza. Nunca apilado ni en óvalos con contorno."
     },
     {
       "id": "info-in-peek",
@@ -46,7 +46,7 @@
     },
     {
       "id": "actor-colors",
-      "text": "Amarillo = lo hace o decide una persona. Verde hoja = lo hace o sugiere la IA, y nada más. Tinta = acción. Seleccionado = surface-high con tinta."
+      "text": "Amarillo = lo hace o decide una persona. Verde hoja = lo hace o sugiere la IA, y nada más. Tinta = acción. El valor escogido en un bloque de elección usa selected y on-selected (azul noche con blanco), ni verde ni amarillo; la navegación activa usa superficie alta o pestaña con línea."
     },
     {
       "id": "leaf-only-ai",

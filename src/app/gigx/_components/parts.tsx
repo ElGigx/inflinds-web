@@ -21,14 +21,13 @@ export function ChipRow({
   label: string;
   wrap?: boolean;
 }) {
-  const base =
-    "inline-block whitespace-nowrap rounded-full border border-line px-4 py-2 font-display font-bold text-xs uppercase tracking-[0.18em] text-ink";
+  const base = "inline-flex min-h-11 items-center whitespace-nowrap font-display font-bold text-xs uppercase tracking-[0.18em] text-ink";
   return (
-    <ul aria-label={label} className={wrap ? "flex flex-wrap gap-2" : "-mx-5 flex gap-2 overflow-x-auto px-5 pb-1"}>
+    <ul aria-label={label} className={wrap ? "flex flex-wrap gap-x-6" : "-mx-5 flex gap-6 overflow-x-auto px-5"}>
       {items.map((it) => (
-        <li key={it.text} className="shrink-0">
+        <li key={it.text} className="shrink-0 border-b border-line">
           {it.href ? (
-            <a href={it.href} className={`${base} transition-colors hover:border-brand-600 hover:text-brand-600`}>
+            <a href={it.href} className={`${base} underline decoration-human-line decoration-2 underline-offset-4 hover:decoration-human-ink`}>
               {it.text}
             </a>
           ) : (

@@ -1,5 +1,11 @@
 [
   {
+    "id": "d100",
+    "date": "2026-12-24",
+    "topic": "Controles",
+    "summary": "Cambiar información usa pestañas con línea; escoger un valor usa el bloque de elección con relleno azul noche y letra blanca; la acción principal es botón de tinta y la secundaria texto subrayado. Se retiran las pastillas con contorno y la fila de opciones."
+  },
+  {
     "id": "d099",
     "date": "2026-12-08",
     "topic": "Estados del sistema",

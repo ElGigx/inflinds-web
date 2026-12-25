@@ -4,7 +4,8 @@ import Icon from "@/components/Icon";
 import HeroRings from "@/components/HeroRings";
 import PriceTag from "@/components/PriceTag";
 import { Eyebrow, PrimaryButton, SecondaryButton } from "@/components/ui";
-import { AREAS, PRODUCTS, TOOL_SECTIONS } from "@/lib/routes";
+import { AREAS, PRODUCTS } from "@/lib/routes";
+import { ChoiceSample, WhichPiece } from "./PieceSamples";
 import patternsFile from "@/content/design-system/patterns.json";
 
 function Sketch({ id }: { id: string }) {
@@ -111,26 +112,8 @@ const registry: Record<string, () => ReactNode> = {
       ))}
     </div>
   ),
-  "option-row": () => (
-    <ul className="option-row">
-      {TOOL_SECTIONS.map((section, index) => (
-        <li key={section.href}>
-          <span aria-current={index === 0 ? "page" : undefined} className="option-pill">
-            {section.label}
-          </span>
-        </li>
-      ))}
-      <li>
-        <span className="option-pill">Cuentas</span>
-      </li>
-      <li>
-        <span className="option-pill">Operación</span>
-      </li>
-      <li>
-        <span className="option-pill">Plazos</span>
-      </li>
-    </ul>
-  ),
+  choice: () => <ChoiceSample />,
+  "which-piece": () => <WhichPiece />,
   "area-bar": () => (
     <nav aria-label="Áreas (muestra)" className="rounded-xl border border-ink/20 bg-paper">
       <ul className="grid grid-cols-5">

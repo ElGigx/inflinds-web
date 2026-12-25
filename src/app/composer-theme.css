@@ -1,0 +1,38 @@
+.choice,
+.mzb,
+#composer-view {
+  --human: 50 100% 52%;
+  --on-human: 228 38% 5%;
+  --selected: 252 48% 13%;
+  --on-selected: 0 0% 100%;
+  --on-background: 210 10% 23%;
+  --on-surface: 213 12% 15%;
+  --on-surface-variant: 210 10% 32%;
+  --surface-container-lowest: 0 0% 100%;
+  --paper-0: 0 0% 100%;
+  --slate-30: 213 27% 84%;
+  --night-900: 254 46% 7%;
+  --night-800: 252 48% 13%;
+  --night-700: 253 42% 18%;
+  --ink-95: 228 38% 5%;
+  --primary: 275 73% 41%;
+  --orange-500: 33 100% 50%;
+  --leaf-400: 95 55% 53%;
+  --error-deep: 3 71% 41%;
+  --font-body-family: var(--font-sans);
+  --font-display-family: var(--font-display);
+  --font-mono-family: var(--font-mono);
+}
+
+.ds-app[data-theme="dark"] .choice {
+  --on-background: 36 50% 95%;
+  --on-surface-variant: 207 11% 80%;
+  --surface-container-lowest: 213 12% 11%;
+  --selected: 40 50% 98%;
+  --on-selected: 228 38% 5%;
+}
+
+.mzb-view-inner .btn-ink {
+  color: var(--color-on-action);
+  background: var(--color-action);
+}

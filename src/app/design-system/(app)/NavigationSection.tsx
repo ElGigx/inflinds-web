@@ -53,7 +53,7 @@ export default function NavigationSection() {
           </article>
 
           <article className="rounded-3xl border border-line bg-paper p-6">
-            <h3 className="font-display font-extrabold text-xl text-ink">Barra inferior (solo teléfono)</h3>
+            <h3 className="font-display font-extrabold text-xl text-ink">Barra de abajo (compositor)</h3>
             <div className="mt-4 overflow-hidden rounded-2xl border border-ink/20 bg-paper dark:border-white/15 dark:bg-night-800">
               <ul className="grid grid-cols-5">
                 {AREAS.map((area) => (
@@ -65,20 +65,20 @@ export default function NavigationSection() {
               </ul>
             </div>
             <p className="mt-4 text-sm text-slate">
-              <strong>Sí:</strong> cinco destinos, icono y nombre, mínimo 44 px de alto, margen de seguridad inferior respetado, el activo con <code>aria-current</code>. <strong>No:</strong> un sexto destino ni un menú que se abre encima.
+              <strong>Sí:</strong> una sola barra fija con buscar, los accesos, armar y ver el total; en el teléfono el menú se abre desde la hamburguesa. <strong>No:</strong> dos barras ni nada que tape el contenido o el botón de pagar.
             </p>
             <h3 className="mt-6 font-display font-extrabold text-xl text-ink">Fila de sección (N2, solo teléfono)</h3>
-            <ul className="option-row mt-3">
+            <ul className="underline-tabs mt-3">
               {TOOL_SECTIONS.map((item, index) => (
                 <li key={item.href}>
-                  <span className="option-pill" aria-current={index === 1 ? "page" : undefined}>
+                  <span className="underline-tab" aria-current={index === 1 ? "page" : undefined}>
                     {item.label}
                   </span>
                 </li>
               ))}
             </ul>
             <p className="mt-3 text-sm text-slate">
-              <strong>Sí:</strong> una fila que se desliza, una opción activa, solo por debajo de 1024 px. <strong>No:</strong> opciones apiladas en teléfono, ni esta fila en escritorio.
+              <strong>Sí:</strong> una sola línea que se desliza, con línea bajo la activa, solo por debajo de 1024 px. <strong>No:</strong> pastillas con contorno ni opciones apiladas.
             </p>
             <h3 className="mt-6 font-display font-extrabold text-xl text-ink">Pestañas con línea (N4)</h3>
             <ul className="underline-tabs mt-3">

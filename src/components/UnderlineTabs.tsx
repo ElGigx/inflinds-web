@@ -5,9 +5,9 @@ import { usePathname } from "next/navigation";
 
 export type UnderlineTab = { label: string; href: string };
 
-export default function UnderlineTabs({ tabs, label }: { tabs: UnderlineTab[]; label: string }) {
+export default function UnderlineTabs({ tabs, label, current }: { tabs: UnderlineTab[]; label: string; current?: string }) {
   const pathname = usePathname();
-  const path = pathname.endsWith("/") ? pathname : `${pathname}/`;
+  const path = current ?? (pathname.endsWith("/") ? pathname : `${pathname}/`);
 
   return (
     <nav aria-label={label}>

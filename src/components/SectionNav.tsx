@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
+import UnderlineTabs from "./UnderlineTabs";
 import { BLOG_SECTIONS, SERVICE_SECTIONS, TOOL_SECTIONS, type ToolSection } from "@/lib/routes";
 
 type Group = { label: string; items: ToolSection[] };
@@ -26,22 +26,8 @@ export default function SectionNav() {
 
   return (
     <div className="border-b border-ink/15 bg-surface dark:border-white/15 dark:bg-night-800 lg:hidden">
-      <div className="mx-auto max-w-6xl px-5">
-        <nav aria-label={`Secciones de ${group.label}`}>
-          <ul className="option-row">
-            {group.items.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  aria-current={item.href === pathname ? "page" : undefined}
-                  className="option-pill"
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+      <div className="mx-auto max-w-6xl px-5 [&_.underline-tabs]:border-b-0">
+        <UnderlineTabs label={`Secciones de ${group.label}`} tabs={group.items} current={pathname} />
       </div>
     </div>
   );

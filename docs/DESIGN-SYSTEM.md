@@ -224,7 +224,7 @@ La base es de Merez y la marca es del sitio (ADR-016). Estos patrones pertenecen
 | Navegación de cuarto nivel | Pestañas con subrayado (*underline tabs*) | En la misma línea del titular. Inactiva: Lato 400 16 px atenuada. Activa: 700 en tinta con barra de 3 px en tinta. Conteo en mono 700 en color de dato. Alto táctil 46 px; se desliza en horizontal en teléfono |
 | ⓘ `DetailPeek` | *Popover* en escritorio, hoja inferior (*bottom sheet*) en teléfono | Botón de 44 px (24 px con puntero fino). Tarjeta de 320 px, superficie, borde de regla fuerte, radio de la opción elegida. Hoja con 16 px de radio arriba, agarre, cierre con Escape y devolución del foco |
 | Cockpit | Lista de ajustes con filas plegables (*accordion*) y guardado por bloque | Fila: icono de 40 px en recuadro, nombre 700, chip de estado, resumen en mono atenuado, chevrón que gira 90°. Una fila abierta a la vez. Cada bloque guarda lo suyo con un botón sólido púrpura. Lo irreversible («Quitar») pide confirmación dentro de la fila |
-| `option-row` | Fila de opciones deslizable (*scrollable chip row*) | Una sola línea con desplazamiento horizontal y `scroll-snap` en teléfono; se envuelve desde 1024 px con puntero fino. Nunca apilada |
+| Bloque de elección `.choice` | *Segmented control* | Esquinas de 12 px, escogido en azul noche con letra blanca (`--selected`), cifra debajo cuando cambia el precio. Máximo 420 px (2 opciones) o 560 px (3 o más); en teléfono ancho completo |
 | Interruptor | *Switch* | 44 × 24 px; encendido en tinta |
 | Entrar | Formulario de acceso | Correo y contraseña primero, separador «o», «Continuar con Google» debajo (ADR-102) |
 
@@ -237,6 +237,20 @@ Las páginas interiores de `/design-system/` son páginas públicas: la cabecera
 - **Miga** (`Breadcrumbs`): `Sistema de diseño / Fundamentos / Tipografía`; el último tramo es el actual, en texto y con `aria-current="page"`; los anteriores son enlaces con su ruta real. Lato 12 px atenuada (`slate`), una sola línea; en teléfono se recorta el tramo intermedio (puntos suspensivos) y el último queda entero. `aria-label="Miga de pan"`.
 - **Título** sin chip al lado. En escritorio **el título es el disparador** de la explicación (subrayado punteado al pasar el puntero o al enfocar con teclado, sin ícono); la tarjeta anclada de 336 px repite el título dentro, encima del párrafo.
 - **En teléfono** el disparador es el **ⓘ de 44 px** al lado del título, siempre visible, y abre hoja inferior. No se muestran los dos disparadores a la vez (`InfoPeek` variantes `title` e `icon`; el panel de Merez ya lo hacía así).
+
+### 10.2 ¿Qué pieza uso? (24-dic-2026)
+
+Ejemplo vivo en `/design-system/`, componente «¿Qué pieza uso?».
+
+| Necesidad | Pieza | Medidas | Accesibilidad | No |
+|---|---|---|---|---|
+| Cambiar la información que se lee | Pestañas con línea (`UnderlineTabs` si son enlaces, `PanelTabs` si es la misma pantalla) | Una línea que se desliza; alto 44 px; línea de 2,5 px | Enlaces: `nav` y `aria-current`. Paneles: `tablist` con flechas | Pastillas, pestañas dentro de pestañas |
+| Escoger un valor | Bloque de elección (`Choice`, `.choice`) | Radio 12 px; escogido azul noche con blanco (claro con tinta sobre oscuro); 420 px con 2 opciones, 560 px con 3 o más | `radiogroup` con flechas; opciones de 44 px | Óvalos con contorno, opciones apiladas |
+| Acción principal | `.btn-ink` | Radio 16 px; alto 44 px | Verbo y objeto en el texto; foco visible | Dos acciones principales juntas |
+| Acción secundaria | `.link-text` | Subrayado; alto 44 px | Botón o enlace según lo que haga | Botón con contorno en óvalo |
+| Etiqueta informativa | Texto o lista con regla fina | Sin radio ni relleno de control | Lista real (`ul`) | Algo que parezca botón y no haga nada |
+
+Un óvalo con borde nunca es un control. Excepciones: botones redondos de solo icono y avisos. `test/design-system-controls.test.mjs` lo comprueba.
 
 ## 11. Lo que sigue abierto
 

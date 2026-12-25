@@ -257,16 +257,30 @@ export const COMPONENT_SPECS: Spec[] = [
     },
   },
   {
-    id: "option-row",
-    title: "Fila de opciones",
-    summary: "Opciones en una fila deslizable; en teléfono nunca se apilan.",
+    id: "which-piece",
+    title: "¿Qué pieza uso?",
+    summary: "Cambiar información, escoger un valor, actuar o informar: cada cosa tiene su pieza.",
     tabs: {
       use: [
-        { type: "example", id: "option-row", title: "Fila de opciones", height: 160 },
-        { type: "p", text: "La opción activa se rellena de tinta; las demás llevan contorno." },
+        { type: "example", id: "which-piece", title: "Las cinco piezas", height: 620 },
+        { type: "yesno", yes: "Pestañas para cambiar lo que se lee; bloque relleno para escoger un valor.", no: "Un óvalo con borde como control." },
       ],
-      code: [{ type: "code", text: "<ul className=\"option-row\"><li><a className=\"option-pill\">Todas</a></li></ul>" }],
-      a11y: [{ type: "list", items: ["La opción activa lleva aria-current=\"page\".", "Cada opción mide 44 px de alto."] }],
+      code: [{ type: "code", text: "<PanelTabs /> · <Choice /> · .btn-ink · .link-text" }],
+      a11y: [{ type: "list", items: ["Toda zona táctil mide 44 px o más.", "Pestañas y bloque se recorren con las flechas.", "El foco siempre se ve."] }],
+    },
+  },
+  {
+    id: "choice",
+    title: "Bloque de elección",
+    summary: "Escoger un valor entre pocos: un bloque, el escogido relleno.",
+    tabs: {
+      use: [
+        { type: "example", id: "choice", title: "Bloque de elección", height: 220 },
+        { type: "p", text: "Esquinas de 12 px, escogido en amarillo y, si cambia el precio, la cifra debajo de cada opción. Máximo 420 px con dos opciones y 560 px con tres o más; en teléfono, ancho completo." },
+        { type: "yesno", yes: "Una línea; si no cabe, se desliza.", no: "Opciones apiladas o con contorno en óvalo." },
+      ],
+      code: [{ type: "code", text: "<Choice label=\"Plazo\" value={term} options={options} onChange={setTerm} />" }],
+      a11y: [{ type: "list", items: ["Es un radiogroup con nombre.", "Las flechas, Inicio y Fin cambian la opción y el foco.", "Cada opción mide 44 px o más."] }],
     },
   },
   {
