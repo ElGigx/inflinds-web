@@ -5,9 +5,9 @@ import Footer from "@/components/Footer";
 import MerezAnalytics from "@/components/MerezAnalytics";
 import MerezSdk from "@/components/MerezSdk";
 import MetaPixel from "@/components/MetaPixel";
-import ConsentBanner from "@/components/ConsentBanner";
+import ComposerDock from "@/components/ComposerDock";
+import ConsentSlot from "@/components/ConsentSlot";
 import SectionNav from "@/components/SectionNav";
-import TabBar from "@/components/TabBar";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://inflinds.com"),
@@ -98,13 +98,17 @@ export default function RootLayout({
           <Header />
           <SectionNav />
         </div>
-        <main id="content" tabIndex={-1} className="flex-1 outline-none">{children}</main>
+        <main id="content" tabIndex={-1} className="flex-1 outline-none">
+          <div data-mzb-page="">{children}</div>
+          <div data-mzb-host="" id="composer-view" />
+        </main>
         <div data-site-chrome data-site-frame className="contents">
           <Footer />
-          <TabBar />
+
         </div>
         <div data-site-chrome className="contents">
-          <ConsentBanner />
+          <ConsentSlot />
+          <ComposerDock />
         </div>
       </body>
     </html>

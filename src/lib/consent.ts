@@ -190,3 +190,9 @@ export function usePreferencesOpen(): boolean {
     () => false,
   );
 }
+
+export function isPreferencesOpen(): boolean {
+  return preferencesOpen;
+}
+
+export const subscribeConsent = subscribe;

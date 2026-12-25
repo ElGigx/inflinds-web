@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { DRAFT_NAME } from "@/lib/composer-draft";
 import { projectTypes } from "@/lib/site";
 import { POLICY_VERSION } from "@/lib/policy";
 import { sendLead } from "@/lib/lead";
@@ -12,6 +13,18 @@ const fieldBase =
 
 export default function ContactForm() {
   const [state, setState] = useState<FormState>("idle");
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    const field = formRef.current?.elements.namedItem("message");
+    if (!(field instanceof HTMLTextAreaElement) || field.value) return;
+    try {
+      field.value = window.sessionStorage.getItem(DRAFT_NAME) ?? "";
+      window.sessionStorage.removeItem(DRAFT_NAME);
+    } catch {
+      return;
+    }
+  }, []);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -69,7 +82,7 @@ export default function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5" noValidate={false}>
+    <form ref={formRef} onSubmit={handleSubmit} className="space-y-5" noValidate={false}>
       <h2 className="font-display font-extrabold text-xl text-ink">Escríbenos</h2>
 
       <div className="grid gap-5 sm:grid-cols-2">

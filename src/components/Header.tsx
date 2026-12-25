@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
 import Logo from "./Logo";
+import MobileMenu from "./MobileMenu";
 import { PrimaryButton } from "./ui";
 import { apps, services, toolbox } from "@/lib/site";
 import { PRODUCTS, areaOf, toolHref, toolKindLabel } from "@/lib/routes";
@@ -112,7 +113,10 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 bg-night/90 backdrop-blur-md border-b border-white/10">
       <div className="mx-auto max-w-6xl px-5 h-16 flex items-center justify-between">
-        <Logo light />
+        <div className="flex items-center gap-2">
+          <MobileMenu />
+          <Logo light />
+        </div>
 
         <nav className="hidden lg:flex items-center gap-1" aria-label="Principal">
           <div

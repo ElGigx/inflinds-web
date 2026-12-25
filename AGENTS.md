@@ -22,9 +22,11 @@ Está conectado a **Merez**, la plataforma que guarda el blog, los autores, el C
 | Artículos, categorías y autores del blog | Merez | API pública con `src/lib/content.ts` (se revalida cada 5 minutos) |
 | Leads de contacto y chat | Merez (CRM) | SDK de Merez, cargado en `src/components/MerezSdk.tsx` |
 | Servicios, planes, clientes, metodología | Este repositorio | `src/lib/site.ts`, `src/lib/plans.ts` y `src/lib/service-pages.ts` |
+| Precios de los planes y de la oferta mensual | Merez (catálogo) | `src/lib/catalog.ts` y `src/lib/offer.ts` en el navegador; si no responde, «Se cotiza» |
+| Barra pública (buscar, accesos, armar, total) | Copia de `merez-js` | `src/composer/` no se edita a mano: `node scripts/sync-composer.mjs <repo-merez>` |
 | Herramientas | Este repositorio | `src/lib/tools*.ts` |
 
-Los servicios y los planes están escritos a mano en el código. Mientras sigan así, un cambio de precio o de texto es un cambio de código y va por pull request.
+Los textos de servicios y planes están escritos a mano en el código y un cambio va por pull request. Los precios de los planes y de la oferta se cambian en Merez.
 
 ## Conexión con Merez
 
