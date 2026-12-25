@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -10,8 +10,9 @@ const source = resolve(args.find((arg) => !arg.startsWith("--")) ?? process.env.
 const contentDir = join(root, "src", "content", "design-system");
 const fontsDir = join(root, "public", "fonts");
 const styleDir = join(root, "src", "app", "ui");
+const isotypeDir = join(root, "public", "design-system", "isotypes");
 
-const REQUIRED = ["design-system.json", "package.json", "patterns/patterns.json", "patterns/navigation.json", "patterns/decisions.json", "patterns/method.json", "fonts/fonts.css", "motion.css"];
+const REQUIRED = ["design-system.json", "package.json", "patterns/patterns.json", "patterns/navigation.json", "patterns/decisions.json", "patterns/method.json", "fonts/fonts.css", "motion.css", "apps/isotypes.json", "apps/core/sprite.svg", "scripts/isotype-rules.mjs"];
 const absent = REQUIRED.filter((file) => !existsSync(join(source, file)));
 if (absent.length > 0) {
   console.error(`sync-ui: the shared base at ${source} is missing or too old: ${absent.join(", ")}`);
@@ -182,6 +183,29 @@ write(contentDir, "method.json", method);
 write(contentDir, "novedades.json", news);
 write(contentDir, "source.json", sourceInfo);
 
+const { loadSources, readSymbols, tokenHex } = await import(pathToFileURL(join(source, "scripts", "isotype-rules.mjs")).href);
+const { rules: guide, palette } = loadSources(source);
+const sprite = readFileSync(join(source, "apps", "core", "sprite.svg"), "utf8");
+const art = {};
+for (const entry of guide.apps) {
+  const svg = readFileSync(join(source, "apps", entry.key, "isotype.svg"), "utf8").replace(/\r\n/g, "\n");
+  art[entry.key] = svg.slice(svg.indexOf(">") + 1, svg.lastIndexOf("</svg>")).trim();
+  outputs.set(join(isotypeDir, `${entry.key}.svg`), svg);
+}
+for (const entry of guide.web) outputs.set(join(isotypeDir, `${entry.key}.png`), readFileSync(join(source, "apps", entry.key, "isotype-192.png")));
+outputs.set(join(isotypeDir, "sprite.svg"), sprite.replace(/\r\n/g, "\n"));
+
+const tokenNames = [guide.colors.tile, guide.colors.glyph, guide.colors.dot, guide.colors.nightBorder.token, "leaf-400"];
+for (const family of guide.colors.families) for (const { step } of guide.colors.steps) tokenNames.push(`${family.id}-${step}`);
+const isotypes = {
+  ...guide,
+  hex: Object.fromEntries(tokenNames.map((name) => [name, tokenHex(palette, name)])),
+  art,
+  symbols: Object.fromEntries(readSymbols(sprite).map((symbol) => [symbol.id, symbol.body.replace(/\s*\n\s*/g, "").trim()])),
+};
+if (HARD_TERMS.test(JSON.stringify({ ...isotypes, art: null, symbols: null }))) issues.push("isotypes.json: carries a private term");
+write(contentDir, "isotypes.json", isotypes);
+
 for (const name of readdirSync(join(source, "fonts"))) {
   if (name.endsWith(".woff2")) outputs.set(join(fontsDir, name), readFileSync(join(source, "fonts", name)));
   else if (name.startsWith("OFL-")) outputs.set(join(fontsDir, name), readFileSync(join(source, "fonts", name), "utf8"));
@@ -197,7 +221,7 @@ if (issues.length > 0) {
 if (dropped.length > 0) console.warn(`sync-ui: news dropped for private terms: ${dropped.join(", ")}`);
 if (args.includes("--verbose")) for (const line of omitted) console.warn(`sync-ui: internal sentence omitted: ${line}`);
 
-const summary = `${patterns.length} patterns, ${rules.length} rules, ${method.pages.length} method pages, ${news.length} news from ${sourceInfo.package}@${sourceInfo.version} (${sourceInfo.branch} ${sourceInfo.commit})`;
+const summary = `${patterns.length} patterns, ${rules.length} rules, ${guide.apps.length} app isotypes, ${method.pages.length} method pages, ${news.length} news from ${sourceInfo.package}@${sourceInfo.version} (${sourceInfo.branch} ${sourceInfo.commit})`;
 const lf = (value) => value.replace(/\r\n/g, "\n");
 
 function differs(path, expected) {

@@ -652,14 +652,15 @@
         "Los accesos de Inicio."
       ],
       "anatomy": [
-        "Cuadrícula .app-grid de teselas .app-tile (4, 6 y 8 columnas); la fila de arriba son las fijadas por la persona.",
+        "Cuadrícula .app-grid de teselas .app-tile (4 columnas en teléfono y 6 desde 640 px); la fila de arriba son las fijadas por la persona o las más usadas.",
+        "Carpeta: color lleno de su categoría, isotipo blanco y pila detrás (.app-tile__mark--folder). Elemento: tono soft con el isotipo en su ink. App o plantilla del Marketplace: isotipo noche (.app-tile__mark--night). Añadir apps: baldosa vacía con «+» (.app-tile__mark--add).",
         "Una tesela por app, con su contador de pendientes (.app-tile__badge) que sale de la misma lectura de Pendientes.",
-        "Tinte de categoría por data-category; apps de Inflinds con su isotipo real e insignia WEB o PC.",
-        "Las apps salen de apps.ts filtradas por módulos y rol; nunca una lista a mano. Un negocio nuevo ve Chat, Clientes, Sitio y Añadir apps.",
-        "Fijar y ordenar: botón «Ordenar», se elige una tesela y se fija o se mueve con botones (también se arrastra con ratón); se guarda en el servidor por persona y por negocio."
+        "Color de categoría por data-category, igual dentro de la carpeta; cada destino y carpeta tiene un isotipo propio; las apps de Inflinds llevan su isotipo real e insignia WEB o PC.",
+        "Las apps salen de apps.ts filtradas por módulos y rol; nunca una lista a mano. Un negocio nuevo ve Chat, Clientes, Sitio, Analítica y Añadir apps.",
+        "Fijar y ordenar: «Ordenar» dentro del ⋯ del saludo, se elige una tesela y se fija o se mueve con botones (también se arrastra con ratón); se guarda en el servidor por persona y por negocio."
       ],
       "states": [
-        "Sin fijadas: la fila de arriba se llena sola por uso",
+        "Sin fijadas: la fila de arriba se llena sola por uso (4 en teléfono, 6 en escritorio) y se omite si todas las apps caben en ella",
         "Con fijadas: la fila de arriba es la de la persona",
         "App con un solo acceso visible se vuelve ese acceso",
         "App sin accesos desaparece"
@@ -684,7 +685,7 @@
         "sheet-only-on-phone",
         "destination-icon-map"
       ],
-      "updatedOn": "2026-12-15",
+      "updatedOn": "2026-12-24",
       "status": "live",
       "statusNote": null,
       "area": "panel"

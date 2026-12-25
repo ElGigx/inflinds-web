@@ -1,5 +1,6 @@
 import Icon from "@/components/Icon";
 import ExampleFrame from "@/components/ds/ExampleFrame";
+import DsIsotypes from "@/components/ds/DsIsotypes";
 import { ICON_NAMES } from "@/components/Icon";
 import {
   allRules,
@@ -245,6 +246,8 @@ export default function DsBlocks({ blocks }: { blocks: Block[] }) {
                 ))}
               </ul>
             );
+          case "isotype":
+            return <DsIsotypes key={index} part={block.part} />;
           case "sketch":
             return null;
         }

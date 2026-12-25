@@ -634,3 +634,119 @@ body:has([data-ds-example]) main {
     background: rgb(8 10 18 / 0.45);
   }
 }
+
+.iso-mark {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border-radius: 25%;
+}
+
+.iso-svg {
+  width: 100%;
+  height: 100%;
+  border-radius: 25%;
+}
+
+.iso-element {
+  background: var(--iso-soft, var(--color-paper-soft));
+  color: var(--iso-ink, var(--color-ink));
+  --isotype-dot: var(--iso-ink, var(--color-ink));
+}
+
+.iso-folder {
+  background: var(--iso-full, var(--iso-night));
+  color: var(--iso-glyph);
+  --isotype-dot: var(--iso-glyph);
+  box-shadow: 3px -3px 0 -1px var(--color-paper), 4px -4px 0 -1px var(--iso-ink, var(--iso-night));
+}
+
+.iso-app {
+  background: var(--iso-night);
+}
+
+.iso-add {
+  border: 1.5px solid var(--color-line);
+  color: var(--color-ink);
+}
+
+.ds-app[data-theme="dark"] .iso-element,
+.iso-element.iso-force-dark {
+  background: var(--iso-soft-dark, var(--color-paper-soft));
+  color: var(--iso-ink-dark, var(--color-ink));
+  --isotype-dot: var(--iso-yellow);
+}
+
+.ds-app[data-theme="dark"] .iso-folder,
+.iso-folder.iso-force-dark {
+  box-shadow: 3px -3px 0 -1px var(--color-paper), 4px -4px 0 -1px var(--iso-ink-dark, var(--iso-border));
+}
+
+.ds-app[data-theme="dark"] .iso-night,
+.ds-app[data-theme="dark"] .iso-app,
+.iso-app.iso-force-dark {
+  box-shadow: 0 0 0 1.5px var(--iso-border);
+}
+
+.ds-app[data-theme="dark"] .iso-element.iso-force-light {
+  background: var(--iso-soft);
+  color: var(--iso-ink);
+  --isotype-dot: var(--iso-ink);
+}
+
+.ds-app[data-theme="dark"] .iso-app.iso-force-light {
+  box-shadow: none;
+}
+
+.ds-app[data-theme="dark"] .iso-folder.iso-force-light {
+  box-shadow: 3px -3px 0 -1px var(--color-paper), 4px -4px 0 -1px var(--iso-ink, var(--iso-night));
+}
+
+.iso-stage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+}
+
+.iso-stage-light {
+  background: #faf6f0;
+  --color-paper: #faf6f0;
+}
+
+.iso-stage-dark {
+  background: #16191d;
+  --color-paper: #16191d;
+}
+
+.iso-key {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  border-radius: 0.25rem;
+  background: var(--iso-night);
+}
+
+.iso-key-live {
+  border: 2px dashed #22f5b8;
+}
+
+.iso-key-limit {
+  border: 2px dotted #f3eef9;
+}
+
+.iso-key-line {
+  background: var(--iso-ink-dark);
+}
+
+.iso-key-dot {
+  border-radius: 9999px;
+  background: var(--iso-yellow);
+}
+
+.iso-key-glyph {
+  border: 3px solid var(--iso-glyph);
+}

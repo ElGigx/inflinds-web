@@ -6,6 +6,7 @@ import news from "@/content/design-system/novedades.json";
 import source from "@/content/design-system/source.json";
 import method from "@/content/design-system/method.json";
 import { COMPONENT_SPECS, FOUNDATION_SPECS, SITE_PATTERN_SPECS } from "@/lib/ds/spec";
+import { isotypePage, type IsotypePart } from "@/lib/ds/isotypes";
 
 export type SectionKey = "start" | "method" | "foundations" | "components" | "panel-patterns" | "site-patterns" | "products" | "resources";
 export type TabKey = "use" | "behavior" | "code" | "a11y";
@@ -34,6 +35,7 @@ export type Block =
   | { type: "shape" }
   | { type: "motion" }
   | { type: "icons" }
+  | { type: "isotype"; part: IsotypePart }
   | { type: "sketch"; items: string[] };
 
 export type DsPage = {
@@ -59,7 +61,7 @@ export type SectionDef = { key: SectionKey; label: string; href: string; blurb: 
 export const SECTIONS: SectionDef[] = [
   { key: "start", label: "Empezar", href: "/design-system/", blurb: "Qué es esta base y qué cambió." },
   { key: "method", label: "Cómo diseñamos", href: "/design-system/method/", blurb: "El proceso de una pantalla, primero el patrón, la prueba de carga y cómo se usan los datos." },
-  { key: "foundations", label: "Fundamentos", href: "/design-system/foundations/", blurb: "Color y sus roles, tipografía, forma, movimiento e íconos." },
+  { key: "foundations", label: "Fundamentos", href: "/design-system/foundations/", blurb: "Color y sus roles, tipografía, forma, movimiento, íconos e isotipos." },
   { key: "components", label: "Componentes", href: "/design-system/components/", blurb: "Las piezas con las que se arma cualquier pantalla." },
   { key: "panel-patterns", label: "Patrones de panel", href: "/design-system/panel-patterns/", blurb: "Listas, fichas, capas, compositor, navegación y estados." },
   { key: "site-patterns", label: "Patrones de sitio", href: "/design-system/site-patterns/", blurb: "Navegación, portada, producto y captación de los sitios de venta." },
@@ -68,7 +70,7 @@ export const SECTIONS: SectionDef[] = [
 ];
 
 export const PRODUCT_SYSTEMS = [
-  { key: "merez", name: "Merez", href: "https://www.merez.co/design-system/", only: "Módulos, isotipos de apps y Marketplace." },
+  { key: "merez", name: "Merez", href: "https://www.merez.co/design-system/", only: "Módulos y Marketplace." },
   { key: "learn", name: "Learn", href: "https://learn.inflinds.com/", only: "Chat en vivo y voz, de los que es la referencia." },
   { key: "llevalo", name: "Llévalo", href: "https://llevalo.shop/", only: "Compra: carrito y checkout con la señal de pago." },
 ];
@@ -173,6 +175,11 @@ function specPages(section: SectionKey, specs: Omit<DsPage, "section">[]): DsPag
   return specs.map((spec) => ({ ...spec, section }));
 }
 
+function withAfter(pages: DsPage[], id: string, extra: DsPage): DsPage[] {
+  const position = pages.findIndex((page) => page.id === id) + 1;
+  return [...pages.slice(0, position), extra, ...pages.slice(position)];
+}
+
 function methodPages(): DsPage[] {
   return method.pages.map((page) => ({
     section: "method" as const,
@@ -193,7 +200,7 @@ function methodPages(): DsPage[] {
 
 export const PAGES: DsPage[] = [
   ...methodPages(),
-  ...specPages("foundations", FOUNDATION_SPECS),
+  ...withAfter(specPages("foundations", FOUNDATION_SPECS), "icons", isotypePage()),
   ...specPages("components", COMPONENT_SPECS),
   ...patternPages(),
   ...specPages("site-patterns", SITE_PATTERN_SPECS),

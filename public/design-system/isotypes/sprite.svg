@@ -1,0 +1,503 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true">
+  <symbol id="leads" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M120 136H392L296 264V376L216 336V264Z"/>
+    </g>
+  </symbol>
+  <symbol id="contacts" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="256" cy="196" r="60"/>
+      <path d="M136 392C136 316 190 276 256 276S376 316 376 392"/>
+    </g>
+  </symbol>
+  <symbol id="quotes" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M168 112H296L360 176V400H168Z"/>
+      <path d="M296 112V176H360M216 264H312"/>
+    </g>
+    <circle cx="232" cy="332" r="28" style="fill:var(--isotype-dot,hsl(var(--human)));stroke:var(--isotype-dot,hsl(var(--human-line)));stroke-width:4"/>
+  </symbol>
+  <symbol id="orders" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M144 184H368L384 392H128Z"/>
+      <path d="M208 184V160a48 48 0 0 1 96 0V184"/>
+    </g>
+  </symbol>
+  <symbol id="conversations" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M120 136H392V328H264L184 392V328H120Z"/>
+    </g>
+  </symbol>
+  <symbol id="catalog" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M128 128H260L388 256L260 384L128 252Z"/>
+      <circle cx="204" cy="204" r="8"/>
+    </g>
+  </symbol>
+  <symbol id="calendar" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="116" y="132" width="280" height="264" rx="48"/>
+      <path d="M196 92V156M316 92V156M116 220H396"/>
+    </g>
+    <circle cx="316" cy="312" r="28" style="fill:var(--isotype-dot,hsl(var(--human)));stroke:var(--isotype-dot,hsl(var(--human-line)));stroke-width:4"/>
+  </symbol>
+  <symbol id="review" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="124" y="124" width="264" height="264" rx="48"/>
+      <path d="M196 260L242 306L320 210"/>
+    </g>
+  </symbol>
+  <symbol id="notifications" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M160 300V212a96 96 0 0 1 192 0V300L380 336H132Z"/>
+      <path d="M228 380a28 28 0 0 0 56 0"/>
+    </g>
+  </symbol>
+  <symbol id="today" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="256" cy="256" r="60"/>
+      <path d="M256 126V146M256 366V386M126 256H146M366 256H386M164.1 164.1L178.2 178.2M333.8 178.2L347.9 164.1M164.1 347.9L178.2 333.8M333.8 333.8L347.9 347.9"/>
+    </g>
+    <circle cx="256" cy="256" r="28" style="fill:var(--isotype-dot,hsl(var(--human)));stroke:var(--isotype-dot,hsl(var(--human-line)));stroke-width:4"/>
+  </symbol>
+  <symbol id="app-chat" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M120 136H392V328H264L184 392V328H120Z"/><path d="M188 232H324"/>
+    </g>
+  </symbol>
+  <symbol id="app-customers" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="212" cy="196" r="56"/><path d="M112 384C112 316 156 288 212 288S312 316 312 384M308 144a54 54 0 0 1 0 104M344 296C384 308 404 340 404 384"/>
+    </g>
+  </symbol>
+  <symbol id="app-sales" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="100" y="160" width="312" height="192" rx="32"/><circle cx="256" cy="256" r="38"/><path d="M156 256h2M354 256h2"/>
+    </g>
+  </symbol>
+  <symbol id="app-catalog" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M128 128H260L388 256L260 384L128 252Z"/><circle cx="200" cy="200" r="10"/>
+    </g>
+  </symbol>
+  <symbol id="app-site" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="108" y="128" width="296" height="256" rx="40"/><path d="M108 208H404M172 296H300"/>
+    </g>
+  </symbol>
+  <symbol id="app-studio" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="108" y="128" width="296" height="256" rx="40"/><circle cx="196" cy="212" r="22"/><path d="M148 340L240 264L288 304L340 244L396 304"/>
+    </g>
+  </symbol>
+  <symbol id="app-analytics" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M120 120V392H392M188 316L244 248L296 288L372 188"/>
+    </g>
+  </symbol>
+  <symbol id="app-pending" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M120 168l24 24 40-48M120 316l24 24 40-48M244 176H396M244 324H396"/>
+    </g>
+  </symbol>
+  <symbol id="app-agenda" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="116" y="132" width="280" height="264" rx="48"/><path d="M196 92V156M316 92V156M116 220H396M180 292h40M292 292h40M180 344h40"/>
+    </g>
+  </symbol>
+  <symbol id="app-counter" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="108" y="232" width="296" height="156" rx="28"/><path d="M168 232V136H316V232M172 310H300"/>
+    </g>
+  </symbol>
+  <symbol id="app-documents" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M112 168V376a24 24 0 0 0 24 24H304M180 112H320L400 192V336H180ZM320 112V192H400"/>
+    </g>
+  </symbol>
+  <symbol id="app-training" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M92 208L256 132L420 208L256 284ZM156 244V340C212 388 300 388 356 340V244M420 208V304"/>
+    </g>
+  </symbol>
+  <symbol id="app-memberships" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="92" y="140" width="328" height="232" rx="36"/><circle cx="184" cy="232" r="34"/><path d="M132 316C140 280 228 280 236 316M280 224H368M280 288H344"/>
+    </g>
+  </symbol>
+  <symbol id="add" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M256 176V336M176 256H336"/>
+    </g>
+  </symbol>
+  <symbol id="inbox" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M108 272L156 136H356L404 272V376H108ZM108 272H196a60 60 0 0 0 120 0H404"/>
+    </g>
+  </symbol>
+  <symbol id="agent" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M128 152H304V320H212L156 368V320H128ZM376 108V188M336 148H416"/>
+    </g>
+  </symbol>
+  <symbol id="agents" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="134" y="184" width="244" height="194" rx="53"/><path d="M256 184V130M203 267v23M309 267v23M92 260v50M420 260v50"/>
+    </g>
+  </symbol>
+  <symbol id="chat-exits" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M300 136H108V328H172V392L252 328H300M224 232H412M360 180L412 232L360 284"/>
+    </g>
+  </symbol>
+  <symbol id="customers-summary" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="256" cy="256" r="148"/><path d="M256 108V256L360 360"/>
+    </g>
+  </symbol>
+  <symbol id="buyers" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="208" cy="188" r="60"/><path d="M96 392C96 312 142 276 208 276c30 0 56 8 76 24M292 352l36 36 72-80"/>
+    </g>
+  </symbol>
+  <symbol id="mail" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="100" y="140" width="312" height="232" rx="32"/><path d="M108 164L256 280L404 164"/>
+    </g>
+  </symbol>
+  <symbol id="automations" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M284 96L132 288H252L228 416L380 224H260Z"/>
+    </g>
+  </symbol>
+  <symbol id="customers-setup" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M168 108V404M344 108V404"/><circle cx="168" cy="200" r="36"/><circle cx="344" cy="312" r="36"/>
+    </g>
+  </symbol>
+  <symbol id="sales-summary" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M108 404H404M160 404V292M256 404V208M352 404V124"/>
+    </g>
+  </symbol>
+  <symbol id="shipments" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M92 148H292V340H92ZM292 212H364L420 276V340H292"/><circle cx="168" cy="372" r="32"/><circle cx="344" cy="372" r="32"/>
+    </g>
+  </symbol>
+  <symbol id="coupons" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M100 152H412V216a40 40 0 0 0 0 80V360H100V296a40 40 0 0 0 0-80ZM216 312L296 200M212 212h4M296 300h4"/>
+    </g>
+  </symbol>
+  <symbol id="receivables" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M128 100H352V412L308 380L268 412L240 390M128 100V412H176M184 180H296M184 248H244"/><circle cx="312" cy="296" r="4"/><path d="M312 252V296H352"/>
+    </g>
+  </symbol>
+  <symbol id="expenses" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M104 160H376a32 32 0 0 1 32 32V368a32 32 0 0 1-32 32H136a32 32 0 0 1-32-32V144a32 32 0 0 1 32-32H336V160M320 280h24"/>
+    </g>
+  </symbol>
+  <symbol id="receipts" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M140 100H372V412L314 376L256 412L198 376L140 412ZM196 188H316M196 260H316"/>
+    </g>
+  </symbol>
+  <symbol id="subscriptions" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M392 224a140 140 0 0 0-256-48M120 288a140 140 0 0 0 256 48M136 100V176H212M376 412V336H300"/>
+    </g>
+  </symbol>
+  <symbol id="sell" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M132 132V380M188 132V316M244 132V316M300 132V380M380 132V316M188 376h2M244 376h2M380 376h2"/>
+    </g>
+  </symbol>
+  <symbol id="register" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="104" y="120" width="304" height="264" rx="44"/><circle cx="236" cy="252" r="64"/><path d="M344 204V300M168 384V412M344 384V412"/>
+    </g>
+  </symbol>
+  <symbol id="pending-all" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="108" y="196" width="296" height="200" rx="36"/><path d="M144 148H368M184 104H328"/>
+    </g>
+  </symbol>
+  <symbol id="decisions" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M256 412V284L132 160M256 284L380 160M132 248V160H220M292 160H380V248"/>
+    </g>
+  </symbol>
+  <symbol id="pending-tasks" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="128" y="132" width="256" height="280" rx="36"/><path d="M196 132V100H316V132M184 232H328M184 308H276"/>
+    </g>
+  </symbol>
+  <symbol id="done" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M92 264L170 342L312 193M249 327L263 342L420 178"/>
+    </g>
+  </symbol>
+  <symbol id="tasks" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="132" cy="148" r="28"/><circle cx="132" cy="256" r="28"/><circle cx="132" cy="364" r="28"/><path d="M212 148H404M212 256H404M212 364H404"/>
+    </g>
+  </symbol>
+  <symbol id="appointments" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="256" cy="256" r="148"/><path d="M256 168V256L320 296"/>
+    </g>
+  </symbol>
+  <symbol id="brand-identity" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="256" cy="256" r="148"/><circle cx="256" cy="256" r="64"/><path d="M256 108V192"/>
+    </g>
+  </symbol>
+  <symbol id="brand-training" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M256 164C216 128 160 128 104 144V376C160 360 216 360 256 396C296 360 352 360 408 376V144C352 128 296 128 256 164ZM256 164V396"/>
+    </g>
+  </symbol>
+  <symbol id="project-log" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="132" y="104" width="260" height="304" rx="36"/><path d="M96 176h72M96 256h72M96 336h72M228 196H328M228 268H300"/>
+    </g>
+  </symbol>
+  <symbol id="photos" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M96 180H172L204 132H308L340 180H416V388H96Z"/><circle cx="256" cy="280" r="62"/>
+    </g>
+  </symbol>
+  <symbol id="media" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="176" y="100" width="232" height="232" rx="32"/><path d="M336 408H136a40 40 0 0 1-40-40V172M256 172L336 216L256 260Z"/>
+    </g>
+  </symbol>
+  <symbol id="reference" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M128 392V128a32 32 0 0 1 32-32H384V336H160a32 32 0 0 0 0 64H384M232 96V216L268 188L304 216V96"/>
+    </g>
+  </symbol>
+  <symbol id="pieces" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="108" y="108" width="132" height="296" rx="28"/><rect x="280" y="108" width="124" height="124" rx="28"/><rect x="280" y="280" width="124" height="124" rx="28"/>
+    </g>
+  </symbol>
+  <symbol id="social-grid" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="104" y="104" width="304" height="304" rx="40"/><path d="M205 104V408M307 104V408M104 205H408M104 307H408"/>
+    </g>
+  </symbol>
+  <symbol id="strategy" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="236" cy="276" r="140"/><circle cx="236" cy="276" r="56"/><path d="M236 276L396 116M332 104L396 116L408 180"/>
+    </g>
+  </symbol>
+  <symbol id="stock" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M100 108V404M412 108V404M100 252H412M100 376H412M148 252V172H228V252M276 376V296H364V376"/>
+    </g>
+  </symbol>
+  <symbol id="providers" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M108 404V216L204 268V216L300 268V112H404V404ZM176 340h24M300 340h24"/>
+    </g>
+  </symbol>
+  <symbol id="certificates" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="256" cy="196" r="104"/><path d="M196 282L172 412L256 372L340 412L316 282M216 196L244 224L300 168"/>
+    </g>
+  </symbol>
+  <symbol id="expirations" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M148 100H364M148 412H364M172 100C172 200 340 312 340 412M340 100C340 200 172 312 172 412"/>
+    </g>
+  </symbol>
+  <symbol id="issuers" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M120 404V108H304V404M304 220H392V404M92 404H420M176 184h72M176 264h72M176 340h72"/>
+    </g>
+  </symbol>
+  <symbol id="signature" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M100 404H412M120 332C168 180 232 148 224 228S180 364 248 320S300 252 304 300S348 320 392 268"/>
+    </g>
+  </symbol>
+  <symbol id="courses" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="96" y="128" width="320" height="240" rx="36"/><path d="M224 196L312 248L224 300ZM184 420H328"/>
+    </g>
+  </symbol>
+  <symbol id="invitations" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M108 220L256 320L404 220V404H108ZM108 220L172 176M404 220L340 176M172 264V100H340V264M220 176h72"/>
+    </g>
+  </symbol>
+  <symbol id="members" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="256" cy="172" r="64"/><circle cx="132" cy="236" r="40"/><circle cx="380" cy="236" r="40"/><path d="M164 396C164 316 204 284 256 284S348 316 348 396M92 384C92 340 106 320 132 316M420 384C420 340 406 320 380 316"/>
+    </g>
+  </symbol>
+  <symbol id="check-in" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M248 108H380V404H248M96 256H296M232 188L300 256L232 324"/>
+    </g>
+  </symbol>
+  <symbol id="plans" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M256 100L420 184L256 268L92 184ZM92 256L256 340L420 256M92 328L256 412L420 328"/>
+    </g>
+  </symbol>
+  <symbol id="loyalty" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M256 100L304 200L412 212L332 288L352 396L256 344L160 396L180 288L100 212L208 200Z"/>
+    </g>
+  </symbol>
+  <symbol id="projects" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M108 392H404V248H256M108 392V248M108 320H404M180 320V392M332 320V392M256 248V320M108 176H256V248H108Z"/>
+    </g>
+  </symbol>
+  <symbol id="work-orders" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="112" y="200" width="288" height="188" rx="32"/><path d="M200 200V152H312V200M168 292H292"/>
+    </g>
+  </symbol>
+  <symbol id="restaurant" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M148 100V200a48 48 0 0 0 96 0V100M196 100V412M360 412V100C316 128 300 180 300 280H360"/>
+    </g>
+  </symbol>
+  <symbol id="web-traffic" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="256" cy="256" r="148"/><path d="M108 256H404M256 108C200 160 184 208 184 256S200 352 256 404C312 352 328 304 328 256S312 160 256 108"/>
+    </g>
+  </symbol>
+  <symbol id="readings" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M96 340A160 160 0 0 1 416 340M256 340L332 244M96 396H416"/>
+    </g>
+  </symbol>
+  <symbol id="external-analytics" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M232 140H140a32 32 0 0 0-32 32V372a32 32 0 0 0 32 32H340a32 32 0 0 0 32-32V280M300 108H404V212M404 108L280 232M188 340V288M256 340V312"/>
+    </g>
+  </symbol>
+  <symbol id="site-home" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M96 252L256 112L416 252M144 220V404H368V220M224 404V312H288V404"/>
+    </g>
+  </symbol>
+  <symbol id="builder" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="108" y="108" width="296" height="112" rx="28"/><rect x="108" y="284" width="120" height="120" rx="28"/><path d="M340 280V408M276 344H404"/>
+    </g>
+  </symbol>
+  <symbol id="forms" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="108" y="104" width="296" height="112" rx="28"/><rect x="108" y="264" width="296" height="64" rx="24"/><path d="M168 160h88M108 392H244"/>
+    </g>
+  </symbol>
+  <symbol id="reviews" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M104 112H408V344H260L184 408V344H104ZM256 164L278 210L328 216L292 250L301 299L256 275L211 299L220 250L184 216L234 210Z"/>
+    </g>
+  </symbol>
+  <symbol id="share-image" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M256 320V104M180 176L256 100L332 176M180 236H128V404H384V236H332"/>
+    </g>
+  </symbol>
+  <symbol id="domain" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M216 296L296 216M236 156L280 112a86 86 0 0 1 120 120L356 276M276 356L232 400a86 86 0 0 1-120-120L156 236"/>
+    </g>
+  </symbol>
+  <symbol id="blog-home" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="96" y="112" width="320" height="288" rx="36"/><path d="M152 184H360M152 248H232V336H152ZM288 256H360M288 328H360"/>
+    </g>
+  </symbol>
+  <symbol id="posts" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M128 140H384M128 220H384M128 300H384M128 380H264"/>
+    </g>
+  </symbol>
+  <symbol id="blog-categories" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M100 132H212L252 180H412V388H100Z"/>
+    </g>
+  </symbol>
+  <symbol id="authors" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M128 384L148 300L336 112L400 176L212 364ZM292 156L356 220"/>
+    </g>
+  </symbol>
+  <symbol id="redirects" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M112 396V256a80 80 0 0 1 80-80H396M320 100L396 176L320 252"/>
+    </g>
+  </symbol>
+  <symbol id="categories" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="108" y="108" width="124" height="124" rx="28"/><circle cx="342" cy="170" r="62"/><path d="M170 280L240 400H100Z"/><rect x="280" y="280" width="124" height="124" rx="28"/>
+    </g>
+  </symbol>
+  <symbol id="catalog-summary" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="108" y="108" width="296" height="296" rx="44"/><path d="M188 332V268M256 332V180M324 332V228"/>
+    </g>
+  </symbol>
+  <symbol id="products" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M256 100L404 176V336L256 412L108 336V176ZM108 176L256 252L404 176M256 252V412"/>
+    </g>
+  </symbol>
+  <symbol id="stories" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="256" cy="256" r="156"/><path d="M216 180L336 256L216 332Z"/>
+    </g>
+  </symbol>
+  <symbol id="price-lists" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M116 116H396V396H116ZM116 209H396M116 302H396M296 116V396"/>
+    </g>
+  </symbol>
+  <symbol id="attributes" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M108 160H236M316 160H404M108 352H188M268 352H404"/><circle cx="276" cy="160" r="40"/><circle cx="228" cy="352" r="40"/>
+    </g>
+  </symbol>
+  <symbol id="custom-fields" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M308 160H104V352H308M356 160H408V352H356M332 112V400M300 112H364M300 400H364M168 256H244"/>
+    </g>
+  </symbol>
+  <symbol id="synonyms" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M100 188H372M300 116L372 188L300 260M412 324H140M212 252L140 324L212 396"/>
+    </g>
+  </symbol>
+  <symbol id="measurements" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M96 308L308 96L416 204L204 416ZM176 228L220 272M232 172L276 216M120 284L164 328"/>
+    </g>
+  </symbol>
+  <symbol id="purchase-orders" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M100 120H148L192 320H368L404 184H164"/><circle cx="212" cy="388" r="28"/><circle cx="348" cy="388" r="28"/>
+    </g>
+  </symbol>
+  <symbol id="marketplace" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M108 212L140 108H372L404 212ZM140 212V404H372V212M216 404V300H296V404"/>
+    </g>
+  </symbol>
+  <symbol id="time-billing" viewBox="0 0 512 512">
+    <g fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="232" cy="280" r="124"/><path d="M232 208V280H288M184 104H280M232 104V156M348 164l32-32"/>
+    </g>
+  </symbol>
+</svg>
