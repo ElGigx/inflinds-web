@@ -1,0 +1,20 @@
+{
+  "repository": "ElGigx/merez",
+  "path": "packages/sdk/src/composer",
+  "commit": "06bc2b9259637b6f743aaab9ba0399f21937398e",
+  "files": {
+    "attach.ts": "b3123f185f4bebec2282506200cace6d3e799ce9f827b01173a3789ec69440fc",
+    "choice.css": "bc4aa448ba8644f1bdb651c7d3907efd708ebba58f11e95476c5dbbc89b851f8",
+    "choice.ts": "53599cfe7fe06fba0946952c66c69ac6cdde70e33d7392bc4144cad06fc2ccd2",
+    "composer.css": "0a1b6e67e6ae36eafe64f34456151340ce92db68a486b02b073be20e33e4c23f",
+    "engine.ts": "47773f3a72f01503a9d6f9f4232bb0bdd40c1a4a6967d1eafbb9050ee7d3d9ab",
+    "escape.ts": "86392439d4a4d018add0cdf3f640e314a449ce4f220f5feab296bd083b3aa00e",
+    "icons.ts": "4a35e70f3ae87442e49a4358838e82ea87ddcece08d8bf36b4f2aea5ca6185c9",
+    "index.ts": "7464f0c45c27720947be2fdb424f7b2e89b4e376120a37ebbe653ec54553d161",
+    "search.ts": "bb47ff3f394b1248c7b43a6c007e3886e52c17abeea9db4ac893d5ee9d1efb66",
+    "shell.ts": "75d3317c87e55739a6039f8aa5d9d4cc95930bd8d69e764228ca2114248304eb",
+    "solution.ts": "151f35ca692187ed3f5110bcb1bf043879e7772f073c8e27b72615917281b0b7",
+    "text.ts": "c6c305d70b33fbdab522bd553f2e3282dfc1d9c2a52ccd06304892ba78cd76b0",
+    "types.ts": "e9334a4c93d9f1ee3f4778dd181c313f032aa5308a1a62751b0b6e6a14862d29"
+  }
+}
