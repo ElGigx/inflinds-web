@@ -160,15 +160,11 @@ export const merezModules = [
   { name: "Pagos", desc: "Cobro en línea integrado (Wompi) conciliado con tus ventas." },
 ];
 
-// Planes de proyecto para la página de precios. Los precios con cifra vienen
-// de BRANDS/Inflinds/Precios-paquetes.json (vigente desde 2026-10-27);
-// e-commerce y personalizado no tienen tarifa fija -> se cotizan (price: null).
 export type Plan = {
   slug: string;
   name: string;
   desc: string;
-  price: number | null;
-  medida?: { from: number; to: number };
+  catalogSlug?: string;
   featuresIntro?: string;
   features: string[];
   cta: string;
@@ -181,8 +177,7 @@ export const plans: Plan[] = [
     slug: "landing",
     name: "Landing Page",
     desc: "Para empezar a vender sin montar un sitio entero.",
-    price: 990000,
-    medida: { from: 1880000, to: 2950000 },
+    catalogSlug: "landing-page",
     features: [
       "Una sola página, diseñada para que el visitante escriba o te llame",
       "Se ve bien en el celular, donde entra la mayoría de tus clientes",
@@ -199,8 +194,7 @@ export const plans: Plan[] = [
     slug: "sitio-informativo",
     name: "Sitio informativo",
     desc: "Para que tu negocio se vea tan serio como es.",
-    price: 1530000,
-    medida: { from: 2650000, to: 5300000 },
+    catalogSlug: "sitio-informativo",
     popular: true,
     badge: "El más completo",
     featuresIntro: "Todo lo de Landing, más:",
@@ -217,7 +211,6 @@ export const plans: Plan[] = [
     slug: "ecommerce",
     name: "E-commerce",
     desc: "Para vender en línea con catálogo, pedidos y pagos.",
-    price: null,
     featuresIntro: "Todo lo de Sitio informativo, más:",
     features: [
       "Tienda sobre Merez, con pago por transferencia, tarjeta y débito bancario",
@@ -232,7 +225,6 @@ export const plans: Plan[] = [
     slug: "personalizado",
     name: "Personalizado",
     desc: "Soluciones a la medida para grandes desafíos.",
-    price: null,
     featuresIntro: "Según tu proyecto:",
     features: [
       "Sistemas y plataformas a medida",

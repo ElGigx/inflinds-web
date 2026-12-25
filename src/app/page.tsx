@@ -1,7 +1,7 @@
-import PriceTag from "@/components/PriceTag";
+import CatalogPrice from "@/components/CatalogPrice";
 import Link from "next/link";
 import Image from "next/image";
-import { apps, clients, merezModules, plans, services, toolbox } from "@/lib/site";
+import { apps, clients, merezModules, services, toolbox } from "@/lib/site";
 import { FAMILIES, FAMILY_ORDER, familyOf } from "@/lib/tool-taxonomy";
 import Icon from "@/components/Icon";
 import HeroRings from "@/components/HeroRings";
@@ -178,8 +178,6 @@ const works = [
 
 export default function Home() {
 
-  const landing = plans.find((plan) => plan.slug === "landing");
-
   return (
     <>
       {/* ---------- HERO ---------- */}
@@ -213,14 +211,12 @@ export default function Home() {
                   </span>
                 </SecondaryButton>
               </div>
-              {landing?.price != null && (
-                <p className="mt-6 text-sm text-fog-300">
-                  Sitios desde <PriceTag value={landing.price} className="font-bold text-white" />, sin IVA.{" "}
-                  <Link href="/pricing/" className="font-bold text-white underline decoration-human decoration-2 underline-offset-4">
-                    Ver precios
-                  </Link>
-                </p>
-              )}
+              <p className="mt-6 text-sm text-fog-300">
+                <CatalogPrice slug="landing-page" before="Sitios desde " className="font-bold text-white" after=", sin IVA." missing="Te cotizamos tu sitio." />{" "}
+                <Link href="/pricing/" className="font-bold text-white underline decoration-human decoration-2 underline-offset-4">
+                  Ver precios
+                </Link>
+              </p>
             </div>
 
             <HeroMockup />
@@ -560,13 +556,12 @@ export default function Home() {
                 </PrimaryButton>
               </div>
 
-              {landing?.price != null && (
                 <div className="mt-4 rounded-3xl border border-line bg-paper-soft p-5">
                   <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-magenta-text">
                     Para empezar
                   </p>
                   <p className="mt-2 font-display text-xl font-extrabold text-ink">
-                    Landing page por <PriceTag value={landing.price} />
+                    <CatalogPrice slug="landing-page" before="Landing page por " missing="Landing page: se cotiza" />
                   </p>
                   <p className="mt-1 text-sm leading-relaxed text-slate">
                     Entrega en 10 días hábiles. Dominio, hosting y correo incluidos.
@@ -578,7 +573,6 @@ export default function Home() {
                     Ver planes y precios <span aria-hidden="true">→</span>
                   </Link>
                 </div>
-              )}
             </div>
 
             <ol className="divide-y divide-line border-y border-line">

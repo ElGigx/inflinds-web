@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { customQuoted, extraPages, futureServices, planIncludes, pricingPoints, pricingReasons, renewals } from "@/lib/site";
 import PriceTag from "@/components/PriceTag";
+import CatalogPrice from "@/components/CatalogPrice";
+import BuilderEntries from "@/components/BuilderEntries";
 import { plansForPricing } from "@/lib/plans";
 import Icon from "@/components/Icon";
 import {
@@ -57,14 +59,12 @@ export default async function PricingPage() {
                     <h3 className="font-display font-extrabold text-2xl">{plan.name}</h3>
                     <p className="mt-2 text-sm leading-relaxed text-fog-300">{plan.desc}</p>
                     <p className="mt-6 font-display font-extrabold text-[1.75rem] leading-tight text-magenta whitespace-nowrap">
-                      {plan.price != null && <PriceTag value={plan.price} />}{" "}
-                      <span className="text-sm font-bold text-orange">COP</span>
+                      {plan.catalogSlug ? (
+                        <CatalogPrice slug={plan.catalogSlug} after={<span className="ml-2 text-sm font-bold text-orange">COP</span>} />
+                      ) : (
+                        "Se cotiza"
+                      )}
                     </p>
-                    {plan.medida && (
-                      <p className="mt-2 text-sm text-fog-300">
-                        A la medida: <PriceTag value={plan.medida.from} /> a <PriceTag value={plan.medida.to} />
-                      </p>
-                    )}
                     <hr className="my-5 border-white/10" />
                     {plan.featuresIntro && (
                       <p className="text-sm font-bold text-white">{plan.featuresIntro}</p>
@@ -92,18 +92,10 @@ export default async function PricingPage() {
                 >
                   <h3 className="font-display font-extrabold text-2xl text-ink">{plan.name}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-slate">{plan.desc}</p>
-                  {plan.price ? (
-                    <>
-                      <p className="mt-6 font-display font-extrabold text-[1.75rem] leading-tight text-magenta whitespace-nowrap">
-                        <PriceTag value={plan.price} />{" "}
-                        <span className="text-sm font-bold text-muted">COP</span>
-                      </p>
-                      {plan.medida && (
-                        <p className="mt-2 text-sm text-muted">
-                          A la medida: <PriceTag value={plan.medida.from} /> a <PriceTag value={plan.medida.to} />
-                        </p>
-                      )}
-                    </>
+                  {plan.catalogSlug ? (
+                    <p className="mt-6 font-display font-extrabold text-[1.75rem] leading-tight text-magenta whitespace-nowrap">
+                      <CatalogPrice slug={plan.catalogSlug} after={<span className="ml-2 text-sm font-bold text-muted">COP</span>} />
+                    </p>
                   ) : (
                     <p className="mt-6 font-display font-extrabold text-3xl text-brand-600">
                       A la medida
@@ -160,6 +152,16 @@ export default async function PricingPage() {
               </li>
             ))}
           </ul>
+        </Container>
+      </section>
+
+      <section className="pb-12">
+        <Container>
+          <h2 className="font-display font-extrabold text-2xl text-ink">Arma tu solución</h2>
+          <p className="mt-2 max-w-2xl text-slate">
+            Niveles mensuales y piezas sueltas, con el total a la vista. La evaluación de tu sitio es gratis y lo que no tenga precio se cotiza.
+          </p>
+          <BuilderEntries />
         </Container>
       </section>
 
@@ -234,16 +236,13 @@ export default async function PricingPage() {
                 Líneas que estamos formalizando. Su precio se define cuando cada servicio alcance
                 estado de producción; hoy están disponibles bajo cotización.
               </p>
-              <div className="mt-6 flex flex-wrap gap-3">
+              <ul className="mt-6 grid gap-x-6 gap-y-2 text-sm text-fog-200 sm:grid-cols-2">
                 {futureServices.map((f) => (
-                  <span
-                    key={f}
-                    className="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-fog-200"
-                  >
+                  <li key={f} className="border-b border-white/15 py-2">
                     {f}
-                  </span>
+                  </li>
                 ))}
-              </div>
+              </ul>
               <div className="mt-8">
                 <PrimaryButton href="/contact/">Solicitar cotización</PrimaryButton>
               </div>
