@@ -7,8 +7,9 @@ import source from "@/content/design-system/source.json";
 import method from "@/content/design-system/method.json";
 import { COMPONENT_SPECS, FOUNDATION_SPECS, SITE_PATTERN_SPECS } from "@/lib/ds/spec";
 import { isotypePage, type IsotypePart } from "@/lib/ds/isotypes";
+import { IDENTITY, identityPage, type IdentityPart } from "@/lib/ds/identity";
 
-export type SectionKey = "start" | "method" | "foundations" | "components" | "panel-patterns" | "site-patterns" | "products" | "resources";
+export type SectionKey = "start" | "identity" | "method" | "foundations" | "components" | "panel-patterns" | "site-patterns" | "products" | "resources";
 export type TabKey = "use" | "behavior" | "code" | "a11y";
 
 export const TAB_LABELS: Record<TabKey, string> = {
@@ -36,6 +37,7 @@ export type Block =
   | { type: "motion" }
   | { type: "icons" }
   | { type: "isotype"; part: IsotypePart }
+  | { type: "identity"; part: IdentityPart }
   | { type: "sketch"; items: string[] };
 
 export type DsPage = {
@@ -60,6 +62,7 @@ export type SectionDef = { key: SectionKey; label: string; href: string; blurb: 
 
 export const SECTIONS: SectionDef[] = [
   { key: "start", label: "Empezar", href: "/design-system/", blurb: "Qué es esta base y qué cambió." },
+  { key: "identity", label: "Identidad Inflinds", href: "/design-system/identity/", blurb: "Color de marca y de rol, logo, fondos, luz, movimiento, música y panel de Inflinds." },
   { key: "method", label: "Cómo diseñamos", href: "/design-system/method/", blurb: "El proceso de una pantalla, primero el patrón, la prueba de carga y cómo se usan los datos." },
   { key: "foundations", label: "Fundamentos", href: "/design-system/foundations/", blurb: "Color y sus roles, tipografía, forma, movimiento, íconos e isotipos." },
   { key: "components", label: "Componentes", href: "/design-system/components/", blurb: "Las piezas con las que se arma cualquier pantalla." },
@@ -126,7 +129,7 @@ export function sourceInfo() {
 }
 
 export function newsEntries() {
-  return news;
+  return [...IDENTITY.news, ...news].sort((a, b) => b.date.localeCompare(a.date));
 }
 
 export function navigationData() {
@@ -199,6 +202,7 @@ function methodPages(): DsPage[] {
 }
 
 export const PAGES: DsPage[] = [
+  identityPage(),
   ...methodPages(),
   ...withAfter(specPages("foundations", FOUNDATION_SPECS), "icons", isotypePage()),
   ...specPages("components", COMPONENT_SPECS),

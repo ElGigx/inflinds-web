@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "title": "Identidad visual de Inflinds",
+  "summary": "Quién habla, qué hace cada herramienta, cómo se ve el logo, sobre qué fondo, con qué luz, cómo se mueve y cómo suena.",
+  "updatedOn": "2026-12-25",
+  "labels": "Cada decisión dice su origen: «Decidido» es una decisión de marca, «Estándar» ya estaba en el sistema y «Propuesta» espera aprobación.",
+  "brand": [
+    { "name": "Inflinds", "color": "Morado", "token": "purple-600", "onLight": "#751CB4", "onNight": "#B982EA", "status": "Decidido · 25-dic-2026" },
+    { "name": "Merez", "color": "Amarillo", "token": "yellow-500", "onLight": "#775300", "onNight": "#FFD80A", "status": "Decidido · 25-dic-2026" },
+    { "name": "Learn", "color": "Fucsia", "token": "magenta-500", "onLight": "#C4037B", "onNight": "#F8049C", "status": "Decidido · 25-dic-2026" },
+    { "name": "Llévalo", "color": "Verde", "token": "mint-500", "onLight": "#0A7A5C", "onNight": "#22F5B8", "status": "Decidido · 25-dic-2026" }
+  ],
+  "brandNote": "Cada marca tiene un solo color de relleno, igual en claro y en oscuro. Las otras dos columnas son la tinta que se lee sobre cada fondo.",
+  "brandYes": "En la luz ambiental, el logo y la palabra que nombra el producto.",
+  "brandNo": "Para decir qué hace una función, ni como color de texto largo.",
+  "role": [
+    { "name": "Vender", "color": "Rosado", "token": "category-sell", "status": "Estándar" },
+    { "name": "Operar", "color": "Morado", "token": "category-run", "status": "Estándar" },
+    { "name": "Publicar y sitios", "color": "Azul", "token": "category-publish", "status": "Estándar" },
+    { "name": "IA", "color": "Verde hoja", "token": "ai", "status": "Estándar" }
+  ],
+  "roleYes": "En la baldosa, el ícono o la etiqueta de una función dentro de un producto.",
+  "roleNo": "Como fondo de una pieza completa ni para firmar una marca.",
+  "coexistence": [
+    "La marca vive en la luz ambiental y en el logo.",
+    "El rol vive en la baldosa, el ícono o la etiqueta de una función dentro de un producto.",
+    "Cada rol lleva nombre o ícono: el color no es la única señal."
+  ],
+  "clashes": [
+    ["Learn fucsia y Vender rosado", "#F8049C · #A61067", "Fucsia en la luz y el logo de Learn; rosado solo en funciones de vender."],
+    ["Llévalo verde e IA verde", "#22F5B8 · #26541C y #74C163", "Menta para Llévalo; verde hoja solo para lo que hace la IA."],
+    ["Inflinds morado y Operar morado", "#751CB4 · #7733B1", "Operar solo en baldosas de función; nunca como firma."],
+    ["Merez amarillo y la acción humana", "#FFD80A los dos", "Es el mismo valor: dentro del panel manda el significado humano; como marca, solo en luz y logo."]
+  ],
+  "bolt": {
+    "viewBox": "0 15 65 94",
+    "path": "M57.3149 50.0724C56.5634 50.0789 55.8166 50.1925 55.0971 50.4098L41.3082 54.4597L41.2118 22.9767C41.2118 18.2519 37.3548 15.3591 33.4978 15.3591C32.2012 15.3524 30.9258 15.6876 29.8 16.3309C28.6743 16.9742 27.738 17.9029 27.0854 19.0233L1.14694 61.6434C-2.08332 66.9469 1.96656 73.2627 7.60746 73.2627C8.37533 73.2629 9.13898 73.1492 9.87346 72.9252L23.3731 68.9236V100.503C23.3731 105.228 27.2301 108.121 31.0871 108.121C32.3827 108.122 33.6563 107.785 34.7812 107.142C35.9061 106.5 36.8432 105.574 37.4994 104.456L63.8236 61.6917C67.0057 56.4365 62.9558 50.0724 57.3149 50.0724Z"
+  },
+  "logo": [
+    ["Rayo", "Relleno y sin ondas. Las ondas son de Merez.", "Decidido · 25-dic-2026"],
+    ["Palabra", "Raleway ExtraBold 800 itálica.", "Decidido · 25-dic-2026"],
+    ["Sobre noche", "Rayo y palabra en blanco.", "Decidido · 25-dic-2026"],
+    ["Color definitivo del rayo", "Abierto.", "Abierto"]
+  ],
+  "logoNote": "Todavía no hay archivo final del logo con estas reglas; la muestra se arma con el rayo relleno y la palabra en la tipografía del sistema.",
+  "backgrounds": [
+    { "name": "Azul noche", "token": "night-900", "use": "Fondo de la comunicación: video, piezas y secciones oscuras.", "status": "Decidido · 25-dic-2026" },
+    { "name": "Noche elevada", "token": "night-800", "use": "Superficie sobre el azul noche.", "status": "Estándar" },
+    { "name": "Noche borde", "token": "night-700", "use": "Segundo nivel y separadores.", "status": "Estándar" }
+  ],
+  "backgroundNote": "El morado no es fondo de comunicación. El panel y el sitio conservan sus fondos claros de hoy.",
+  "light": [
+    "La luz nace en la esquina superior derecha.",
+    "Menos saturada que cualquier referencia: es una adaptación, nunca una copia.",
+    "Su color es el de la marca que habla."
+  ],
+  "movement": [
+    ["Comunicación", "El dinamismo es la forma de comunicar, montado sobre la música.", "Decidido · 25-dic-2026"],
+    ["Inicio de video", "Inflinds se presenta sobrio: primero el rayo, quieto.", "Decidido · 25-dic-2026"],
+    ["Lo que no se hace al inicio", "Acercamientos ni ondas.", "Decidido · 25-dic-2026"],
+    ["Movimiento reducido", "Quien pide menos movimiento ve el cuadro final quieto.", "Estándar"]
+  ],
+  "intensity": [
+    ["Video", "Fuerte: todo el movimiento, con la música.", "Varias capas, sin tapar el texto."],
+    ["Sitio", "Evolución suave de lo que hay hoy.", "Cortes entre secciones suaves."],
+    ["Panel", "Tranquilo.", "Una sola luz tenue y solo en lo que pide acción."]
+  ],
+  "music": [
+    "Hip hop melódico o lo-fi, compuesto para la pieza.",
+    "88 BPM, aprobado el 25-dic-2026.",
+    "La música da el ritmo: primero la pista y luego los cortes."
+  ],
+  "panel": [
+    "El menú va arriba a la izquierda y abre la barra lateral con los accesos.",
+    "La cuenta vive dentro de la barra lateral.",
+    "Cada pantalla tiene sus pestañas.",
+    "El compositor va abajo.",
+    "Arriba a la derecha no va nada."
+  ],
+  "shown": [
+    "Se muestran Learn, Merez, Llévalo y lo personalizado con el armador.",
+    "La galería de apps de Merez es un buen concepto, con forma propia.",
+    "El cobro por tiempo es una función, no un producto."
+  ],
+  "button": "El botón de compra con degradado se queda como está: de #D40385 a #C2410C, clase bg-gradient-cta.",
+  "missing": [
+    "La tinta de Inflinds sobre noche (#B982EA) no es token de la base común.",
+    "La tinta de Llévalo sobre claro (#0A7A5C) vive en su sitio, no en la base común.",
+    "La tinta fucsia sobre claro (#C4037B) es del sitio de Inflinds, no de la base común.",
+    "Los colores de rol llegan a este sitio en los archivos de tokens, todavía no como variables CSS."
+  ],
+  "news": [
+    {
+      "id": "identity-2026-12-25",
+      "date": "2026-12-25",
+      "topic": "Identidad de Inflinds",
+      "summary": "Dos capas de color, la de marca y la de rol, fondo azul noche, rayo relleno, tres intensidades de movimiento y una sección propia con muestras."
+    }
+  ]
+}

@@ -2,6 +2,8 @@
 
 # Sistema de diseño de Inflinds
 
+> La identidad de marca vigente (color de marca y de rol, logo, fondos, luz, movimiento y panel) está en `/design-system/identity/visual/`, con sus datos en `src/content/design-system/identity.json`. Si choca con este documento, gana la más reciente.
+
 Una marca, dos registros. Este documento se extrajo del código real (`src/app/globals.css`, `src/components/ui.tsx`, `Header.tsx`, `ContactForm.tsx`, `tools/ui.tsx`, `src/app/page.tsx`, `src/app/login/page.tsx`) y se verificó contra `inflinds.com` y `inflinds.com/login` en el navegador el 29-nov-2026 (estilos computados, `document.fonts.ready`).
 
 | Estado | Qué significa |

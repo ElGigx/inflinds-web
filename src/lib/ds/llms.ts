@@ -18,6 +18,7 @@ import {
   type DsPage,
 } from "@/lib/ds/model";
 import { ISOTYPES, contrastRows, familyLabel, hex, markColorsRows, type IsotypePart } from "@/lib/ds/isotypes";
+import { identityLines } from "@/lib/ds/identity";
 
 const BASE = "https://inflinds.com";
 
@@ -78,6 +79,8 @@ function blockLines(block: Block): string[] {
       return bullets(block.items);
     case "isotype":
       return isotypeLines(block.part);
+    case "identity":
+      return identityLines(block.part);
     default:
       return [];
   }
@@ -170,6 +173,9 @@ export function buildLlmsFull(): string {
     `- Un patrón «${STATUS_LABELS.live}» ya se usa en producción. Uno «${STATUS_LABELS.building}» se diseña así, pero no se presenta como disponible.`,
     "- Si dos indicaciones chocan, gana la más reciente.",
     `- Versión de la base: ${sourceInfo().version}. Índice corto: ${BASE}/design-system/llms.txt`,
+    "",
+    "## Identidad Inflinds",
+    ...bySection("identity").flatMap(pageLines),
     "",
     "## Cómo diseñamos",
     ...bySection("method").flatMap(pageLines),
