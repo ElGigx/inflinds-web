@@ -286,7 +286,7 @@
     }
   ],
   "foundation": [
-    "Un solo relleno por tipo y pantalla. No hay más de un botón relleno neutro, uno amarillo y uno verde. El relleno es la acción principal de ese tipo; lo que se repite en cada fila va en versión suave (bg-manual-soft, bg-ai-soft, bg-surface-high) o con contorno.",
+    "Un solo relleno por tipo y pantalla. No hay más de un botón relleno neutro, uno amarillo y uno verde. El relleno es la acción principal de ese tipo; lo que se repite en cada fila va en versión suave (bg-manual-soft, bg-ai-soft, bg-surface-high) o como texto subrayado.",
     "secondary no se escribe en el panel. El verde se escribe ai; una acción neutra, primary.",
     "El amarillo humano (human, #FFD80A) nunca es texto ni línea en el tema claro: es relleno. La línea y el ícono son human-line (#A07A03); el texto pequeño es human-ink (#775300) y las cifras destacadas (números grandes de tarjetas, tableros y totales) son figure (text-figure, #8A7400 en claro, tinta en oscuro; texto grande medido a 3:1). En oscuro human, human-line y human-ink son el amarillo; figure pasa a tinta (una cifra no es una acción humana). Un fondo suave en claro lleva borde human-line.",
     "Navegación activa y valor elegido no son lo mismo, y ninguno es una acción. Navegación activa (la sección o pantalla donde estás, incluida la navegación superior): fondo surface-high con texto en tinta, o pestaña con línea. Valor elegido en un bloque de opciones (plazo, plan, cantidad): relleno selected con texto on-selected (azul noche con blanco en claro, fondo claro con tinta en oscuro). Nunca verde ni dorado: el amarillo sigue siendo solo lo humano.",

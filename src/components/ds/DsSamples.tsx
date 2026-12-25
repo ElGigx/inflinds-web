@@ -14,6 +14,7 @@ export function BuildSample() {
   const [open, setOpen] = useState(false);
   const names = MODULES.filter((item) => picked.includes(item.key)).map((item) => item.name);
   const plan = names.length === 0 ? "Aún vacío" : names.length === MODULES.length ? "Completo" : "Inicial";
+  const value = `$ ${(names.length * 20000).toLocaleString("es-CO")} al mes`;
   return (
     <div className="grid gap-6 sm:grid-cols-[1fr_15rem]">
       <ul className="divide-y divide-line rounded-2xl border border-line bg-paper px-4">
@@ -41,13 +42,18 @@ export function BuildSample() {
       </ul>
       <div className="ds-night flex flex-col rounded-2xl p-4" role="group" aria-label="Resumen">
         <button type="button" aria-expanded={open} className="flex min-h-11 w-full items-center justify-between gap-3 text-left sm:hidden" onClick={() => setOpen(!open)}>
-          <span className="font-bold">Tu plan: {plan}</span>
+          <span>
+            <span className="block font-bold">Tu plan: {plan}</span>
+            <span className="block text-sm tabular-nums opacity-80">{value}</span>
+          </span>
           <span className="text-sm underline underline-offset-4">{open ? "Ocultar" : "Ver resumen"}</span>
         </button>
         <div className={`${open ? "flex" : "hidden"} flex-col pt-3 sm:flex sm:h-full sm:pt-0`}>
           <p className="hidden text-sm font-bold opacity-80 sm:block">Tu plan</p>
           <p className="hidden font-display text-2xl font-extrabold sm:block">{plan}</p>
           <p className="mt-1 text-sm opacity-80">{names.length ? names.join(", ") : "Marca lo que necesitas."}</p>
+          <p className="mt-3 hidden font-display text-xl font-extrabold tabular-nums sm:block">{value}</p>
+          <p className="text-xs opacity-70">Valor de muestra.</p>
           <button type="button" className="mt-4 min-h-11 rounded-2xl bg-white px-4 text-sm font-bold text-night-800 sm:mt-auto">
             Armar mi plan
           </button>
@@ -201,19 +207,33 @@ export function ActionSample() {
   );
 }
 
+const SECTION_TABS = [
+  ["what", "Qué hace"],
+  ["price", "Precio"],
+  ["guide", "Guía"],
+];
+
 export function WhichPiece() {
   const [tab, setTab] = useState("what");
   const rows = [
     {
       need: "Cambiar la información",
       sample: (
-        <div className="underline-tabs" role="tablist" aria-label="Secciones de muestra">
-          {[
-            ["what", "Qué hace"],
-            ["price", "Precio"],
-            ["guide", "Guía"],
-          ].map(([key, label]) => (
-            <button key={key} type="button" role="tab" aria-selected={tab === key} className="underline-tab" onClick={() => setTab(key)}>
+        <div
+          className="underline-tabs"
+          role="tablist"
+          aria-label="Secciones de muestra"
+          onKeyDown={(event) => {
+            const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+            if (!step) return;
+            event.preventDefault();
+            const next = (SECTION_TABS.findIndex(([key]) => key === tab) + step + SECTION_TABS.length) % SECTION_TABS.length;
+            setTab(SECTION_TABS[next][0]);
+            event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+          }}
+        >
+          {SECTION_TABS.map(([key, label]) => (
+            <button key={key} type="button" role="tab" aria-selected={tab === key} tabIndex={tab === key ? 0 : -1} className="underline-tab" onClick={() => setTab(key)}>
               {label}
             </button>
           ))}

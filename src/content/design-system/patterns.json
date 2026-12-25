@@ -698,11 +698,9 @@
       ],
       "anatomy": [
         "Campo de una línea con «+», micrófono y enviar.",
-        "Encima, la barra de herramientas: una sola pastilla delgada neutra (surface-container, borde de 1 px outline-variant, sombra mínima), 36 px de alto en escritorio y radio completo.",
-        "Botones de 28 × 28 px con íconos de 16 px, sin fondo en reposo (solo hover o pulsado rellenan) y un divisor de 1 × 16 px entre grupos; solo las herramientas de IA llevan el ícono en verde hoja (text-ai), las manuales van en on-surface-variant.",
-        "La herramienta activa va en surface-high con tinta, nunca amarillo; el ícono conserva su color.",
+        "Encima, una sola fila de herramientas que se desliza y nunca envuelve: lo manual primero, en amarillo suave con su ícono; lo de Castor después, con contorno verde.",
         "Un solo compositor con modos (ComposerDestination, el destino dentro del campo): responder al cliente, nota interna y Castor; una línea de estado («Responde la IA · Tomar») y, si hay, la respuesta sugerida en verde suave con la marca IA.",
-        "La fila de herramientas del paquete 4a es deslizable: lo manual en amarillo (human-soft), lo de Castor con contorno verde; cada herramienta es un trabajo de la IA que devuelve una propuesta fija sobre el compositor."
+        "Cada herramienta de Castor es un trabajo de la IA que devuelve una propuesta fija sobre el compositor; nada cambia hasta decidir."
       ],
       "states": [
         "Expandido",
@@ -710,21 +708,21 @@
         "Trabajando",
         "Grabando (VoiceNoteBar)",
         "Guiado (chips encadenados)",
-        "Nota interna (rayada, Solo tu equipo)",
+        "Nota interna (contorno amarillo discontinuo, Solo tu equipo)",
         "IA en pausa (sin créditos)",
         "Propuesta pendiente",
         "Fallo de la IA"
       ],
-      "desktop": "Centrado con el contenido; íconos de 16 px; la pastilla mide 36 px de alto.",
-      "phone": "Fijo abajo con env(safe-area-inset-bottom); íconos de 18 px con área táctil de 44 px por padding; la pastilla se desliza sin barra visible (.tool-strip) y nunca envuelve.",
+      "desktop": "Centrado con el contenido; herramientas de 32 px de alto.",
+      "phone": "Fijo abajo con env(safe-area-inset-bottom); herramientas de 44 px de alto en una fila que se desliza.",
       "accessibility": [
         "role toolbar recorrible con flechas.",
         "Cada botón con nombre y sugerencia.",
         "Enter envía, Escape cancela.",
         "Publica su altura en --composer-h."
       ],
-      "yes": "Una sola pastilla neutra con las herramientas de IA en verde hoja, las manuales en neutro y la activa en surface-high con tinta.",
-      "no": "Dos contenedores de color por tipo, o amarillo sobre una herramienta activa.",
+      "yes": "Una sola fila de herramientas: lo manual en amarillo suave y lo de Castor con contorno verde.",
+      "no": "Dos filas de herramientas, o herramientas que envuelven a una segunda línea.",
       "components": [
         "FloatingComposer",
         "ScreenToolRow",
@@ -1141,7 +1139,7 @@
         "Etiqueta mono («Archivada» o «Viene de»).",
         "Texto con el enlace al otro registro.",
         "Quién archivó y cuándo, en mono.",
-        "Acción de desarchivar, con contorno."
+        "Acción de desarchivar, como acción secundaria (hoy con contorno; pasa a texto subrayado)."
       ],
       "states": [
         "Archivada con sucesor",
@@ -1270,7 +1268,7 @@
         "Propuesta (AssistHint): marca de IA de 16 px, texto de la propuesta, motivo en una línea, aceptar y descartar.",
         "Lote (AssistBatch): cabecera con conteo y créditos si usa modelo, renglones marcables, «Aprobar seleccionadas» como única acción rellena, «Descartar».",
         "Estado de sincronización (SyncStatus): marca por fila con forma y texto, y contador en la banda.",
-        "Barra de tarea (TaskBar): acción secundaria con contorno, acción primaria ancha y cámara o escáner."
+        "Barra de tarea (TaskBar): acción secundaria en texto subrayado, acción primaria ancha y cámara o escáner."
       ],
       "states": [
         "Propuesta: idle, offered, accepted, dismissed, unavailable",
