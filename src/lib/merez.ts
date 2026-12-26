@@ -2,7 +2,7 @@ import accountScript from "./account-script.json";
 
 export const MEREZ_API = process.env.NEXT_PUBLIC_MEREZ_API_URL ?? "https://api.merez.co/api/v1";
 
-export const MEREZ_SDK_URL = process.env.NEXT_PUBLIC_MEREZ_SDK_URL ?? "https://cdn.merez.co/merez-1.14.0.js";
+export const MEREZ_SDK_URL = process.env.NEXT_PUBLIC_MEREZ_SDK_URL ?? "https://cdn.merez.co/merez-1.16.0.js";
 
 export const MEREZ_INGEST_KEY = process.env.NEXT_PUBLIC_MEREZ_INGEST_KEY ?? "";
 
