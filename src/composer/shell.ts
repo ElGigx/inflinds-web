@@ -1,5 +1,6 @@
 import { esc } from "./escape";
 import { icon } from "./icons";
+import { COLIBRI, mascotSvg } from "./mascot";
 import type { ComposerAccess, ShellOptions } from "./types";
 
 function access(item: ComposerAccess, className: string): string {
@@ -12,7 +13,10 @@ function access(item: ComposerAccess, className: string): string {
 
 export function composerShell(options: ShellOptions): string {
   const agent = esc(options.agentName);
-  const avatar = `<img class="mzb-avatar" src="${esc(options.avatar)}" alt="" width="32" height="32" loading="lazy" decoding="async">`;
+  const avatar = `<span class="mzb-avatar">${mascotSvg(COLIBRI, { wear: options.mascotWear })}</span>`;
+  const pill = options.invitation
+    ? `<button type="button" class="mzb-pill" data-mzb-open aria-expanded="false" aria-controls="mzb-form">${avatar}<span class="mzb-pill-wide">${esc(options.invitation.wide)}</span><span class="mzb-pill-narrow">${esc(options.invitation.narrow ?? options.invitation.wide)}</span></button>`
+    : "";
   return `
 <div class="mzb-note" data-mzb-note role="region" aria-label="Cookies y publicidad" tabindex="-1" hidden>
   <p><span data-mzb-note-text>${esc(options.consentText)}</span> <a href="${esc(options.privacyHref)}" data-mzb-link>Ver más</a></p>
@@ -24,10 +28,11 @@ export function composerShell(options: ShellOptions): string {
 <p class="mzb-sr" role="status" data-mzb-live></p>
 <div class="mzb-bar">
   <div class="mzb-slot" data-mzb-slot></div>
+  ${pill}
   <div class="mzb-suggestions">${options.suggestions
     .map((text) => `<button type="button" data-mzb-suggestion>${esc(text)}</button>`)
     .join("")}</div>
-  <form class="mzb-row" role="search" aria-label="Buscar en el sitio" data-mzb-form autocomplete="off" novalidate>
+  <form id="mzb-form" class="mzb-row" role="search" aria-label="Buscar en el sitio" data-mzb-form autocomplete="off" novalidate>
     <button type="button" class="mzb-side mzb-desktop" popovertarget="mzb-accesses" aria-label="Accesos">${icon("grid")}</button>
     <div class="mzb-field">
       <button type="button" class="mzb-mode" popovertarget="mzb-modes" aria-label="Cambiar qué hace este campo">

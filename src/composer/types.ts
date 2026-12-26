@@ -1,3 +1,5 @@
+import type { MascotWear } from "./mascot";
+
 export type PlanTerm = string;
 
 export type ComposerTerm = {
@@ -93,11 +95,15 @@ export type ComposerAccess = {
   phoneOnly?: boolean;
 };
 
+export type ComposerInvitation = { wide: string; narrow?: string };
+
 export type ShellOptions = {
+  mascotWear?: MascotWear;
+  invitation?: ComposerInvitation;
+  pillOn?: "desktop";
   agentName: string;
   agentHint?: string;
   agentLine?: string;
-  avatar: string;
   placeholder: string;
   accountHref: string;
   privacyHref: string;
@@ -122,6 +128,8 @@ export type QuoteRequest = {
 };
 
 export type ComposerConfig = ShellOptions & {
+  ownFieldSelector?: string;
+  track?(event: "open" | "write"): void;
   indexUrl: string;
   consent: ConsentAdapter;
   totalLine: string;

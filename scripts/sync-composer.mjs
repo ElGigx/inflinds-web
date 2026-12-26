@@ -13,15 +13,24 @@ const git = (...args) => execFileSync("git", ["-C", source, ...args], { encoding
 const origin = "packages/sdk/src/composer";
 const target = new URL("../src/composer/", import.meta.url);
 const commit = git("rev-parse", ref).trim();
-const names = git("ls-tree", "--name-only", `${commit}:${origin}`).split("\n").filter(Boolean).sort();
+const list = (path) => git("ls-tree", "--name-only", `${commit}:${path}`).split("\n").filter(Boolean).sort();
+const shared = [
+  { from: origin, into: "", names: list(origin) },
+  { from: "packages/ui/mascot", into: "mascot/", names: list("packages/ui/mascot") },
+  { from: "packages/ui", into: "", names: ["mascot.css"] },
+];
 
 rmSync(target, { recursive: true, force: true });
-mkdirSync(target, { recursive: true });
+mkdirSync(new URL("mascot/", target), { recursive: true });
 const files = {};
-for (const name of names) {
-  const body = git("show", `${commit}:${origin}/${name}`).replace(/\r\n/g, "\n");
-  writeFileSync(new URL(name, target), body);
-  files[name] = createHash("sha256").update(body).digest("hex");
+for (const { from, into, names } of shared) {
+  for (const name of names) {
+    const body = git("show", `${commit}:${from}/${name}`)
+      .replace(/\r\n/g, "\n")
+      .replaceAll("../../../ui/mascot", "./mascot");
+    writeFileSync(new URL(`${into}${name}`, target), body);
+    files[`${into}${name}`] = createHash("sha256").update(body).digest("hex");
+  }
 }
 writeFileSync(new URL("origin.json", target), `${JSON.stringify({ repository: "ElGigx/merez", path: origin, commit, files }, null, 2)}\n`);
-console.log(`${names.length} archivos desde ${commit.slice(0, 8)}`);
+console.log(`${Object.keys(files).length} archivos desde ${commit.slice(0, 8)}`);

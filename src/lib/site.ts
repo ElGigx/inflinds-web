@@ -238,19 +238,19 @@ export const plans: Plan[] = [
 ];
 
 // Cotizados a medida (sin tarifa fija).
-export const renewals: { name: string; value: number; note: string }[] = [
-  { name: "Dominio .com", value: 79000, note: "por año" },
-  { name: "Dominio .co", value: 148000, note: "por año" },
-  { name: "Alojamiento común", value: 210000, note: "por año" },
-  { name: "Buzón de correo de 5 GB", value: 118000, note: "por año" },
-  { name: "Buzón de correo de 20 GB", value: 178000, note: "por año" },
-  { name: "Buzón de correo de 50 GB", value: 255000, note: "por año" },
+export const renewals: { name: string; catalogSlug: string; note: string }[] = [
+  { name: "Dominio .com", catalogSlug: "renovacion-dominio-com", note: "por año" },
+  { name: "Dominio .co", catalogSlug: "renovacion-dominio-co", note: "por año" },
+  { name: "Alojamiento común", catalogSlug: "renovacion-alojamiento", note: "por año" },
+  { name: "Buzón de correo de 5 GB", catalogSlug: "renovacion-buzon-5-gb", note: "por año" },
+  { name: "Buzón de correo de 20 GB", catalogSlug: "renovacion-buzon-20-gb", note: "por año" },
+  { name: "Buzón de correo de 50 GB", catalogSlug: "renovacion-buzon-50-gb", note: "por año" },
 ];
 
-export const extraPages: { name: string; value: number }[] = [
-  { name: "Página simple", value: 148000 },
-  { name: "Página normal", value: 235000 },
-  { name: "Página especial", value: 790000 },
+export const extraPages: { name: string; catalogSlug: string }[] = [
+  { name: "Página simple", catalogSlug: "pagina-adicional-simple" },
+  { name: "Página normal", catalogSlug: "pagina-adicional-normal" },
+  { name: "Página especial", catalogSlug: "pagina-adicional-especial" },
 ];
 
 export const customQuoted = [

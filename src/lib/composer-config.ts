@@ -1,4 +1,4 @@
-import type { ComposerConfig, ShellOptions } from "@/composer/types";
+import type { ComposerConfig, ComposerInvitation, ShellOptions } from "@/composer/types";
 import { offerProducts } from "@/lib/catalog";
 import { DRAFT_NAME } from "@/lib/composer-draft";
 import {
@@ -18,7 +18,7 @@ const AGENT_HREF = "#colibri:";
 
 export const SHELL_OPTIONS: ShellOptions = {
   agentName: "Colibrí",
-  avatar: "/brand/colibri-face.webp",
+  pillOn: "desktop",
   placeholder: "Busca o pregunta",
   agentHint: "Abre el chat o te lleva a Contacto",
   agentLine: "Colibrí · al enviar pasas al chat o a Contacto",
@@ -35,6 +35,14 @@ export const SHELL_OPTIONS: ShellOptions = {
   suggestions: ["Precios", "Calcular el IVA", "Tengo una tienda"],
 };
 
+export function composerInvitation(pathname: string | null | undefined): ComposerInvitation {
+  const path = (pathname ?? "/").replace(/\/+$/, "") || "/";
+  if (path === "/") return { wide: "Cuéntame tu proyecto" };
+  if (path === "/pricing") return { wide: "¿Qué plan me sirve?" };
+  if (path.startsWith("/services")) return { wide: "¿Qué necesitas resolver?" };
+  return { wide: SHELL_OPTIONS.placeholder };
+}
+
 type PublicPlan = { key: string; name: string; price_cop: number | null };
 
 async function merezLinks(): Promise<ProductLink[]> {
@@ -49,7 +57,7 @@ async function merezLinks(): Promise<ProductLink[]> {
         label: `Merez ${plan.name}`,
         href: "https://www.merez.co/pricing/",
         action: "Ver en merez.co",
-        detail: `$\u00a0${Math.trunc(Number(plan.price_cop)).toLocaleString("es-CO")} al mes · se contrata en merez.co`,
+        detail: `$\u00a0${Math.trunc(Number(plan.price_cop)).toLocaleString("es-CO")} al mes en merez.co. Si tu nivel ya lo trae, no lo pagas otra vez.`,
       }));
   } catch {
     return [];
@@ -81,7 +89,7 @@ function keepDraft(text: string): void {
   }
 }
 
-export function composerConfig(push: (href: string, replace?: boolean) => void): ComposerConfig {
+export function composerConfig(push: (href: string, replace?: boolean) => void, onChat: () => void): ComposerConfig {
   return {
     ...SHELL_OPTIONS,
     indexUrl: "/composer-index.json",
@@ -118,7 +126,9 @@ export function composerConfig(push: (href: string, replace?: boolean) => void):
       if (href.startsWith(AGENT_HREF)) {
         const text = decodeURIComponent(href.slice(AGENT_HREF.length));
         if (text) keepDraft(text);
-        if (text || !openChat()) push("/contact/", replace);
+        const opened = openChat();
+        if (text || !opened) push("/contact/", replace);
+        else onChat();
       } else if (/^https?:/.test(href)) window.location.assign(href);
       else push(href, replace);
     },

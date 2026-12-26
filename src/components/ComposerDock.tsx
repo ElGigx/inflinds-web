@@ -1,17 +1,16 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { attachComposer, composerShell, type ComposerHandle } from "@/composer";
 import { BUILD_EVENT, composerAllowed } from "@/lib/composer-presence";
-import { SHELL_OPTIONS, composerConfig } from "@/lib/composer-config";
-
-const SHELL = { __html: composerShell(SHELL_OPTIONS) };
+import { SHELL_OPTIONS, composerConfig, composerInvitation } from "@/lib/composer-config";
 
 export default function ComposerDock() {
   const pathname = usePathname();
   const active = composerAllowed(pathname);
   const router = useRouter();
+  const [shell] = useState(() => ({ __html: composerShell({ ...SHELL_OPTIONS, invitation: composerInvitation(pathname) }) }));
   const rootRef = useRef<HTMLDivElement>(null);
   const handle = useRef<ComposerHandle | null>(null);
 
@@ -22,7 +21,10 @@ export default function ComposerDock() {
     const composer = attachComposer(
       root,
       host,
-      composerConfig((href, replace) => (replace ? router.replace(href) : router.push(href))),
+      composerConfig(
+        (href, replace) => (replace ? router.replace(href) : router.push(href)),
+        () => handle.current?.refresh(),
+      ),
     );
     handle.current = composer;
     const leave = (event: MouseEvent) => {
@@ -50,9 +52,10 @@ export default function ComposerDock() {
 
   useEffect(() => {
     handle.current?.closeView(false);
+    handle.current?.refresh(composerInvitation(pathname));
   }, [pathname]);
 
   if (!active) return null;
 
-  return <div ref={rootRef} className="mzb" suppressHydrationWarning dangerouslySetInnerHTML={SHELL} />;
+  return <div ref={rootRef} className="mzb" data-pill-on="desktop" suppressHydrationWarning dangerouslySetInnerHTML={shell} />;
 }

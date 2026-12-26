@@ -10,6 +10,7 @@
   --on-surface-variant: 210 10% 32%;
   --surface-container-lowest: 0 0% 100%;
   --paper-0: 0 0% 100%;
+  --paper-2: 40 50% 98%;
   --slate-30: 213 27% 84%;
   --night-900: 254 46% 7%;
   --night-800: 252 48% 13%;
@@ -17,7 +18,8 @@
   --ink-95: 228 38% 5%;
   --primary: 275 73% 41%;
   --orange-500: 33 100% 50%;
-  --leaf-400: 95 55% 53%;
+  --leaf-400: 109.149 43.119% 57.255%;
+  --leaf-800: 109.286 50% 21.961%;
   --error-deep: 3 71% 41%;
   --font-body-family: var(--font-sans);
   --font-display-family: var(--font-display);
@@ -35,4 +37,14 @@
 .mzb-view-inner .btn-ink {
   color: var(--color-on-action);
   background: var(--color-action);
+}
+
+.mzb {
+  --background: 165 20% 97%;
+}
+
+@media (min-width: 768px) and (scripting: enabled) {
+  .mzb[data-pill-on="desktop"]:not([data-ready]) {
+    visibility: hidden;
+  }
 }
