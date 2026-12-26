@@ -1,0 +1,682 @@
+"use client";
+
+import { useCallback, useEffect, useState, type FormEvent, type KeyboardEvent } from "react";
+import { MEREZ_API, PORTAL_PARTNER } from "@/lib/merez";
+import { accountSection, captured, classifyAccount, withoutEntryParams, type AccountSection } from "@/lib/client/entry";
+import { featureAbsent, products, returnedPayment, type LinkedService, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
+import { ApiError, createClient, type Client, type Outcome, type PendingLink } from "@/lib/client/session";
+import AccountArea from "./AccountArea";
+import Home from "./Home";
+import InvitationCard from "./Invitation";
+import { Guest } from "./Outside";
+import { errorText, Icon, Loading, Modal, Problem, useResource, type PanelAccess } from "./parts";
+import Payments from "./Payments";
+import Requests, { type RequestView } from "./Requests";
+import Shell, { type MenuData } from "./Shell";
+import Thread from "./Thread";
+import "./panel.css";
+
+type Tab = "home" | "payments" | "requests" | "chat";
+
+const TABS: [Tab, string][] = [
+  ["home", "Inicio"],
+  ["payments", "Pagos"],
+  ["requests", "Solicitudes"],
+  ["chat", "Chat"],
+];
+
+const PROVIDER = "Inflinds";
+const PAY_POLL_MS = 4000;
+const PAY_POLL_TRIES = 15;
+
+interface Person {
+  name: string;
+  email: string;
+  linked: LinkedService[];
+}
+
+interface Business {
+  site_id: number;
+  name: string | null;
+}
+
+let opening: Promise<Outcome> | null = null;
+
+function once(client: Client): Promise<Outcome> {
+  opening ??= client.open().finally(() => {
+    window.setTimeout(() => {
+      opening = null;
+    }, 0);
+  });
+  return opening;
+}
+
+async function identityPerson(client: Client): Promise<Person | null> {
+  const token = client.accountToken();
+  if (!token) return null;
+  const reply = await client.reply("/identity/account", "GET", undefined, token);
+  if (reply.status !== 200) return null;
+  const account = (reply.data.account ?? {}) as { name?: string; email?: string };
+  return { name: account.name ?? "", email: account.email ?? "", linked: (reply.data.services as LinkedService[] | undefined) ?? [] };
+}
+
+function Confirming({ access, base, payKey, onDone }: { access: PanelAccess; base: string; payKey: string; onDone: () => void }) {
+  const [state, setState] = useState<"checking" | "paid" | "review" | "unseen">("checking");
+  const { client } = access;
+
+  useEffect(() => {
+    let alive = true;
+    let timer = 0;
+    let tries = 0;
+    const check = async () => {
+      tries += 1;
+      try {
+        const reply = await client.portal<{ status: string }>(`${base}/pay/status?key=${encodeURIComponent(payKey)}`);
+        if (!alive) return;
+        const result = returnedPayment(reply.status);
+        if (result === "paid" || result === "review") {
+          client.forgetPayment();
+          setState(result);
+          return onDone();
+        }
+        if (result === "unknown") return setState("unseen");
+      } catch {
+        if (alive) setState("unseen");
+        return;
+      }
+      if (tries >= PAY_POLL_TRIES) return setState("unseen");
+      timer = window.setTimeout(() => void check(), PAY_POLL_MS);
+    };
+    void check();
+    return () => {
+      alive = false;
+      window.clearTimeout(timer);
+    };
+  }, [client, base, payKey, onDone]);
+
+  return (
+    <div className={state === "paid" ? "band good" : "band"} role="status">
+      {state === "checking" ? "Estamos confirmando tu pago…" : null}
+      {state === "paid" ? "Pago recibido. Gracias. Tu comprobante está en Pagos." : null}
+      {state === "review" ? "Tu pago está en revisión. Te avisamos por el chat." : null}
+      {state === "unseen" ? "Todavía no vemos tu pago. Si ya lo hiciste, se refleja en unos minutos; si no, escríbenos por el chat." : null}
+    </div>
+  );
+}
+
+export default function ClientPanel() {
+  const [client, setClient] = useState<Client | null>(null);
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [round, setRound] = useState(0);
+  const [person, setPerson] = useState<Person | null>(null);
+  const [businesses, setBusinesses] = useState<Business[] | null>(null);
+  const [siteId, setSiteId] = useState<number | null>(null);
+  const [bootError, setBootError] = useState("");
+  const [welcome, setWelcome] = useState(false);
+  const [returning, setReturning] = useState<{ key: string; siteId: number | null } | null>(null);
+  const [tab, setTab] = useState<Tab>("home");
+  const [section, setSection] = useState<AccountSection | null>(null);
+  const [requestView, setRequestView] = useState<RequestView>({ kind: "list" });
+  const [draft, setDraft] = useState("");
+  const [choosing, setChoosing] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
+  const [chatVersion, setChatVersion] = useState(0);
+  const [focusTarget, setFocusTarget] = useState("");
+
+  const authLost = useCallback(() => {
+    setOutcome(null);
+    setBusinesses(null);
+    setRound((value) => value + 1);
+  }, []);
+
+  useEffect(() => {
+    const instance = createClient({
+      api: MEREZ_API.replace(/\/$/, ""),
+      partner: PORTAL_PARTNER,
+      origin: window.location.origin,
+      fetch: window.fetch.bind(window),
+      session: window.sessionStorage,
+      local: window.localStorage,
+    });
+    const search = window.location.search;
+    const route = classifyAccount(search);
+    if (route !== "panel") {
+      window.location.replace(`/login/${search}`);
+      return;
+    }
+    const entry = captured(search);
+    instance.keepEntry(entry.claim, entry.access);
+    const wanted = accountSection(search);
+    const clean = withoutEntryParams(search);
+    if (clean !== search) window.history.replaceState(window.history.state, "", `${window.location.pathname}${clean}`);
+    queueMicrotask(() => {
+      if (wanted) setSection(wanted);
+      setClient(instance);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!client) return;
+    let alive = true;
+    void (async () => {
+      const result = await once(client);
+      if (!alive) return;
+      if (result.kind === "signin") return window.location.replace("/login/");
+      if (result.kind === "guest" || result.kind === "invitation") {
+        const who = await identityPerson(client);
+        if (!alive) return;
+        setPerson(who);
+      }
+      if (result.kind === "ready") {
+        try {
+          const [me, who] = await Promise.all([client.portal<{ user: { name: string; email: string }; businesses: Business[] }>("/me"), identityPerson(client)]);
+          if (!alive) return;
+          const paying = client.returningPayment();
+          const chosen = paying?.siteId && me.businesses.some((b) => b.site_id === paying.siteId) ? paying.siteId : (me.businesses[0]?.site_id ?? null);
+          setPerson({ name: who?.name || me.user.name, email: who?.email || me.user.email, linked: who?.linked ?? [] });
+          setBusinesses(me.businesses);
+          setSiteId(chosen);
+          setReturning(paying);
+          if (result.welcome) setWelcome(true);
+        } catch (failure) {
+          if (!alive) return;
+          setBootError(errorText(failure));
+        }
+      }
+      setOutcome(result);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [client, round]);
+
+  const retry = useCallback(() => {
+    setBootError("");
+    setOutcome(null);
+    setRound((value) => value + 1);
+  }, []);
+
+  if (!client) {
+    return (
+      <Shell menu={null}>
+        <Loading />
+      </Shell>
+    );
+  }
+
+  const access: PanelAccess = { client, authLost };
+
+  async function logout() {
+    await client?.signOut();
+    window.location.replace("/login/");
+  }
+
+  const openAccount = (next: AccountSection) => {
+    setSection(next);
+    window.scrollTo(0, 0);
+  };
+
+  const signedIn = client.accountToken() !== null;
+  const accountSections: [AccountSection, string][] = signedIn
+    ? [
+        ["profile", "Perfil"],
+        ["security", "Seguridad"],
+        ["services", "Servicios vinculados"],
+      ]
+    : [["security", "Seguridad"]];
+
+  return (
+    <Panel
+      access={access}
+      outcome={outcome}
+      bootError={bootError}
+      person={person}
+      businesses={businesses}
+      siteId={siteId}
+      setSiteId={(value) => {
+        setSiteId(value);
+        setRequestView({ kind: "list" });
+      }}
+      welcome={welcome}
+      closeWelcome={() => setWelcome(false)}
+      returning={returning}
+      tab={tab}
+      setTab={(next) => {
+        setTab(next);
+        setSection(null);
+        setSendError("");
+        window.scrollTo(0, 0);
+      }}
+      section={section}
+      openAccount={openAccount}
+      accountSections={accountSections}
+      signedIn={signedIn}
+      requestView={requestView}
+      setRequestView={setRequestView}
+      draft={draft}
+      setDraft={setDraft}
+      choosing={choosing}
+      setChoosing={setChoosing}
+      sending={sending}
+      setSending={setSending}
+      sendError={sendError}
+      setSendError={setSendError}
+      chatVersion={chatVersion}
+      bumpChat={() => setChatVersion((value) => value + 1)}
+      focusTarget={focusTarget}
+      setFocusTarget={setFocusTarget}
+      retry={retry}
+      logout={() => void logout()}
+      resolve={(next) => {
+        setOutcome(null);
+        if (next.kind === "ready") return setRound((value) => value + 1);
+        if (next.kind === "signin") return window.location.replace("/login/");
+        if (next.kind === "guest" || next.kind === "invitation") void identityPerson(client).then(setPerson);
+        setOutcome(next);
+      }}
+    />
+  );
+}
+
+interface PanelProps {
+  access: PanelAccess;
+  outcome: Outcome | null;
+  bootError: string;
+  person: Person | null;
+  businesses: Business[] | null;
+  siteId: number | null;
+  setSiteId: (value: number) => void;
+  welcome: boolean;
+  closeWelcome: () => void;
+  returning: { key: string; siteId: number | null } | null;
+  tab: Tab;
+  setTab: (tab: Tab) => void;
+  section: AccountSection | null;
+  openAccount: (section: AccountSection) => void;
+  accountSections: [AccountSection, string][];
+  signedIn: boolean;
+  requestView: RequestView;
+  setRequestView: (view: RequestView) => void;
+  draft: string;
+  setDraft: (value: string) => void;
+  choosing: boolean;
+  setChoosing: (value: boolean) => void;
+  sending: boolean;
+  setSending: (value: boolean) => void;
+  sendError: string;
+  setSendError: (value: string) => void;
+  chatVersion: number;
+  bumpChat: () => void;
+  focusTarget: string;
+  setFocusTarget: (value: string) => void;
+  retry: () => void;
+  logout: () => void;
+  resolve: (outcome: Outcome) => void;
+}
+
+function Consent({ access, pending, resolve, logout }: { access: PanelAccess; pending: PendingLink; resolve: (outcome: Outcome) => void; logout: () => void }) {
+  const [busy, setBusy] = useState(false);
+
+  return (
+    <div className="list">
+      <section className="next magenta">
+        <h2>¿Vincular tu cuenta?</h2>
+        <p className="mute">Solo esta vez, para mostrarte {pending.service === "tu área de cliente" ? "tu área de cliente" : `lo de ${pending.service}`}.</p>
+        <dl className="facts">
+          <div>
+            <dt>Recibe</dt>
+            <dd>Tu nombre y tu correo</dd>
+          </div>
+          <div>
+            <dt>No recibe</dt>
+            <dd>Tu contraseña ni tus otros servicios</dd>
+          </div>
+        </dl>
+        <div className="foot">
+          <button
+            type="button"
+            className="link"
+            disabled={busy}
+            onClick={() => {
+              setBusy(true);
+              void access.client
+                .reply(`/identity/requests/${pending.request}/authorize`, "POST", { action: "decline" }, pending.accountToken)
+                .then(() => resolve({ kind: "guest", reason: "declined", message: "" }));
+            }}
+          >
+            Ahora no
+          </button>
+          <button
+            type="button"
+            className="act"
+            disabled={busy}
+            onClick={() => {
+              setBusy(true);
+              void access.client.authorize(pending, "link").then(resolve);
+            }}
+          >
+            Vincular
+          </button>
+        </div>
+      </section>
+      <button type="button" className="link" onClick={logout}>
+        Cerrar sesión
+      </button>
+    </div>
+  );
+}
+
+function Panel(props: PanelProps) {
+  const { access, outcome, person, businesses, siteId, tab, section, requestView } = props;
+  const ready = outcome?.kind === "ready" && businesses !== null && siteId !== null;
+  const base = ready ? `/businesses/${siteId}` : null;
+  const overview = useResource<{ overview: Overview }>(access, base);
+  const requests = useResource<{ requests: RequestRow[] }>(access, base ? `${base}/requests` : null);
+  const starts = useResource<{ data: ProjectStart[] }>(access, base ? `${base}/project-starts` : null);
+
+  const reloadOverview = overview.reload;
+  const reloadRequests = requests.reload;
+  const reloadStarts = starts.reload;
+  const refresh = useCallback(() => {
+    reloadOverview();
+    reloadRequests();
+    reloadStarts();
+  }, [reloadOverview, reloadRequests, reloadStarts]);
+
+  const view = overview.data?.overview ?? null;
+  const projectRows = starts.data?.data ?? [];
+  const requestRows = requests.data?.requests ?? [];
+  const startsFailed = starts.error !== null && !featureAbsent(starts.error.status);
+  const guest = outcome?.kind === "guest";
+
+  const focusTarget = props.focusTarget;
+  const setFocusTarget = props.setFocusTarget;
+  useEffect(() => {
+    if (!focusTarget || tab !== "home" || section || !view) return;
+    const node = document.getElementById(focusTarget);
+    if (!node) return;
+    node.scrollIntoView({ block: "center" });
+    node.focus({ preventScroll: true });
+    setFocusTarget("");
+  }, [focusTarget, tab, section, view, setFocusTarget]);
+
+  const goHome = () => {
+    props.setTab("home");
+    refresh();
+  };
+
+  const menu: MenuData | null =
+    ready || guest
+      ? {
+          name: person?.name ?? "",
+          products: products(person?.linked ?? []),
+          services: view?.services ?? [],
+          home: !section && (guest || tab === "home"),
+          section,
+          accountSections: props.accountSections,
+          onHome: goHome,
+          onService: (key) => {
+            props.setTab("home");
+            props.setFocusTarget(`service-${key}`);
+          },
+          onAccount: props.openAccount,
+          onLogout: props.logout,
+        }
+      : null;
+
+  const openRequest = (id: number) => {
+    props.setTab("requests");
+    props.setRequestView({ kind: "open", id });
+  };
+
+  const newRequest = (text: string) => {
+    props.setTab("requests");
+    props.setRequestView({ kind: "new", draft: text });
+  };
+
+  async function send(path: string, text: string) {
+    props.setSending(true);
+    props.setSendError("");
+    try {
+      await access.client.portal(path, "POST", { body: text });
+      props.setDraft("");
+      props.bumpChat();
+    } catch (failure) {
+      if (failure instanceof ApiError && failure.status === 401) return access.authLost();
+      props.setSendError(errorText(failure));
+    } finally {
+      props.setSending(false);
+    }
+  }
+
+  const threadPath = !base || section ? null : tab === "chat" ? `${base}/messages` : tab === "requests" && requestView.kind === "open" ? `${base}/requests/${requestView.id}/messages` : null;
+
+  function write(event?: FormEvent) {
+    event?.preventDefault();
+    const text = props.draft.trim();
+    if (!text || props.sending) return;
+    if (threadPath) return void send(threadPath, text);
+    props.setChoosing(true);
+  }
+
+  const composing = ready && !section && !(tab === "requests" && requestView.kind === "new");
+
+  const composer = composing ? (
+    <div className="composer">
+      {props.sendError ? (
+        <p className="error" role="alert">
+          {props.sendError}
+        </p>
+      ) : null}
+      <form className="write" onSubmit={write}>
+        <label className="sr" htmlFor="msg">
+          {threadPath ? "Escribe tu mensaje" : "Escríbenos qué necesitas"}
+        </label>
+        <textarea
+          id="msg"
+          rows={1}
+          maxLength={4000}
+          value={props.draft}
+          placeholder={threadPath ? "Escribe tu mensaje" : "Escríbenos qué necesitas"}
+          onChange={(event) => props.setDraft(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing || event.keyCode === 229) return;
+            event.preventDefault();
+            write();
+          }}
+        />
+        <button type="submit" className="send" aria-label="Enviar" disabled={props.sending}>
+          <Icon name="send" />
+        </button>
+      </form>
+    </div>
+  ) : undefined;
+
+  function arrows(event: KeyboardEvent<HTMLDivElement>) {
+    const at = TABS.findIndex(([key]) => key === tab);
+    const to = { ArrowRight: (at + 1) % TABS.length, ArrowLeft: (at + TABS.length - 1) % TABS.length, Home: 0, End: TABS.length - 1 }[event.key];
+    if (to === undefined) return;
+    event.preventDefault();
+    props.setTab(TABS[to][0]);
+    document.getElementById(`tab-${TABS[to][0]}`)?.focus();
+  }
+
+  let body;
+  if (props.bootError) body = <Problem message={props.bootError} retry={props.retry} />;
+  else if (!outcome) body = <Loading />;
+  else if (outcome.kind === "link") body = <Consent access={access} pending={outcome.pending} resolve={props.resolve} logout={props.logout} />;
+  else if (outcome.kind === "invitation") body = <InvitationCard key={outcome.ticket} client={access.client} invitation={outcome} email={person?.email ?? ""} resolve={props.resolve} logout={props.logout} />;
+  else if (outcome.kind === "down") body = <Problem message={outcome.message} retry={props.retry} />;
+  else if (outcome.kind === "expired" || outcome.kind === "verify") {
+    body = (
+      <div className="list">
+        <section>
+          <h2>{outcome.kind === "verify" ? "Confirma tu correo" : "No pudimos entrar"}</h2>
+          <p className="mute">{outcome.kind === "verify" ? "Para entrar necesitamos tu correo confirmado. Cierra sesión y entra con un código a tu correo." : outcome.message}</p>
+          <div className="links">
+            <button type="button" className="soft" onClick={props.retry}>
+              Intentar de nuevo
+            </button>
+            <button type="button" className="link" onClick={props.logout}>
+              Cerrar sesión
+            </button>
+          </div>
+        </section>
+      </div>
+    );
+  } else if (section) {
+    body = (
+      <>
+        <button type="button" className="back" onClick={goHome}>
+          <Icon name="back" />
+          Inicio
+        </button>
+        <AccountArea access={access} section={section} signedIn={props.signedIn} email={person?.email ?? ""} />
+      </>
+    );
+  } else if (outcome.kind === "guest") {
+    body = <Guest reason={outcome.reason} name={person?.name ?? ""} email={person?.email ?? ""} draft="" />;
+  } else if (base && siteId !== null) {
+    body = (
+      <>
+        {(businesses?.length ?? 0) > 1 ? (
+          <label className="business">
+            <span>Negocio</span>
+            <select value={siteId} onChange={(event) => props.setSiteId(Number(event.target.value))}>
+              {businesses?.map((business) => (
+                <option key={business.site_id} value={business.site_id}>
+                  {business.name ?? `Negocio ${business.site_id}`}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
+        <div className="tabs" role="tablist" aria-label="Secciones" onKeyDown={arrows}>
+          {TABS.map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              id={`tab-${key}`}
+              aria-controls="view"
+              aria-selected={tab === key}
+              tabIndex={tab === key ? 0 : -1}
+              onClick={() => {
+                props.setTab(key);
+                if (key === "requests") props.setRequestView({ kind: "list" });
+                if (key !== "chat") refresh();
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="panel-view" role="tabpanel" id="view" aria-labelledby={`tab-${tab}`}>
+          {props.welcome ? (
+            <div className="band">
+              <span>¡Bienvenido! Si quieres entrar con contraseña, créala en Seguridad.</span>
+              <button type="button" className="link" onClick={() => props.openAccount("security")}>
+                Crear contraseña
+              </button>
+              <button type="button" className="link" onClick={props.closeWelcome}>
+                Ahora no
+              </button>
+            </div>
+          ) : null}
+          {props.returning && (props.returning.siteId === null || props.returning.siteId === siteId) ? <Confirming access={access} base={base} payKey={props.returning.key} onDone={refresh} /> : null}
+          {tab === "chat" ? (
+            <div className="list">
+              <section>
+                <h2>Conversación</h2>
+                <Thread access={access} path={`${base}/messages`} provider={PROVIDER} version={props.chatVersion} />
+              </section>
+            </div>
+          ) : tab === "requests" ? (
+            <Requests
+              access={access}
+              base={base}
+              view={requestView}
+              requests={{ data: requests.data?.requests ?? null, error: requests.error?.message ?? "", reload: requests.reload }}
+              provider={PROVIDER}
+              version={props.chatVersion}
+              onView={props.setRequestView}
+              onChange={refresh}
+            />
+          ) : !view ? (
+            overview.error ? (
+              <Problem message={overview.error.message} retry={overview.reload} />
+            ) : (
+              <Loading />
+            )
+          ) : tab === "payments" ? (
+            <Payments access={access} base={base} siteId={siteId} overview={view} provider={PROVIDER} onChange={refresh} />
+          ) : requests.loading || starts.loading ? (
+            <Loading />
+          ) : (
+            <>
+              <Home
+                access={access}
+                base={base}
+                overview={view}
+                requests={requestRows}
+                starts={projectRows}
+                provider={PROVIDER}
+                onPayments={() => props.setTab("payments")}
+                onRequest={openRequest}
+                onNew={() => newRequest("")}
+                onProjects={() => {
+                  const node = document.getElementById("projects");
+                  node?.scrollIntoView({ block: "start" });
+                  node?.focus({ preventScroll: true });
+                }}
+                onStarts={refresh}
+              />
+              {requests.error ? <Problem message={requests.error.message} retry={requests.reload} /> : null}
+              {startsFailed ? <Problem message="No pudimos cargar tus proyectos." retry={starts.reload} /> : null}
+            </>
+          )}
+        </div>
+      </>
+    );
+  } else {
+    body = <Problem message="Tu cuenta no tiene un negocio conectado." retry={props.retry} />;
+  }
+
+  return (
+    <Shell menu={menu} dock={composer}>
+      {body}
+      {props.choosing ? (
+        <Modal title="¿Qué quieres hacer?" onClose={() => props.setChoosing(false)}>
+          <p className="quoted">{props.draft}</p>
+          <div className="options">
+            <button
+              type="button"
+              className="act"
+              onClick={() => {
+                props.setChoosing(false);
+                newRequest(props.draft.trim());
+                props.setDraft("");
+              }}
+            >
+              Pedir un trabajo
+            </button>
+            <button
+              type="button"
+              className="soft"
+              disabled={!base}
+              onClick={() => {
+                props.setChoosing(false);
+                props.setTab("chat");
+                if (base) void send(`${base}/messages`, props.draft.trim());
+              }}
+            >
+              Escribir al chat
+            </button>
+          </div>
+          <p className="mute small">Un trabajo recibe cotización. El chat es para preguntar.</p>
+        </Modal>
+      ) : null}
+    </Shell>
+  );
+}

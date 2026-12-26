@@ -237,54 +237,11 @@ body {
   font-family: var(--font-sans, inherit);
 }
 
-.client-portal.mzp {
-  --mzp-accent: var(--color-brand);
-  --mzp-accent-text: var(--color-paper);
-  --mzp-surface: var(--surface);
-  --mzp-line: var(--color-line);
-  --mzp-soft: var(--color-paper-soft);
-  --mzp-muted: var(--color-ink-700);
-  --mzp-radius: var(--radius-2xl);
-  color: var(--color-ink);
-  max-width: none;
-}
-
-.client-portal.mzp h2 {
-  font-family: var(--font-display, inherit);
-  font-weight: 800;
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
-}
-
 @media (max-width: 767px) {
   body:has([data-time-billing]) .mzc,
   body:has([data-cuentas-claras]) .mzc {
     display: none !important;
   }
-}
-
-.client-portal.mzp .mzp-card h3 {
-  font-family: var(--font-display, inherit);
-  font-weight: 800;
-  font-size: 1.25rem;
-  line-height: 1.25;
-}
-
-.client-portal.mzp label,
-.client-portal.mzp .mzp-btn {
-  font-weight: 700;
-}
-
-.client-portal.mzp :is(input, select, textarea) {
-  border: 1px solid var(--color-field-border);
-  border-radius: var(--radius-xl);
-  background: var(--color-paper);
-  font-size: 1rem;
-}
-
-.client-portal.mzp :is(input, select, textarea):focus {
-  outline: none;
-  border-color: var(--color-brand-400);
-  box-shadow: 0 0 0 2px var(--color-brand-100);
 }
 
 :root {

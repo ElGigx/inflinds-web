@@ -10,7 +10,7 @@ export default function MerezSdk() {
   const granted = useConsentGranted();
   const pathname = usePathname();
 
-  if (!MEREZ_INGEST_KEY || !granted || pathname.startsWith("/design-system/examples/")) return null;
+  if (!MEREZ_INGEST_KEY || !granted || pathname.startsWith("/design-system/examples/") || /^\/(account|login)(\/|$)/.test(pathname)) return null;
 
   return (
     <Script

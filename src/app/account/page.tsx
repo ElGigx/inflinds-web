@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import AccountPageMount from "@/components/AccountPageMount";
+import ClientPanel from "@/components/account/ClientPanel";
 import { POPUP_FIT } from "@/lib/account-popup";
 
 export const metadata: Metadata = {
   title: "Tu cuenta",
-  description: "Tu Cuenta Inflinds: perfil, seguridad y los servicios vinculados.",
+  description: "Tu Cuenta Inflinds: servicios, pagos, solicitudes y chat.",
   robots: { index: false, follow: false },
 };
 
@@ -16,7 +16,7 @@ export default function AccountPage() {
   return (
     <>
       <style>{HIDE_CHROME + POPUP_FIT}</style>
-      <AccountPageMount />
+      <ClientPanel />
     </>
   );
 }

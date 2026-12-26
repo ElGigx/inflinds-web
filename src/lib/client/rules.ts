@@ -1,0 +1,276 @@
+export interface Service {
+  key: string;
+  name: string;
+  amount_cop: number;
+  interval: string;
+  status: string;
+  next_on: string | null;
+}
+
+export interface Pending {
+  key: string;
+  concept: string;
+  amount_cop: number;
+  due_on: string | null;
+  overdue?: boolean;
+  review?: { declared_at: string | null; reference: string | null } | null;
+}
+
+export interface Rail {
+  rail: string;
+  kind: string;
+  key?: string | null;
+  instructions?: string | null;
+}
+
+export interface Overview {
+  services: Service[];
+  pending: Pending[];
+  payment: { method: string; key: string | null; instructions: string | null } | null;
+  payments?: Rail[];
+  can_pay_online?: boolean;
+}
+
+export interface PaymentRow {
+  key: string;
+  concept: string;
+  amount_cop: number;
+  paid_at: string | null;
+  rail: string | null;
+  receipt_id: number | null;
+  receipt_number: string | null;
+}
+
+export interface Message {
+  id: number;
+  mine: boolean;
+  system: boolean;
+  body: string;
+  created_at: string | null;
+}
+
+export interface StartTerms {
+  version: string;
+  start_condition: string;
+  credit_days: number | null;
+  total_cents: number;
+  charge_now_cents: number | null;
+  payment_plan?: { mode: string; advance_cents: number | null; stages: { name: string; amount_cents: number }[] };
+}
+
+export interface RequestRow {
+  id: number;
+  title: string;
+  kind: string;
+  status: string;
+  quoted_price_cop: number | null;
+  quote_detail: string | null;
+  has_quote_document: boolean;
+  start_terms?: StartTerms | null;
+  updated_at: string | null;
+}
+
+export interface Material {
+  id: number;
+  label: string;
+  kind: "text" | "file" | "link";
+  required: boolean;
+  status: string;
+  text: string | null;
+  url: string | null;
+  has_file: boolean;
+}
+
+export interface ProjectStart {
+  id: number;
+  quote_id: number;
+  status: string;
+  start_condition: string;
+  next_step: { state: string; amount_cents: number; due_on?: string | null; reason?: string | null } | null;
+  project: { id: number; number: string | null; name: string; status: string } | null;
+  materials: Material[];
+}
+
+export interface LinkedService {
+  service: string;
+  name: string;
+  domain: string;
+}
+
+export interface Product {
+  key: string;
+  name: string;
+  href: string;
+  logo: string;
+}
+
+export function money(value: number): string {
+  return new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(value);
+}
+
+export function fromCents(value: number): string {
+  return money(value / 100);
+}
+
+function parseDay(value: string | null | undefined): Date | null {
+  if (!value) return null;
+  const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00` : value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+export function formatDay(value: string | null | undefined, today = new Date()): string {
+  const date = parseDay(value);
+  if (!date) return "";
+  return new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "long", year: date.getFullYear() === today.getFullYear() ? undefined : "numeric" }).format(date);
+}
+
+export const INTERVALS: Record<string, string> = { monthly: "Mensual", quarterly: "Trimestral", yearly: "Anual" };
+
+export function renewal(service: Service, today = new Date()): { text: string; late: boolean } {
+  const every = INTERVALS[service.interval] ?? "";
+  if (service.status === "paused") return { text: [every, "En pausa"].filter(Boolean).join(" · "), late: false };
+  const due = parseDay(service.next_on);
+  if (service.status !== "active" || !due) return { text: every, late: false };
+  const late = due.getTime() < new Date(today.toDateString()).getTime();
+  const verb = late ? "Venció el" : service.interval === "yearly" ? "Vence el" : "Renueva el";
+  return { text: [every, `${verb} ${formatDay(service.next_on, today)}`].filter(Boolean).join(" · "), late };
+}
+
+export function isOverdue(item: Pending): boolean {
+  return item.overdue === true && !item.review;
+}
+
+export function paymentState(item: Pending): "review" | "overdue" | "pending" {
+  if (item.review) return "review";
+  return isOverdue(item) ? "overdue" : "pending";
+}
+
+export function returnedPayment(status: string): "paid" | "review" | "waiting" | "unknown" {
+  if (status === "paid" || status === "review") return status;
+  return status === "pending" ? "waiting" : "unknown";
+}
+
+export function nextCharge(overview: Overview, today = new Date()): { on: string; amount: number } | null {
+  const rows = overview.pending.filter((item) => !item.review && !item.overdue && item.due_on).map((item) => ({ on: item.due_on as string, amount: item.amount_cop }));
+  if (rows.length === 0) {
+    for (const service of overview.services) {
+      if (service.status === "active" && service.next_on && !renewal(service, today).late) rows.push({ on: service.next_on, amount: service.amount_cop });
+    }
+  }
+  if (rows.length === 0) return null;
+  const on = rows.map((row) => row.on).sort()[0];
+  return { on, amount: rows.filter((row) => row.on === on).reduce((sum, row) => sum + row.amount, 0) };
+}
+
+export function sumPending(items: Pending[]): number {
+  return items.reduce((sum, item) => sum + item.amount_cop, 0);
+}
+
+export type NextAction =
+  | { kind: "overdue"; items: Pending[] }
+  | { kind: "proposal"; request: RequestRow }
+  | { kind: "order"; start: ProjectStart }
+  | { kind: "materials"; start: ProjectStart; missing: number }
+  | { kind: "due"; items: Pending[] }
+  | { kind: "clear" };
+
+export function missingMaterials(start: ProjectStart): number {
+  return start.materials.filter((material) => material.required && material.status === "pending").length;
+}
+
+export function needsPurchaseOrder(start: ProjectStart): boolean {
+  return start.next_step?.state === "purchase_order_needed" || start.next_step?.state === "purchase_order_rejected";
+}
+
+export function nextAction(overview: Overview, requests: RequestRow[], starts: ProjectStart[]): NextAction {
+  const overdue = overview.pending.filter(isOverdue);
+  if (overdue.length > 0) return { kind: "overdue", items: overdue };
+  const quoted = requests.find((request) => request.status === "quoted");
+  if (quoted) return { kind: "proposal", request: quoted };
+  const order = starts.find(needsPurchaseOrder);
+  if (order) return { kind: "order", start: order };
+  const waiting = starts.find((start) => missingMaterials(start) > 0);
+  if (waiting) return { kind: "materials", start: waiting, missing: missingMaterials(waiting) };
+  const due = overview.pending.filter((item) => !item.review);
+  return due.length > 0 ? { kind: "due", items: due } : { kind: "clear" };
+}
+
+export const REQUEST_STATUS: Record<string, string> = {
+  requested: "Recibida",
+  quoted: "Cotizada",
+  accepted: "Aceptada",
+  rejected: "No aceptada",
+  done: "Terminada",
+  cancelled: "Cancelada",
+};
+
+export function featureAbsent(status: number): boolean {
+  return status === 404 || status === 403;
+}
+
+export const STEP_TEXT: Record<string, string> = {
+  pending: "Estamos preparando tu arranque",
+  credit_review: "Estamos revisando el crédito",
+  purchase_order_needed: "Falta tu orden de compra",
+  purchase_order_review: "Estamos revisando tu orden de compra",
+  purchase_order_rejected: "Hay que corregir la orden de compra",
+  awaiting_payment: "Empieza cuando se confirme el pago",
+  charge_pending: "Hay un cobro por pagar",
+  in_review: "Estamos revisando tu pago",
+  received: "Pago recibido",
+  started: "En marcha",
+};
+
+export function termLines(terms: StartTerms): string[] {
+  const lines = [`Total: ${fromCents(terms.total_cents)}`];
+  if (terms.charge_now_cents !== null && terms.charge_now_cents > 0) lines.push(`Se cobra al aceptar: ${fromCents(terms.charge_now_cents)}`);
+  if (terms.start_condition === "payment") lines.push("El trabajo empieza cuando se confirma el pago.");
+  if (terms.start_condition === "purchase_order") lines.push("El trabajo empieza cuando aprobemos tu orden de compra.");
+  if (terms.start_condition === "credit") lines.push(terms.credit_days ? `Con crédito a ${terms.credit_days} días, sujeto a aprobación.` : "Con crédito, sujeto a aprobación.");
+  for (const stage of terms.payment_plan?.stages ?? []) lines.push(`${stage.name}: ${fromCents(stage.amount_cents)}`);
+  return lines;
+}
+
+const PRODUCTS: Record<string, { name: string; logo: string }> = {
+  merez: { name: "Merez", logo: "/brand/products/merez.svg" },
+  llevalo: { name: "Llévalo", logo: "/brand/products/llevalo.svg" },
+  learn: { name: "Learn", logo: "/brand/products/learn.svg" },
+};
+
+export function products(linked: LinkedService[]): Product[] {
+  return linked.flatMap((entry) => {
+    const known = PRODUCTS[entry.service];
+    if (!known || !/^[a-z0-9.-]+(:\d+)?$/i.test(entry.domain)) return [];
+    return [{ key: entry.service, name: known.name, logo: known.logo, href: `https://${entry.domain}/` }];
+  });
+}
+
+export function initials(name: string): string {
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0].toUpperCase())
+      .join("") || "?"
+  );
+}
+
+export function railLabel(rail: string | null): string {
+  if (rail === "wompi") return "En línea";
+  if (rail === "bre-b") return "Transferencia Bre-B";
+  return rail === "manual" ? "Manual" : (rail ?? "");
+}
+
+export function howToPay(overview: Overview, provider: string): string {
+  const lines: string[] = [];
+  if (overview.payments) {
+    for (const rail of overview.payments) {
+      if (rail.rail === "wompi" && overview.can_pay_online) lines.push("Para pagar en línea, toca «Pagar».");
+      if (rail.rail === "bre-b" && rail.key) lines.push(`Por transferencia: Bre-B a la llave ${rail.key}${rail.instructions ? ` · ${rail.instructions}` : ""}. Después toca «Ya pagué» y ${provider} lo confirma.`);
+    }
+  } else if (overview.payment?.key) {
+    lines.push(`Transfiere por Bre-B a la llave ${overview.payment.key}${overview.payment.instructions ? ` · ${overview.payment.instructions}` : ""}. Después toca «Ya pagué» y ${provider} lo confirma.`);
+  }
+  return lines.length > 0 ? lines.join(" ") : `Paga con el medio que acordaste con ${provider} y toca «Ya pagué»: le llega el aviso y lo confirma.`;
+}
