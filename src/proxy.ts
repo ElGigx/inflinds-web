@@ -26,7 +26,7 @@ export function proxy(request: NextRequest) {
     "default-src 'self'",
     `script-src ${sources.join(" ")}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:",
+    "img-src 'self' data: https://media.merez.co",
     "font-src 'self' data:",
     `connect-src 'self' ${api} ${TURNSTILE}${dev ? " ws: http://127.0.0.1:* http://localhost:*" : ""}`,
     `frame-src ${TURNSTILE}`,
