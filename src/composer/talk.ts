@@ -5,6 +5,7 @@ import {
   authorLabel,
   CHAT_LIMIT,
   createChatSession,
+  readStored,
   splitContact,
   statusOf,
   unanswered,
@@ -76,6 +77,16 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
     fields: () => chat.fields?.() ?? {},
     failure: (cause) => cause,
   });
+  const marker = `merez.chat.unidentified.${chat.key.slice(0, 16)}`;
+  const unidentified = (token: string | null) => {
+    adopted = !!token;
+    try {
+      if (token) localStorage.setItem(marker, token);
+      else localStorage.removeItem(marker);
+    } catch {
+      return;
+    }
+  };
   const policy = () => new URL(config.privacyHref, win.location.origin).href;
   const policyLink = `<a href="${esc(config.privacyHref)}" target="_blank" rel="noopener">política de datos</a>`;
   const avatar = `<span class="mzb-avatar">${mascotSvg(COLIBRI, { wear: config.mascotWear })}</span>`;
@@ -345,16 +356,19 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
     button.disabled = true;
     if (mode === "first" && !session.token) {
       const text = pending;
-      node.remove();
+      node.hidden = true;
       log.querySelector("[data-held]")?.remove();
       const sent = await deliver(text, identity);
       if (sent) {
+        node.remove();
         pending = "";
         stored.set("");
-      } else if (!session.token) {
-        pending = text;
+      } else {
         hold(text);
-        card("first");
+        node.hidden = false;
+        button.disabled = false;
+        log.appendChild(node);
+        bottom();
       }
       return;
     }
@@ -363,7 +377,7 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
       const reply = await session.contact({ ...(await evidence(identity)), ...(company ? { company } : {}), website: trap.value });
       if (mine !== generation) return;
       node.remove();
-      adopted = false;
+      unidentified(null);
       render(reply.messages, false);
       if (mode === "first" && pending) {
         const text = pending;
@@ -425,7 +439,7 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
       optimistic.remove();
       rest();
       if (statusOf(cause) === 404) session.keep(null);
-      restore(text);
+      if (!identity) restore(text);
       notice((cause as { readable?: boolean }).readable ? (cause as Error).message : UNSENT);
       return false;
     } finally {
@@ -442,12 +456,13 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
     const token = session.token ?? legacy;
     if (!token) return;
     session.rewind();
+    adopted = readStored(marker) === token;
     try {
       const reply = await session.history(token);
       if (mine !== generation) return;
       if (legacy) {
         session.keep(legacy);
-        adopted = reply.messages.length > 0;
+        if (reply.messages.length > 0) unidentified(legacy);
       }
       render(reply.messages, false);
     } catch (cause) {
@@ -470,7 +485,7 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
       greet();
       loading = resume().then(() => {
         const draft = stored.get();
-        if (draft && !session.token && !pending) {
+        if (draft && (!session.token || adopted) && !pending) {
           pending = draft;
           hold(draft);
           card("first");
@@ -513,7 +528,7 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
     session.rewind();
     stored.set("");
     pending = "";
-    adopted = false;
+    unidentified(null);
     loading = null;
     chat.forgotten?.();
     lock(false);

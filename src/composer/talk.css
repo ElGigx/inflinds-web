@@ -179,6 +179,10 @@ html[data-mzb-talking] {
   background: var(--mzb-night-high);
 }
 
+.mzb-card-form[hidden] {
+  display: none;
+}
+
 .mzb-card-form p {
   margin: 0;
 }
@@ -349,14 +353,16 @@ html[data-mzb-talking] {
     background: none;
     box-shadow: none;
   }
+}
 
+@media (min-width: 768px) and (min-height: 481px) {
   .mzb .mzb-talk {
     top: auto;
     right: auto;
     bottom: calc(var(--mzb-kb, 0px) + 16px);
     left: 50%;
     width: min(680px, calc(100vw - 32px));
-    height: min(40rem, calc(100dvh - 32px));
+    height: min(40rem, calc(100dvh - 32px - var(--mzb-kb, 0px)));
     transform: translateX(-50%);
     border: 1px solid var(--mzb-edge);
     border-radius: 28px;

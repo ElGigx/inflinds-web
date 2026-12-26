@@ -1,9 +1,9 @@
 {
   "repository": "ElGigx/merez",
   "path": "packages/sdk/src/composer",
-  "commit": "2794990f72a65e2b58de4ab5468b6078d4028f81",
+  "commit": "67fd2d22e2edd8cef1636840f2430e2c510c1963",
   "files": {
-    "attach.ts": "571fd432d01dc5071d50dde7c6e558c5b56860c68e28ee4cc7ae6f4fdd93d48b",
+    "attach.ts": "e22654a203f37543acd14dcd964c1e1f5b9a9682de32dcde485ca1e5888efb79",
     "challenge.ts": "5568ee4bc347689979798df2fd67562301f6037be88704bab71b52629cb7cb56",
     "choice.css": "bc4aa448ba8644f1bdb651c7d3907efd708ebba58f11e95476c5dbbc89b851f8",
     "choice.ts": "53599cfe7fe06fba0946952c66c69ac6cdde70e33d7392bc4144cad06fc2ccd2",
@@ -17,8 +17,8 @@
     "search.ts": "bb47ff3f394b1248c7b43a6c007e3886e52c17abeea9db4ac893d5ee9d1efb66",
     "shell.ts": "05641efca4fde0dd4ba4f82cde3d4d14edebd6cacf06c8fba7aa72a8b03315c2",
     "solution.ts": "151f35ca692187ed3f5110bcb1bf043879e7772f073c8e27b72615917281b0b7",
-    "talk.css": "76601233b6845a3bb50123a48474f368f7dc8df52082ae9ee491e86f04781dab",
-    "talk.ts": "3d74fa9516371bb3c158c4ac6aebce559680f8cddbb0637ef65a17bdd8f05686",
+    "talk.css": "5c77b94b773f7d6b29d76fc3d6641c0e0309854154639863d269e2caad59ac9c",
+    "talk.ts": "12583341eb84b07917a25409977ffe7d087f1327fcf4d1e3a3af6a529b12a939",
     "text.ts": "c6c305d70b33fbdab522bd553f2e3282dfc1d9c2a52ccd06304892ba78cd76b0",
     "types.ts": "0a35f000fe13a48d0eaefae2877d9abe499d8d8ce77ed025defd22d48800bd54",
     "mascot/data.ts": "8a777ccf8118a916f6b66264315cfa8df2aef9079a3a6234ea44798bb9dde1ba",

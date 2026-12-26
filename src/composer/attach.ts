@@ -45,7 +45,7 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
   let talking = false;
   let talkBefore: HTMLElement | null = null;
   let inerted: HTMLElement[] = [];
-  const phone = win.matchMedia?.("(max-width: 767px)");
+  const phone = win.matchMedia?.("(max-width: 767px), (max-height: 480px)");
 
   const listen = (target: EventTarget, type: string, handler: (event: Event) => void, options?: AddEventListenerOptions) => {
     target.addEventListener(type, handler, options);
