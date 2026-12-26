@@ -284,6 +284,17 @@
   white-space: nowrap;
 }
 
+@media (max-width: 767px) {
+  .mzb[data-solution] .mzb-row {
+    flex-wrap: wrap;
+  }
+
+  .mzb[data-solution] .mzb-total {
+    order: -1;
+    width: 100%;
+  }
+}
+
 .mzb-total::before {
   content: "";
   display: inline-block;
@@ -1119,5 +1130,12 @@
 @media (min-width: 768px) {
   .mzb:not([data-ready]) {
     visibility: hidden;
+  }
+}
+
+@media (max-width: 359px) {
+  .mzb .mzb-access {
+    flex: 1 0 auto;
+    font-size: 11px;
   }
 }

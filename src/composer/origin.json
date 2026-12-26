@@ -1,12 +1,12 @@
 {
   "repository": "ElGigx/merez",
   "path": "packages/sdk/src/composer",
-  "commit": "6047c1a33eda05c21f74ea7284dfe450a4407901",
+  "commit": "cef40f1188211b932a3a168a99d8d47499f81461",
   "files": {
     "attach.ts": "71b2cd100a350250a2980407aed3dd160b9b6f7bfc611787bd69a2e657244156",
     "choice.css": "bc4aa448ba8644f1bdb651c7d3907efd708ebba58f11e95476c5dbbc89b851f8",
     "choice.ts": "53599cfe7fe06fba0946952c66c69ac6cdde70e33d7392bc4144cad06fc2ccd2",
-    "composer.css": "6d18ea282b21c8e29557c392c66a7f11aded1e766f6ce7f90a035f3f15af28e3",
+    "composer.css": "cb471eaa0733289d3e63c24733bca4f88ebc53cbd800440a78335b8028716837",
     "engine.ts": "47773f3a72f01503a9d6f9f4232bb0bdd40c1a4a6967d1eafbb9050ee7d3d9ab",
     "escape.ts": "86392439d4a4d018add0cdf3f640e314a449ce4f220f5feab296bd083b3aa00e",
     "icons.ts": "4a35e70f3ae87442e49a4358838e82ea87ddcece08d8bf36b4f2aea5ca6185c9",

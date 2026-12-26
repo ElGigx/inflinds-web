@@ -184,20 +184,20 @@ export default function Home() {
       <section className="relative overflow-hidden bg-night text-white">
         <div className="absolute inset-0 hero-glow-night" aria-hidden="true" />
         <HeroRings className="-bottom-40 -left-44 h-[30rem] w-[30rem] sm:-left-32 lg:-bottom-56 lg:-left-52 lg:h-[40rem] lg:w-[40rem]" />
-        <Container className="relative py-12 sm:py-24">
+        <Container className="relative py-12 short-phone:py-5 sm:py-24">
           <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr]">
             <div>
               <Eyebrow tone="dark">Digital Product Studio</Eyebrow>
-              <h1 className="mt-4 font-display font-extrabold text-4xl sm:text-5xl xl:text-6xl leading-[1.05] tracking-tight">
+              <h1 className="mt-4 font-display font-extrabold text-4xl short-phone:mt-2 short-phone:text-[1.75rem] sm:text-5xl xl:text-6xl leading-[1.05] tracking-tight">
                 Diseñamos y construimos{" "}
                 <span className="text-human">productos digitales</span>, no solo páginas
                 web.
               </h1>
-              <p className="mt-6 max-w-xl text-lg sm:text-xl leading-relaxed text-fog-300">
+              <p className="mt-6 max-w-xl text-lg short-phone:mt-3 short-phone:text-sm sm:text-xl leading-relaxed text-fog-300">
                 Negocio, diseño, tecnología e inteligencia artificial para que tu empresa venda y opere
                 mejor. Un lanzamiento nunca es el final: es donde empieza la evolución.
               </p>
-              <div className="mt-8 flex flex-wrap gap-4">
+              <div className="mt-8 flex flex-wrap gap-4 short-phone:mt-4 short-phone:gap-2">
                 <PrimaryButton href="/contact/">
                   Cuéntanos tu proyecto
                   <span aria-hidden="true" className="ml-2">
@@ -280,7 +280,7 @@ export default function Home() {
       <section className="py-20">
         <Container>
           <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
-            <div className="lg:self-center">
+            <div className="min-w-0 lg:self-center">
               <Eyebrow>Tres frentes</Eyebrow>
               <h2 className="mt-3 font-display text-3xl font-extrabold leading-tight text-ink sm:text-4xl">
                 Empieza por donde más te duele.
@@ -297,16 +297,16 @@ export default function Home() {
               </Link>
             </div>
 
-            <div className="border-t border-line">
+            <div className="min-w-0 border-t border-line">
               <Link
                 href="/tools/"
-                className="group flex items-center gap-4 border-b border-line py-6 sm:gap-5"
+                className="group flex items-center gap-3 border-b border-line py-6 min-[360px]:gap-4 sm:gap-5"
               >
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-yellow/30 text-ink">
                   <Icon name="calculator" className="h-5 w-5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-display text-2xl font-extrabold leading-tight text-ink sm:text-3xl">
+                  <span className="block font-display text-xl font-extrabold leading-tight text-ink min-[360px]:text-2xl sm:text-3xl">
                     Herramientas
                   </span>
                   <span className="mt-1 block text-sm leading-relaxed text-slate">
@@ -314,7 +314,7 @@ export default function Home() {
                     —calculadoras, conversores y generadores—, sin cuenta.
                   </span>
                 </span>
-                <span className="font-display text-4xl font-extrabold leading-none text-ink/15 transition-colors group-hover:text-yellow sm:text-5xl">
+                <span className="font-display text-3xl font-extrabold leading-none text-ink/15 min-[360px]:text-4xl transition-colors group-hover:text-yellow sm:text-5xl">
                   {toolbox.length}
                 </span>
                 <span
@@ -327,13 +327,13 @@ export default function Home() {
 
               <Link
                 href="/apps/"
-                className="group flex items-center gap-4 border-b border-line py-6 sm:gap-5"
+                className="group flex items-center gap-3 border-b border-line py-6 min-[360px]:gap-4 sm:gap-5"
               >
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-magenta/10 text-magenta-text">
                   <Icon name="receivables" className="h-5 w-5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-display text-2xl font-extrabold leading-tight text-ink sm:text-3xl">
+                  <span className="block font-display text-xl font-extrabold leading-tight text-ink min-[360px]:text-2xl sm:text-3xl">
                     Aplicaciones
                   </span>
                   <span className="mt-1 block text-sm leading-relaxed text-slate">
@@ -341,7 +341,7 @@ export default function Home() {
                     debe, sin instalar nada.
                   </span>
                 </span>
-                <span className="font-display text-4xl font-extrabold leading-none text-ink/15 transition-colors group-hover:underline sm:text-5xl">
+                <span className="font-display text-3xl font-extrabold leading-none text-ink/15 min-[360px]:text-4xl transition-colors group-hover:underline sm:text-5xl">
                   {apps.length}
                 </span>
                 <span
@@ -354,13 +354,13 @@ export default function Home() {
 
               <Link
                 href="/services/"
-                className="group flex items-center gap-4 border-b border-line py-6 sm:gap-5"
+                className="group flex items-center gap-3 border-b border-line py-6 min-[360px]:gap-4 sm:gap-5"
               >
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-orange/10 text-orange">
                   <Icon name="code" className="h-5 w-5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-display text-2xl font-extrabold leading-tight text-ink sm:text-3xl">
+                  <span className="block font-display text-xl font-extrabold leading-tight text-ink min-[360px]:text-2xl sm:text-3xl">
                     Servicios
                   </span>
                   <span className="mt-1 block text-sm leading-relaxed text-slate">
@@ -368,7 +368,7 @@ export default function Home() {
                     visibilidad.
                   </span>
                 </span>
-                <span className="font-display text-4xl font-extrabold leading-none text-ink/15 transition-colors group-hover:text-orange sm:text-5xl">
+                <span className="font-display text-3xl font-extrabold leading-none text-ink/15 min-[360px]:text-4xl transition-colors group-hover:text-orange sm:text-5xl">
                   {services.length}
                 </span>
                 <span

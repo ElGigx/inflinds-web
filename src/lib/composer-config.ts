@@ -93,7 +93,8 @@ export function composerConfig(push: (href: string, replace?: boolean) => void, 
   return {
     ...SHELL_OPTIONS,
     indexUrl: "/composer-index.json",
-    totalLine: "Precios sin IVA. El cobro lo hace Inflinds.",
+    ownFieldSelector: "#content form textarea",
+    totalLine: "Precios sin IVA. Este total lo cobra Inflinds.",
     consent: {
       status: getConsentStatus,
       reopened: isPreferencesOpen,
