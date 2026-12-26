@@ -127,7 +127,20 @@ export type QuoteRequest = {
   marketing: boolean;
 };
 
+export type ComposerChat = {
+  key: string;
+  api: string;
+  greeting: string;
+  policyVersion: string;
+  clientHref?: string;
+  turnstileKey?: string;
+  fields?(): Record<string, unknown>;
+  adopt?(): string | null;
+  forgotten?(): void;
+};
+
 export type ComposerConfig = ShellOptions & {
+  chat?: ComposerChat;
   ownFieldSelector?: string;
   track?(event: "open" | "write"): void;
   indexUrl: string;

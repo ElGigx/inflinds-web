@@ -1,4 +1,5 @@
 import type { ComposerEngine } from "./engine";
+import type { Talk } from "./talk";
 import { createMascotMood } from "./mascot";
 import type { Selection } from "./solution";
 import type { ComposerConfig, ComposerInvitation } from "./types";
@@ -7,8 +8,12 @@ export type ComposerHandle = {
   closeView(restore?: boolean): void;
   refresh(invitation?: ComposerInvitation): void;
   build(preset?: Partial<Selection>): void;
+  talk(text?: string): void;
+  closeTalk(): void;
   destroy(): void;
 };
+
+const TALK_OPEN = "merez.chat.open";
 
 export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config: ComposerConfig): ComposerHandle {
   const doc = root.ownerDocument;
@@ -35,6 +40,12 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
   let focusBefore: HTMLElement | null = null;
   let typing = 0;
   let lastY = win.scrollY;
+  let talk: Talk | null = null;
+  let talkLoading: Promise<Talk> | null = null;
+  let talking = false;
+  let talkBefore: HTMLElement | null = null;
+  let inerted: HTMLElement[] = [];
+  const phone = win.matchMedia?.("(max-width: 767px)");
 
   const listen = (target: EventTarget, type: string, handler: (event: Event) => void, options?: AddEventListenerOptions) => {
     target.addEventListener(type, handler, options);
@@ -59,7 +70,7 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
   };
 
   const fold = () => {
-    if (!pill || folded() || viewOpen || input.value || popoverOpen()) return;
+    if (!pill || folded() || talking || viewOpen || input.value || popoverOpen()) return;
     const inside = heldInside();
     root.setAttribute("data-compact", "");
     root.setAttribute("data-moved", "");
@@ -93,6 +104,94 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
     if (!onViewEntry()) win.history.pushState({ mzbView: true }, "");
   };
   let popping = false;
+  let droppingTalk = false;
+  const historyState = () => (win.history.state ?? {}) as Record<string, unknown>;
+  const onTalkEntry = () => !!historyState().mzbTalk;
+
+  const openFlag = (value: boolean) => {
+    try {
+      if (value) win.sessionStorage.setItem(TALK_OPEN, "1");
+      else win.sessionStorage.removeItem(TALK_OPEN);
+    } catch {
+      return;
+    }
+  };
+
+  const release = () => {
+    for (const element of inerted) element.inert = false;
+    inerted = [];
+    html.removeAttribute("data-mzb-talking");
+  };
+
+  const isolate = () => {
+    release();
+    if (!phone?.matches) return;
+    html.setAttribute("data-mzb-talking", "");
+    for (let node: HTMLElement = root; node !== doc.body && node.parentElement; node = node.parentElement) {
+      for (const sibling of Array.from(node.parentElement.children) as HTMLElement[]) {
+        if (sibling === node || sibling.inert || /^(SCRIPT|STYLE|LINK)$/.test(sibling.tagName)) continue;
+        sibling.inert = true;
+        inerted.push(sibling);
+      }
+    }
+  };
+
+  const closeTalk = (back = true) => {
+    if (!talking) return;
+    talking = false;
+    const hadFocus = root.contains(doc.activeElement) || doc.activeElement === doc.body;
+    talk?.hide();
+    root.removeAttribute("data-talking");
+    release();
+    openFlag(false);
+    if (!back) return;
+    if (onTalkEntry()) {
+      droppingTalk = true;
+      win.history.back();
+    }
+    if (pill && !viewOpen) {
+      root.removeAttribute("data-open");
+      root.setAttribute("data-compact", "");
+      pill.setAttribute("aria-expanded", "false");
+    }
+    if (!hadFocus) return;
+    const usable = talkBefore?.isConnected && talkBefore !== doc.body && talkBefore !== input && talkBefore.getClientRects().length > 0;
+    (usable ? talkBefore : (pill ?? root.querySelector<HTMLElement>(".mzb-door")))?.focus({ preventScroll: true });
+  };
+
+  const openTalk = (text = "", quiet = false) => {
+    if (!talking) {
+      talking = true;
+      talkBefore = doc.activeElement as HTMLElement | null;
+      hidePopovers();
+      win.clearTimeout(typing);
+      for (const name of ["data-open", "data-compact", "data-covered", "data-typed"]) root.removeAttribute(name);
+      root.setAttribute("data-talking", "");
+      input.value = "";
+      if (!onTalkEntry()) win.history.pushState({ ...historyState(), mzbTalk: true }, "");
+      openFlag(true);
+    }
+    if (!talkLoading) {
+      talkLoading = import("./talk").then((module) => {
+        talk = module.createTalk(root, config, { think: () => mood.think(), speak: (active) => mood.talk(active) });
+        return talk;
+      });
+    }
+    talkLoading.then(
+      (ready) => {
+        if (!talking) return;
+        ready.show(text, quiet);
+        isolate();
+      },
+      () => {
+        talkLoading = null;
+        closeTalk();
+        input.value = text;
+        root.setAttribute("data-open", "");
+        line.textContent = "No pudimos cargar. Revisa tu conexión e inténtalo de nuevo";
+      },
+    );
+  };
 
   const setView = (open: boolean, restore = true) => {
     if (open === viewOpen) return;
@@ -147,6 +246,10 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
   };
 
   const toAgent = (text: string) => {
+    if (config.chat) {
+      openTalk(text);
+      return;
+    }
     handover?.();
     handover = mood.think();
     config.navigate(config.links.agent(text), viewOpen);
@@ -197,6 +300,7 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
     root.dataset.mode = next;
     line.textContent = next === "agent" ? config.agentLine ?? `${config.agentName} · al enviar pasas al asesor con IA` : "Buscar · al instante";
     input.enterKeyHint = next === "agent" ? "send" : "search";
+    input.placeholder = next === "agent" && config.chat ? `Escríbele a ${config.agentName}` : config.placeholder;
     for (const option of Array.from(root.querySelectorAll("[data-mzb-mode]"))) {
       option.setAttribute("aria-pressed", String(option.getAttribute("data-mzb-mode") === next));
     }
@@ -255,6 +359,10 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
 
   listen(root, "click", (event) => {
     const element = event.target as Element;
+    if (element.closest('[data-mzb-talk="back"]')) {
+      closeTalk();
+      return;
+    }
     if (element.closest("[data-mzb-open]")) {
       unfold();
       input.focus({ preventScroll: true });
@@ -283,8 +391,14 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
       run((ready) => ready.show(mzbView as "prices" | "builder"));
     } else if (mzbMode) {
       hidePopovers();
-      setMode(mzbMode as "search" | "agent");
-      input.focus();
+      if (mzbMode === "agent" && config.chat) {
+        const text = input.value.trim();
+        setMode("search");
+        openTalk(text);
+      } else {
+        setMode(mzbMode as "search" | "agent");
+        input.focus();
+      }
     } else if (target.hasAttribute("data-mzb-agent")) {
       toAgent("");
     } else if (target.hasAttribute("data-mzb-suggestion")) {
@@ -299,7 +413,8 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
       if (mouse.metaKey || mouse.ctrlKey || mouse.shiftKey || mouse.button !== 0) return;
       event.preventDefault();
       hidePopovers();
-      const replace = viewOpen;
+      const replace = viewOpen || onTalkEntry();
+      closeTalk(false);
       closeView(false);
       config.navigate(target.getAttribute("href") ?? "/", replace);
     }
@@ -312,6 +427,13 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
     const writing = !!active && (active.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName));
     const slash = key.key === "/" && !writing && !key.ctrlKey && !key.metaKey && !key.altKey;
     const combo = key.key.toLowerCase() === "k" && (key.ctrlKey || key.metaKey) && !key.altKey;
+    if (talking) {
+      if (key.key === "Escape" && !popoverOpen()) {
+        key.preventDefault();
+        closeTalk();
+      }
+      return;
+    }
     if (slash || combo) {
       key.preventDefault();
       unfold();
@@ -364,7 +486,31 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
     if (visible && reopened && !wasReopened && status !== "unset") note.focus();
     wasReopened = reopened;
   };
+  listen(root, "mzb:search", (event) => {
+    const text = String((event as CustomEvent).detail ?? "").trim();
+    closeTalk();
+    unfold();
+    setMode("search");
+    input.value = text;
+    root.toggleAttribute("data-typed", !!text);
+    input.focus({ preventScroll: true });
+    if (text.length >= 2) search();
+  });
+  if (phone && "addEventListener" in phone) {
+    listen(phone, "change", () => {
+      if (talking) isolate();
+    });
+  }
+
   listen(win, "popstate", () => {
+    if (droppingTalk) {
+      droppingTalk = false;
+      return;
+    }
+    if (talking && !onTalkEntry()) {
+      closeTalk(false);
+      return;
+    }
     if (popping) {
       popping = false;
       if (viewOpen) pushViewEntry();
@@ -387,6 +533,7 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
       const away = down && !viewOpen && !root.contains(doc.activeElement);
       root.toggleAttribute("data-away", away);
       html.toggleAttribute("data-mzb-away", away);
+      if (talking) return;
       if (pill) {
         if (!root.contains(doc.activeElement)) fold();
       } else if (!config.pillOn) {
@@ -401,6 +548,7 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
     const lift = () => {
       const covered = win.innerHeight - viewport.height - viewport.offsetTop;
       root.style.setProperty("--mzb-kb", `${covered > 120 ? Math.round(covered) : 0}px`);
+      root.style.setProperty("--mzb-vh", `${Math.round(viewport.height)}px`);
     };
     listen(viewport, "resize", lift);
     listen(viewport, "scroll", lift);
@@ -408,7 +556,7 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
 
   if (typeof win.ResizeObserver === "function") {
     const measure = new win.ResizeObserver(() => {
-      if (root.hasAttribute("data-open")) return;
+      if (root.hasAttribute("data-open") || talking) return;
       if (!pill) {
         if (!root.hasAttribute("data-away")) html.style.setProperty("--mzb-h", `${Math.ceil(root.offsetHeight)}px`);
         return;
@@ -437,11 +585,26 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
     });
   }
   html.setAttribute("data-mzb", "");
+  if (config.chat) html.setAttribute("data-mzb-chat", "");
   root.dataset.mode = mode;
   root.setAttribute("data-ready", "");
+  if (config.chat) {
+    let left = false;
+    try {
+      left = win.sessionStorage.getItem(TALK_OPEN) === "1";
+    } catch {
+      left = false;
+    }
+    if (left) openTalk("", true);
+  }
 
   return {
     closeView,
+    talk(text) {
+      if (config.chat) openTalk(text);
+      else toAgent(text ?? "");
+    },
+    closeTalk: () => closeTalk(false),
     refresh(invitation) {
       handover?.();
       if (!pill) return;
@@ -460,6 +623,9 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
     },
     destroy() {
       win.clearTimeout(typing);
+      release();
+      talking = false;
+      talk?.destroy();
       mood.destroy();
       fields?.disconnect();
       setView(false, false);
@@ -467,6 +633,7 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
       root.removeAttribute("data-ready");
       html.removeAttribute("data-mzb");
       html.removeAttribute("data-mzb-away");
+      html.removeAttribute("data-mzb-chat");
       html.style.removeProperty("--mzb-h");
     },
   };

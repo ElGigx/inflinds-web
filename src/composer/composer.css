@@ -1,4 +1,5 @@
 @import "./mascot.css";
+@import "./talk.css";
 
 .mzb {
   --mzb-night: hsl(var(--night-800));

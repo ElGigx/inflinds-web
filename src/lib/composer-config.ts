@@ -8,20 +8,22 @@ import {
   setConsent,
   subscribeConsent,
 } from "@/lib/consent";
-import { sendLead } from "@/lib/lead";
-import { MEREZ_API } from "@/lib/merez";
+import { attributionFields, sendLead } from "@/lib/lead";
+import { MEREZ_API, MEREZ_INGEST_KEY, TURNSTILE_SITE_KEY } from "@/lib/merez";
 import { buildOffer, type ProductLink } from "@/lib/offer";
 import { POLICY_VERSION } from "@/lib/policy";
 import { PRODUCTS } from "@/lib/routes";
 
 const AGENT_HREF = "#colibri:";
 
+export const COMPOSER_CHAT = process.env.NEXT_PUBLIC_COMPOSER_CHAT !== "off" && !!MEREZ_INGEST_KEY;
+
 export const SHELL_OPTIONS: ShellOptions = {
   agentName: "Colibrí",
   pillOn: "desktop",
   placeholder: "Busca o pregunta",
-  agentHint: "Abre el chat o te lleva a Contacto",
-  agentLine: "Colibrí · al enviar pasas al chat o a Contacto",
+  agentHint: COMPOSER_CHAT ? "Conversa aquí, con IA" : "Abre el chat o te lleva a Contacto",
+  agentLine: COMPOSER_CHAT ? "Colibrí · al enviar conversas aquí" : "Colibrí · al enviar pasas al chat o a Contacto",
   accountHref: "/login/",
   privacyHref: "/privacy/",
   consentText: "Cookies de medición y publicidad, solo si aceptas.",
@@ -117,6 +119,17 @@ export function composerConfig(push: (href: string, replace?: boolean) => void, 
   return {
     ...SHELL_OPTIONS,
     indexUrl: "/composer-index.json",
+    chat: COMPOSER_CHAT
+      ? {
+          key: MEREZ_INGEST_KEY,
+          api: MEREZ_API,
+          greeting: "Hola, soy Colibrí, de Inflinds. Cuéntame qué necesitas: tu sitio web, vender en línea o ayuda con tu servicio.",
+          policyVersion: POLICY_VERSION,
+          clientHref: "/account/",
+          turnstileKey: TURNSTILE_SITE_KEY || undefined,
+          fields: attributionFields,
+        }
+      : undefined,
     ownFieldSelector: "#content form textarea",
     totalLine: "Precios sin IVA. Este total lo cobra Inflinds.",
     consent: {
