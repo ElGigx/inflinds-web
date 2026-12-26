@@ -52,7 +52,7 @@ Tailwind 4 sin archivo de configuración: los tokens viven en `@theme` dentro de
 | `Eyebrow` (chip amarillo) | Sí | Sí |
 | `PrimaryButton` (degradado) | Sí | No |
 | Botón sólido púrpura | Portal de clientes | Sí: la acción principal |
-| `SecondaryButton` (contorno) | Sí | Sí, como acción secundaria |
+| Texto subrayado (`.link-text`): acción secundaria | Sí | Sí |
 | Enlace con subrayado amarillo | Sí | Sí |
 | Tarjetas noche con cifras de color | Sí | No |
 | Ritmo de secciones claras y oscuras | Sí | No: una superficie continua |
@@ -174,7 +174,7 @@ Aplicativo (propuesto), a elegir en la maqueta:
 | Enlace de texto | `ink` 700, 14 px, subrayado `yellow` de 3 px a 4 px del texto; en hover la flecha se separa | Ambos |
 | Enlace de prosa | `magenta-text`, 700, subrayado | Expresivo (blog, legales) |
 
-En el registro aplicativo hay un solo botón relleno por pantalla; lo que se repite por fila va en contorno.
+En el registro aplicativo hay un solo botón relleno por pantalla. Desde el 14-dic-2026 la acción secundaria es texto subrayado (`.link-text`): `SecondaryButton` con contorno sigue en páginas ya publicadas y no se usa en pantallas nuevas.
 
 ## 6. Chips
 
@@ -240,17 +240,18 @@ Las páginas interiores de `/design-system/` son páginas públicas: la cabecera
 
 ### 10.2 ¿Qué pieza uso? (24-dic-2026)
 
-Ejemplo vivo en `/design-system/`, componente «¿Qué pieza uso?».
+Ejemplo vivo en `/design-system/components/which-piece/`. `test/design-system-controls.test.mjs` comprueba que ningún control sea un óvalo con borde.
 
-| Necesidad | Pieza | Medidas | Accesibilidad | No |
-|---|---|---|---|---|
-| Cambiar la información que se lee | Pestañas con línea (`UnderlineTabs` si son enlaces, `PanelTabs` si es la misma pantalla) | Una línea que se desliza; alto 44 px; línea de 2,5 px | Enlaces: `nav` y `aria-current`. Paneles: `tablist` con flechas | Pastillas, pestañas dentro de pestañas |
-| Escoger un valor | Bloque de elección (`Choice`, `.choice`) | Radio 12 px; escogido azul noche con blanco (claro con tinta sobre oscuro); 420 px con 2 opciones, 560 px con 3 o más | `radiogroup` con flechas; opciones de 44 px | Óvalos con contorno, opciones apiladas |
-| Acción principal | `.btn-ink` | Radio 16 px; alto 44 px | Verbo y objeto en el texto; foco visible | Dos acciones principales juntas |
-| Acción secundaria | `.link-text` | Subrayado; alto 44 px | Botón o enlace según lo que haga | Botón con contorno en óvalo |
-| Etiqueta informativa | Texto o lista con regla fina | Sin radio ni relleno de control | Lista real (`ul`) | Algo que parezca botón y no haga nada |
+| Necesidad | Pieza | Accesibilidad | No |
+|---|---|---|---|
+| Cambiar la información que se lee | Pestañas con línea | Enlaces: `nav` y `aria-current`. Paneles: `tablist` con flechas | Pastillas, pestañas dentro de pestañas |
+| Escoger un valor | Bloque de elección (`Choice`), la elegida en azul noche | `radiogroup` con flechas; opciones de 44 px | Óvalos con borde, opciones apiladas |
+| Escoger un plazo | Línea de tiempo con la fecha en que vence | `radiogroup`; fechas con año | Calendario, óvalos |
+| Acción principal | Un solo botón lleno (`.btn-ink`, o el degradado si es la de empezar) | Verbo y objeto; foco visible | Dos botones llenos juntos |
+| Acción secundaria | `.link-text` | Zona de 44 px | Botón ovalado con borde |
+| Informar | Texto o lista simple | Lista real (`ul`) | Algo que parezca botón |
 
-Un óvalo con borde nunca es un control. Excepciones: botones redondos de solo icono y avisos. `test/design-system-controls.test.mjs` lo comprueba.
+El contenido de `/design-system/` sale de `packages/ui` con `npm run sync:ui`; `npm run check:ui-sync` falla si lo publicado quedó atrás. El texto completo para una IA es `/design-system/llms-full.txt` y `npm run check:llms` comprueba que no le falte ningún patrón ni regla.
 
 ## 11. Lo que sigue abierto
 

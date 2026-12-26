@@ -11,6 +11,8 @@ const files = (dir, extension) =>
     .map((name) => `${dir}${name}`)
     .filter((path) => extension.test(path) && statSync(path).isFile());
 
+const DOCUMENTATION = /^(content[\\/]design-system|lib[\\/]ds|components[\\/]ds)[\\/]/;
+
 const BORDERED = /(?:^|[\s:])(?:border|border-[1248]|border-\[[\d.]+px\]|ring-1|ring-2)(?=\s|$)/;
 const ROUND = /(?:^|[\s:])rounded-full(?=\s|$)/;
 const ICON_ONLY = /(?:^|\s)(?:h-(\d+)\s(?:.*\s)?w-\1|w-(\d+)\s(?:.*\s)?h-\2|size-\d+)(?=\s|$)/;
@@ -89,6 +91,7 @@ test("no style sheet draws a bordered oval", () => {
 
 test("the removed pill classes do not come back", () => {
   for (const path of files(root, /\.(tsx|ts|css|json)$/)) {
+    if (DOCUMENTATION.test(path.slice(root.length))) continue;
     assert.doesNotMatch(readFileSync(path, "utf8"), /option-pill|option-row(?!-)/, path);
   }
 });

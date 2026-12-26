@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { PageHead, PatternsTabs } from "../../PageHead";
 import DsBlocks from "@/components/ds/DsBlocks";
 import DsTabs from "@/components/ds/DsTabs";
-import { PAGES, SECTIONS, TAB_LABELS, TAB_ORDER, findPage, pageHref, type SectionKey } from "@/lib/ds/model";
+import { PAGES, SECTIONS, STATUS_LABELS, TAB_LABELS, TAB_ORDER, findPage, pageHref, type SectionKey } from "@/lib/ds/model";
 
 export function generateStaticParams() {
   return PAGES.map((page) => ({ section: page.section, id: page.id }));
@@ -38,7 +38,12 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ s
         title={page.title}
         summary={page.summary}
       />
-      <DsTabs tabs={tabs} />
+      {page.status && (
+        <p className="mb-6 rounded-lg bg-paper-soft px-4 py-3 text-sm text-ink">
+          <strong>{STATUS_LABELS[page.status]}.</strong> {page.statusNote}
+        </p>
+      )}
+      {page.section === "method" ? tabs[0]?.content : <DsTabs tabs={tabs} />}
       {page.updatedOn && <p className="mt-10 text-xs text-slate">Actualizado: {page.updatedOn}</p>}
     </>
   );

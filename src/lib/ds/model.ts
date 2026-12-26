@@ -4,9 +4,10 @@ import rulesFile from "@/content/design-system/rules.json";
 import navigation from "@/content/design-system/navigation.json";
 import news from "@/content/design-system/novedades.json";
 import source from "@/content/design-system/source.json";
+import method from "@/content/design-system/method.json";
 import { COMPONENT_SPECS, FOUNDATION_SPECS, SITE_PATTERN_SPECS } from "@/lib/ds/spec";
 
-export type SectionKey = "start" | "foundations" | "components" | "panel-patterns" | "site-patterns" | "products" | "resources";
+export type SectionKey = "start" | "method" | "foundations" | "components" | "panel-patterns" | "site-patterns" | "products" | "resources";
 export type TabKey = "use" | "behavior" | "code" | "a11y";
 
 export const TAB_LABELS: Record<TabKey, string> = {
@@ -42,12 +43,22 @@ export type DsPage = {
   summary: string;
   tabs: Partial<Record<TabKey, Block[]>>;
   updatedOn?: string;
+  status?: PatternStatus;
+  statusNote?: string;
+};
+
+export type PatternStatus = "live" | "building";
+
+export const STATUS_LABELS: Record<PatternStatus, string> = {
+  live: "Publicado",
+  building: "Aprobado, en construcción",
 };
 
 export type SectionDef = { key: SectionKey; label: string; href: string; blurb: string };
 
 export const SECTIONS: SectionDef[] = [
   { key: "start", label: "Empezar", href: "/design-system/", blurb: "Qué es esta base y qué cambió." },
+  { key: "method", label: "Cómo diseñamos", href: "/design-system/method/", blurb: "El proceso de una pantalla, primero el patrón, la prueba de carga y cómo se usan los datos." },
   { key: "foundations", label: "Fundamentos", href: "/design-system/foundations/", blurb: "Color y sus roles, tipografía, forma, movimiento e íconos." },
   { key: "components", label: "Componentes", href: "/design-system/components/", blurb: "Las piezas con las que se arma cualquier pantalla." },
   { key: "panel-patterns", label: "Patrones de panel", href: "/design-system/panel-patterns/", blurb: "Listas, fichas, capas, compositor, navegación y estados." },
@@ -122,8 +133,10 @@ export function navigationData() {
 
 function patternPages(): DsPage[] {
   return patternsFile.patterns.map((pattern) => ({
-    section: "panel-patterns" as const,
+    section: pattern.area === "site" ? ("site-patterns" as const) : ("panel-patterns" as const),
     id: pattern.id,
+    status: pattern.status as PatternStatus,
+    statusNote: pattern.statusNote ?? undefined,
     title: pattern.name,
     summary: pattern.summary,
     updatedOn: pattern.updatedOn ?? undefined,
@@ -147,7 +160,7 @@ function patternPages(): DsPage[] {
       ],
       code: [
         { type: "h", text: "Componentes" },
-        { type: "list", items: pattern.components },
+        pattern.components.length > 0 ? { type: "list", items: pattern.components } : { type: "p", text: "Todavía no hay componente compartido." },
         { type: "h", text: "Reglas que lo gobiernan" },
         { type: "rules", ids: pattern.rules },
       ],
@@ -160,7 +173,26 @@ function specPages(section: SectionKey, specs: Omit<DsPage, "section">[]): DsPag
   return specs.map((spec) => ({ ...spec, section }));
 }
 
+function methodPages(): DsPage[] {
+  return method.pages.map((page) => ({
+    section: "method" as const,
+    id: page.id,
+    title: page.title,
+    summary: page.summary,
+    updatedOn: method.updatedOn,
+    tabs: {
+      use: page.sections.flatMap((section): Block[] => [
+        { type: "h", text: section.title },
+        section.table
+          ? { type: "table", head: section.table.head, rows: section.table.rows }
+          : { type: "list", items: section.items, ordered: section.ordered },
+      ]),
+    },
+  }));
+}
+
 export const PAGES: DsPage[] = [
+  ...methodPages(),
   ...specPages("foundations", FOUNDATION_SPECS),
   ...specPages("components", COMPONENT_SPECS),
   ...patternPages(),
@@ -183,7 +215,8 @@ export type SearchEntry = { title: string; kind: string; url: string; text: stri
 
 function ruleHome(ruleId: string): string {
   const owner = patternsFile.patterns.find((pattern) => pattern.rules.includes(ruleId));
-  return owner ? `/design-system/panel-patterns/${owner.id}/#rule-${ruleId}` : `/design-system/foundations/rules/#rule-${ruleId}`;
+  const section = owner?.area === "site" ? "site-patterns" : "panel-patterns";
+  return owner ? `/design-system/${section}/${owner.id}/#rule-${ruleId}` : `/design-system/foundations/rules/#rule-${ruleId}`;
 }
 
 export function searchIndex(): SearchEntry[] {

@@ -28,6 +28,12 @@ export default function StartPage() {
         title="Una base, cuatro productos"
         summary="Inflinds, Merez, Learn y Llévalo comparten los mismos fundamentos, componentes y patrones. Esta página se pinta con la misma base que explica."
       />
+      <p className="mb-6 text-sm text-ink">
+        Para trabajar con una IA, dale esta dirección:{" "}
+        <a href="/design-system/llms-full.txt" className="break-all font-bold underline decoration-human-line decoration-2 underline-offset-4">
+          inflinds.com/design-system/llms-full.txt
+        </a>
+      </p>
       <ul className="grid gap-3 sm:grid-cols-2">
         {SECTIONS.filter((section) => section.key !== "start").map((section) => (
           <li key={section.key}>
