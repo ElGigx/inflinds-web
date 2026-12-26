@@ -2,33 +2,33 @@
   "version": 1,
   "title": "Identidad visual de Inflinds",
   "summary": "Quién habla, qué hace cada herramienta, cómo se ve el logo, sobre qué fondo, con qué luz, cómo se mueve y cómo suena.",
-  "updatedOn": "2026-12-25",
+  "updatedOn": "2026-12-26",
   "labels": "Cada decisión dice su origen: «Decidido» es una decisión de marca, «Estándar» ya estaba en el sistema y «Propuesta» espera aprobación.",
   "brand": [
     { "name": "Inflinds", "color": "Morado", "token": "purple-600", "onLight": "#751CB4", "onNight": "#B982EA", "status": "Color decidido · 25-dic-2026; tintas propuestas" },
     { "name": "Merez", "color": "Amarillo", "token": "yellow-500", "onLight": "#775300", "onNight": "#FFD80A", "status": "Color decidido · 25-dic-2026; tintas propuestas" },
     { "name": "Learn", "color": "Fucsia", "token": "magenta-500", "onLight": "#C4037B", "onNight": "#F8049C", "status": "Color decidido · 25-dic-2026; tintas propuestas" },
-    { "name": "Llévalo", "color": "Verde", "token": "mint-500", "onLight": "#0A7A5C", "onNight": "#22F5B8", "status": "Color decidido · 25-dic-2026; tintas propuestas" }
+    { "name": "Llévalo", "color": "Verde", "token": "sin token todavía", "fill": "#10D873", "onLight": "#0A7A5C", "onNight": "#10D873", "status": "Color decidido · 25-dic-2026; tintas propuestas" }
   ],
   "brandNote": "Cada marca tiene un solo color de relleno, igual en claro y en oscuro. Las otras dos columnas son la tinta que se lee sobre cada fondo.",
-  "brandYes": "Propuesta: en la luz ambiental, el logo y la palabra que nombra el producto. El logo de Inflinds sobre noche va en blanco.",
-  "brandNo": "Propuesta: para decir qué hace una función, ni como color de texto largo.",
+  "brandYes": "En la luz ambiental, el logo y la palabra que nombra el producto. El logo de Inflinds sobre noche va en blanco.",
+  "brandNo": "Para decir qué hace una función, ni como color de texto largo.",
   "role": [
     { "name": "Vender", "color": "Rosado", "token": "category-sell", "status": "Estándar" },
     { "name": "Operar", "color": "Morado", "token": "category-run", "status": "Estándar" },
     { "name": "Publicar y sitios", "color": "Azul", "token": "category-publish", "status": "Estándar" },
     { "name": "IA", "color": "Verde hoja", "token": "ai", "status": "Estándar" }
   ],
-  "roleYes": "Propuesta: en la baldosa, el ícono o la etiqueta de una función dentro de un producto.",
-  "roleNo": "Propuesta: como fondo de una pieza completa ni para firmar una marca.",
+  "roleYes": "En la baldosa, el ícono o la etiqueta de una función dentro de un producto.",
+  "roleNo": "Como fondo de una pieza completa ni para firmar una marca.",
   "coexistence": [
     "La marca vive en la luz ambiental y en el logo.",
     "El rol vive en la baldosa, el ícono o la etiqueta de una función dentro de un producto.",
     "Cada rol lleva nombre o ícono: el color no es la única señal."
   ],
   "clashes": [
-    ["Learn fucsia y Vender rosado", "#F8049C · #A61067", "Fucsia en la luz y el logo de Learn; rosado solo en funciones de vender."],
-    ["Llévalo verde e IA verde", "#22F5B8 · #26541C y #74C163", "Menta para Llévalo; verde hoja solo para lo que hace la IA."],
+    ["Learn fucsia y Vender rosado", "#F8049C · #A61067", "Fucsia en la luz, el logo y los detalles de marca de Learn; rosado solo en funciones de vender."],
+    ["Llévalo verde e IA verde", "#10D873 · #26541C y #74C163", "Verde vivo para Llévalo; verde hoja solo para lo que hace la IA."],
     ["Inflinds morado y Operar morado", "#751CB4 · #7733B1", "Operar solo en baldosas de función; nunca como firma."],
     ["Merez amarillo y la acción humana", "#FFD80A los dos", "Es el mismo valor: dentro del panel manda el significado humano; como marca, solo en luz y logo."]
   ],
@@ -39,8 +39,8 @@
   "logo": [
     ["Rayo", "Relleno y sin ondas. Las ondas son de Merez.", "Decidido · 25-dic-2026"],
     ["Palabra", "Raleway ExtraBold 800 itálica.", "Decidido · 25-dic-2026"],
-    ["Sobre noche", "Rayo y palabra en blanco.", "Decidido · 25-dic-2026"],
-    ["Color definitivo del rayo", "Abierto.", "Abierto"]
+    ["Sobre noche", "Rayo casi blanco, con un degradado suave de un solo tono y la luz desde arriba a la derecha. Palabra en blanco.", "Decidido · 25-dic-2026"],
+    ["Sobre claro", "Rayo en morado, con el mismo degradado suave.", "Decidido · 25-dic-2026"]
   ],
   "logoNote": "Todavía no hay archivo final del logo con estas reglas; la muestra se arma con el rayo relleno y la palabra en la tipografía del sistema.",
   "backgrounds": [
@@ -51,7 +51,7 @@
   "backgroundNote": "El morado no es fondo de comunicación. En claro: fondo frío en las páginas comerciales y crema en las páginas de texto y en las aplicaciones.",
   "light": [
     "La luz nace en la esquina superior derecha.",
-    "Menos saturada que cualquier referencia: es una adaptación, nunca una copia.",
+    "Es suave y poco saturada: acompaña al texto, no compite con él.",
     "Su color es el de la marca que habla."
   ],
   "movement": [
@@ -84,7 +84,7 @@
   ],
   "button": "El botón de compra con degradado se queda como está: de #D40385 a #C2410C, clase bg-gradient-cta.",
   "missing": [
-    "El verde de Llévalo de la base común (#22F5B8) no es el que sirve hoy su sitio (#10D873). Falta unificar.",
+    "El verde de Llévalo es #10D873, el de su tienda. La base común todavía trae otro (#22F5B8) y falta cambiarlo.",
     "La tinta de Inflinds sobre noche (#B982EA) no es token de la base común.",
     "La tinta de Llévalo sobre claro (#0A7A5C) vive en su sitio, no en la base común.",
     "La tinta fucsia sobre claro (#C4037B) es del sitio de Inflinds, no de la base común.",

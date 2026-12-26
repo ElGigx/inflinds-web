@@ -26,7 +26,7 @@ export function brandColors() {
   const paper = "#FFFFFF";
   return data.brand.map((brand) => ({
     ...brand,
-    fill: anchorHex(brand.token),
+    fill: "fill" in brand && brand.fill ? brand.fill : anchorHex(brand.token),
     onLightContrast: contrast(brand.onLight, paper),
     onNightContrast: contrast(brand.onNight, night),
   }));
@@ -78,7 +78,7 @@ export function identityPage(): DsPage {
         heading("Color de rol: qué hace la herramienta", "role"),
         part("role"),
         { type: "yesno", yes: data.roleYes, no: data.roleNo },
-        heading("Convivencia de las dos capas · Propuesta · 25-dic-2026", "coexistence"),
+        heading("Convivencia de las dos capas · Decidido · 25-dic-2026", "coexistence"),
         list(data.coexistence),
         { type: "table", head: ["Choque", "Valores", "Cómo conviven"], rows: data.clashes },
         heading("Logo", "logo"),
