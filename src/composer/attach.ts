@@ -102,6 +102,7 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
       scrollBefore = win.scrollY;
       focusBefore = doc.activeElement as HTMLElement | null;
       pushViewEntry();
+      if (pill) unfold();
       viewHost.parentElement?.setAttribute("data-mzb-viewing", "");
       jump(0);
     } else {
@@ -126,7 +127,7 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
     root.removeAttribute("data-typed");
     const inside = !!pill && heldInside();
     if (restore) fold();
-    if (!(hadFocus || inside) || !restore) return;
+    if (!(hadFocus || inside || doc.activeElement === doc.body) || !restore) return;
     const usable = focusBefore && focusBefore !== input && focusBefore !== doc.body && !(pill && root.contains(focusBefore));
     const back = usable ? focusBefore : (pill ?? viewHost.closest("main"));
     back?.focus({ preventScroll: true });

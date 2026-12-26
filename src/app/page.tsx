@@ -314,7 +314,7 @@ export default function Home() {
                     —calculadoras, conversores y generadores—, sin cuenta.
                   </span>
                 </span>
-                <span className="font-display text-3xl font-extrabold leading-none text-ink/15 min-[360px]:text-4xl transition-colors group-hover:text-yellow sm:text-5xl">
+                <span className="font-display text-3xl font-extrabold leading-none text-ink/55 min-[360px]:text-4xl transition-colors group-hover:text-yellow sm:text-5xl">
                   {toolbox.length}
                 </span>
                 <span
@@ -341,7 +341,7 @@ export default function Home() {
                     debe, sin instalar nada.
                   </span>
                 </span>
-                <span className="font-display text-3xl font-extrabold leading-none text-ink/15 min-[360px]:text-4xl transition-colors group-hover:underline sm:text-5xl">
+                <span className="font-display text-3xl font-extrabold leading-none text-ink/55 min-[360px]:text-4xl transition-colors group-hover:underline sm:text-5xl">
                   {apps.length}
                 </span>
                 <span
@@ -368,7 +368,7 @@ export default function Home() {
                     visibilidad.
                   </span>
                 </span>
-                <span className="font-display text-3xl font-extrabold leading-none text-ink/15 min-[360px]:text-4xl transition-colors group-hover:text-orange sm:text-5xl">
+                <span className="font-display text-3xl font-extrabold leading-none text-ink/55 min-[360px]:text-4xl transition-colors group-hover:text-orange sm:text-5xl">
                   {services.length}
                 </span>
                 <span

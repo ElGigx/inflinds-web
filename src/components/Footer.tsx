@@ -61,7 +61,7 @@ export default function Footer() {
               </PrimaryButton>
               <Link
                 href="/pricing/"
-                className="text-sm font-bold text-fog-300 underline decoration-yellow decoration-2 underline-offset-4 transition-colors hover:text-white"
+                className="inline-flex min-h-11 items-center text-sm font-bold text-fog-300 underline decoration-yellow decoration-2 underline-offset-4 transition-colors hover:text-white"
               >
                 Ver precios
               </Link>
@@ -109,14 +109,14 @@ export default function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="X de Inflinds"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 font-display text-sm font-bold text-fog-300 transition-colors hover:border-white/30 hover:text-white"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 font-display text-sm font-bold text-fog-300 transition-colors hover:border-white/30 hover:text-white"
               >
                 X
               </a>
               <span className="text-xs text-fog-400">@Gigx</span>
               <Link
                 href="/gigx/"
-                className="ml-auto text-xs font-bold text-fog-400 underline decoration-white/20 underline-offset-4 transition-colors hover:text-white"
+                className="ml-auto inline-flex min-h-11 items-center text-xs font-bold text-fog-400 underline decoration-white/20 underline-offset-4 transition-colors hover:text-white"
               >
                 El estudio →
               </Link>

@@ -74,10 +74,34 @@ function productLinks(): ProductLink[] {
   }));
 }
 
+function focusChat(): void {
+  const panel = document.querySelector<HTMLElement>(".mzc-panel");
+  if (!panel) return;
+  let tries = 20;
+  const seek = () => {
+    if (panel.hidden || panel.contains(document.activeElement)) return;
+    const found = ["textarea", ".mzc-door", "button"]
+      .flatMap((selector) => Array.from(panel.querySelectorAll<HTMLElement>(selector)))
+      .find((element) => element.checkVisibility());
+    found?.focus();
+    if (!panel.contains(document.activeElement) && tries-- > 0) window.setTimeout(seek, 100);
+  };
+  window.setTimeout(seek, 60);
+  const closed = new MutationObserver(() => {
+    if (!panel.hidden) return;
+    closed.disconnect();
+    if (document.activeElement && document.activeElement !== document.body && !panel.contains(document.activeElement)) return;
+    const back = Array.from(document.querySelectorAll<HTMLElement>(".mzb-pill, .mzb-door")).find((element) => element.checkVisibility());
+    back?.focus({ preventScroll: true });
+  });
+  closed.observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+}
+
 function openChat(): boolean {
   const bubble = document.querySelector<HTMLButtonElement>(".mzc-bubble");
   if (!bubble) return false;
   if (bubble.getAttribute("aria-expanded") !== "true") bubble.click();
+  focusChat();
   return true;
 }
 
@@ -126,10 +150,11 @@ export function composerConfig(push: (href: string, replace?: boolean) => void, 
     navigate: (href, replace) => {
       if (href.startsWith(AGENT_HREF)) {
         const text = decodeURIComponent(href.slice(AGENT_HREF.length));
-        if (text) keepDraft(text);
-        const opened = openChat();
-        if (text || !opened) push("/contact/", replace);
-        else onChat();
+        if (text) {
+          keepDraft(text);
+          push("/contact/", replace);
+        } else if (openChat()) onChat();
+        else push("/contact/", replace);
       } else if (/^https?:/.test(href)) window.location.assign(href);
       else push(href, replace);
     },

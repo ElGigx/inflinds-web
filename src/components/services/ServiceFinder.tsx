@@ -114,7 +114,7 @@ export default function ServiceFinder() {
               </p>
               <Link
                 href={`#${problem.service}`}
-                className={`mt-3 inline-block text-sm font-bold hover:underline ${
+                className={`mt-1 inline-flex min-h-11 items-center gap-1 text-sm font-bold hover:underline ${
                   wide ? "text-yellow" : "text-magenta-text"
                 }`}
               >

@@ -48,3 +48,9 @@
     visibility: hidden;
   }
 }
+
+@media (max-width: 767px) {
+  .mzb:has(.mzb-note:not([hidden])) .mzb-accesses {
+    display: none;
+  }
+}

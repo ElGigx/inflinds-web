@@ -240,7 +240,7 @@ export default function ServicesPage() {
           <div className="mt-8 flex justify-end">
             <Link
               href="/contact/"
-              className="text-sm font-bold text-yellow transition-colors hover:text-white"
+              className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-yellow transition-colors hover:text-white"
             >
               Hablemos de tu proyecto <span aria-hidden="true">→</span>
             </Link>
@@ -327,8 +327,8 @@ export default function ServicesPage() {
               <div className="mt-4 divide-y divide-line rounded-3xl border border-line bg-white px-6">
                 {faqs.map((item) => (
                   <details key={item.q} className="group py-4">
-                    <summary className="cursor-pointer list-none font-bold text-ink">
-                      <span className="flex items-start justify-between gap-4">
+                    <summary className="flex min-h-11 cursor-pointer list-none items-center font-bold text-ink">
+                      <span className="flex flex-1 items-start justify-between gap-4">
                         {item.q}
                         <span aria-hidden="true" className="shrink-0 text-magenta-text transition-transform group-open:rotate-45">
                           +

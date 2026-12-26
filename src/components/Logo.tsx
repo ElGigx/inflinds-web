@@ -5,7 +5,7 @@ import Image from "next/image";
 // light=true usa la versión blanca para fondos oscuros/de color.
 export default function Logo({ light = false, className = "" }: { light?: boolean; className?: string }) {
   return (
-    <Link href="/" aria-label="Inflinds — inicio" className={`inline-flex items-center ${className}`}>
+    <Link href="/" aria-label="Inflinds — inicio" className={`inline-flex min-h-11 items-center ${className}`}>
       <Image
         src={light ? "/brand/logo-blanco.svg" : "/brand/logo.svg"}
         alt="Inflinds"
