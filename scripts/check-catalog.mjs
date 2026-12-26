@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { priceRange } from "../src/lib/price-range.ts";
 import { rows } from "../test/offer-rows.mjs";
 
 const OFFER_CATEGORY = "oferta-inflinds";
@@ -10,7 +11,7 @@ export function pageSlugs() {
   const found = new Set();
   for (const source of SOURCES) {
     const text = readFileSync(new URL(source, import.meta.url), "utf8");
-    for (const match of text.matchAll(/(?:catalogSlug|customSlug):\s*"([^"]+)"|<CatalogPrice slug="([^"]+)"/g)) {
+    for (const match of text.matchAll(/(?:catalogSlug|customSlug):\s*"([^"]+)"|<(?:CatalogPrice|CustomQuote) slug="([^"]+)"/g)) {
       found.add(match[1] ?? match[2]);
     }
   }
@@ -37,7 +38,12 @@ export async function checkCatalog({ api, key, origin, request = fetch }) {
   const missing = [];
   const different = [];
   for (const slug of slugs) {
-    if (!QUOTED.test(slug) && !priced(bySlug.get(slug))) missing.push(`price for ${slug}`);
+    if (!QUOTED.test(slug)) {
+      if (!priced(bySlug.get(slug))) missing.push(`price for ${slug}`);
+      continue;
+    }
+    const range = priceRange(bySlug.get(slug));
+    if (!range || range[0] === range[1]) missing.push(`price range for ${slug}`);
   }
   for (const row of rows) {
     const item = byReference.get(row.reference);

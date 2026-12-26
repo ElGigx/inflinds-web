@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { customQuoted, extraPages, futureServices, planIncludes, pricingPoints, pricingReasons, renewals } from "@/lib/site";
 import CatalogPrice from "@/components/CatalogPrice";
+import CustomQuote from "@/components/CustomQuote";
 import BuilderEntries from "@/components/BuilderEntries";
 import { plansForPricing } from "@/lib/plans";
 import Icon from "@/components/Icon";
@@ -66,10 +67,10 @@ export default async function PricingPage() {
                     </p>
                     {plan.customSlug && (
                       <p className="mt-2 text-xs text-fog-300">
-                        <CatalogPrice slug={plan.customSlug} before="A la medida: desde " missing="A la medida: se cotiza" />
+                        <CustomQuote slug={plan.customSlug} />
                       </p>
                     )}
-                    <hr className="my-5 border-white/10 short-desktop:mb-[calc(100svh-624px)]" />
+                    <hr className="my-5 border-white/10" />
                     {plan.featuresIntro && (
                       <p className="text-sm font-bold text-white">{plan.featuresIntro}</p>
                     )}
@@ -107,10 +108,10 @@ export default async function PricingPage() {
                   )}
                     {plan.customSlug && (
                       <p className="mt-2 text-xs text-muted">
-                        <CatalogPrice slug={plan.customSlug} before="A la medida: desde " missing="A la medida: se cotiza" />
+                        <CustomQuote slug={plan.customSlug} />
                       </p>
                     )}
-                  <hr className="my-5 border-line short-desktop:mb-[calc(100svh-624px)]" />
+                  <hr className="my-5 border-line" />
                   {plan.featuresIntro && (
                     <p className="text-sm font-bold text-ink">{plan.featuresIntro}</p>
                   )}

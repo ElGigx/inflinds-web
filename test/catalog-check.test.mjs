@@ -9,7 +9,8 @@ const answer = (products, status = 200) => async (url) => ({
   json: async () => ({ data: String(url).includes("category=") ? rows : [...products, ...rows] }),
 });
 
-const pageProducts = () => pageSlugs().map((slug) => ({ slug, price: "1000.00" }));
+const pageProducts = () =>
+  pageSlugs().map((slug) => ({ slug, price: "1000.00", variants: [{ price: "3000.00", is_active: true }] }));
 
 const run = (request) => checkCatalog({ api: "http://catalog.test/api/v1", key: "test", origin: "http://site.test", request });
 
@@ -26,6 +27,13 @@ test("a complete catalog has nothing missing", async () => {
 test("a missing renewal is reported", async () => {
   const products = pageProducts().filter((item) => item.slug !== "renovacion-dominio-com");
   assert.deepEqual((await run(answer(products))).missing, ["price for renovacion-dominio-com"]);
+});
+
+test("a custom plan without its upper price is reported", async () => {
+  const products = pageProducts().map((item) =>
+    item.slug === "landing-page-a-la-medida" ? { ...item, variants: [{ price: "3000.00", is_active: false }] } : item,
+  );
+  assert.deepEqual((await run(answer(products))).missing, ["price range for landing-page-a-la-medida"]);
 });
 
 test("a catalog without permission fails", async () => {
