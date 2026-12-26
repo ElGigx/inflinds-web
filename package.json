@@ -10,6 +10,7 @@
     "check:links": "node scripts/check-link-paths.mjs",
     "sync:ui": "node scripts/sync-ui.mjs",
     "check:ui-sync": "node scripts/sync-ui.mjs --check",
+    "check:catalog": "node scripts/check-catalog.mjs",
     "check:llms": "node scripts/check-llms-full.mjs",
     "test": "node --test \"scripts/*.test.mjs\" \"test/*.test.mjs\""
   },

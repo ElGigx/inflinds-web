@@ -87,9 +87,11 @@ export default function Header() {
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  useEffect(() => {
+  const [menuPath, setMenuPath] = useState(pathname);
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
     setMenu(null);
-  }, [pathname]);
+  }
 
   const enter = (key: MenuKey) => {
     if (timer.current) clearTimeout(timer.current);

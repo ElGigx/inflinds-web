@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { checkCatalog, pageSlugs } from "../scripts/check-catalog.mjs";
+import { rows } from "./offer-rows.mjs";
+
+const answer = (products, status = 200) => async (url) => ({
+  ok: status === 200,
+  status,
+  json: async () => ({ data: String(url).includes("category=") ? rows : [...products, ...rows] }),
+});
+
+const pageProducts = () => pageSlugs().map((slug) => ({ slug, price: "1000.00" }));
+
+const run = (request) => checkCatalog({ api: "http://catalog.test/api/v1", key: "test", origin: "http://site.test", request });
+
+test("the page slugs include plans, renewals and extra pages", () => {
+  for (const slug of ["landing-page", "sitio-informativo", "renovacion-dominio-com", "pagina-adicional-especial"]) {
+    assert.ok(pageSlugs().includes(slug), slug);
+  }
+});
+
+test("a complete catalog has nothing missing", async () => {
+  assert.deepEqual((await run(answer(pageProducts()))).missing, []);
+});
+
+test("a missing renewal is reported", async () => {
+  const products = pageProducts().filter((item) => item.slug !== "renovacion-dominio-com");
+  assert.deepEqual((await run(answer(products))).missing, ["price for renovacion-dominio-com"]);
+});
+
+test("a catalog without permission fails", async () => {
+  await assert.rejects(run(answer([], 403)), /403/);
+});

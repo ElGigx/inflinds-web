@@ -49,8 +49,10 @@
   }
 }
 
-@media (max-width: 767px) {
-  .mzb:has(.mzb-note:not([hidden])) .mzb-accesses {
-    display: none;
-  }
+.mzb:not([data-viewing]):has(.mzb-note:not([hidden])) .mzb-bar {
+  display: none;
+}
+
+.mzb:not([data-viewing]):has(.mzb-note:not([hidden])) .mzb-note {
+  padding-block: 6px calc(env(safe-area-inset-bottom) + 6px);
 }

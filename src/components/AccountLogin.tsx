@@ -2,6 +2,7 @@
 
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
+import { awaitHeadingFont } from "@/lib/account-fonts";
 import { MEREZ_ACCOUNT_INTEGRITY, MEREZ_ACCOUNT_URL, MEREZ_API, TURNSTILE_SITE_KEY } from "@/lib/merez";
 
 const WAIT_MS = 100;
@@ -24,9 +25,10 @@ export default function AccountLogin() {
   useEffect(() => {
     let tries = 0;
     let handle: { destroy(): void } | null = null;
+    const font = awaitHeadingFont();
     const timer = window.setInterval(() => {
       tries += 1;
-      if (root.current && window.MerezAccount) {
+      if (font.ready() && root.current && window.MerezAccount) {
         window.clearInterval(timer);
         handle = window.MerezAccount.mountAccount(root.current, {
           api: MEREZ_API,
@@ -42,6 +44,7 @@ export default function AccountLogin() {
     }, WAIT_MS);
     return () => {
       window.clearInterval(timer);
+      font.cancel();
       handle?.destroy();
     };
   }, []);

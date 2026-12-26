@@ -184,11 +184,11 @@ export default function Home() {
       <section className="relative overflow-hidden bg-night text-white">
         <div className="absolute inset-0 hero-glow-night" aria-hidden="true" />
         <HeroRings className="-bottom-40 -left-44 h-[30rem] w-[30rem] sm:-left-32 lg:-bottom-56 lg:-left-52 lg:h-[40rem] lg:w-[40rem]" />
-        <Container className="relative py-12 short-phone:py-5 sm:py-24">
+        <Container className="relative py-12 short-phone:py-5 sm:py-24 short-desktop:py-8">
           <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr]">
             <div>
               <Eyebrow tone="dark">Digital Product Studio</Eyebrow>
-              <h1 className="mt-4 font-display font-extrabold text-4xl short-phone:mt-2 short-phone:text-[1.75rem] sm:text-5xl xl:text-6xl leading-[1.05] tracking-tight">
+              <h1 className="mt-4 font-display font-extrabold text-4xl short-phone:mt-2 short-phone:text-[1.75rem] sm:text-5xl xl:text-6xl short-desktop:text-5xl leading-[1.05] tracking-tight">
                 Diseñamos y construimos{" "}
                 <span className="text-human">productos digitales</span>, no solo páginas
                 web.

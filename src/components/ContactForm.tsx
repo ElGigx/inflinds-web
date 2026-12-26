@@ -82,18 +82,18 @@ export default function ContactForm() {
   }
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} className="space-y-5" noValidate={false}>
+    <form ref={formRef} onSubmit={handleSubmit} className="space-y-5 short-desktop:space-y-2" noValidate={false}>
       <h2 className="font-display font-extrabold text-xl text-ink">Escríbenos</h2>
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2 short-desktop:gap-3">
         <div>
-          <label htmlFor="name" className="block text-sm font-bold text-ink mb-1.5">
+          <label htmlFor="name" className="block text-sm font-bold text-ink mb-1.5 short-desktop:mb-1">
             Nombre <span className="text-magenta-text">*</span>
           </label>
           <input id="name" name="name" type="text" required autoComplete="name" className={fieldBase} placeholder="Tu nombre" />
         </div>
         <div>
-          <label htmlFor="email" className="block text-sm font-bold text-ink mb-1.5">
+          <label htmlFor="email" className="block text-sm font-bold text-ink mb-1.5 short-desktop:mb-1">
             Correo <span className="text-magenta-text">*</span>
           </label>
           <input id="email" name="email" type="email" required autoComplete="email" className={fieldBase} placeholder="tucorreo@empresa.com" />
@@ -101,14 +101,14 @@ export default function ContactForm() {
       </div>
 
       <div>
-        <label htmlFor="company" className="block text-sm font-bold text-ink mb-1.5">
+        <label htmlFor="company" className="block text-sm font-bold text-ink mb-1.5 short-desktop:mb-1">
           Empresa <span className="text-muted font-normal">(opcional)</span>
         </label>
         <input id="company" name="company" type="text" autoComplete="organization" className={fieldBase} placeholder="Nombre de tu empresa" />
       </div>
 
       <div>
-        <label htmlFor="project_type" className="block text-sm font-bold text-ink mb-1.5">
+        <label htmlFor="project_type" className="block text-sm font-bold text-ink mb-1.5 short-desktop:mb-1">
           Tipo de proyecto <span className="text-magenta-text">*</span>
         </label>
         <select id="project_type" name="project_type" required defaultValue="" className={fieldBase}>
@@ -124,7 +124,7 @@ export default function ContactForm() {
       </div>
 
       <div>
-        <label htmlFor="message" className="block text-sm font-bold text-ink mb-1.5">
+        <label htmlFor="message" className="block text-sm font-bold text-ink mb-1.5 short-desktop:mb-1">
           Mensaje <span className="text-magenta-text">*</span>
         </label>
         <textarea
@@ -132,12 +132,12 @@ export default function ContactForm() {
           name="message"
           required
           rows={5}
-          className={fieldBase}
+          className={`${fieldBase} short-desktop:h-20`}
           placeholder="Cuéntanos qué necesitas, en qué punto estás y qué objetivo persigues."
         />
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-3 short-desktop:space-y-2">
         <label className="flex items-start gap-3 text-sm text-ink">
           <input
             type="checkbox"

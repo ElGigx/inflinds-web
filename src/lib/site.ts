@@ -165,6 +165,7 @@ export type Plan = {
   name: string;
   desc: string;
   catalogSlug?: string;
+  customSlug?: string;
   featuresIntro?: string;
   features: string[];
   cta: string;
@@ -178,6 +179,7 @@ export const plans: Plan[] = [
     name: "Landing Page",
     desc: "Para empezar a vender sin montar un sitio entero.",
     catalogSlug: "landing-page",
+    customSlug: "landing-page-a-la-medida",
     features: [
       "Una sola página, diseñada para que el visitante escriba o te llame",
       "Se ve bien en el celular, donde entra la mayoría de tus clientes",
@@ -195,6 +197,7 @@ export const plans: Plan[] = [
     name: "Sitio informativo",
     desc: "Para que tu negocio se vea tan serio como es.",
     catalogSlug: "sitio-informativo",
+    customSlug: "sitio-informativo-a-la-medida",
     popular: true,
     badge: "El más completo",
     featuresIntro: "Todo lo de Landing, más:",

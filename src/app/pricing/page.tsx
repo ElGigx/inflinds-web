@@ -24,9 +24,9 @@ export default async function PricingPage() {
     <>
       <section className="relative overflow-hidden bg-night text-white">
         <div className="absolute inset-0 hero-glow-night" aria-hidden="true" />
-        <Container className="relative py-12 sm:py-16">
+        <Container className="relative py-12 sm:py-16 short-desktop:py-8">
           <Eyebrow tone="dark">Precios transparentes</Eyebrow>
-          <h1 className="mt-4 max-w-3xl font-display font-extrabold text-4xl sm:text-5xl leading-[1.08] tracking-tight">
+          <h1 className="mt-4 max-w-3xl font-display font-extrabold text-4xl sm:text-5xl short-desktop:text-4xl leading-[1.08] tracking-tight">
             Soluciones a la medida de <span className="text-magenta">tu negocio</span> y tu etapa de{" "}
             <span className="text-orange">crecimiento</span>.
           </h1>
@@ -37,13 +37,13 @@ export default async function PricingPage() {
         </Container>
       </section>
 
-      <section className="py-12 sm:py-16">
+      <section className="py-12 sm:py-16 short-desktop:pt-4">
         <Container>
           <p className="max-w-2xl text-lg leading-relaxed text-slate">
             Precios en pesos colombianos. Los dos primeros son de precio fijo; el e-commerce y los
             proyectos personalizados se cotizan según el alcance.
           </p>
-          <div className="mt-8 grid items-stretch gap-6 md:grid-cols-2 xl:grid-cols-4">
+          <div className="mt-8 short-desktop:mt-5 grid items-stretch gap-6 md:grid-cols-2 xl:grid-cols-4">
             {pricingPlans.map((plan) =>
               plan.popular ? (
                 /* Tarjeta destacada (oscura) */
@@ -64,7 +64,12 @@ export default async function PricingPage() {
                         "Se cotiza"
                       )}
                     </p>
-                    <hr className="my-5 border-white/10" />
+                    {plan.customSlug && (
+                      <p className="mt-2 text-xs text-fog-300">
+                        <CatalogPrice slug={plan.customSlug} before="A la medida: desde " missing="A la medida: se cotiza" />
+                      </p>
+                    )}
+                    <hr className="my-5 border-white/10 short-desktop:mb-[calc(100svh-624px)]" />
                     {plan.featuresIntro && (
                       <p className="text-sm font-bold text-white">{plan.featuresIntro}</p>
                     )}
@@ -100,7 +105,12 @@ export default async function PricingPage() {
                       A la medida
                     </p>
                   )}
-                  <hr className="my-5 border-line" />
+                    {plan.customSlug && (
+                      <p className="mt-2 text-xs text-muted">
+                        <CatalogPrice slug={plan.customSlug} before="A la medida: desde " missing="A la medida: se cotiza" />
+                      </p>
+                    )}
+                  <hr className="my-5 border-line short-desktop:mb-[calc(100svh-624px)]" />
                   {plan.featuresIntro && (
                     <p className="text-sm font-bold text-ink">{plan.featuresIntro}</p>
                   )}

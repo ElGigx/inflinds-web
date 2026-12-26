@@ -13,20 +13,20 @@ export default function ContactPage() {
   return (
     <section className="relative overflow-hidden">
       <div className="absolute inset-0 hero-glow" aria-hidden="true" />
-      <Container className="relative py-16 sm:py-20">
+      <Container className="relative py-16 short-phone:py-4 sm:py-20 short-desktop:py-3">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] items-start">
           {/* Columna informativa */}
           <div>
             <Eyebrow>Contacto</Eyebrow>
-            <h1 className="mt-3 font-display font-extrabold text-4xl sm:text-5xl leading-tight tracking-tight text-ink">
+            <h1 className="mt-3 font-display font-extrabold text-4xl short-phone:mt-2 short-phone:text-[1.75rem] sm:text-5xl leading-tight tracking-tight text-ink">
               Cuéntanos tu <span className="text-human-ink">proyecto</span>
             </h1>
-            <p className="mt-5 text-lg text-slate leading-relaxed max-w-md">
+            <p className="mt-5 text-lg short-phone:mt-2 short-phone:text-sm text-slate leading-relaxed max-w-md">
               Escríbenos qué necesitas y en qué punto estás. Te respondemos para entender el objetivo
               y proponerte el camino — sin compromiso.
             </p>
 
-            <div className="mt-6 rounded-3xl border border-line bg-white p-5">
+            <div className="mt-6 rounded-3xl border border-line bg-white p-5 short-phone:mt-3 short-phone:p-4">
               <p className="font-display text-sm font-extrabold text-ink">¿Eres reclutador?</p>
               <p className="mt-1 text-sm leading-relaxed text-slate">
                 Este formulario es para proyectos del estudio. Para roles, escríbeme por LinkedIn o
@@ -76,7 +76,7 @@ export default function ContactPage() {
           </div>
 
           {/* Formulario */}
-          <div className="rounded-3xl border border-line bg-white p-6 sm:p-8">
+          <div className="rounded-3xl border border-line bg-white p-6 sm:p-8 short-desktop:p-5">
             <ContactForm />
           </div>
         </div>

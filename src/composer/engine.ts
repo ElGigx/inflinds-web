@@ -314,6 +314,15 @@ export function createEngine(context: EngineContext): ComposerEngine {
     return `[${attribute.name}="${attribute.value}"]${id}`;
   };
 
+  const revealChosen = (row: Element) => {
+    const chosen = row.querySelector('[aria-checked="true"]');
+    if (!chosen) return;
+    const box = chosen.getBoundingClientRect();
+    const frame = row.getBoundingClientRect();
+    if (box.left < frame.left + 4) row.scrollLeft -= frame.left + 4 - box.left;
+    else if (box.right > frame.right - 4) row.scrollLeft += box.right - frame.right + 4;
+  };
+
   const renderBuilder = async (focusHeading: boolean) => {
     const mine = ++request;
     const data = await loadCatalog();
@@ -334,6 +343,7 @@ export function createEngine(context: EngineContext): ComposerEngine {
     paint("builder", builderMarkup(data, solution), focusHeading);
     viewHost.querySelectorAll(".mzb-scroll").forEach((item, at) => {
       item.scrollLeft = scrolls[at] ?? 0;
+      revealChosen(item);
     });
     if (focused) viewHost.querySelector<HTMLElement>(focused)?.focus({ preventScroll: true });
     context.showTotal(totalText(solution));
