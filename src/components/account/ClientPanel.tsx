@@ -503,7 +503,16 @@ function Panel(props: PanelProps) {
   }
 
   let body;
-  if (props.bootError) body = <Problem message={props.bootError} retry={props.retry} />;
+  if (props.bootError) {
+    body = (
+      <>
+        <Problem message={props.bootError} retry={props.retry} />
+        <button type="button" className="link" onClick={props.logout}>
+          Cerrar sesión
+        </button>
+      </>
+    );
+  }
   else if (!outcome) body = <Loading />;
   else if (outcome.kind === "link") body = <Consent access={access} pending={outcome.pending} resolve={props.resolve} logout={props.logout} />;
   else if (outcome.kind === "invitation") body = <InvitationCard key={outcome.ticket} client={access.client} invitation={outcome} email={person?.email ?? ""} resolve={props.resolve} logout={props.logout} />;

@@ -118,7 +118,7 @@
 .cp .choices{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:16px;background:#f1eadf}
 .cp .choice{position:relative;display:block;flex:1 1 180px}
 .cp .choice input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.cp .choice span{display:grid;align-content:center;min-height:48px;height:100%;padding:8px 14px;border-radius:12px;font-weight:700}
+.cp .choice span{display:grid;align-content:center;min-height:48px;height:100%;padding:8px 14px;border-radius:12px;font-weight:700;background:#fff;box-shadow:inset 0 0 0 1px #dccfbd}
 .cp .choice small{font-weight:400;font-size:14px}
 .cp .choice input:checked+span{background:var(--ink);color:#fff}
 .cp .choice input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
@@ -151,7 +151,7 @@
 .cp .home .first{grid-column:1}
 .cp .home .services{grid-column:1}
 .cp .home .night{grid-column:2;grid-row:1/span 2;display:grid;padding:24px 26px;justify-content:stretch;gap:4px}
-.cp .home .night .num{font-size:32px}
+.cp .home .night .num{font-size:26px;white-space:normal}
 .cp .home .night .sum{font-size:22px;margin-top:14px}
 .cp .home .night .link{display:inline-flex;justify-self:start}
 }

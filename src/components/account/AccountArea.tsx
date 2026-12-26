@@ -15,6 +15,7 @@ const EMBED = `
 .hero{min-height:0!important;padding:0!important;background:none!important;display:block!important}
 .container{width:100%!important;max-width:none!important;padding-left:0!important;padding-right:0!important;margin:0!important}
 .page-head{margin:0 0 12px!important}
+[data-brand="inflinds"]{color-scheme:light;--bg:#FAF6F0!important;--surface:#FFFFFF!important;--ink:#1B1430!important;--muted:#655F73!important;--rule:rgba(27,20,38,.16)!important;--rule-strong:rgba(27,20,38,.55)!important;--brand:#751CB4!important;--on-brand:#FFFFFF!important;--highlight:#C4037B!important;--data-warm:#A85F00!important;--ok:#1B7443!important;--bad:#B4213F!important;--wash:rgba(117,28,180,.08)!important;--tile-mix:10%!important}
 `;
 
 interface AccountPageApi {
