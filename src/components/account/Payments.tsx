@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { checkoutTarget } from "@/lib/client/entry";
 import { formatDay, howToPay, money, paymentState, railLabel, type Overview, type PaymentRow, type Pending } from "@/lib/client/rules";
 import { actionError, Loading, Modal, openFile, Problem, useResource, type PanelAccess } from "./parts";
@@ -11,6 +11,12 @@ function PendingRow({ access, base, siteId, item, online, primary, provider, onC
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
   const state = paymentState(item);
+
+  useEffect(() => {
+    const restore = () => setBusy(false);
+    window.addEventListener("pageshow", restore);
+    return () => window.removeEventListener("pageshow", restore);
+  }, []);
 
   async function pay() {
     setBusy(true);

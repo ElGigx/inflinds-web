@@ -5,6 +5,7 @@ import Footer from "@/components/Footer";
 import MerezAnalytics from "@/components/MerezAnalytics";
 import MerezSdk from "@/components/MerezSdk";
 import MetaPixel from "@/components/MetaPixel";
+import PrivacyBoundary from "@/components/PrivacyBoundary";
 import ConsentBanner from "@/components/ConsentBanner";
 import SectionNav from "@/components/SectionNav";
 import TabBar from "@/components/TabBar";
@@ -91,6 +92,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
+        <PrivacyBoundary />
         <MerezSdk />
         <MerezAnalytics />
         <MetaPixel />

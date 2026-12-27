@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { localUrls } from "./check-public-urls.mjs";
+import { crossesPrivacy, isPrivatePath } from "../src/lib/private-path.ts";
 import { accountSection, captured, checkoutTarget, classifyAccount, classifyLogin, webLink, withoutEntryParams } from "../src/lib/client/entry.ts";
-import { ACCESS_KEY, ACCOUNT_KEY, CLAIM_KEY, PKCE_PREFIX, createClient } from "../src/lib/client/session.ts";
+import { ACCESS_KEY, ACCOUNT_KEY, CLAIM_KEY, DECLINED_KEY, PKCE_PREFIX, createClient } from "../src/lib/client/session.ts";
 import { loadRequestTypes, missingAnswer, parseRequestTypes, typedRequest } from "../src/lib/client/request-types.ts";
-import { featureAbsent, howToPay, nextAction, nextCharge, paymentState, products, renewal, returnedPayment, termLines } from "../src/lib/client/rules.ts";
+import { chooseSite, featureAbsent, howToPay, needsPayment, nextAction, quoteChanged, nextCharge, paymentState, products, renewal, returnedPayment, termLines } from "../src/lib/client/rules.ts";
 
 const ORIGIN = "https://inflinds.com";
 
@@ -289,4 +292,87 @@ test("request types appear only when the server has them", async () => {
   const types = parseRequestTypes({ types: [{ key: "a", name: "A", questions: [{ key: "q", label: "Sitio", kind: "url", required: true }] }] });
   assert.equal(missingAnswer(types[0], {}).key, "q");
   assert.equal(typedRequest(types[0], { q: "https://a.test" }, "más").get("message"), "Sitio: https://a.test\nmás");
+});
+
+test("a missing portal service is its own state, with the account still signed in", async () => {
+  const { instance, session } = client(identity({ "POST /identity/requests": [422, { message: "No reconocemos el sitio desde el que entraste." }] }), signedIn());
+  assert.deepEqual(await instance.open(), { kind: "unavailable" });
+  assert.ok(session.getItem(ACCOUNT_KEY));
+});
+
+test("not now is remembered until a new invitation link arrives", async () => {
+  const routes = identity({ "GET /identity/requests/req-1": [200, { needs_link: true, service: { name: "Área de clientes" } }] });
+  const { instance, session } = client(routes, signedIn());
+  const first = await instance.open();
+  assert.equal((await instance.decline(first.pending)).reason, "declined");
+  assert.deepEqual(await instance.open(), { kind: "guest", reason: "declined", message: "" });
+  instance.keepEntry("claim-2", null);
+  assert.equal(session.getItem(DECLINED_KEY), null);
+  assert.equal((await instance.open()).kind, "link");
+});
+
+test("a late 401 does not delete the session that replaced it", async () => {
+  const session = store({ "merez.portal.inflinds": "old", "merez.portal.inflinds.owner": "account-token" });
+  const { instance } = client({ "GET /portal-session/me": () => (session.setItem("merez.portal.inflinds", "new"), [401, {}]) }, session);
+  await assert.rejects(() => instance.portal("/me"));
+  assert.equal(session.getItem("merez.portal.inflinds"), "new");
+  const other = signedIn();
+  const account = client({ "GET /identity/me": () => (other.setItem(ACCOUNT_KEY, JSON.stringify({ token: "fresh" })), [401, {}]) }, other);
+  await account.instance.open();
+  assert.match(other.getItem(ACCOUNT_KEY), /fresh/);
+});
+
+test("a session opened by an access link is released when another account enters", async () => {
+  const { instance, session } = client({ ...identity(), "POST /portal/inflinds/access": [200, { token: "from-link" }], "GET /portal-session/me": [200, {}], "POST /portal/inflinds/session": [201, { token: "from-account" }] });
+  instance.keepEntry(null, "access-1");
+  await instance.open();
+  assert.equal(instance.openedByAccess(), true);
+  await instance.open();
+  assert.equal(session.getItem("merez.portal.inflinds"), "from-link");
+  instance.keepAccount("account-token");
+  await instance.open();
+  assert.equal(session.getItem("merez.portal.inflinds"), "from-account");
+  assert.equal(instance.openedByAccess(), false);
+});
+
+test("the chosen business survives a new session while it is still listed", () => {
+  const list = [{ site_id: 1 }, { site_id: 2 }, { site_id: 3 }];
+  assert.equal(chooseSite(list, 2, 3), 2);
+  assert.equal(chooseSite(list, 9, 3), 3);
+  assert.equal(chooseSite(list, null, null), 1);
+  assert.equal(chooseSite([], 2, null), null);
+});
+
+test("a proposal that changed is not the one on screen", () => {
+  const terms = { version: "v1", total_cents: 100, charge_now_cents: 50 };
+  const shown = { status: "quoted", title: "Sitio", quoted_price_cop: 100, quote_detail: "A", has_quote_document: false, start_terms: terms };
+  assert.equal(quoteChanged(shown, { ...shown, start_terms: { ...terms } }), false);
+  assert.equal(quoteChanged(shown, { ...shown, quoted_price_cop: 200 }), true);
+  assert.equal(quoteChanged(shown, { ...shown, quote_detail: "B" }), true);
+  assert.equal(quoteChanged(shown, { ...shown, start_terms: { ...terms, version: "v2" } }), true);
+  assert.equal(quoteChanged(shown, { ...shown, start_terms: null }), true);
+});
+
+test("an initial charge to pay is the next action", () => {
+  const start = { quote_id: 1, materials: [], project: null, next_step: { state: "awaiting_payment", amount_cents: 100, payment: null } };
+  assert.equal(needsPayment(start), true);
+  assert.equal(nextAction({ pending: [], upcoming: [] }, [], [start]).kind, "charge");
+});
+
+test("private pages are the account ones and crossing them loads a new document", () => {
+  for (const path of ["/login", "/login/", "/account/", "/auth/google/done", "/auth/google/done/"]) assert.equal(isPrivatePath(path), true, path);
+  for (const path of ["/", "/logs/", "/accounts/", "/apps/accounts-receivable/", "/auth/"]) assert.equal(isPrivatePath(path), false, path);
+  assert.equal(crossesPrivacy("https://inflinds.com/", "/login/"), true);
+  assert.equal(crossesPrivacy("https://inflinds.com/account/", "/"), true);
+  assert.equal(crossesPrivacy("https://inflinds.com/", "/pricing/"), false);
+  assert.equal(crossesPrivacy("https://inflinds.com/", "https://other.test/login/"), false);
+  for (const name of ["MetaPixel", "MerezSdk", "MerezAnalytics"]) assert.match(readFileSync(new URL(`../src/components/${name}.tsx`, import.meta.url), "utf8"), /isPrivatePath\(pathname\)/, name);
+  assert.match(readFileSync(new URL("../src/proxy.ts", import.meta.url), "utf8"), /"\/auth\/google\/done\/:path\*"/);
+});
+
+test("a production build refuses addresses of this computer", () => {
+  for (const value of ["http://localhost:8000/api", "http://127.0.0.1/api", "http://app.localhost", "http://[::1]:3000", "localhost:3000", "http://0.0.0.0"]) assert.deepEqual(localUrls({ NEXT_PUBLIC_MEREZ_API_URL: value }), ["NEXT_PUBLIC_MEREZ_API_URL"], value);
+  assert.deepEqual(localUrls({ NEXT_PUBLIC_MEREZ_ACCOUNT_HOME: "http://localhost:3392" }), ["NEXT_PUBLIC_MEREZ_ACCOUNT_HOME"]);
+  assert.deepEqual(localUrls({ NEXT_PUBLIC_MEREZ_API_URL: "https://api.merez.co/api/v1", NEXT_PUBLIC_MEREZ_ACCOUNT_HOME: "" }), []);
+  assert.match(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).scripts.build, /^node scripts\/check-public-urls\.mjs &&/);
 });

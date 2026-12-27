@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { MEREZ_API, PORTAL_PARTNER } from "@/lib/merez";
 import { accountSection, captured, classifyAccount, withoutEntryParams, type AccountSection } from "@/lib/client/entry";
-import { featureAbsent, products, returnedPayment, type LinkedService, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
+import { chooseSite, featureAbsent, products, returnedPayment, type LinkedService, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
 import { ApiError, createClient, type Client, type Outcome, type PendingLink } from "@/lib/client/session";
 import AccountArea from "./AccountArea";
 import Home from "./Home";
@@ -14,6 +14,7 @@ import Payments from "./Payments";
 import Requests, { type RequestView } from "./Requests";
 import Shell, { type MenuData } from "./Shell";
 import Thread from "./Thread";
+import VerifyEmail from "./VerifyEmail";
 import "./panel.css";
 
 type Tab = "home" | "payments" | "requests" | "chat";
@@ -33,7 +34,7 @@ interface Person {
   name: string;
   email: string;
   linked: LinkedService[];
-  portalOnly?: boolean;
+  unverified: boolean;
 }
 
 interface Business {
@@ -57,8 +58,8 @@ async function identityPerson(client: Client): Promise<Person | null> {
   if (!token) return null;
   const reply = await client.reply("/identity/account", "GET", undefined, token);
   if (reply.status !== 200) return null;
-  const account = (reply.data.account ?? {}) as { name?: string; email?: string };
-  return { name: account.name ?? "", email: account.email ?? "", linked: (reply.data.services as LinkedService[] | undefined) ?? [] };
+  const account = (reply.data.account ?? {}) as { name?: string; email?: string; email_verified?: boolean };
+  return { name: account.name ?? "", email: account.email ?? "", linked: (reply.data.services as LinkedService[] | undefined) ?? [], unverified: account.email_verified === false };
 }
 
 function Confirming({ access, base, payKey, onDone }: { access: PanelAccess; base: string; payKey: string; onDone: () => void }) {
@@ -80,12 +81,18 @@ function Confirming({ access, base, payKey, onDone }: { access: PanelAccess; bas
           setState(result);
           return onDone();
         }
-        if (result === "unknown") return setState("unseen");
+        if (result === "unknown") {
+          client.forgetPayment();
+          return setState("unseen");
+        }
       } catch {
         if (alive) setState("unseen");
         return;
       }
-      if (tries >= PAY_POLL_TRIES) return setState("unseen");
+      if (tries >= PAY_POLL_TRIES) {
+        client.forgetPayment();
+        return setState("unseen");
+      }
       timer = window.setTimeout(() => void check(), PAY_POLL_MS);
     };
     void check();
@@ -109,7 +116,8 @@ export default function ClientPanel() {
   const [client, setClient] = useState<Client | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [round, setRound] = useState(0);
-  const [person, setPerson] = useState<Person | null>(null);
+  const [identity, setIdentity] = useState<Person | null>(null);
+  const [portalUser, setPortalUser] = useState<{ name: string; email: string } | null>(null);
   const [businesses, setBusinesses] = useState<Business[] | null>(null);
   const [siteId, setSiteId] = useState<number | null>(null);
   const [bootError, setBootError] = useState("");
@@ -160,25 +168,29 @@ export default function ClientPanel() {
   useEffect(() => {
     if (!client) return;
     let alive = true;
+    void identityPerson(client).then((who) => {
+      if (alive) setIdentity(who);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [client, round]);
+
+  useEffect(() => {
+    if (!client) return;
+    let alive = true;
     void (async () => {
       const result = await once(client);
       if (!alive) return;
       if (result.kind === "signin") return window.location.replace("/login/");
-      if (result.kind === "guest" || result.kind === "invitation") {
-        const who = await identityPerson(client);
-        if (!alive) return;
-        setPerson(who);
-      }
       if (result.kind === "ready") {
         try {
-          const [me, who] = await Promise.all([client.portal<{ user: { name: string; email: string }; businesses: Business[] }>("/me"), identityPerson(client)]);
+          const me = await client.portal<{ user: { name: string; email: string }; businesses: Business[] }>("/me");
           if (!alive) return;
           const paying = client.returningPayment();
-          const chosen = paying?.siteId && me.businesses.some((b) => b.site_id === paying.siteId) ? paying.siteId : (me.businesses[0]?.site_id ?? null);
-          const other = who !== null && who.email.toLowerCase() !== me.user.email.toLowerCase();
-          setPerson(other ? { name: me.user.name, email: me.user.email, linked: [], portalOnly: true } : { name: who?.name || me.user.name, email: who?.email || me.user.email, linked: who?.linked ?? [] });
+          setPortalUser(me.user);
           setBusinesses(me.businesses);
-          setSiteId(chosen);
+          setSiteId((current) => chooseSite(me.businesses, current, paying?.siteId ?? null));
           setReturning(paying);
           if (result.welcome) setWelcome(true);
         } catch (failure) {
@@ -219,7 +231,8 @@ export default function ClientPanel() {
     window.scrollTo(0, 0);
   };
 
-  const signedIn = client.accountToken() !== null && !person?.portalOnly;
+  const signedIn = client.accountToken() !== null && !(outcome?.kind === "ready" && client.openedByAccess());
+  const person: Person | null = signedIn && identity ? identity : portalUser ? { ...portalUser, linked: [], unverified: false } : null;
   const accountSections: [AccountSection, string][] = signedIn
     ? [
         ["profile", "Perfil"],
@@ -239,6 +252,9 @@ export default function ClientPanel() {
       setSiteId={(value) => {
         setSiteId(value);
         setRequestView({ kind: "list" });
+        setDraft("");
+        setSendError("");
+        setChoosing(false);
       }}
       welcome={welcome}
       closeWelcome={() => setWelcome(false)}
@@ -274,7 +290,6 @@ export default function ClientPanel() {
         setOutcome(null);
         if (next.kind === "ready") return setRound((value) => value + 1);
         if (next.kind === "signin") return window.location.replace("/login/");
-        if (next.kind === "guest" || next.kind === "invitation") void identityPerson(client).then(setPerson);
         setOutcome(next);
       }}
     />
@@ -342,9 +357,7 @@ function Consent({ access, pending, resolve, logout }: { access: PanelAccess; pe
             disabled={busy}
             onClick={() => {
               setBusy(true);
-              void access.client
-                .reply(`/identity/requests/${pending.request}/authorize`, "POST", { action: "decline" }, pending.accountToken)
-                .then(() => resolve({ kind: "guest", reason: "declined", message: "" }));
+              void access.client.decline(pending).then(resolve);
             }}
           >
             Ahora no
@@ -371,6 +384,11 @@ function Consent({ access, pending, resolve, logout }: { access: PanelAccess; pe
 
 function Panel(props: PanelProps) {
   const { access, outcome, person, businesses, siteId, tab, section, requestView } = props;
+  const [confirmed, setConfirmed] = useState(0);
+  const currentSite = useRef(siteId);
+  useEffect(() => {
+    currentSite.current = siteId;
+  }, [siteId]);
   const ready = outcome?.kind === "ready" && businesses !== null && siteId !== null;
   const base = ready ? `/businesses/${siteId}` : null;
   const overview = useResource<{ overview: Overview }>(access, base);
@@ -390,7 +408,6 @@ function Panel(props: PanelProps) {
   const projectRows = starts.data?.data ?? [];
   const requestRows = requests.data?.requests ?? [];
   const startsFailed = starts.error !== null && !featureAbsent(starts.error.status);
-  const guest = outcome?.kind === "guest";
 
   const focusTarget = props.focusTarget;
   const setFocusTarget = props.setFocusTarget;
@@ -409,12 +426,12 @@ function Panel(props: PanelProps) {
   };
 
   const menu: MenuData | null =
-    ready || guest
+    ready || props.signedIn
       ? {
           name: person?.name ?? "",
           products: products(person?.linked ?? []),
           services: view?.services ?? [],
-          home: !section && (guest || tab === "home"),
+          home: !section && (!ready || tab === "home"),
           section,
           accountSections: props.accountSections,
           onHome: goHome,
@@ -438,14 +455,17 @@ function Panel(props: PanelProps) {
   };
 
   async function send(path: string, text: string) {
+    const from = currentSite.current;
     props.setSending(true);
     props.setSendError("");
     try {
       await access.client.portal(path, "POST", { body: text });
+      if (currentSite.current !== from) return;
       props.setDraft("");
       props.bumpChat();
     } catch (failure) {
       if (failure instanceof ApiError && failure.status === 401) return access.authLost();
+      if (currentSite.current !== from) return;
       props.setSendError(errorText(failure));
     } finally {
       props.setSending(false);
@@ -504,8 +524,30 @@ function Panel(props: PanelProps) {
     document.getElementById(`tab-${TABS[to][0]}`)?.focus();
   }
 
+  const verify = (
+    <VerifyEmail
+      client={access.client}
+      email={person?.email ?? ""}
+      onDone={() => {
+        setConfirmed((value) => value + 1);
+        props.retry();
+      }}
+    />
+  );
+
   let body;
-  if (props.bootError) {
+  if (section && (props.signedIn || ready)) {
+    body = (
+      <>
+        <button type="button" className="back" onClick={goHome}>
+          <Icon name="back" />
+          Inicio
+        </button>
+        {props.signedIn && person?.unverified ? verify : null}
+        <AccountArea key={confirmed} access={access} section={section} signedIn={props.signedIn} email={person?.email ?? ""} />
+      </>
+    );
+  } else if (props.bootError) {
     body = (
       <>
         <Problem message={props.bootError} retry={props.retry} />
@@ -514,17 +556,35 @@ function Panel(props: PanelProps) {
         </button>
       </>
     );
-  }
-  else if (!outcome) body = <Loading />;
+  } else if (!outcome) body = <Loading />;
   else if (outcome.kind === "link") body = <Consent access={access} pending={outcome.pending} resolve={props.resolve} logout={props.logout} />;
   else if (outcome.kind === "invitation") body = <InvitationCard key={outcome.ticket} client={access.client} invitation={outcome} email={person?.email ?? ""} resolve={props.resolve} logout={props.logout} />;
   else if (outcome.kind === "down") body = <Problem message={outcome.message} retry={props.retry} />;
-  else if (outcome.kind === "expired" || outcome.kind === "verify") {
+  else if (outcome.kind === "verify") body = verify;
+  else if (outcome.kind === "unavailable") {
+    body = (
+      <div className="list">
+        {props.signedIn && person?.unverified ? verify : null}
+        <section>
+          <h2>Tus servicios no están disponibles en este momento</h2>
+          <p className="mute">Tu cuenta funciona: el perfil y la seguridad están en el menú. Si necesitas algo de tus servicios, escríbenos.</p>
+          <div className="links">
+            <a className="soft" href="/contact/">
+              Contactar
+            </a>
+            <button type="button" className="link" onClick={props.retry}>
+              Intentar de nuevo
+            </button>
+          </div>
+        </section>
+      </div>
+    );
+  } else if (outcome.kind === "expired") {
     body = (
       <div className="list">
         <section>
-          <h2>{outcome.kind === "verify" ? "Confirma tu correo" : "No pudimos entrar"}</h2>
-          <p className="mute">{outcome.kind === "verify" ? "Para entrar necesitamos tu correo confirmado. Cierra sesión y entra con un código a tu correo." : outcome.message}</p>
+          <h2>No pudimos entrar</h2>
+          <p className="mute">{outcome.message}</p>
           <div className="links">
             <button type="button" className="soft" onClick={props.retry}>
               Intentar de nuevo
@@ -536,18 +596,19 @@ function Panel(props: PanelProps) {
         </section>
       </div>
     );
-  } else if (section) {
-    body = (
-      <>
-        <button type="button" className="back" onClick={goHome}>
-          <Icon name="back" />
-          Inicio
-        </button>
-        <AccountArea access={access} section={section} signedIn={props.signedIn} email={person?.email ?? ""} />
-      </>
-    );
   } else if (outcome.kind === "guest") {
-    body = <Guest reason={outcome.reason} name={person?.name ?? ""} email={person?.email ?? ""} draft="" />;
+    body = (
+      <Guest
+        reason={outcome.reason}
+        name={person?.name ?? ""}
+        email={person?.email ?? ""}
+        draft=""
+        onLink={() => {
+          access.client.askAgain();
+          props.retry();
+        }}
+      />
+    );
   } else if (base && siteId !== null) {
     body = (
       <>
@@ -583,7 +644,7 @@ function Panel(props: PanelProps) {
             </button>
           ))}
         </div>
-        <div className="panel-view" role="tabpanel" id="view" aria-labelledby={`tab-${tab}`}>
+        <div className="panel-view" role="tabpanel" id="view" aria-labelledby={`tab-${tab}`} key={base}>
           {props.welcome ? (
             <div className="band">
               <span>¡Bienvenido! Si quieres entrar con contraseña, créala en Seguridad.</span>
@@ -600,7 +661,7 @@ function Panel(props: PanelProps) {
             <div className="list">
               <section>
                 <h2>Conversación</h2>
-                <Thread access={access} path={`${base}/messages`} provider={PROVIDER} version={props.chatVersion} />
+                <Thread key={base} access={access} path={`${base}/messages`} provider={PROVIDER} version={props.chatVersion} />
               </section>
             </div>
           ) : tab === "requests" ? (

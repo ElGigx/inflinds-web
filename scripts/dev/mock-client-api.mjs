@@ -11,13 +11,15 @@ const day = (offset) => new Date(Date.now() + offset * 86400000).toISOString().s
 let state = fresh("proposal");
 
 function fresh(name) {
-  const overdue = name === "overdue";
-  const quoted = ["proposal", "two", "new", "link"].includes(name);
+  const overdue = name === "overdue" || name === "stay";
+  const quoted = ["proposal", "two", "new", "link", "changed"].includes(name) || name.startsWith("noportal");
   const empty = name === "empty";
   const business = (id, label) => ({ site_id: id, name: label });
   return {
     name,
     linked: name !== "link",
+    verified: !["verify", "noportalnew"].includes(name),
+    reads: 0,
     codes: new Map(),
     requests: new Map(),
     paying: null,
@@ -90,19 +92,28 @@ const account = { name: "Laura Gómez", email: "laura@example.test", email_verif
 
 function identity(method, path, body, token, res) {
   if (path === "/google/providers") return send(res, 200, { google: false });
-  if (path === "/signin") return send(res, 200, { token: "mock-account", account, next: null });
+  const person = { ...account, email_verified: state.verified };
+  if (path === "/signin") return send(res, 200, { token: "mock-account", account: person, next: null });
   if (path === "/signout") return send(res, 200, {});
   if (path === "/requests" && method === "POST") {
+    if (state.name.startsWith("noportal")) return send(res, 422, { message: "No reconocemos el sitio desde el que entraste." });
+    if (state.name === "portaldown") return send(res, 503, { message: "Service Unavailable" });
     if (body.redirect_uri !== REDIRECT || body.service !== "portal" || body.code_challenge_method !== "S256") return send(res, 422, { message: "Destino no permitido." });
     const id = randomUUID();
     state.requests.set(id, body);
     return send(res, 201, { request: id, service: { key: "portal", name: "Área de clientes", domain: "inflinds.com" } });
   }
   if (state.name === "expired" || token !== "mock-account") return send(res, 401, { message: "Sesión vencida." });
-  if (path === "/me") return send(res, 200, { account });
+  if (path === "/me") return send(res, 200, { account: person });
+  if (path === "/verification/send") return send(res, 202, { message: "Te enviamos un código.", retry_after: 60 });
+  if (path === "/verification/confirm") {
+    if (body.code !== "123456") return send(res, 422, { message: "Ese código no es correcto." });
+    state.verified = true;
+    return send(res, 200, { token: "mock-account", account: { ...account, email_verified: true }, next: null });
+  }
   if (path === "/account") {
     return send(res, 200, {
-      account,
+      account: person,
       reauth_fresh: true,
       password: { defined: true, changed_at: "2026-10-02T12:00:00Z" },
       google: { available: false, linked: false, email: null, linked_at: null },
@@ -113,7 +124,7 @@ function identity(method, path, body, token, res) {
   const match = path.match(/^\/requests\/([^/]+)(\/authorize)?$/);
   const request = match && state.requests.get(match[1]);
   if (!request) return send(res, 410, { message: "Este acceso venció." });
-  if (!match[2]) return send(res, 200, { needs_link: !state.linked, needs_verification: false, service: { key: "portal", name: "Área de clientes", domain: "inflinds.com" } });
+  if (!match[2]) return send(res, 200, { needs_link: !state.linked, needs_verification: !state.verified, service: { key: "portal", name: "Área de clientes", domain: "inflinds.com" } });
   if (body.action === "decline") return send(res, 200, {});
   if (!state.linked && body.action !== "link") return send(res, 409, { message: "Falta vincular." });
   state.linked = true;
@@ -128,7 +139,9 @@ function invitationBusinesses() {
 }
 
 function partner(path, body, res) {
+  if (state.name === "portaldown") return send(res, 503, { message: "Service Unavailable" });
   if (path === "/session") {
+    if (state.name === "badlink") return send(res, 400, { error: "invalid_grant", message: "Este acceso venció." });
     const request = state.codes.get(body.code);
     state.codes.delete(body.code);
     const challenge = createHash("sha256").update(String(body.code_verifier)).digest("base64url");
@@ -175,7 +188,7 @@ function receipt() {
 function portal(method, path, url, body, token, res) {
   if (state.name === "expired") return send(res, 401, { message: "Sesión vencida." });
   if (token !== "mock-portal") return send(res, 401, { message: "Unauthenticated." });
-  if (path === "/me") return send(res, 200, { user: state.name === "foreign" ? { name: "Carlos Ruiz", email: "carlos@example.test" } : { name: account.name, email: account.email }, partner: { name: "Inflinds" }, businesses: state.businesses });
+  if (path === "/me") return send(res, 200, { user: state.name === "foreign" ? { name: "Carlos Ruiz", email: "carlos@example.test" } : state.name === "renamed" ? { name: account.name, email: "anterior@example.test" } : { name: account.name, email: account.email }, partner: { name: "Inflinds" }, businesses: state.businesses });
   if (path === "/logout") return send(res, 200, {});
   if (path === "/password") return send(res, 200, { ok: true });
   const match = path.match(/^\/businesses\/(\d+)(\/.*)?$/);
@@ -207,7 +220,8 @@ function portal(method, path, url, body, token, res) {
       },
     });
   }
-  if (rest === "/messages") return method === "POST" ? say(state.chat, body.body) : send(res, 200, { messages: messages(state.chat) });
+  const chat = state.name === "two" && match[1] === "12" ? (state.second ??= [{ id: 90, mine: false, system: false, body: "Mensaje del café", created_at: day(-1) }]) : state.chat;
+  if (rest === "/messages") return method === "POST" ? say(chat, body.body) : send(res, 200, { messages: messages(chat) });
   if (rest === "/payments") return send(res, 200, { payments: state.paid });
   if (rest === "/payments/301/document") return send(res, 200, receipt(), "text/html; charset=utf-8");
   if (rest === "/pay") {
@@ -217,6 +231,7 @@ function portal(method, path, url, body, token, res) {
   }
   if (rest === "/pay/status") {
     state.polls += 1;
+    if (state.name === "unknownpay") return send(res, 200, { status: "expired" });
     if (state.polls < 2) return send(res, 200, { status: "pending" });
     const item = state.pending.find((pending) => pending.key === url.searchParams.get("key"));
     if (item) state.paid.unshift({ key: item.key, concept: item.concept, amount_cop: item.amount_cop, paid_at: day(0), rail: "wompi", receipt_id: null, receipt_number: null });
@@ -230,6 +245,7 @@ function portal(method, path, url, body, token, res) {
     return send(res, 200, { ok: true });
   }
   if (rest === "/loyalty") {
+    if (state.name === "two") return send(res, 200, { active: true, balance: match[1] === "12" ? 7 : 120, expiring: null, terms: null, rewards: [], coupons: [] });
     return state.name === "proposal"
       ? send(res, 200, { active: true, balance: 120, expiring: null, terms: null, rewards: [{ id: 1, name: "Una revisión de textos", points_cost: 100, can_redeem: true }], coupons: [] })
       : send(res, 200, { active: false, balance: 0, expiring: null, terms: null, rewards: [], coupons: [] });
@@ -249,6 +265,7 @@ function portal(method, path, url, body, token, res) {
     if (!row) return send(res, 404, { message: "No encontramos esa solicitud." });
     row.thread ??= [{ id: row.id * 10, mine: false, system: false, body: "Te dejamos la propuesta. Cualquier duda, aquí.", created_at: day(-1) }];
     const shown = { ...row, thread: undefined, ...(state.name === "new" && row.status === "quoted" ? { start_terms: terms } : {}) };
+    if (state.name === "changed" && request[2] === "messages" && method !== "POST" && (state.reads += 1) > 1) shown.quoted_price_cop = 910800;
     if (request[2] === "messages") return method === "POST" ? say(row.thread, body.body) : send(res, 200, { request: shown, messages: messages(row.thread) });
     if (request[2] === "quote-pdf") return send(res, 200, "%PDF-1.4\n%%EOF\n", "application/pdf");
     if (state.name === "new" && request[2] === "accept" && body.start_version !== terms.version) return send(res, 422, { message: "Las condiciones cambiaron. Revísalas.", start_terms: terms });
@@ -259,6 +276,14 @@ function portal(method, path, url, body, token, res) {
     return send(res, 200, {
       data: [{ id: 9, quote_id: 3, status: "open", start_condition: "payment", next_step: { state: "purchase_order_needed", amount_cents: 32040000 }, project: { id: 2, number: "P-002", name: "Tienda en línea", status: "active" }, materials: state.materials }],
     });
+  }
+  if (state.name.startsWith("charge") && rest === "/project-starts") {
+    const payment = state.name === "charge"
+      ? { method: "link", checkout_url: `${SELF}/checkout`, transfer: null }
+      : state.name === "chargetransfer"
+        ? { method: "transfer", checkout_url: null, transfer: { rail: "bre-b", key: "llave-de-prueba", qr_image: null, instructions: "Escribe el número del proyecto.", holder: "Titular de prueba" } }
+        : { method: "none", checkout_url: null, transfer: null };
+    return send(res, 200, { data: [{ id: 9, quote_id: 3, status: "ready", start_condition: "payment", next_step: { state: "awaiting_payment", amount_cents: 32040000, payment }, project: null, materials: [] }] });
   }
   if (state.name === "new" && rest === "/project-starts/9/purchase-order") return send(res, 200, {});
   const material = state.name === "new" && rest.match(/^\/project-materials\/(\d+)$/);
@@ -280,6 +305,10 @@ createServer(async (req, res) => {
     return send(res, 200, { scenario: state.name });
   }
   if (url.pathname === "/checkout") {
+    if (state.name === "stay") {
+      res.writeHead(204);
+      return res.end();
+    }
     res.writeHead(302, { Location: `${SITE}/login/?id=mock-transaction&env=test` });
     return res.end();
   }

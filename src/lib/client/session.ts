@@ -2,6 +2,7 @@ export const ACCOUNT_KEY = "merez.account.session";
 export const CLAIM_KEY = "merez.portal.claim";
 export const ACCESS_KEY = "inflinds.client.access";
 export const PAY_KEY = "merez.portal.paying";
+export const DECLINED_KEY = "inflinds.client.declined";
 export const PKCE_PREFIX = "merez.account.pkce.";
 const PAY_TTL_MS = 2 * 60 * 60 * 1000;
 
@@ -38,6 +39,7 @@ export type Outcome =
   | { kind: "guest"; reason: GuestReason; message: string }
   | { kind: "signin" }
   | { kind: "verify" }
+  | { kind: "unavailable" }
   | { kind: "expired"; message: string }
   | { kind: "down"; status: number; message: string };
 
@@ -120,7 +122,7 @@ export function createClient(env: Environment) {
   const portalKey = `merez.portal.${env.partner}`;
   const redirectUri = `${env.origin}/login/`;
   const ownerKey = `${portalKey}.owner`;
-  const BY_ACCESS = "access";
+  const BY_ACCESS = "access:";
 
   function keepPortal(token: string, owner: string): void {
     write(env.session, portalKey, token);
@@ -129,9 +131,25 @@ export function createClient(env: Environment) {
 
   function belongsToAnother(): boolean {
     const owner = read(env.session, ownerKey);
-    if (owner === BY_ACCESS) return false;
     const account = accountToken();
+    if (owner?.startsWith(BY_ACCESS)) return account !== null && account !== owner.slice(BY_ACCESS.length);
     return owner ? owner !== account : account !== null;
+  }
+
+  function openedByAccess(): boolean {
+    return read(env.session, ownerKey)?.startsWith(BY_ACCESS) === true;
+  }
+
+  function dropPortal(sent: string | null): void {
+    if (portalToken() === sent) drop(env.session, portalKey);
+  }
+
+  function dropAccount(sent: string): void {
+    if (accountToken() === sent) drop(env.session, ACCOUNT_KEY);
+  }
+
+  function keepAccount(token: string): void {
+    write(env.session, ACCOUNT_KEY, JSON.stringify({ token }));
   }
 
   function portalToken(): string | null {
@@ -178,16 +196,18 @@ export function createClient(env: Environment) {
   }
 
   async function portal<T>(path: string, method = "GET", body?: unknown): Promise<T> {
-    const res = await reply(`/portal-session${path}`, method, body, portalToken());
-    if (res.status === 401) drop(env.session, portalKey);
+    const sent = portalToken();
+    const res = await reply(`/portal-session${path}`, method, body, sent);
+    if (res.status === 401) dropPortal(sent);
     if (res.status < 200 || res.status >= 300) throw new ApiError(res.status, failureText(res.status, res.data), res.data);
     return res.data as T;
   }
 
   async function portalFile(path: string): Promise<Response> {
-    const res = await send(`/portal-session${path}`, "GET", undefined, portalToken());
+    const sent = portalToken();
+    const res = await send(`/portal-session${path}`, "GET", undefined, sent);
     if (res === null) throw new ApiError(0, failureText(0, {}));
-    if (res.status === 401) drop(env.session, portalKey);
+    if (res.status === 401) dropPortal(sent);
     if (!res.ok) throw new ApiError(res.status, failureText(res.status, {}));
     return res;
   }
@@ -222,7 +242,7 @@ export function createClient(env: Environment) {
   async function authorize(pending: PendingLink, action: "link" | "continue"): Promise<Outcome> {
     const res = await reply(`/identity/requests/${pending.request}/authorize`, "POST", { action }, pending.accountToken);
     if (res.status === 401) {
-      drop(env.session, ACCOUNT_KEY);
+      dropAccount(pending.accountToken);
       return { kind: "signin" };
     }
     if (res.status === 410) return { kind: "expired", message: "Este acceso venció. Inténtalo otra vez." };
@@ -249,18 +269,21 @@ export function createClient(env: Environment) {
       code_challenge: await challengeFor(verifier),
       code_challenge_method: "S256",
     });
+    if (created.status === 422 || created.status === 404) return { kind: "unavailable" };
     if (created.status !== 201 || typeof created.data.request !== "string") return broken(created);
     const request = created.data.request;
     const shown = await reply(`/identity/requests/${request}`, "GET", undefined, token);
     if (shown.status === 401) {
-      drop(env.session, ACCOUNT_KEY);
+      dropAccount(token);
       return { kind: "signin" };
     }
     if (shown.status !== 200) return broken(shown);
     if (shown.data.needs_verification === true) return { kind: "verify" };
     const service = (shown.data.service as { name?: unknown } | undefined)?.name;
     const pending = { accountToken: token, request, state, verifier, service: typeof service === "string" ? service : "tu área de cliente" };
-    if (shown.data.needs_link === true) return { kind: "link", pending };
+    if (shown.data.needs_link === true) {
+      return read(env.session, DECLINED_KEY) === token ? { kind: "guest", reason: "declined", message: "" } : { kind: "link", pending };
+    }
     return authorize(pending, "continue");
   }
 
@@ -268,7 +291,7 @@ export function createClient(env: Environment) {
     const res = await reply(`/portal/${env.partner}/access`, "POST", { token: access });
     if (res.status === 200 || res.status === 422) drop(env.session, ACCESS_KEY);
     if (res.status === 200 && typeof res.data.token === "string") {
-      keepPortal(res.data.token, BY_ACCESS);
+      keepPortal(res.data.token, `${BY_ACCESS}${accountToken() ?? ""}`);
       return { kind: "ready", welcome: true };
     }
     if (res.status === 422) return { kind: "expired", message: failureText(res.status, res.data) };
@@ -284,13 +307,13 @@ export function createClient(env: Environment) {
       const me = await reply("/portal-session/me", "GET", undefined, current);
       if (me.status === 200) return { kind: "ready", welcome: false };
       if (me.status !== 401) return broken(me);
-      drop(env.session, portalKey);
+      dropPortal(current);
     }
     const token = accountToken();
     if (!token) return { kind: "signin" };
     const me = await reply("/identity/me", "GET", undefined, token);
     if (me.status === 401) {
-      drop(env.session, ACCOUNT_KEY);
+      dropAccount(token);
       return { kind: "signin" };
     }
     if (me.status !== 200) return broken(me);
@@ -312,6 +335,16 @@ export function createClient(env: Environment) {
       return again.kind === "invitation" ? { ...again, notice: "La confirmación anterior venció. Revísala y confirma otra vez." } : again;
     }
     return broken(res);
+  }
+
+  async function decline(pending: PendingLink): Promise<Outcome> {
+    write(env.session, DECLINED_KEY, pending.accountToken);
+    await reply(`/identity/requests/${pending.request}/authorize`, "POST", { action: "decline" }, pending.accountToken);
+    return { kind: "guest", reason: "declined", message: "" };
+  }
+
+  function askAgain(): void {
+    drop(env.session, DECLINED_KEY);
   }
 
   async function finishReturn(search: string): Promise<Outcome> {
@@ -337,7 +370,7 @@ export function createClient(env: Environment) {
     const account = accountToken();
     if (portalSession) await reply("/portal-session/logout", "POST", {}, portalSession);
     if (account) await reply("/identity/signout", "POST", {}, account);
-    for (const key of [portalKey, ownerKey, ACCOUNT_KEY, CLAIM_KEY, ACCESS_KEY, "merez.account.request", "merez.account.request-params"]) drop(env.session, key);
+    for (const key of [portalKey, ownerKey, ACCOUNT_KEY, CLAIM_KEY, ACCESS_KEY, DECLINED_KEY, "merez.account.request", "merez.account.request-params"]) drop(env.session, key);
     drop(env.local, PAY_KEY);
     try {
       for (let index = env.local.length - 1; index >= 0; index -= 1) {
@@ -350,7 +383,10 @@ export function createClient(env: Environment) {
   }
 
   function keepEntry(claim: string | null, access: string | null): void {
-    if (claim) write(env.session, CLAIM_KEY, claim);
+    if (claim) {
+      write(env.session, CLAIM_KEY, claim);
+      drop(env.session, DECLINED_KEY);
+    }
     if (access) write(env.session, ACCESS_KEY, access);
   }
 
@@ -374,7 +410,7 @@ export function createClient(env: Environment) {
     drop(env.local, PAY_KEY);
   }
 
-  return { accountToken, portalToken, reply, portal, portalFile, open, authorize, acceptInvitation, finishReturn, signOut, keepEntry, rememberPayment, returningPayment, forgetPayment };
+  return { accountToken, portalToken, reply, portal, portalFile, open, authorize, decline, askAgain, openedByAccess, keepAccount, acceptInvitation, finishReturn, signOut, keepEntry, rememberPayment, returningPayment, forgetPayment };
 }
 
 export type Client = ReturnType<typeof createClient>;

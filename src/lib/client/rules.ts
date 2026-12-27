@@ -81,12 +81,18 @@ export interface Material {
   has_file: boolean;
 }
 
+export interface StartPayment {
+  method: string;
+  checkout_url: string | null;
+  transfer: { rail: string; key: string | null; qr_image: string | null; instructions: string | null; holder: string | null } | null;
+}
+
 export interface ProjectStart {
   id: number;
   quote_id: number;
   status: string;
   start_condition: string;
-  next_step: { state: string; amount_cents: number; due_on?: string | null; reason?: string | null } | null;
+  next_step: { state: string; amount_cents: number; due_on?: string | null; reason?: string | null; payment?: StartPayment | null } | null;
   project: { id: number; number: string | null; name: string; status: string } | null;
   materials: Material[];
 }
@@ -170,6 +176,7 @@ export type NextAction =
   | { kind: "overdue"; items: Pending[] }
   | { kind: "proposal"; request: RequestRow }
   | { kind: "order"; start: ProjectStart }
+  | { kind: "charge"; start: ProjectStart }
   | { kind: "materials"; start: ProjectStart; missing: number }
   | { kind: "due"; items: Pending[] }
   | { kind: "clear" };
@@ -182,6 +189,22 @@ export function needsPurchaseOrder(start: ProjectStart): boolean {
   return start.next_step?.state === "purchase_order_needed" || start.next_step?.state === "purchase_order_rejected";
 }
 
+export function needsPayment(start: ProjectStart): boolean {
+  return start.next_step?.state === "awaiting_payment" || start.next_step?.state === "charge_pending";
+}
+
+export function chooseSite(businesses: { site_id: number }[], current: number | null, paying: number | null): number | null {
+  const listed = (id: number | null) => id !== null && businesses.some((business) => business.site_id === id);
+  if (listed(current)) return current;
+  return listed(paying) ? paying : (businesses[0]?.site_id ?? null);
+}
+
+export function quoteChanged(shown: RequestRow, fresh: RequestRow): boolean {
+  const terms = (row: RequestRow) => (row.start_terms ? [row.start_terms.version, row.start_terms.total_cents, row.start_terms.charge_now_cents] : []);
+  const facts = (row: RequestRow) => JSON.stringify([row.status, row.title, row.quoted_price_cop, row.quote_detail, row.has_quote_document, terms(row)]);
+  return facts(shown) !== facts(fresh);
+}
+
 export function nextAction(overview: Overview, requests: RequestRow[], starts: ProjectStart[]): NextAction {
   const overdue = overview.pending.filter(isOverdue);
   if (overdue.length > 0) return { kind: "overdue", items: overdue };
@@ -189,6 +212,8 @@ export function nextAction(overview: Overview, requests: RequestRow[], starts: P
   if (quoted) return { kind: "proposal", request: quoted };
   const order = starts.find(needsPurchaseOrder);
   if (order) return { kind: "order", start: order };
+  const charge = starts.find(needsPayment);
+  if (charge) return { kind: "charge", start: charge };
   const waiting = starts.find((start) => missingMaterials(start) > 0);
   if (waiting) return { kind: "materials", start: waiting, missing: missingMaterials(waiting) };
   const due = overview.pending.filter((item) => !item.review);

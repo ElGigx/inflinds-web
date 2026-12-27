@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/login/:path*", headers: frame },
       { source: "/account/:path*", headers: frame },
+      { source: "/auth/google/done/:path*", headers: frame },
     ];
   },
   async redirects() {

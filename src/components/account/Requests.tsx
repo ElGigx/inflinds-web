@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
-import { money, REQUEST_STATUS, termLines, type RequestRow, type StartTerms } from "@/lib/client/rules";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { money, quoteChanged, REQUEST_STATUS, termLines, type RequestRow, type StartTerms } from "@/lib/client/rules";
 import { loadRequestTypes, missingAnswer, typedRequest, type Answers, type RequestType } from "@/lib/client/request-types";
 import { ApiError } from "@/lib/client/session";
 import { actionError, errorText, Icon, Loading, Modal, openFile, Problem, type PanelAccess } from "./parts";
@@ -18,6 +18,14 @@ function NewRequest({ access, base, draft, provider, onCreated, onCancel }: { ac
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const { client } = access;
+  const open = useRef(true);
+
+  useEffect(() => {
+    open.current = true;
+    return () => {
+      open.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -52,7 +60,7 @@ function NewRequest({ access, base, draft, provider, onCreated, onCancel }: { ac
     setError("");
     try {
       const reply = await client.portal<{ request: RequestRow }>(`${base}/requests`, "POST", body);
-      onCreated(reply.request.id);
+      if (open.current) onCreated(reply.request.id);
     } catch (failure) {
       if (failure instanceof ApiError && failure.status === 401) return access.authLost();
       setError(errorText(failure));
@@ -174,6 +182,16 @@ function Detail({ access, base, id, provider, version, onBack, onChange }: { acc
     setBusy(true);
     setError("");
     try {
+      if (decision === "accept" && request) {
+        const fresh = (await client.portal<{ request: RequestRow }>(`${base}/requests/${id}/messages`)).request;
+        if (quoteChanged({ ...request, start_terms: terms }, fresh)) {
+          setRequest(fresh);
+          setTerms(fresh.start_terms ?? null);
+          setConfirm(null);
+          setError("La propuesta cambió. Revisa lo nuevo antes de aceptar.");
+          return;
+        }
+      }
       const body = decision === "accept" && terms ? { start_version: terms.version } : undefined;
       await client.portal(`${base}/requests/${id}/${decision}`, "POST", body);
       setConfirm(null);

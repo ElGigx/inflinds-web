@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { webLink } from "@/lib/client/entry";
-import { formatDay, fromCents, missingMaterials, money, needsPurchaseOrder, nextAction, nextCharge, renewal, STEP_TEXT, sumPending, type Material, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
+import { useEffect, useState, type FormEvent } from "react";
+import { checkoutTarget, webLink } from "@/lib/client/entry";
+import { formatDay, fromCents, missingMaterials, money, needsPayment, needsPurchaseOrder, railLabel, nextAction, nextCharge, renewal, STEP_TEXT, sumPending, type Material, type Overview, type ProjectStart, type RequestRow, type StartPayment } from "@/lib/client/rules";
 import { actionError, Icon, useResource, type PanelAccess } from "./parts";
 
 interface Loyalty {
@@ -117,7 +117,57 @@ function Upload({ access, path, label, material, onDone }: { access: PanelAccess
   );
 }
 
-function Projects({ access, base, starts, onDone }: { access: PanelAccess; base: string; starts: ProjectStart[]; onDone: () => void }) {
+function ChargeHelp({ payment, provider, onLeave }: { payment: StartPayment; provider: string; onLeave: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const target = payment.method === "link" ? checkoutTarget(payment.checkout_url) : null;
+  const transfer = payment.method === "transfer" ? payment.transfer : null;
+  const qr = webLink(transfer?.qr_image);
+
+  useEffect(() => {
+    const restore = () => setBusy(false);
+    window.addEventListener("pageshow", restore);
+    return () => window.removeEventListener("pageshow", restore);
+  }, []);
+
+  return (
+    <div className="note charge">
+      {target ? (
+        <button
+          type="button"
+          className="soft"
+          disabled={busy}
+          onClick={() => {
+            setBusy(true);
+            onLeave();
+            window.location.assign(target);
+          }}
+        >
+          Pagar en línea
+        </button>
+      ) : transfer ? (
+        <>
+          <p>
+            {transfer.key ? (
+              <>
+                {railLabel(transfer.rail)} a la llave <b>{transfer.key}</b>.
+              </>
+            ) : (
+              "Paga por transferencia."
+            )}
+            {transfer.holder ? ` A nombre de ${transfer.holder}.` : ""}
+          </p>
+          {transfer.instructions ? <p>{transfer.instructions}</p> : null}
+          {qr?.startsWith("https://media.merez.co/") ? <img className="qr" src={qr} alt="Código QR para pagar" /> : null}
+          <p>Cuando pagues, avísanos en Pagos o por el chat.</p>
+        </>
+      ) : (
+        <p>Escríbenos por el chat y {provider} te dice cómo pagar.</p>
+      )}
+    </div>
+  );
+}
+
+function Projects({ access, base, starts, provider, onDone }: { access: PanelAccess; base: string; starts: ProjectStart[]; provider: string; onDone: () => void }) {
   if (starts.length === 0) return null;
 
   return (
@@ -136,6 +186,7 @@ function Projects({ access, base, starts, onDone }: { access: PanelAccess; base:
               </div>
               {start.next_step && start.next_step.state !== "started" && start.next_step.amount_cents > 0 ? <div className="value">{fromCents(start.next_step.amount_cents)}</div> : null}
             </div>
+            {needsPayment(start) && start.next_step?.payment ? <ChargeHelp payment={start.next_step.payment} provider={provider} onLeave={access.client.forgetPayment} /> : null}
             {start.next_step?.reason ? <p className="late small">{start.next_step.reason}</p> : null}
             {needsPurchaseOrder(start) ? <Upload access={access} path={`${base}/project-starts/${start.id}/purchase-order`} label="Orden de compra" material={null} onDone={onDone} /> : null}
             {start.materials.length > 0 ? (
@@ -193,6 +244,8 @@ export default function Home({ access, base, overview, requests, starts, provide
           ? card("magenta", "Tienes una propuesta", action.request.title, action.request.quoted_price_cop != null ? money(action.request.quoted_price_cop) : "", "Ver propuesta", () => onRequest(action.request.id))
           : action.kind === "order"
             ? card("orange", STEP_TEXT[action.start.next_step?.state ?? ""] ?? "Falta un paso", action.start.project?.name ?? "Tu proyecto", "", "Enviar orden", onProjects)
+            : action.kind === "charge"
+              ? card("magenta", STEP_TEXT[action.start.next_step?.state ?? ""] ?? "Hay un cobro por pagar", action.start.project?.name ?? "Tu proyecto", fromCents(action.start.next_step?.amount_cents ?? 0), "Ver cómo pagar", onProjects)
             : action.kind === "materials"
               ? card("magenta", "Tu proyecto necesita material", action.start.project?.name ?? "Tu proyecto", `${missingMaterials(action.start)} por enviar`, "Enviar material", onProjects)
               : action.kind === "due"
@@ -247,8 +300,8 @@ export default function Home({ access, base, overview, requests, starts, provide
         ) : !empty ? (
           <p className="mute">Cuando {provider} registre tus servicios, verás aquí su valor y su renovación.</p>
         ) : null}
-        <Projects access={access} base={base} starts={starts} onDone={onStarts} />
-        <Points access={access} base={base} />
+        <Projects access={access} base={base} starts={starts} provider={provider} onDone={onStarts} />
+        <Points key={base} access={access} base={base} />
       </div>
     </div>
   );

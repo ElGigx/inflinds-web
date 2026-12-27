@@ -4,6 +4,7 @@ import Script from "next/script";
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { useConsentGranted } from "@/lib/consent";
+import { isPrivatePath } from "@/lib/private-path";
 
 const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "1052833795244543";
 
@@ -15,7 +16,7 @@ export default function MetaPixel() {
   const tracked = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!PIXEL_ID || !granted) {
+    if (!PIXEL_ID || !granted || isPrivatePath(pathname)) {
       tracked.current = null;
       return;
     }
@@ -29,7 +30,7 @@ export default function MetaPixel() {
     }
   }, [pathname, granted]);
 
-  if (!PIXEL_ID || !granted || pathname.startsWith("/design-system/examples/")) {
+  if (!PIXEL_ID || !granted || isPrivatePath(pathname) || pathname.startsWith("/design-system/examples/")) {
     return null;
   }
 

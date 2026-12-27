@@ -54,6 +54,12 @@
 .cp .next{border-radius:22px;padding:24px 26px;background:radial-gradient(75% 110% at 100% 0,color-mix(in srgb,var(--glow,#f8049c) 16%,transparent),transparent 70%),#fff;box-shadow:0 0 0 1px #ece2d4}
 .cp .next.orange{--glow:#ff8e00}
 .cp .next h2{font-size:30px;line-height:1.1;margin:6px 0 0}
+.cp .next .form{margin-top:18px}
+.cp .charge{display:grid;gap:8px;justify-items:start;margin:0 0 12px}
+.cp .charge .qr{width:180px;height:auto}
+.cp a.soft{text-decoration:none;color:inherit}
+.cp .list section>p+.links{margin-top:16px}
+.cp .verify{margin-bottom:18px}
 .cp .next .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
 .cp .next .num{font-size:24px;white-space:nowrap}
 .cp .next .price{margin-top:12px}

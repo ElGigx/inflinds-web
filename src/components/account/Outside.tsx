@@ -7,7 +7,7 @@ import { POLICY_VERSION } from "@/lib/policy";
 import type { GuestReason } from "@/lib/client/session";
 import { errorText } from "./parts";
 
-export function Guest({ reason, name, email, draft }: { reason: GuestReason; name: string; email: string; draft: string }) {
+export function Guest({ reason, name, email, draft, onLink }: { reason: GuestReason; name: string; email: string; draft: string; onLink: () => void }) {
   const [message, setMessage] = useState(draft);
   const [consent, setConsent] = useState(false);
   const [state, setState] = useState<"idle" | "busy" | "sent">("idle");
@@ -79,6 +79,11 @@ export function Guest({ reason, name, email, draft }: { reason: GuestReason; nam
               ? "Esta cuenta todavía no tiene servicios con nosotros. Si ya eres cliente, entra con el correo que usas con nosotros."
               : "¿Ya eres cliente? Abre en este mismo navegador la invitación que te llegó al correo. Si no la encuentras, pídenos que la reenviemos."}
         </p>
+        {reason === "declined" ? (
+          <button type="button" className="link" onClick={onLink}>
+            Vincular ahora
+          </button>
+        ) : null}
       </section>
     </div>
   );
