@@ -64,6 +64,7 @@ export class ApiError extends Error {
 }
 
 export function failureText(status: number, data: Record<string, unknown>): string {
+  if (status === 401) return "Tu sesión venció. Entra de nuevo.";
   if (status === 0) return "No pudimos conectar. Revisa tu conexión e inténtalo de nuevo.";
   if (status === 429) return "Demasiados intentos. Espera unos minutos y vuelve a probar.";
   if (status >= 500) return "Tuvimos un problema de nuestro lado. Inténtalo de nuevo en unos minutos.";
@@ -118,6 +119,20 @@ async function challengeFor(verifier: string): Promise<string> {
 export function createClient(env: Environment) {
   const portalKey = `merez.portal.${env.partner}`;
   const redirectUri = `${env.origin}/login/`;
+  const ownerKey = `${portalKey}.owner`;
+  const BY_ACCESS = "access";
+
+  function keepPortal(token: string, owner: string): void {
+    write(env.session, portalKey, token);
+    write(env.session, ownerKey, owner);
+  }
+
+  function belongsToAnother(): boolean {
+    const owner = read(env.session, ownerKey);
+    if (owner === BY_ACCESS) return false;
+    const account = accountToken();
+    return owner ? owner !== account : account !== null;
+  }
 
   function portalToken(): string | null {
     const legacy = read(env.local, portalKey);
@@ -177,9 +192,8 @@ export function createClient(env: Environment) {
     return res;
   }
 
-  function takeClaim(): { claim?: string } {
+  function pendingClaim(): { claim?: string } {
     const claim = read(env.session, CLAIM_KEY);
-    drop(env.session, CLAIM_KEY);
     return claim ? { claim } : {};
   }
 
@@ -188,9 +202,10 @@ export function createClient(env: Environment) {
   }
 
   async function openPortal(code: string, verifier: string, uri: string): Promise<Outcome> {
-    const res = await reply(`/portal/${env.partner}/session`, "POST", { code, code_verifier: verifier, redirect_uri: uri, ...takeClaim() });
+    const res = await reply(`/portal/${env.partner}/session`, "POST", { code, code_verifier: verifier, redirect_uri: uri, ...pendingClaim() });
+    if (res.status === 201 || res.status === 403 || res.status === 409) drop(env.session, CLAIM_KEY);
     if (res.status === 201 && typeof res.data.token === "string") {
-      write(env.session, portalKey, res.data.token);
+      keepPortal(res.data.token, accountToken() ?? "");
       return { kind: "ready", welcome: false };
     }
     if (res.status === 403) {
@@ -251,8 +266,9 @@ export function createClient(env: Environment) {
 
   async function redeemAccess(access: string): Promise<Outcome> {
     const res = await reply(`/portal/${env.partner}/access`, "POST", { token: access });
+    if (res.status === 200 || res.status === 422) drop(env.session, ACCESS_KEY);
     if (res.status === 200 && typeof res.data.token === "string") {
-      write(env.session, portalKey, res.data.token);
+      keepPortal(res.data.token, BY_ACCESS);
       return { kind: "ready", welcome: true };
     }
     if (res.status === 422) return { kind: "expired", message: failureText(res.status, res.data) };
@@ -261,10 +277,8 @@ export function createClient(env: Environment) {
 
   async function open(): Promise<Outcome> {
     const access = read(env.session, ACCESS_KEY);
-    if (access) {
-      drop(env.session, ACCESS_KEY);
-      return redeemAccess(access);
-    }
+    if (access) return redeemAccess(access);
+    if (portalToken() && belongsToAnother()) drop(env.session, portalKey);
     const current = portalToken();
     if (current) {
       const me = await reply("/portal-session/me", "GET", undefined, current);
@@ -286,7 +300,7 @@ export function createClient(env: Environment) {
   async function acceptInvitation(invitation: Invitation, businessId: number | null): Promise<Outcome> {
     const res = await reply(`/portal/${env.partner}/invitation`, "POST", { ticket: invitation.ticket, ...(businessId === null ? {} : { business_id: businessId }) });
     if (res.status === 201 && typeof res.data.token === "string") {
-      write(env.session, portalKey, res.data.token);
+      keepPortal(res.data.token, accountToken() ?? "");
       drop(env.session, CLAIM_KEY);
       return { kind: "ready", welcome: false };
     }
@@ -323,7 +337,7 @@ export function createClient(env: Environment) {
     const account = accountToken();
     if (portalSession) await reply("/portal-session/logout", "POST", {}, portalSession);
     if (account) await reply("/identity/signout", "POST", {}, account);
-    for (const key of [portalKey, ACCOUNT_KEY, CLAIM_KEY, ACCESS_KEY, "merez.account.request", "merez.account.request-params"]) drop(env.session, key);
+    for (const key of [portalKey, ownerKey, ACCOUNT_KEY, CLAIM_KEY, ACCESS_KEY, "merez.account.request", "merez.account.request-params"]) drop(env.session, key);
     drop(env.local, PAY_KEY);
     try {
       for (let index = env.local.length - 1; index >= 0; index -= 1) {

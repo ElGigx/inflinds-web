@@ -4,7 +4,7 @@ import Script from "next/script";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { MEREZ_ACCOUNT_INTEGRITY, MEREZ_ACCOUNT_URL, MEREZ_API } from "@/lib/merez";
 import type { AccountSection } from "@/lib/client/entry";
-import { errorText, Loading, type PanelAccess } from "./parts";
+import { actionError, Loading, type PanelAccess } from "./parts";
 
 const WAIT_MS = 100;
 const MAX_TRIES = 100;
@@ -90,7 +90,7 @@ function PortalPassword({ access }: { access: PanelAccess }) {
       form.reset();
       setResult({ ok: true, text: "Listo. Ya puedes entrar con tu correo y esta contraseña." });
     } catch (failure) {
-      setResult({ ok: false, text: errorText(failure) });
+      setResult({ ok: false, text: actionError(access, failure) });
     } finally {
       setBusy(false);
     }

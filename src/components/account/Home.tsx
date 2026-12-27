@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { webLink } from "@/lib/client/entry";
 import { formatDay, fromCents, missingMaterials, money, needsPurchaseOrder, nextAction, nextCharge, renewal, STEP_TEXT, sumPending, type Material, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
-import { errorText, Icon, useResource, type PanelAccess } from "./parts";
+import { actionError, Icon, useResource, type PanelAccess } from "./parts";
 
 interface Loyalty {
   active: boolean;
@@ -29,7 +29,7 @@ function Points({ access, base }: { access: PanelAccess; base: string }) {
       setNote(`Listo. Tu cupón es ${done.code}${done.ends_on ? ` y vale hasta el ${formatDay(done.ends_on)}` : ""}. Díselo al negocio o úsalo en tu pedido.`);
       reload();
     } catch (failure) {
-      setNote(errorText(failure));
+      setNote(actionError(access, failure));
     } finally {
       setBusy(false);
     }
@@ -93,7 +93,7 @@ function Upload({ access, path, label, material, onDone }: { access: PanelAccess
       await access.client.portal(path, "POST", form);
       onDone();
     } catch (failure) {
-      setError(errorText(failure));
+      setError(actionError(access, failure));
     } finally {
       setBusy(false);
     }

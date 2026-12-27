@@ -181,6 +181,32 @@ test("the email claim travels once, only to the session call", async () => {
   assert.equal(session.getItem(CLAIM_KEY), null);
 });
 
+test("a failure on the way keeps the email claim and the access link", async () => {
+  for (const [route, keep, expected] of [["POST /portal/inflinds/session", "claim", "claim"], ["POST /portal/inflinds/access", "access", "token"]]) {
+    let tries = 0;
+    const { instance, calls } = client({ ...identity(), [route]: () => (++tries === 1 ? [503, {}] : [keep === "claim" ? 201 : 200, { token: "p" }]) }, signedIn());
+    instance.keepEntry(keep === "claim" ? "value-1" : null, keep === "access" ? "value-1" : null);
+    assert.equal((await instance.open()).kind, "down");
+    assert.equal((await instance.open()).kind, "ready");
+    const sent = calls.filter((call) => `${call.method} ${call.path}` === route);
+    assert.equal(sent.length, 2);
+    assert.equal(sent[1].body[expected], "value-1");
+  }
+});
+
+test("a portal session is never shown under another account", async () => {
+  const session = signedIn();
+  const { instance, calls } = client({ ...identity(), "GET /portal-session/me": [200, {}], "POST /portal/inflinds/session": [201, { token: "p" }] }, session);
+  await instance.open();
+  await instance.open();
+  assert.equal(calls.filter((call) => call.path === "/portal/inflinds/session").length, 1);
+  session.setItem(ACCOUNT_KEY, JSON.stringify({ token: "someone-else" }));
+  await instance.open();
+  assert.equal(calls.filter((call) => call.path === "/portal/inflinds/session").length, 2);
+  session.removeItem(ACCOUNT_KEY);
+  assert.equal((await instance.open()).kind, "signin");
+});
+
 test("an access link opens the portal without the account", async () => {
   const { instance, session } = client({ "POST /portal/inflinds/access": [200, { token: "p" }] });
   instance.keepEntry(null, "a-1");

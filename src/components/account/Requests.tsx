@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { money, REQUEST_STATUS, termLines, type RequestRow, type StartTerms } from "@/lib/client/rules";
 import { loadRequestTypes, missingAnswer, typedRequest, type Answers, type RequestType } from "@/lib/client/request-types";
 import { ApiError } from "@/lib/client/session";
-import { errorText, Icon, Loading, Modal, openFile, Problem, type PanelAccess } from "./parts";
+import { actionError, errorText, Icon, Loading, Modal, openFile, Problem, type PanelAccess } from "./parts";
 import Thread from "./Thread";
 
 export type RequestView = { kind: "list" } | { kind: "open"; id: number } | { kind: "new"; draft: string };
@@ -195,7 +195,7 @@ function Detail({ access, base, id, provider, version, onBack, onChange }: { acc
     try {
       await openFile(await client.portalFile(`${base}/requests/${id}/quote-pdf`), "cotizacion.pdf");
     } catch (failure) {
-      setError(errorText(failure));
+      setError(actionError(access, failure));
     }
   }
 
@@ -319,7 +319,7 @@ export default function Requests({ access, base, view, requests, provider, versi
                 <b>{row.title}</b>
                 <span className="mute small">{REQUEST_STATUS[row.status] ?? row.status}</span>
               </button>
-              <div className="value">{row.quoted_price_cop != null ? money(row.quoted_price_cop) : <span className="mute small">Sin precio aún</span>}</div>
+              <div className="value">{row.quoted_price_cop != null ? money(row.quoted_price_cop) : row.status === "requested" ? <span className="mute small">Sin precio aún</span> : null}</div>
               {row.status === "quoted" ? (
                 <div className="acts">
                   <button type="button" className={row.id === firstQuoted ? "act" : "soft"} onClick={() => onView({ kind: "open", id: row.id })}>

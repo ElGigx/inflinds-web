@@ -174,8 +174,8 @@ function receipt() {
 
 function portal(method, path, url, body, token, res) {
   if (state.name === "expired") return send(res, 401, { message: "Sesión vencida." });
-  if (token !== "mock-portal") return send(res, 401, { message: "Sesión vencida." });
-  if (path === "/me") return send(res, 200, { user: { name: account.name, email: account.email }, partner: { name: "Inflinds" }, businesses: state.businesses });
+  if (token !== "mock-portal") return send(res, 401, { message: "Unauthenticated." });
+  if (path === "/me") return send(res, 200, { user: state.name === "foreign" ? { name: "Carlos Ruiz", email: "carlos@example.test" } : { name: account.name, email: account.email }, partner: { name: "Inflinds" }, businesses: state.businesses });
   if (path === "/logout") return send(res, 200, {});
   if (path === "/password") return send(res, 200, { ok: true });
   const match = path.match(/^\/businesses\/(\d+)(\/.*)?$/);

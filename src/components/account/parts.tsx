@@ -50,6 +50,11 @@ export function errorText(error: unknown): string {
   return error instanceof Error && error.message ? error.message : "No pudimos completar la acción. Inténtalo de nuevo.";
 }
 
+export function actionError(access: PanelAccess, error: unknown): string {
+  if (error instanceof ApiError && error.status === 401) access.authLost();
+  return errorText(error);
+}
+
 export function useResource<T>(access: PanelAccess, path: string | null) {
   const [state, setState] = useState<{ path: string | null; data: T | null; error: ApiError | null }>({ path: null, data: null, error: null });
   const [version, setVersion] = useState(0);

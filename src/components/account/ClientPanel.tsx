@@ -33,6 +33,7 @@ interface Person {
   name: string;
   email: string;
   linked: LinkedService[];
+  portalOnly?: boolean;
 }
 
 interface Business {
@@ -174,7 +175,8 @@ export default function ClientPanel() {
           if (!alive) return;
           const paying = client.returningPayment();
           const chosen = paying?.siteId && me.businesses.some((b) => b.site_id === paying.siteId) ? paying.siteId : (me.businesses[0]?.site_id ?? null);
-          setPerson({ name: who?.name || me.user.name, email: who?.email || me.user.email, linked: who?.linked ?? [] });
+          const other = who !== null && who.email.toLowerCase() !== me.user.email.toLowerCase();
+          setPerson(other ? { name: me.user.name, email: me.user.email, linked: [], portalOnly: true } : { name: who?.name || me.user.name, email: who?.email || me.user.email, linked: who?.linked ?? [] });
           setBusinesses(me.businesses);
           setSiteId(chosen);
           setReturning(paying);
@@ -217,7 +219,7 @@ export default function ClientPanel() {
     window.scrollTo(0, 0);
   };
 
-  const signedIn = client.accountToken() !== null;
+  const signedIn = client.accountToken() !== null && !person?.portalOnly;
   const accountSections: [AccountSection, string][] = signedIn
     ? [
         ["profile", "Perfil"],

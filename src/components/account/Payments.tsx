@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { checkoutTarget } from "@/lib/client/entry";
 import { formatDay, howToPay, money, paymentState, railLabel, type Overview, type PaymentRow, type Pending } from "@/lib/client/rules";
-import { errorText, Loading, Modal, openFile, Problem, useResource, type PanelAccess } from "./parts";
+import { actionError, Loading, Modal, openFile, Problem, useResource, type PanelAccess } from "./parts";
 
 function PendingRow({ access, base, siteId, item, online, primary, provider, onChange }: { access: PanelAccess; base: string; siteId: number; item: Pending; online: boolean; primary: boolean; provider: string; onChange: () => void }) {
   const [telling, setTelling] = useState(false);
@@ -22,7 +22,7 @@ function PendingRow({ access, base, siteId, item, online, primary, provider, onC
       access.client.rememberPayment(item.key, siteId);
       window.location.assign(target);
     } catch (failure) {
-      setError(errorText(failure));
+      setError(actionError(access, failure));
       setBusy(false);
     }
   }
@@ -44,7 +44,7 @@ function PendingRow({ access, base, siteId, item, online, primary, provider, onC
       setTelling(false);
       onChange();
     } catch (failure) {
-      setError(errorText(failure));
+      setError(actionError(access, failure));
     } finally {
       setBusy(false);
     }
@@ -134,7 +134,7 @@ export default function Payments({ access, base, siteId, overview, provider, onC
         file,
       });
     } catch (failure) {
-      setError(errorText(failure));
+      setError(actionError(access, failure));
     }
   }
 
