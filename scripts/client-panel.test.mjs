@@ -5,7 +5,7 @@ import { localUrls } from "./check-public-urls.mjs";
 import { crossesPrivacy, isPrivatePath } from "../src/lib/private-path.ts";
 import { accountSection, captured, checkoutTarget, classifyAccount, classifyLogin, webLink, withoutEntryParams } from "../src/lib/client/entry.ts";
 import { ACCESS_KEY, ACCOUNT_KEY, CLAIM_KEY, DECLINED_KEY, PKCE_PREFIX, createClient } from "../src/lib/client/session.ts";
-import { loadRequestTypes, missingAnswer, parseRequestTypes, typedRequest } from "../src/lib/client/request-types.ts";
+import { loadRequestTypes, parseRequestTypes, typedProblem, typedRequest } from "../src/lib/client/request-types.ts";
 import { chooseSite, featureAbsent, howToPay, needsPayment, nextAction, quoteChanged, nextCharge, paymentState, products, renewal, returnedPayment, termLines } from "../src/lib/client/rules.ts";
 
 const ORIGIN = "https://inflinds.com";
@@ -282,16 +282,47 @@ test("a missing route hides the section, a failure does not", () => {
   for (const status of [0, 429, 500]) assert.equal(featureAbsent(status), false);
 });
 
-test("request types appear only when the server has them", async () => {
-  let asked = 0;
-  assert.equal(await loadRequestTypes(async () => ++asked, "/businesses/1", ""), null);
-  assert.equal(asked, 0);
-  assert.equal(await loadRequestTypes(async () => Promise.reject(new Error("404")), "/businesses/1", "types"), null);
-  assert.equal(parseRequestTypes({ types: [] }), null);
-  assert.equal(parseRequestTypes({ types: [{ key: "a", name: "A", questions: [{ key: "q", label: "Q", kind: "color" }] }] }), null);
-  const types = parseRequestTypes({ types: [{ key: "a", name: "A", questions: [{ key: "q", label: "Sitio", kind: "url", required: true }] }] });
-  assert.equal(missingAnswer(types[0], {}).key, "q");
-  assert.equal(typedRequest(types[0], { q: "https://a.test" }, "más").get("message"), "Sitio: https://a.test\nmás");
+const offered = {
+  types: [
+    { key: "study", name: "Estudio", summary: "Resumen", pricing: "quote", price_cop: null, questions: [{ key: "site", label: "Sitio", kind: "url", required: true }, { key: "file", label: "Muestra", kind: "file", required: false }] },
+    { key: "photos", name: "Fotos", summary: "", pricing: "fixed", price_cop: 96800, questions: [] },
+    { key: "other", name: "Otra cosa", summary: "", pricing: "quote", price_cop: null, questions: [] },
+  ],
+};
+
+test("request types come from the server, and only a 404 means they do not exist", async () => {
+  const failing = (status) => async () => Promise.reject(Object.assign(new Error("x"), { status }));
+  let asked = "";
+  const found = await loadRequestTypes(async (path) => ((asked = path), offered), "/businesses/1");
+  assert.equal(asked, "/businesses/1/request-types");
+  assert.deepEqual(found.types.map((type) => [type.key, type.priceCop]), [["study", null], ["photos", 96800], ["other", null]]);
+  assert.deepEqual(await loadRequestTypes(failing(404), "/b"), { kind: "absent" });
+  for (const status of [0, 500, 429]) assert.deepEqual(await loadRequestTypes(failing(status), "/b"), { kind: "failed" });
+  await assert.rejects(() => loadRequestTypes(failing(401), "/b"));
+});
+
+test("answers and files are checked before sending", () => {
+  const [study, photos, other] = parseRequestTypes(offered);
+  const file = (name, type, size) => new File([new Uint8Array(size)], name, { type });
+  assert.match(typedProblem(study, {}, ""), /Falta responder: Sitio/);
+  assert.match(typedProblem(study, { site: "mi sitio" }, ""), /enlace completo/);
+  assert.match(typedProblem(study, { site: "https://a.test", file: file("a.gif", "image/gif", 10) }, ""), /PDF/);
+  assert.match(typedProblem(study, { site: "https://a.test", file: file("a.png", "image/png", 1536 * 1024 + 1) }, ""), /1,5 MB/);
+  assert.equal(typedProblem(study, { site: "https://a.test", file: file("a.pdf", "application/pdf", 10) }, ""), null);
+  assert.equal(typedProblem(photos, {}, ""), null);
+  assert.match(typedProblem(other, {}, "  "), /qué necesitas/);
+});
+
+test("a typed request carries the written text as the message", () => {
+  const [study, photos] = parseRequestTypes(offered);
+  assert.deepEqual(typedRequest(photos, {}, ""), { type: "photos" });
+  assert.deepEqual(typedRequest(study, { site: " https://a.test " }, "Quiero cambiar"), { type: "study", message: "Quiero cambiar", answers: { site: "https://a.test" } });
+  const form = typedRequest(study, { site: "https://a.test", file: new File(["x"], "a.png", { type: "image/png" }) }, "Nota");
+  assert.equal(form.get("type"), "study");
+  assert.equal(form.get("message"), "Nota");
+  assert.equal(form.get("answers[site]"), "https://a.test");
+  assert.equal(form.get("files[file]").name, "a.png");
+  assert.equal(form.get("title"), null);
 });
 
 test("a missing portal service is its own state, with the account still signed in", async () => {

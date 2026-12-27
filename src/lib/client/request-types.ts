@@ -9,13 +9,18 @@ export interface TypeQuestion {
 export interface RequestType {
   key: string;
   name: string;
-  priceLabel: string | null;
+  summary: string;
+  priceCop: number | null;
   questions: TypeQuestion[];
 }
 
 export type Answers = Record<string, string | File>;
 
-export const REQUEST_TYPES_PATH = process.env.NEXT_PUBLIC_CLIENT_REQUEST_TYPES_PATH ?? "";
+export type TypeList = { kind: "types"; types: RequestType[] } | { kind: "absent" } | { kind: "failed" };
+
+export const OTHER_TYPE = "other";
+export const LIMITS = { title: 160, message: 4000, answer: 2000, fileBytes: 1536 * 1024 };
+export const FILE_ACCEPT = ".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png";
 
 const KINDS = ["text", "choice", "file", "url"];
 
@@ -35,7 +40,8 @@ export function parseRequestTypes(payload: unknown): RequestType[] | null {
       {
         key: row.key,
         name: row.name,
-        priceLabel: typeof row.price_label === "string" ? row.price_label : null,
+        summary: typeof row.summary === "string" ? row.summary : "",
+        priceCop: row.pricing === "fixed" && typeof row.price_cop === "number" ? row.price_cop : null,
         questions: questions.map((q) => ({
           key: String(q.key),
           label: String(q.label),
@@ -49,41 +55,62 @@ export function parseRequestTypes(payload: unknown): RequestType[] | null {
   return types.length > 0 ? types : null;
 }
 
-export async function loadRequestTypes(get: (path: string) => Promise<unknown>, base: string, path = REQUEST_TYPES_PATH): Promise<RequestType[] | null> {
-  if (path === "") return null;
+export async function loadRequestTypes(get: (path: string) => Promise<unknown>, base: string): Promise<TypeList> {
   try {
-    return parseRequestTypes(await get(`${base}/${path}`));
-  } catch {
-    return null;
+    const types = parseRequestTypes(await get(`${base}/request-types`));
+    return types ? { kind: "types", types } : { kind: "failed" };
+  } catch (error) {
+    const status = record(error).status;
+    if (status === 401) throw error;
+    return status === 404 ? { kind: "absent" } : { kind: "failed" };
   }
 }
 
-export function missingAnswer(type: RequestType, answers: Answers): TypeQuestion | null {
-  return (
-    type.questions.find((q) => {
-      const value = answers[q.key];
-      return q.required && (value === undefined || (typeof value === "string" && value.trim() === ""));
-    }) ?? null
-  );
+export function fileProblem(file: File): string | null {
+  if (!/\.(pdf|jpe?g|png)$/i.test(file.name) || (file.type !== "" && !["application/pdf", "image/jpeg", "image/png"].includes(file.type))) return "Sube un PDF o una imagen JPG o PNG.";
+  return file.size > LIMITS.fileBytes ? "El archivo pesa más de 1,5 MB. Sube uno más liviano." : null;
 }
 
-export function typedRequest(type: RequestType, answers: Answers, detail: string): FormData {
-  const lines: string[] = [];
-  const form = new FormData();
-  form.append("type", type.key);
-  form.append("title", type.name);
+function isWebLink(value: string): boolean {
+  try {
+    return ["http:", "https:"].includes(new URL(value).protocol);
+  } catch {
+    return false;
+  }
+}
+
+export function typedProblem(type: RequestType, answers: Answers, message: string): string | null {
   for (const question of type.questions) {
     const value = answers[question.key];
-    if (value === undefined || value === "") continue;
-    if (typeof value === "string") {
-      lines.push(`${question.label}: ${value.trim()}`);
-      form.append(`answers[${question.key}]`, value.trim());
-    } else {
-      lines.push(`${question.label}: ${value.name}`);
-      form.append(`files[${question.key}]`, value);
+    if (value === undefined || (typeof value === "string" && value.trim() === "")) {
+      if (question.required) return `Falta responder: ${question.label}`;
+      continue;
+    }
+    if (typeof value !== "string") {
+      const problem = fileProblem(value);
+      if (problem) return `${question.label}: ${problem}`;
+    } else if (question.kind === "url" && !isWebLink(value.trim())) {
+      return `Pega un enlace completo en «${question.label}», empezando por https://`;
     }
   }
-  if (detail.trim() !== "") lines.push(detail.trim());
-  form.append("message", lines.join("\n").slice(0, 4000) || type.name);
+  return type.key === OTHER_TYPE && message.trim() === "" ? "Cuéntanos qué necesitas." : null;
+}
+
+export function typedRequest(type: RequestType, answers: Answers, message: string): FormData | Record<string, unknown> {
+  const text: Record<string, string> = {};
+  const files: [string, File][] = [];
+  for (const question of type.questions) {
+    const value = answers[question.key];
+    if (value === undefined) continue;
+    if (typeof value !== "string") files.push([question.key, value]);
+    else if (value.trim() !== "") text[question.key] = value.trim();
+  }
+  const note = message.trim().slice(0, LIMITS.message);
+  if (files.length === 0) return { type: type.key, ...(note ? { message: note } : {}), ...(Object.keys(text).length ? { answers: text } : {}) };
+  const form = new FormData();
+  form.append("type", type.key);
+  if (note) form.append("message", note);
+  for (const [key, value] of Object.entries(text)) form.append(`answers[${key}]`, value);
+  for (const [key, file] of files) form.append(`files[${key}]`, file);
   return form;
 }

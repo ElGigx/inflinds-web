@@ -67,6 +67,8 @@ export interface RequestRow {
   quote_detail: string | null;
   has_quote_document: boolean;
   start_terms?: StartTerms | null;
+  type?: { key: string; name: string } | null;
+  answers?: { label: string; kind: string; value: string; file_id?: number | null }[];
   updated_at: string | null;
 }
 

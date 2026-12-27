@@ -168,19 +168,41 @@ const terms = { version: "v1", start_condition: "payment", credit_days: null, to
 
 const types = {
   types: [
-    {
-      key: "web_study",
-      name: "Estudio de mejora del sitio",
-      price_label: null,
-      questions: [
-        { key: "site", label: "¿Cuál es el sitio?", kind: "url", required: true },
-        { key: "goal", label: "¿Qué quieres mejorar?", kind: "choice", options: ["Velocidad", "Ventas", "Textos"], required: true },
-        { key: "file", label: "Algo que quieras mostrarnos", kind: "file", required: false },
-      ],
-    },
-    { key: "design", name: "Diseño de piezas", price_label: null, questions: [{ key: "what", label: "¿Qué piezas necesitas?", kind: "text", required: true }] },
+    { key: "web-study", name: "Estudio de mejora del sitio", summary: "Revisamos velocidad, textos y recorrido.", pricing: "quote", price_cop: null, questions: [
+      { key: "site", label: "¿Cuál es el sitio?", kind: "url", required: true },
+      { key: "goal", label: "¿Qué quieres mejorar?", kind: "choice", options: ["Velocidad", "Ventas", "Textos"], required: true },
+      { key: "file", label: "Algo que quieras mostrarnos", kind: "file", required: false },
+    ] },
+    { key: "photos", name: "Cambio de fotos", summary: "Hasta diez fotos en tu sitio.", pricing: "fixed", price_cop: 96800, questions: [] },
+    { key: "other", name: "Otra cosa", summary: "Cuéntanos qué necesitas y lo revisamos.", pricing: "quote", price_cop: null, questions: [] },
   ],
 };
+
+function createRequest(body, res) {
+  const answers = { ...(body.answers ?? {}) };
+  const files = {};
+  for (const [key, value] of Object.entries(body)) {
+    const found = key.match(/^(answers|files)\[(.+)\]$/);
+    if (found) (found[1] === "answers" ? answers : files)[found[2]] = value;
+  }
+  const type = body.type && body.type !== "other" ? types.types.find((entry) => entry.key === body.type) : null;
+  if (type === undefined) return send(res, 422, { message: "Ese tipo de solicitud ya no está disponible." });
+  const message = String(body.message ?? "").trim();
+  if (!body.type && (!body.title || !message)) return send(res, 422, { message: "Falta información.", errors: { message: ["Cuéntanos qué necesitas."] } });
+  if (body.type === "other" && !message) return send(res, 422, { message: "Cuéntanos qué necesitas." });
+  const rows = [];
+  for (const question of type?.questions ?? []) {
+    const value = question.kind === "file" ? files[question.key]?.name : String(answers[question.key] ?? "").trim();
+    if (!value && question.required) return send(res, 422, { message: `Falta responder «${question.label}».` });
+    if (value) rows.push({ label: question.label, kind: question.kind, value, file_id: question.kind === "file" ? 700 : null });
+  }
+  const fixed = type?.pricing === "fixed";
+  const row = { id: (state.nextId += 1), title: String(body.title || type?.name || message.slice(0, 80)), kind: "work", status: fixed ? "quoted" : "requested", type: type ? { key: type.key, name: type.name } : null, answers: rows, quoted_price_cop: fixed ? type.price_cop : null, quote_detail: fixed ? type.name : null, has_quote_document: fixed, updated_at: day(0), thread: [{ id: (state.nextId += 1), mine: true, system: false, body: message || type.name, created_at: day(0) }] };
+  state.rows.unshift(row);
+  state.posted = (state.posted ?? 0) + 1;
+  state.lastBody = { type: body.type ?? null, message, answers, files: Object.keys(files) };
+  return send(res, 201, { request: row });
+}
 
 function receipt() {
   return `<!doctype html><html lang="es"><body><h1>Comprobante de pago A-0042</h1><dl><dt>Recibido de</dt><dd>Panadería La Espiga</dd><dt>Concepto</dt><dd>Cuidado del sitio web</dd><dt>Valor</dt><dd>$ 180.000</dd><dt>Medio</dt><dd>Transferencia Bre-B</dd></dl><small>Este comprobante no es una factura.</small><script>window.__injected = true</script></body></html>`;
@@ -254,22 +276,22 @@ function portal(method, path, url, body, token, res) {
   if (rest === "/loyalty/redeem") return send(res, 200, { code: "PRUEBA-10", ends_on: day(30) });
   if (rest === "/requests") {
     if (method !== "POST") return send(res, 200, { requests: state.rows });
-    if (!body.title || !body.message) return send(res, 422, { message: "Falta información.", errors: { message: ["Cuéntanos qué necesitas."] } });
-    const row = { id: (state.nextId += 1), title: String(body.title), kind: "work", status: "requested", quoted_price_cop: null, quote_detail: null, has_quote_document: false, updated_at: day(0), thread: [{ id: (state.nextId += 1), mine: true, system: false, body: String(body.message), created_at: day(0) }] };
-    state.rows.unshift(row);
-    return send(res, 201, { request: row });
+    return createRequest(body, res);
   }
-  if (rest === "/request-types") return state.name === "new" ? send(res, 200, types) : send(res, 404, {});
+  if (rest === "/request-types") {
+    if (state.name === "typesdown") return send(res, 500, {});
+    return state.name === "new" ? send(res, 200, types) : send(res, 404, {});
+  }
   const request = rest.match(/^\/requests\/(\d+)\/(messages|accept|reject|quote-pdf)$/);
   if (request) {
     const row = state.rows.find((entry) => entry.id === Number(request[1]));
     if (!row) return send(res, 404, { message: "No encontramos esa solicitud." });
     row.thread ??= [{ id: row.id * 10, mine: false, system: false, body: "Te dejamos la propuesta. Cualquier duda, aquí.", created_at: day(-1) }];
-    const shown = { ...row, thread: undefined, ...(state.name === "new" && row.status === "quoted" ? { start_terms: terms } : {}) };
+    const shown = { ...row, thread: undefined, ...(state.name === "new" && row.status === "quoted" && !row.type ? { start_terms: terms } : {}) };
     if (state.name === "changed" && request[2] === "messages" && method !== "POST" && (state.reads += 1) > 1) shown.quoted_price_cop = 910800;
     if (request[2] === "messages") return method === "POST" ? say(row.thread, body.body) : send(res, 200, { request: shown, messages: messages(row.thread) });
     if (request[2] === "quote-pdf") return send(res, 200, "%PDF-1.4\n%%EOF\n", "application/pdf");
-    if (state.name === "new" && request[2] === "accept" && body.start_version !== terms.version) return send(res, 422, { message: "Las condiciones cambiaron. Revísalas.", start_terms: terms });
+    if (state.name === "new" && !row.type && request[2] === "accept" && body.start_version !== terms.version) return send(res, 422, { message: "Las condiciones cambiaron. Revísalas.", start_terms: terms });
     row.status = request[2] === "accept" ? "accepted" : "rejected";
     return send(res, 200, { request: row });
   }
@@ -305,6 +327,7 @@ createServer(async (req, res) => {
     state = fresh(url.searchParams.get("name") ?? "proposal");
     return send(res, 200, { scenario: state.name });
   }
+  if (url.pathname === "/__posted") return send(res, 200, { count: state.posted ?? 0, last: state.lastBody ?? null });
   if (url.pathname === "/checkout") {
     if (state.name === "stay") {
       res.writeHead(204);

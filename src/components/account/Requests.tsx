@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { money, quoteChanged, REQUEST_STATUS, termLines, type RequestRow, type StartTerms } from "@/lib/client/rules";
-import { loadRequestTypes, missingAnswer, typedRequest, type Answers, type RequestType } from "@/lib/client/request-types";
+import { FILE_ACCEPT, fileProblem, LIMITS, loadRequestTypes, OTHER_TYPE, typedProblem, typedRequest, type Answers, type RequestType, type TypeList } from "@/lib/client/request-types";
+import { webLink } from "@/lib/client/entry";
 import { ApiError } from "@/lib/client/session";
 import { actionError, errorText, Icon, Loading, Modal, openFile, Problem, type PanelAccess } from "./parts";
 import Thread from "./Thread";
@@ -10,15 +11,17 @@ import Thread from "./Thread";
 export type RequestView = { kind: "list" } | { kind: "open"; id: number } | { kind: "new"; draft: string };
 
 function NewRequest({ access, base, draft, provider, onCreated, onCancel }: { access: PanelAccess; base: string; draft: string; provider: string; onCreated: (id: number) => void; onCancel: () => void }) {
-  const [types, setTypes] = useState<RequestType[] | null>(null);
-  const [type, setType] = useState<RequestType | null>(null);
-  const [answers, setAnswers] = useState<Answers>({});
+  const [list, setList] = useState<TypeList | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [answers, setAnswers] = useState<Record<string, Answers>>({});
   const [title, setTitle] = useState("");
   const [message, setMessage] = useState(draft);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const { client } = access;
+  const { client, authLost } = access;
   const open = useRef(true);
+  const sending = useRef(false);
 
   useEffect(() => {
     open.current = true;
@@ -29,109 +32,168 @@ function NewRequest({ access, base, draft, provider, onCreated, onCancel }: { ac
 
   useEffect(() => {
     let alive = true;
-    void loadRequestTypes((path) => client.portal(path), base).then((found) => {
-      if (alive) setTypes(found);
-    });
+    loadRequestTypes((path) => client.portal(path), base).then(
+      (found) => {
+        if (alive) setList(found);
+      },
+      () => {
+        if (alive) authLost();
+      },
+    );
     return () => {
       alive = false;
     };
-  }, [client, base]);
+  }, [client, authLost, base, attempt]);
 
-  const answer = (key: string, value: string | File | undefined) =>
+  const types = list?.kind === "types" ? list.types : null;
+  const type = types?.find((option) => option.key === picked) ?? null;
+  const given = type ? (answers[type.key] ?? {}) : {};
+
+  const answer = (typeKey: string, key: string, value: string | File | undefined) =>
     setAnswers((previous) => {
-      const next = { ...previous };
+      const next = { ...previous[typeKey] };
       if (value === undefined) delete next[key];
       else next[key] = value;
-      return next;
+      return { ...previous, [typeKey]: next };
     });
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (sending.current) return;
     let body: unknown;
     if (type) {
-      const missing = missingAnswer(type, answers);
-      if (missing) return setError(`Falta responder: ${missing.label}`);
-      body = typedRequest(type, answers, message);
+      const problem = typedProblem(type, given, message);
+      if (problem) return setError(problem);
+      body = typedRequest(type, given, message);
     } else {
       if (!title.trim() || !message.trim()) return setError("Escribe qué necesitas y el detalle.");
       body = { title: title.trim(), message: message.trim() };
     }
+    sending.current = true;
     setBusy(true);
     setError("");
     try {
       const reply = await client.portal<{ request: RequestRow }>(`${base}/requests`, "POST", body);
       if (open.current) onCreated(reply.request.id);
     } catch (failure) {
-      if (failure instanceof ApiError && failure.status === 401) return access.authLost();
+      if (failure instanceof ApiError && failure.status === 401) return authLost();
       setError(errorText(failure));
       setBusy(false);
+      sending.current = false;
     }
+  }
+
+  const price = (option: RequestType) => (option.priceCop === null ? "Te cotizamos" : money(option.priceCop));
+
+  if (list === null) return <Loading />;
+
+  if (types && !type) {
+    return (
+      <div className="form">
+        <h2>¿Qué necesitas?</h2>
+        {message.trim() ? <p className="quoted">{message}</p> : null}
+        <ul className="types">
+          {types.map((option) => (
+            <li key={option.key}>
+              <button
+                type="button"
+                onClick={() => {
+                  setPicked(option.key);
+                  setError("");
+                }}
+              >
+                <b>{option.name}</b>
+                <span>{price(option)}</span>
+                {option.summary ? <small>{option.summary}</small> : null}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="acts">
+          <button type="button" className="link" onClick={onCancel}>
+            Cancelar
+          </button>
+        </div>
+      </div>
+    );
   }
 
   return (
     <form className="form" onSubmit={(event) => void submit(event)} noValidate>
-      <h2>Nueva solicitud</h2>
-      {types ? (
-        <fieldset>
-          <legend>¿Qué tipo de trabajo es?</legend>
-          <div className="choices">
-            {types.map((option) => (
-              <label key={option.key} className="choice">
-                <input
-                  type="radio"
-                  name="type"
-                  checked={type?.key === option.key}
-                  onChange={() => {
-                    setType(option);
-                    setAnswers({});
-                    setError("");
-                  }}
-                />
-                <span>
-                  {option.name}
-                  {option.priceLabel ? <small>{option.priceLabel}</small> : null}
-                </span>
-              </label>
-            ))}
-            <label className="choice">
-              <input type="radio" name="type" checked={type === null} onChange={() => setType(null)} />
-              <span>Otra cosa</span>
-            </label>
-          </div>
-        </fieldset>
-      ) : null}
       {type ? (
-        type.questions.map((question) =>
-          question.kind === "choice" ? (
-            <label key={`${type.key}-${question.key}`}>
-              {question.label}
-              <select required={question.required} value={String(answers[question.key] ?? "")} onChange={(event) => answer(question.key, event.target.value)}>
+        <>
+          <button
+            type="button"
+            className="back"
+            onClick={() => {
+              setPicked(null);
+              setError("");
+            }}
+          >
+            <Icon name="back" />
+            Cambiar
+          </button>
+          <h2>{type.name}</h2>
+          <p className="mute">
+            <b>{price(type)}</b>
+            {type.summary ? ` · ${type.summary}` : ""}
+          </p>
+        </>
+      ) : (
+        <>
+          <h2>Nueva solicitud</h2>
+          {list.kind === "failed" ? (
+            <div className="note">
+              <p>No pudimos cargar los tipos de trabajo. Puedes escribirnos aquí mismo.</p>
+              <button
+                type="button"
+                className="link"
+                onClick={() => {
+                  setList(null);
+                  setAttempt((value) => value + 1);
+                }}
+              >
+                Intentar de nuevo
+              </button>
+            </div>
+          ) : null}
+          <label>
+            Qué necesitas, en pocas palabras
+            <input value={title} maxLength={LIMITS.title} onChange={(event) => setTitle(event.target.value)} autoFocus />
+          </label>
+        </>
+      )}
+      {type?.questions.map((question) => {
+        const value = given[question.key];
+        const text = typeof value === "string" ? value : "";
+        return (
+          <label key={`${type.key}-${question.key}`}>
+            {question.required ? question.label : `${question.label} (opcional)`}
+            {question.kind === "choice" ? (
+              <select value={text} onChange={(event) => answer(type.key, question.key, event.target.value)}>
                 <option value="">Escoge una</option>
                 {question.options.map((option) => (
                   <option key={option}>{option}</option>
                 ))}
               </select>
-            </label>
-          ) : (
-            <label key={`${type.key}-${question.key}`}>
-              {question.label}
-              {question.kind === "file" ? (
-                <input type="file" required={question.required} onChange={(event) => answer(question.key, event.target.files?.[0])} />
-              ) : (
-                <input type={question.kind === "url" ? "url" : "text"} inputMode={question.kind === "url" ? "url" : undefined} required={question.required} maxLength={500} onChange={(event) => answer(question.key, event.target.value)} />
-              )}
-            </label>
-          ),
-        )
-      ) : (
-        <label>
-          Qué necesitas, en pocas palabras
-          <input value={title} maxLength={160} onChange={(event) => setTitle(event.target.value)} autoFocus />
-        </label>
-      )}
+            ) : question.kind === "file" ? (
+              <>
+                <input type="file" accept={FILE_ACCEPT} onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  answer(type.key, question.key, file);
+                  setError(file ? (fileProblem(file) ?? "") : "");
+                }} />
+                <span className="mute small">{value && typeof value !== "string" ? `Elegido: ${value.name}` : "PDF, JPG o PNG de hasta 1,5 MB"}</span>
+              </>
+            ) : (
+              <input type={question.kind === "url" ? "url" : "text"} inputMode={question.kind === "url" ? "url" : undefined} value={text} maxLength={LIMITS.answer} onChange={(event) => answer(type.key, question.key, event.target.value)} />
+            )}
+          </label>
+        );
+      })}
       <label>
-        {type ? "Algo más que debamos saber (opcional)" : "El detalle"}
-        <textarea value={message} maxLength={4000} rows={5} onChange={(event) => setMessage(event.target.value)} />
+        {!type ? "El detalle" : type.key === OTHER_TYPE ? "Cuéntanos qué necesitas" : "Algo más que debamos saber (opcional)"}
+        <textarea value={message} maxLength={LIMITS.message} rows={type && type.key !== OTHER_TYPE ? 3 : 5} onChange={(event) => setMessage(event.target.value)} />
       </label>
       {error ? (
         <p className="error" role="alert">
@@ -143,7 +205,7 @@ function NewRequest({ access, base, draft, provider, onCreated, onCancel }: { ac
           Cancelar
         </button>
         <button type="submit" className="act" disabled={busy}>
-          Enviar a {provider}
+          {type && type.priceCop !== null ? "Ver la propuesta" : `Enviar a ${provider}`}
         </button>
       </div>
     </form>
@@ -264,6 +326,30 @@ function Detail({ access, base, id, provider, version, onBack, onChange }: { acc
               </p>
             ) : null}
           </section>
+          {request.answers && request.answers.length > 0 ? (
+            <section>
+              <h2>Lo que nos contaste</h2>
+              <dl className="answers">
+                {request.answers.map((answer) => {
+                  const link = answer.kind === "url" ? webLink(answer.value) : null;
+                  return (
+                    <div key={answer.label}>
+                      <dt>{answer.label}</dt>
+                      <dd>
+                        {link ? (
+                          <a href={link} target="_blank" rel="noopener noreferrer">
+                            {answer.value}
+                          </a>
+                        ) : (
+                          answer.value
+                        )}
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            </section>
+          ) : null}
           <section>
             <h2>Conversación</h2>
             <Thread key={id} access={access} path={`${base}/requests/${id}/messages`} provider={provider} version={version} />
