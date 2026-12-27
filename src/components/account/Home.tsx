@@ -132,18 +132,21 @@ function ChargeHelp({ payment, provider, onLeave }: { payment: StartPayment; pro
   return (
     <div className="note charge">
       {target ? (
-        <button
-          type="button"
-          className="soft"
-          disabled={busy}
-          onClick={() => {
-            setBusy(true);
-            onLeave();
-            window.location.assign(target);
-          }}
-        >
-          Pagar en línea
-        </button>
+        <>
+          <button
+            type="button"
+            className="soft"
+            disabled={busy}
+            onClick={() => {
+              setBusy(true);
+              onLeave();
+              window.location.assign(target);
+            }}
+          >
+            Pagar en línea
+          </button>
+          <p>Si ya pagaste, la confirmación puede tardar unos minutos. No pagues dos veces.</p>
+        </>
       ) : transfer ? (
         <>
           <p>
@@ -158,7 +161,7 @@ function ChargeHelp({ payment, provider, onLeave }: { payment: StartPayment; pro
           </p>
           {transfer.instructions ? <p>{transfer.instructions}</p> : null}
           {qr?.startsWith("https://media.merez.co/") ? <img className="qr" src={qr} alt="Código QR para pagar" /> : null}
-          <p>Cuando pagues, avísanos en Pagos o por el chat.</p>
+          <p>Cuando pagues, avísanos por el chat.</p>
         </>
       ) : (
         <p>Escríbenos por el chat y {provider} te dice cómo pagar.</p>

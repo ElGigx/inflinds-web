@@ -376,3 +376,7 @@ test("a production build refuses addresses of this computer", () => {
   assert.deepEqual(localUrls({ NEXT_PUBLIC_MEREZ_API_URL: "https://api.merez.co/api/v1", NEXT_PUBLIC_MEREZ_ACCOUNT_HOME: "" }), []);
   assert.match(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).scripts.build, /^node scripts\/check-public-urls\.mjs &&/);
 });
+
+test("the guest form keeps air under its title", () => {
+  assert.match(readFileSync(new URL("../src/components/account/panel.css", import.meta.url), "utf8"), /\.cp \.next \.form\{margin-top:18px\}/);
+});

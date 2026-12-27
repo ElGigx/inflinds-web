@@ -103,13 +103,14 @@ function identity(method, path, body, token, res) {
     state.requests.set(id, body);
     return send(res, 201, { request: id, service: { key: "portal", name: "Área de clientes", domain: "inflinds.com" } });
   }
-  if (state.name === "expired" || token !== "mock-account") return send(res, 401, { message: "Sesión vencida." });
+  if (state.name === "expired" || token !== (state.confirmed ? "mock-account-verified" : "mock-account")) return send(res, 401, { message: "Sesión vencida." });
   if (path === "/me") return send(res, 200, { account: person });
   if (path === "/verification/send") return send(res, 202, { message: "Te enviamos un código.", retry_after: 60 });
   if (path === "/verification/confirm") {
     if (body.code !== "123456") return send(res, 422, { message: "Ese código no es correcto." });
     state.verified = true;
-    return send(res, 200, { token: "mock-account", account: { ...account, email_verified: true }, next: null });
+    state.confirmed = true;
+    return send(res, 200, { token: "mock-account-verified", account: { ...account, email_verified: true }, next: null });
   }
   if (path === "/account") {
     return send(res, 200, {

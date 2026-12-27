@@ -266,7 +266,7 @@ function Detail({ access, base, id, provider, version, onBack, onChange }: { acc
           </section>
           <section>
             <h2>Conversación</h2>
-            <Thread access={access} path={`${base}/requests/${id}/messages`} provider={provider} version={version} />
+            <Thread key={id} access={access} path={`${base}/requests/${id}/messages`} provider={provider} version={version} />
           </section>
         </>
       )}
