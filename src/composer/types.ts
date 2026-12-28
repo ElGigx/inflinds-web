@@ -54,7 +54,6 @@ export type ComposerCopy = {
   variant: string;
   extras: string;
   unavailable: string;
-  invoice: string;
   once: string;
   review: string;
 };

@@ -48,7 +48,6 @@ const COPY: ComposerCopy = {
   variant: "Qué incluye",
   extras: "Sumar algo más",
   unavailable: "No pudimos cargar los planes",
-  invoice: "Si necesitas factura, pídela y la resolvemos.",
   once: "Pagos únicos",
   review: "",
 };
@@ -302,7 +301,6 @@ export function createEngine(context: EngineContext): ComposerEngine {
         ${notes}
         ${!solution.plan.free && solution.term === "annual" && solution.plan.savings ? `<p class="mzb-savings">${esc(solution.plan.savings)}</p>` : ""}
         ${solution.action === "pay" ? `<p>${esc(config.totalLine)}</p>` : ""}
-        <p>${esc(copy.invoice)}</p>
         <div class="mzb-actions">${action}<button type="button" class="link-text mzb-text" data-mzb-ask="${esc(`Revisa mi solución:\n${describeSolution(solution)}`)}">${esc(copy.review || `Que la revise ${config.agentName}`)}</button></div>
       </section>`;
   };
