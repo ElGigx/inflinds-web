@@ -473,9 +473,8 @@ function CodeNote({ stage, to, busy, onAgain }: { stage: Stage; to: string; busy
 
 const CHANNELS: Record<string, string> = { email: "Correo", whatsapp: "WhatsApp" };
 
-const ANSWERED: Record<Decision, string> = {
+const ANSWERED: Record<Exclude<Decision, "changes">, string> = {
   approve: "Esta etapa ya se había aprobado.",
-  changes: "Ya se habían pedido cambios en esta etapa.",
   price: "Ese valor ya se había respondido.",
 };
 
@@ -561,6 +560,7 @@ export interface WorkProps {
   onSending: (busy: boolean) => void;
   onSendError: (text: string) => void;
   onClear: (stage: Stage) => void;
+  onSpare: (text: string) => void;
   more: (() => void) | null;
   listFailed: boolean;
   onListRetry: () => void;
@@ -621,6 +621,13 @@ function Detail({ start, back, ...props }: WorkProps & { start: ProjectStart; ba
   function moved(shown: Stage, now: Stage | null) {
     close();
     setNote({ tone: "", text: "Esta etapa cambió mientras la veías. Léela de nuevo antes de responder.", lines: now ? whatChanged(shown, now) : [] });
+  }
+
+  function setAside(text: string) {
+    close(true);
+    props.onTarget(null);
+    props.onSpare(text);
+    setNote({ tone: "", text: "Otra persona ya respondió esta etapa. Tu lista no se envió: sigue aquí abajo por si quieres mandarla por el chat." });
   }
 
   function resend(stage: Stage) {
@@ -724,7 +731,10 @@ function Detail({ start, back, ...props }: WorkProps & { start: ProjectStart; ba
       if (!alive.current) return;
       const repeated = now !== null && "version" in body && settled(kind, work.stage, now);
       if (!repeated && (!now || fingerprint(now) !== fingerprint(work.stage))) {
-        if (work.kind === "changes" && now) props.onTarget(canReview(now) ? { kind: "changes", stage: now } : null);
+        if (work.kind === "changes" && now) {
+          if (!canReview(now)) return setAside(work.text);
+          props.onTarget({ kind: "changes", stage: now });
+        }
         if (coded) props.onTarget(null);
         return moved(work.stage, now);
       }
@@ -747,14 +757,21 @@ function Detail({ start, back, ...props }: WorkProps & { start: ProjectStart; ba
       if (!alive.current) return;
       if (now && settled(kind, work.stage, now)) {
         if (status !== 409) return done();
+        if (work.kind === "changes") {
+          setAside(work.text);
+          return props.onDone();
+        }
         close(true);
         props.onTarget(null);
-        setNote({ tone: "", text: ANSWERED[kind] });
+        setNote({ tone: "", text: ANSWERED[work.kind] });
         return props.onDone();
       }
       if (reason === "changed") return resend(work.stage);
       if (now && fingerprint(now) !== fingerprint(work.stage)) {
-        if (work.kind === "changes") props.onTarget(canReview(now) ? { kind: "changes", stage: now } : null);
+        if (work.kind === "changes") {
+          if (!canReview(now)) return setAside(work.text);
+          props.onTarget({ kind: "changes", stage: now });
+        }
         if (coded) props.onTarget(null);
         return moved(work.stage, now);
       }

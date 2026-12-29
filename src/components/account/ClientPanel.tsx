@@ -460,6 +460,8 @@ function Panel(props: PanelProps) {
   const firstRunning = projectRows.find((work) => work.summary && ["active", "paused"].includes(work.summary.status));
   const projectIds = projectRows.flatMap((work) => (work.project && (!work.summary || work.summary.waiting_for_you || work === firstRunning || work.id === props.openWork || projectRows.length === 1) ? [work.project.id] : []));
   const projects = useProjects(access, base, projectIds);
+  const openRow = projectRows.length === 1 ? projectRows[0] : projectRows.find((work) => work.id === props.openWork);
+  const workLoading = works.rows === null && !openRow ? projects.loading : Boolean(openRow?.project && !projects.rows[openRow.project.id]);
   const [changes, setChanges] = useState<string | null>(null);
   const writing = useRef(false);
   const approveWith = useRef<((code: string) => void) | null>(null);
@@ -839,7 +841,7 @@ function Panel(props: PanelProps) {
               onChange={refresh}
             />
           ) : tab === "work" ? (
-            starts.loading || works.loading || projects.loading ? (
+            starts.loading || works.loading || workLoading ? (
               <Loading />
             ) : projectRows.length === 0 ? (
               startsFailed ? (
@@ -855,6 +857,7 @@ function Panel(props: PanelProps) {
                 onListen={listen}
                 onSending={props.setSending}
                 onSendError={props.setSendError}
+                onSpare={(text) => props.setDraft([props.draft, text].filter(Boolean).join("\n"))}
                 onClear={(stage) => props.setAim(`code-${stage.id}`, "")}
                 access={access}
                 base={base}

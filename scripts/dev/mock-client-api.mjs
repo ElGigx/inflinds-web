@@ -8,7 +8,7 @@ const REDIRECT = `${SITE}/login/`;
 
 const day = (offset) => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);
 
-const WORK = ["chargereview", "work", "materials", "review", "last", "extra", "price", "toquote", "rejected", "silence", "team", "delivered", "expiredreview", "code", "moved", "stuck", "lost", "photos", "noname", "two", "noproject", "many", "pages", "vchanged", "answered", "codetwo", "codespent", "codelate", "silentreview", "oldserver", "oldcode"];
+const WORK = ["chargereview", "work", "materials", "review", "last", "extra", "price", "toquote", "rejected", "silence", "team", "delivered", "expiredreview", "code", "moved", "stuck", "lost", "photos", "noname", "two", "noproject", "many", "pages", "vchanged", "answered", "finishing", "codetwo", "codespent", "codelate", "silentreview", "oldserver", "oldcode"];
 const OLD = ["oldserver", "oldcode"];
 const CODE = "246810";
 const CODED = ["code", "codetwo", "codespent", "codelate"];
@@ -41,7 +41,7 @@ function makeProject(name) {
     work.stages[1].extras = extra;
     return work;
   }
-  if (name === "last") return { ...sent({ next_services: [care] }, { included: 2, used: 2 }), stages: [first, stage(22, "Publicación", "submitted", { rounds: { included: 2, used: 2 }, review: review({ next_services: [care] }) })] };
+  if (name === "last" || name === "finishing") return { ...sent({ next_services: [care] }, { included: 2, used: 2 }), stages: [first, stage(22, "Publicación", "submitted", { rounds: { included: 2, used: 2 }, review: review({ next_services: [care] }) })] };
   const open = (over) => ({ ...base, stages: [first, stage(22, "Diseño", "in_progress", over), next] });
   if (name === "price") return { ...open({ rounds: { included: 2, used: 3 }, change_quote: { amount_cents: 6480000, reason: "- Agregar una sección de recetas\n- Cambiar las fotos del menú", round: 3 } }), waiting_for_you: true };
   if (name === "toquote") return open({ rounds: { included: 2, used: 3 }, changes_in_review: true });
@@ -112,6 +112,7 @@ function sideWork(id) {
 
 function sideWorks() {
   if (state.name === "many") return [3, 4].map(sideWork);
+  if (state.name === "finishing") return [sideWork(1)];
   return state.name === "pages" ? Array.from({ length: 22 }, (_, index) => sideWork(30 - index)) : [];
 }
 
@@ -457,7 +458,7 @@ function portal(method, path, url, body, token, res) {
     }
     if (rest === "/projects" && method === "GET") {
       if (state.name === "noproject" || OLD.includes(state.name)) return send(res, 404, {});
-      const all = state.name === "two" && match[1] === "12" ? [] : [...sideWorks().filter((row) => row.id > 2), work].sort((first, second) => second.id - first.id);
+      const all = state.name === "two" && match[1] === "12" ? [] : [...sideWorks(), work].sort((first, second) => second.id - first.id);
       const page = Number(url.searchParams.get("page") ?? 1);
       return send(res, 200, { data: all.slice((page - 1) * PER_PAGE, page * PER_PAGE).map(summary), meta: { current_page: page, last_page: Math.max(1, Math.ceil(all.length / PER_PAGE)), total: all.length } });
     }
@@ -504,7 +505,8 @@ function portal(method, path, url, body, token, res) {
         return send(res, 409, { message: "Lo que ibas a responder cambió. Revísalo de nuevo antes de continuar.", reason: "version_changed" });
       }
       if (state.name === "answered") {
-        stage.status = "billed";
+        if (answer[2] === "request-changes") Object.assign(stage, { status: "in_progress", review: null, rounds: { ...stage.rounds, used: stage.rounds.used + 1 } });
+        else stage.status = "billed";
         return send(res, 409, { message: "Esta etapa no está esperando tu respuesta.", reason: "not_waiting" });
       }
       if (body.version && current && body.version !== current) return send(res, 409, { message: "Lo que ibas a responder cambió. Revísalo de nuevo antes de continuar.", reason: "version_changed" });
@@ -532,6 +534,7 @@ function portal(method, path, url, body, token, res) {
         stage.status = "billed";
         const following = work.stages.find((entry) => entry.status === "pending");
         if (following) following.status = "in_progress";
+        if (state.name === "finishing") work.status = "finished";
         if (total > 0) state.pending.push({ key: "stage-1", concept: `Etapa ${stage.name}`, amount_cop: total / 100, due_on: day(5) });
       } else {
         if (String(body.text ?? "").length < 3 || body.text.length > 500) return send(res, 422, { message: "Revisa el texto." });
