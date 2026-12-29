@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { includedText, nextAction, readIncluded, respondText } from "../src/lib/client/rules.ts";
-import { approvalLines, canReview, changesProblem, currentStage, dueText, fingerprint, nowText, pauseOf, progressText, readProject, roundText, secureLink, sendingText, settled, stageText, takesMaterials, waitOf } from "../src/lib/client/projects.ts";
+import { approvalLines, canReview, changesProblem, currentStage, dueText, fingerprint, nowText, pauseOf, progressText, readProject, roundText, secureLink, sendingText, settled, stageText, takesMaterials, waitOf, inProgress } from "../src/lib/client/projects.ts";
 import { createClient } from "../src/lib/client/session.ts";
 
 const review = (over = {}) => ({ status: "pending", report: "Listo", proofs: [], photo_ids: [], billing_cents: 5000000, next_services: [], requires_code: false, expires_at: "2027-01-20T00:00:00Z", ...over });
@@ -140,4 +140,12 @@ test("the files of a work never become an address to share", () => {
   assert.doesNotMatch(work, /MEREZ_API|portalToken/);
   assert.deepEqual(work.match(/webLink\([^)]*\)/g), ["webLink(transfer?.qr_image)"]);
   assert.doesNotMatch(work, /href=\{(?!link\}|secureLink\()/);
+});
+
+test("a delivered project is not shown as still in progress", () => {
+  assert.equal(inProgress(project()), true);
+  assert.equal(inProgress(project({ status: "paused" })), true);
+  assert.equal(inProgress(project({ delivery: { delivered_at: "2026-12-29T14:00:00Z", stages: [], next_services: [] } })), false);
+  assert.equal(inProgress(project({ status: "finished" })), false);
+  assert.equal(inProgress(null), false);
 });

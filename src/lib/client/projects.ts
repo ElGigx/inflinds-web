@@ -226,6 +226,10 @@ export function waitOf(start: ProjectStart, project: Project | null): Wait | nul
   return missing > 0 && takesMaterials(start, project) ? { kind: "materials", start, missing } : null;
 }
 
+export function inProgress(project: Project | null): boolean {
+  return project !== null && !project.delivery && ["active", "paused"].includes(project.status);
+}
+
 export function currentStage(project: Project): Stage | null {
   return project.stages.find((stage) => !isApproved(stage)) ?? null;
 }

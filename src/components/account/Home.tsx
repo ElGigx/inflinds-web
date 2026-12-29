@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { currentStage, dueText, nowText, progressText, resumable, waitOf } from "@/lib/client/projects";
+import { currentStage, dueText, inProgress, nowText, progressText, resumable, waitOf } from "@/lib/client/projects";
 import { formatDay, fromCents, money, nextAction, nextCharge, renewal, STEP_TEXT, sumPending, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
 import { actionError, Icon, useResource, type PanelAccess } from "./parts";
 import { rowText, type Projects } from "./Work";
@@ -84,7 +84,7 @@ export default function Home({ access, base, overview, requests, starts, project
   const detail = (start: ProjectStart) => (start.project ? (projects.rows[start.project.id]?.project ?? null) : null);
   const waits = starts.flatMap((start) => waitOf(start, detail(start)) ?? []);
   const action = nextAction(overview, requests, starts, waits);
-  const running = action.kind === "clear" ? starts.find((start) => ["active", "paused"].includes(detail(start)?.status ?? "")) : undefined;
+  const running = action.kind === "clear" ? starts.find((start) => inProgress(detail(start))) : undefined;
   const work = running ? detail(running) : null;
   const paused = (start: ProjectStart) => {
     const project = detail(start);
