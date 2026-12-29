@@ -8,7 +8,7 @@ const REDIRECT = `${SITE}/login/`;
 
 const day = (offset) => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);
 
-const WORK = ["work", "materials", "review", "last", "extra", "price", "toquote", "rejected", "silence", "team", "delivered", "expiredreview", "code", "moved", "stuck", "lost", "photos", "noname", "two", "noproject", "many"];
+const WORK = ["chargereview", "work", "materials", "review", "last", "extra", "price", "toquote", "rejected", "silence", "team", "delivered", "expiredreview", "code", "moved", "stuck", "lost", "photos", "noname", "two", "noproject", "many"];
 const proof = [
   { title: "Diseño de la página de inicio", type: "link", url: "https://prueba.example.test/v1" },
   { title: "Manual de uso", type: "file", file_id: 81, file_name: "manual.pdf" },
@@ -26,11 +26,11 @@ function makeProject(name) {
   if (name === "materials") return { ...base, waiting_for_you: true, due_on: null, stages: [stage(21, "Contenidos", "in_progress"), stage(22, "Diseño", "pending"), next] };
   if (name === "silence") return { ...base, status: "paused", waiting_for_you: true, stages: [stage(21, "Contenidos", "in_progress"), stage(22, "Diseño", "pending"), next] };
   if (name === "team") return { ...base, status: "paused", stages: [first, stage(22, "Diseño", "in_progress"), next] };
-  if (["review", "moved", "stuck", "lost", "noname", "two", "many"].includes(name)) return sent({}, name === "many" ? { included: 2, used: 1 } : undefined);
+  if (["review", "chargereview", "moved", "stuck", "lost", "noname", "two", "many"].includes(name)) return sent({}, name === "many" ? { included: 2, used: 1 } : undefined);
   if (name === "expiredreview") return sent({ status: "expired", expires_at: day(-1) });
   if (name === "code") return sent({ requires_code: true });
   if (name === "photos") return sent({ proofs: [], photo_ids: [91, 92] });
-  if (name === "extra") return sent({ billing_cents: 0 }, { included: 2, used: 3 });
+  if (name === "extra") return sent({}, { included: 2, used: 3 });
   if (name === "last") return { ...sent({ next_services: [care] }, { included: 2, used: 2 }), stages: [first, stage(22, "Publicación", "submitted", { rounds: { included: 2, used: 2 }, review: review({ next_services: [care] }) })] };
   const open = (over) => ({ ...base, stages: [first, stage(22, "Diseño", "in_progress", over), next] });
   if (name === "price") return { ...open({ rounds: { included: 2, used: 3 }, change_quote: { amount_cents: 6480000, reason: "- Agregar una sección de recetas\n- Cambiar las fotos del menú", round: 3 } }), waiting_for_you: true };
@@ -352,10 +352,12 @@ function portal(method, path, url, body, token, res) {
   if (state.name.startsWith("charge") && rest === "/project-starts") {
     const payment = state.name === "charge"
       ? { method: "link", checkout_url: `${SELF}/checkout`, transfer: null }
-      : state.name === "chargetransfer"
-        ? { method: "transfer", checkout_url: null, transfer: { rail: "bre-b", key: "llave-de-prueba", qr_image: null, instructions: "Escribe el número del proyecto.", holder: "Titular de prueba" } }
+      : ["chargetransfer", "chargereview"].includes(state.name)
+        ? { method: "transfer", checkout_url: null, transfer: { rail: "bre-b", key: "llave-de-prueba", qr_image: "https://media.merez.co/prueba/qr.png", instructions: "Escribe el número del proyecto.", holder: "Titular de prueba" } }
         : { method: "none", checkout_url: null, transfer: null };
-    return send(res, 200, { data: [{ id: 9, quote_id: 3, status: "ready", start_condition: "payment", next_step: { state: "awaiting_payment", amount_cents: 32040000, payment }, project: null, materials: [] }] });
+    const waiting = { id: 9, quote_id: 3, status: "ready", start_condition: "payment", next_step: { state: "awaiting_payment", amount_cents: 32040000, payment }, project: null, materials: [] };
+    const started = state.project && { ...waiting, id: 7, status: "started", next_step: { state: "started", amount_cents: 0, payment: null }, project: { id: 2, number: "P-002", name: state.project.name, status: "active" } };
+    return send(res, 200, { data: started ? [waiting, started] : [waiting] });
   }
   if (state.name === "new" && rest === "/project-starts/9/purchase-order") return send(res, 200, {});
   const material = state.name === "new" && rest.match(/^\/project-materials\/(\d+)$/);
