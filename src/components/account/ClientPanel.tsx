@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { MEREZ_API, PORTAL_PARTNER } from "@/lib/merez";
 import { accountSection, captured, classifyAccount, withoutEntryParams, type AccountSection } from "@/lib/client/entry";
+import { changesProblem, CHANGES_MAX } from "@/lib/client/projects";
 import { chooseSite, featureAbsent, products, returnedPayment, type LinkedService, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
 import { ApiError, createClient, type Client, type Outcome, type PendingLink } from "@/lib/client/session";
 import AccountArea from "./AccountArea";
@@ -15,12 +16,14 @@ import Requests, { type RequestView } from "./Requests";
 import Shell, { type MenuData } from "./Shell";
 import Thread from "./Thread";
 import VerifyEmail from "./VerifyEmail";
+import Work, { useProjects, type WriteTarget } from "./Work";
 import "./panel.css";
 
-type Tab = "home" | "payments" | "requests" | "chat";
+type Tab = "home" | "work" | "payments" | "requests" | "chat";
 
 const TABS: [Tab, string][] = [
   ["home", "Inicio"],
+  ["work", "Trabajo"],
   ["payments", "Pagos"],
   ["requests", "Solicitudes"],
   ["chat", "Chat"],
@@ -132,8 +135,14 @@ export default function ClientPanel() {
   const [sendError, setSendError] = useState("");
   const [chatVersion, setChatVersion] = useState(0);
   const [focusTarget, setFocusTarget] = useState("");
+  const [target, setTarget] = useState<WriteTarget | null>(null);
+  const [aims, setAims] = useState<Record<string, string>>({});
+  const [openWork, setOpenWork] = useState<number | null>(null);
+  const holder = useRef<string | null>(null);
+  const who = useRef<string | null>(null);
 
   const authLost = useCallback(() => {
+    holder.current = null;
     setOutcome(null);
     setBusinesses(null);
     setRound((value) => value + 1);
@@ -188,6 +197,14 @@ export default function ClientPanel() {
           const me = await client.portal<{ user: { name: string; email: string }; businesses: Business[] }>("/me");
           if (!alive) return;
           const paying = client.returningPayment();
+          if (who.current !== null && who.current !== me.user.email) {
+            setDraft("");
+            setAims({});
+            setTarget(null);
+            setOpenWork(null);
+            setRequestView({ kind: "list" });
+          }
+          who.current = me.user.email;
           setPortalUser(me.user);
           setBusinesses(me.businesses);
           setSiteId((current) => chooseSite(me.businesses, current, paying?.siteId ?? null));
@@ -198,12 +215,29 @@ export default function ClientPanel() {
           setBootError(errorText(failure));
         }
       }
+      holder.current = client.holder();
       setOutcome(result);
     })();
     return () => {
       alive = false;
     };
   }, [client, round]);
+
+  useEffect(() => {
+    if (!client) return;
+    const check = () => {
+      if (document.hidden || holder.current === null || holder.current === client.holder()) return;
+      setOutcome(null);
+      setBusinesses(null);
+      window.location.reload();
+    };
+    window.addEventListener("pageshow", check);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      window.removeEventListener("pageshow", check);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [client]);
 
   const retry = useCallback(() => {
     setBootError("");
@@ -243,7 +277,23 @@ export default function ClientPanel() {
 
   return (
     <Panel
+      key={portalUser?.email ?? ""}
       access={access}
+      signer={portalUser?.name ?? ""}
+      target={target}
+      setTarget={(next) => {
+        setTarget(next);
+        setSendError("");
+      }}
+      aims={aims}
+      setAim={(key, value) => setAims((previous) => ({ ...previous, [key]: value }))}
+      openWork={openWork}
+      setOpenWork={(id) => {
+        setOpenWork(id);
+        setTarget(null);
+        setSendError("");
+        window.scrollTo(0, 0);
+      }}
       outcome={outcome}
       bootError={bootError}
       person={person}
@@ -253,6 +303,9 @@ export default function ClientPanel() {
         setSiteId(value);
         setRequestView({ kind: "list" });
         setDraft("");
+        setAims({});
+        setTarget(null);
+        setOpenWork(null);
         setSendError("");
         setChoosing(false);
       }}
@@ -263,6 +316,7 @@ export default function ClientPanel() {
       setTab={(next) => {
         setTab(next);
         setSection(null);
+        if (next !== "work") setTarget(null);
         setSendError("");
         window.scrollTo(0, 0);
       }}
@@ -298,6 +352,13 @@ export default function ClientPanel() {
 
 interface PanelProps {
   access: PanelAccess;
+  signer: string;
+  target: WriteTarget | null;
+  setTarget: (target: WriteTarget | null) => void;
+  aims: Record<string, string>;
+  setAim: (key: string, value: string) => void;
+  openWork: number | null;
+  setOpenWork: (id: number | null) => void;
   outcome: Outcome | null;
   bootError: string;
   person: Person | null;
@@ -395,6 +456,12 @@ function Panel(props: PanelProps) {
   const requests = useResource<{ requests: RequestRow[] }>(access, base ? `${base}/requests` : null);
   const starts = useResource<{ data: ProjectStart[] }>(access, base ? `${base}/project-starts` : null);
 
+  const projectIds = (starts.data?.data ?? []).flatMap((start) => (start.project ? [start.project.id] : []));
+  const projects = useProjects(access, base, projectIds);
+  const [changes, setChanges] = useState<string | null>(null);
+  const writing = useRef(false);
+
+  const reloadProjects = projects.reload;
   const reloadOverview = overview.reload;
   const reloadRequests = requests.reload;
   const reloadStarts = starts.reload;
@@ -402,7 +469,8 @@ function Panel(props: PanelProps) {
     reloadOverview();
     reloadRequests();
     reloadStarts();
-  }, [reloadOverview, reloadRequests, reloadStarts]);
+    reloadProjects();
+  }, [reloadOverview, reloadRequests, reloadStarts, reloadProjects]);
 
   const view = overview.data?.overview ?? null;
   const projectRows = starts.data?.data ?? [];
@@ -454,20 +522,41 @@ function Panel(props: PanelProps) {
     props.setRequestView({ kind: "new", draft: text });
   };
 
-  async function send(path: string, text: string) {
+  const openWork = (id: number) => {
+    props.setOpenWork(id);
+    props.setTab("work");
+  };
+
+  const target = tab === "work" && !section ? props.target : null;
+  const aimKey = target ? (target.kind === "changes" ? `changes-${target.stage.id}` : `material-${target.id}`) : "";
+  const written = aimKey ? (props.aims[aimKey] ?? "") : props.draft;
+  const rewrite = (value: string) => (aimKey ? props.setAim(aimKey, value) : props.setDraft(value));
+  const aim = (next: WriteTarget | null) => {
+    props.setTarget(next);
+    if (next) requestAnimationFrame(() => document.getElementById("msg")?.focus());
+  };
+
+  async function send(path: string, text: string, body: Record<string, string> = { body: text }) {
+    if (writing.current) return;
+    writing.current = true;
     const from = currentSite.current;
     props.setSending(true);
     props.setSendError("");
     try {
-      await access.client.portal(path, "POST", { body: text });
+      await access.client.portal(path, "POST", body);
       if (currentSite.current !== from) return;
-      props.setDraft("");
+      rewrite("");
+      if (target) {
+        props.setTarget(null);
+        return refresh();
+      }
       props.bumpChat();
     } catch (failure) {
       if (failure instanceof ApiError && failure.status === 401) return access.authLost();
       if (currentSite.current !== from) return;
       props.setSendError(errorText(failure));
     } finally {
+      writing.current = false;
       props.setSending(false);
     }
   }
@@ -476,16 +565,39 @@ function Panel(props: PanelProps) {
 
   function write(event?: FormEvent) {
     event?.preventDefault();
-    const text = props.draft.trim();
+    const text = written.trim();
     if (!text || props.sending) return;
+    if (target?.kind === "changes") {
+      const problem = changesProblem(text);
+      props.setSendError(problem ?? "");
+      return problem ? undefined : setChanges(text);
+    }
+    if (target && base) return void send(`${base}/project-materials/${target.id}`, text, target.format === "link" ? { url: text } : { text });
     if (threadPath) return void send(threadPath, text);
     props.setChoosing(true);
   }
 
   const composing = ready && !section && !(tab === "requests" && requestView.kind === "new");
 
+  const hint = target?.kind === "changes" ? "Un cambio por línea" : target ? (target.format === "link" ? "https://" : "Escribe la información") : threadPath ? "Escribe tu mensaje" : "Escríbenos qué necesitas";
+  const limit = target?.kind === "changes" || (target?.kind === "material" && target.format === "link") ? CHANGES_MAX : target ? 5000 : 4000;
+  const multiline = target?.kind === "changes" || (target?.kind === "material" && target.format === "text");
+
   const composer = composing ? (
     <div className="composer">
+      {target ? (
+        <div className="aim">
+          <span className="clip">{target.kind === "changes" ? `Cambios de «${target.stage.name}»` : target.label}</span>
+          {written.length > limit * 0.8 ? (
+            <span className="small">
+              {written.length} de {limit}
+            </span>
+          ) : null}
+          <button type="button" className="icon-btn" aria-label="Dejar de escribir esto" onClick={() => aim(null)}>
+            <Icon name="close" />
+          </button>
+        </div>
+      ) : null}
       {props.sendError ? (
         <p className="error" role="alert">
           {props.sendError}
@@ -493,17 +605,17 @@ function Panel(props: PanelProps) {
       ) : null}
       <form className="write" onSubmit={write}>
         <label className="sr" htmlFor="msg">
-          {threadPath ? "Escribe tu mensaje" : "Escríbenos qué necesitas"}
+          {target ? (target.kind === "changes" ? `Tus cambios de ${target.stage.name}` : target.label) : hint}
         </label>
         <textarea
           id="msg"
           rows={1}
-          maxLength={4000}
-          value={props.draft}
-          placeholder={threadPath ? "Escribe tu mensaje" : "Escríbenos qué necesitas"}
-          onChange={(event) => props.setDraft(event.target.value)}
+          maxLength={limit}
+          value={written}
+          placeholder={hint}
+          onChange={(event) => rewrite(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing || event.keyCode === 229) return;
+            if (event.key !== "Enter" || multiline || event.shiftKey || event.nativeEvent.isComposing || event.keyCode === 229) return;
             event.preventDefault();
             write();
           }}
@@ -515,13 +627,15 @@ function Panel(props: PanelProps) {
     </div>
   ) : undefined;
 
+  const tabs = TABS.filter(([key]) => key !== "work" || projectRows.length > 0 || tab === "work");
+
   function arrows(event: KeyboardEvent<HTMLDivElement>) {
-    const at = TABS.findIndex(([key]) => key === tab);
-    const to = { ArrowRight: (at + 1) % TABS.length, ArrowLeft: (at + TABS.length - 1) % TABS.length, Home: 0, End: TABS.length - 1 }[event.key];
+    const at = tabs.findIndex(([key]) => key === tab);
+    const to = { ArrowRight: (at + 1) % tabs.length, ArrowLeft: (at + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 }[event.key];
     if (to === undefined) return;
     event.preventDefault();
-    props.setTab(TABS[to][0]);
-    document.getElementById(`tab-${TABS[to][0]}`)?.focus();
+    props.setTab(tabs[to][0]);
+    document.getElementById(`tab-${tabs[to][0]}`)?.focus();
   }
 
   const verify = (
@@ -625,7 +739,7 @@ function Panel(props: PanelProps) {
           </label>
         ) : null}
         <div className="tabs" role="tablist" aria-label="Secciones" onKeyDown={arrows}>
-          {TABS.map(([key, label]) => (
+          {tabs.map(([key, label]) => (
             <button
               key={key}
               type="button"
@@ -637,6 +751,7 @@ function Panel(props: PanelProps) {
               onClick={() => {
                 props.setTab(key);
                 if (key === "requests") props.setRequestView({ kind: "list" });
+                if (key === "work" && !target) props.setOpenWork(null);
                 if (key !== "chat") refresh();
               }}
             >
@@ -675,6 +790,37 @@ function Panel(props: PanelProps) {
               onView={props.setRequestView}
               onChange={refresh}
             />
+          ) : tab === "work" ? (
+            starts.loading || projects.loading ? (
+              <Loading />
+            ) : projectRows.length === 0 ? (
+              startsFailed ? (
+                <Problem message="No pudimos cargar tu trabajo." retry={starts.reload} />
+              ) : (
+                <p className="mute">No tienes trabajos abiertos.</p>
+              )
+            ) : (
+              <Work
+                access={access}
+                base={base}
+                starts={projectRows}
+                projects={projects}
+                provider={PROVIDER}
+                signer={props.signer}
+                open={props.openWork}
+                onOpen={props.setOpenWork}
+                target={target}
+                onTarget={aim}
+                changes={changes}
+                onChangesClose={(sent) => {
+                  setChanges(null);
+                  if (sent) rewrite("");
+                }}
+                onDone={refresh}
+                onProfile={() => props.openAccount("profile")}
+                onPayments={() => props.setTab("payments")}
+              />
+            )
           ) : !view ? (
             overview.error ? (
               <Problem message={overview.error.message} retry={overview.reload} />
@@ -683,7 +829,7 @@ function Panel(props: PanelProps) {
             )
           ) : tab === "payments" ? (
             <Payments access={access} base={base} siteId={siteId} overview={view} provider={PROVIDER} onChange={refresh} />
-          ) : requests.loading || starts.loading ? (
+          ) : requests.loading || starts.loading || projects.loading ? (
             <Loading />
           ) : (
             <>
@@ -693,19 +839,15 @@ function Panel(props: PanelProps) {
                 overview={view}
                 requests={requestRows}
                 starts={projectRows}
+                projects={projects}
                 provider={PROVIDER}
                 onPayments={() => props.setTab("payments")}
                 onRequest={openRequest}
                 onNew={() => newRequest("")}
-                onProjects={() => {
-                  const node = document.getElementById("projects");
-                  node?.scrollIntoView({ block: "start" });
-                  node?.focus({ preventScroll: true });
-                }}
-                onStarts={refresh}
+                onWork={openWork}
               />
               {requests.error ? <Problem message={requests.error.message} retry={requests.reload} /> : null}
-              {startsFailed ? <Problem message="No pudimos cargar tus proyectos." retry={starts.reload} /> : null}
+              {startsFailed || Object.values(projects.rows).some((row) => row.failed) ? <Problem message="No pudimos actualizar tu trabajo." retry={refresh} /> : null}
             </>
           )}
         </div>

@@ -260,7 +260,7 @@ test("the home shows one thing to do, in order", () => {
   assert.equal(nextAction(overview([late, due]), [quoted], []).kind, "overdue");
   assert.equal(nextAction(overview([due]), [quoted], []).kind, "proposal");
   assert.equal(nextAction(overview([due]), [], [{ next_step: { state: "purchase_order_needed" }, materials: [] }]).kind, "order");
-  assert.equal(nextAction(overview([]), [], [{ next_step: null, materials: [{ required: true, status: "pending" }] }]).kind, "materials");
+  assert.equal(nextAction(overview([due]), [], [], [{ kind: "materials" }]).kind, "materials");
   assert.equal(nextAction(overview([due]), [], []).kind, "due");
   assert.equal(nextAction(overview([{ ...due, review: {} }]), [], []).kind, "clear");
   assert.deepEqual(nextCharge(overview([due, { ...due, key: "c", amount_cop: 5 }]), new Date("2026-12-26")), { on: "2027-01-10", amount: 15 });

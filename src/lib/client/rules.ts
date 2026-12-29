@@ -1,3 +1,5 @@
+import type { Wait } from "./projects.ts";
+
 export interface Service {
   key: string;
   name: string;
@@ -69,6 +71,7 @@ export interface RequestRow {
   start_terms?: StartTerms | null;
   type?: { key: string; name: string } | null;
   answers?: { label: string; kind: string; value: string; file_id?: number | null }[];
+  attention?: { category: string | null; handling: string | null; respond_by: string | null } | null;
   updated_at: string | null;
 }
 
@@ -81,6 +84,7 @@ export interface Material {
   text: string | null;
   url: string | null;
   has_file: boolean;
+  received_at?: string | null;
 }
 
 export interface StartPayment {
@@ -179,7 +183,7 @@ export type NextAction =
   | { kind: "proposal"; request: RequestRow }
   | { kind: "order"; start: ProjectStart }
   | { kind: "charge"; start: ProjectStart }
-  | { kind: "materials"; start: ProjectStart; missing: number }
+  | Wait
   | { kind: "due"; items: Pending[] }
   | { kind: "clear" };
 
@@ -207,7 +211,7 @@ export function quoteChanged(shown: RequestRow, fresh: RequestRow): boolean {
   return facts(shown) !== facts(fresh);
 }
 
-export function nextAction(overview: Overview, requests: RequestRow[], starts: ProjectStart[]): NextAction {
+export function nextAction(overview: Overview, requests: RequestRow[], starts: ProjectStart[], waits: Wait[] = []): NextAction {
   const overdue = overview.pending.filter(isOverdue);
   if (overdue.length > 0) return { kind: "overdue", items: overdue };
   const quoted = requests.find((request) => request.status === "quoted");
@@ -216,8 +220,8 @@ export function nextAction(overview: Overview, requests: RequestRow[], starts: P
   if (order) return { kind: "order", start: order };
   const charge = starts.find(needsPayment);
   if (charge) return { kind: "charge", start: charge };
-  const waiting = starts.find((start) => missingMaterials(start) > 0);
-  if (waiting) return { kind: "materials", start: waiting, missing: missingMaterials(waiting) };
+  const waiting = waits.find((wait) => wait.kind !== "materials") ?? waits[0];
+  if (waiting) return waiting;
   const due = overview.pending.filter((item) => !item.review);
   return due.length > 0 ? { kind: "due", items: due } : { kind: "clear" };
 }
@@ -256,6 +260,41 @@ export function termLines(terms: StartTerms): string[] {
   if (terms.start_condition === "credit") lines.push(terms.credit_days ? `Con crédito a ${terms.credit_days} días, sujeto a aprobación.` : "Con crédito, sujeto a aprobación.");
   for (const stage of terms.payment_plan?.stages ?? []) lines.push(`${stage.name}: ${fromCents(stage.amount_cents)}`);
   return lines;
+}
+
+export interface Included {
+  name: string;
+  state: string;
+  limit: number | null;
+  used: number;
+  remaining: number | null;
+}
+
+export function readIncluded(payload: unknown): Included | null {
+  const row = (payload as { included?: Partial<Included> | null } | null)?.included;
+  if (!row || typeof row.name !== "string" || typeof row.state !== "string") return null;
+  const count = (value: unknown) => (typeof value === "number" ? value : null);
+  return { name: row.name, state: row.state, limit: count(row.limit), used: count(row.used) ?? 0, remaining: count(row.remaining) };
+}
+
+export function includedText(included: Included): string {
+  if (included.state === "overdue") return "Tu plan tiene un cobro vencido. Al pagarlo vuelves a usar lo incluido.";
+  if (included.limit === null || included.remaining === null) return "Los ajustes están incluidos en tu plan.";
+  if (included.remaining === 0) return "Ya usaste lo incluido en este periodo. Lo que pidas ahora se cotiza antes de hacerlo.";
+  return `Te ${included.remaining === 1 ? "queda" : "quedan"} ${included.remaining} de ${included.limit} en este periodo.`;
+}
+
+const ZONE = "America/Bogota";
+
+export function respondText(value: string | null | undefined, now = new Date()): string {
+  const at = value ? new Date(value) : null;
+  if (!at || Number.isNaN(at.getTime())) return "";
+  if (at.getTime() <= now.getTime()) return "Ya debíamos haberte respondido. Escríbenos aquí y lo revisamos.";
+  const dayOf = (date: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: ZONE }).format(date);
+  const time = new Intl.DateTimeFormat("es-CO", { timeZone: ZONE, hour: "numeric", minute: "2-digit", hour12: true }).format(at).replace(/\s+/g, " ");
+  const date = new Intl.DateTimeFormat("es-CO", { timeZone: ZONE, weekday: "long", day: "numeric", month: "long" }).format(at).replace(",", "");
+  const day = dayOf(at) === dayOf(now) ? "hoy" : dayOf(at) === dayOf(new Date(now.getTime() + 86400000)) ? "mañana" : `el ${date}`;
+  return `Te respondemos ${day} antes de ${time.startsWith("1:") ? "la" : "las"} ${time}`;
 }
 
 const PRODUCTS: Record<string, { name: string; logo: string }> = {

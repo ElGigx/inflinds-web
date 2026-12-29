@@ -140,6 +140,10 @@ export function createClient(env: Environment) {
     return read(env.session, ownerKey)?.startsWith(BY_ACCESS) === true;
   }
 
+  function holder(): string {
+    return JSON.stringify([accountToken(), portalToken() !== null]);
+  }
+
   function dropPortal(sent: string | null): void {
     if (portalToken() === sent) drop(env.session, portalKey);
   }
@@ -410,7 +414,7 @@ export function createClient(env: Environment) {
     drop(env.local, PAY_KEY);
   }
 
-  return { accountToken, portalToken, reply, portal, portalFile, open, authorize, decline, askAgain, openedByAccess, keepAccount, acceptInvitation, finishReturn, signOut, keepEntry, rememberPayment, returningPayment, forgetPayment };
+  return { accountToken, portalToken, reply, portal, portalFile, open, authorize, decline, askAgain, openedByAccess, holder, keepAccount, acceptInvitation, finishReturn, signOut, keepEntry, rememberPayment, returningPayment, forgetPayment };
 }
 
 export type Client = ReturnType<typeof createClient>;

@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
-import { checkoutTarget, webLink } from "@/lib/client/entry";
-import { formatDay, fromCents, missingMaterials, money, needsPayment, needsPurchaseOrder, railLabel, nextAction, nextCharge, renewal, STEP_TEXT, sumPending, type Material, type Overview, type ProjectStart, type RequestRow, type StartPayment } from "@/lib/client/rules";
+import { useState } from "react";
+import { currentStage, dueText, nowText, pauseOf, progressText, waitOf } from "@/lib/client/projects";
+import { formatDay, fromCents, money, nextAction, nextCharge, renewal, STEP_TEXT, sumPending, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
 import { actionError, Icon, useResource, type PanelAccess } from "./parts";
+import { rowText, type Projects } from "./Work";
 
 interface Loyalty {
   active: boolean;
@@ -77,150 +78,18 @@ function Points({ access, base }: { access: PanelAccess; base: string }) {
   );
 }
 
-function Upload({ access, path, label, material, onDone }: { access: PanelAccess; path: string; label: string; material: Material | null; onDone: () => void }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const kind = material?.kind ?? "file";
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const file = form.get("file");
-    if (kind === "file" && !(file instanceof File && file.size > 0)) return setError("Adjunta el archivo.");
-    setBusy(true);
-    setError("");
-    try {
-      await access.client.portal(path, "POST", form);
-      onDone();
-    } catch (failure) {
-      setError(actionError(access, failure));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <form className="subform" onSubmit={(event) => void submit(event)} noValidate>
-      <label>
-        {label}
-        {kind === "file" ? <input type="file" name="file" /> : kind === "link" ? <input type="url" name="url" maxLength={500} placeholder="https://" /> : <textarea name="text" maxLength={5000} rows={3} />}
-      </label>
-      {error ? (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      ) : null}
-      <button type="submit" className="soft" disabled={busy}>
-        Enviar
-      </button>
-    </form>
-  );
-}
-
-function ChargeHelp({ payment, provider, onLeave }: { payment: StartPayment; provider: string; onLeave: () => void }) {
-  const [busy, setBusy] = useState(false);
-  const target = payment.method === "link" ? checkoutTarget(payment.checkout_url) : null;
-  const transfer = payment.method === "transfer" ? payment.transfer : null;
-  const qr = webLink(transfer?.qr_image);
-
-  useEffect(() => {
-    const restore = () => setBusy(false);
-    window.addEventListener("pageshow", restore);
-    return () => window.removeEventListener("pageshow", restore);
-  }, []);
-
-  return (
-    <div className="note charge">
-      {target ? (
-        <>
-          <button
-            type="button"
-            className="soft"
-            disabled={busy}
-            onClick={() => {
-              setBusy(true);
-              onLeave();
-              window.location.assign(target);
-            }}
-          >
-            Pagar en línea
-          </button>
-          <p>Si ya pagaste, la confirmación puede tardar unos minutos. No pagues dos veces.</p>
-        </>
-      ) : transfer ? (
-        <>
-          <p>
-            {transfer.key ? (
-              <>
-                {railLabel(transfer.rail)} a la llave <b>{transfer.key}</b>.
-              </>
-            ) : (
-              "Paga por transferencia."
-            )}
-            {transfer.holder ? ` A nombre de ${transfer.holder}.` : ""}
-          </p>
-          {transfer.instructions ? <p>{transfer.instructions}</p> : null}
-          {qr?.startsWith("https://media.merez.co/") ? <img className="qr" src={qr} alt="Código QR para pagar" /> : null}
-          <p>Cuando pagues, avísanos por el chat.</p>
-        </>
-      ) : (
-        <p>Escríbenos por el chat y {provider} te dice cómo pagar.</p>
-      )}
-    </div>
-  );
-}
-
-function Projects({ access, base, starts, provider, onDone }: { access: PanelAccess; base: string; starts: ProjectStart[]; provider: string; onDone: () => void }) {
-  if (starts.length === 0) return null;
-
-  return (
-    <section className="extra" id="projects" tabIndex={-1}>
-      <h3>Tus proyectos</h3>
-      <ul>
-        {starts.map((start) => (
-          <li className="project" key={start.id}>
-            <div className="row">
-              <span className="tile blue">
-                <Icon name="work" />
-              </span>
-              <div className="body">
-                <b>{start.project?.name ?? "Proyecto por arrancar"}</b>
-                <div className="mute small">{start.next_step ? (STEP_TEXT[start.next_step.state] ?? "En curso") : "En curso"}</div>
-              </div>
-              {start.next_step && start.next_step.state !== "started" && start.next_step.amount_cents > 0 ? <div className="value">{fromCents(start.next_step.amount_cents)}</div> : null}
-            </div>
-            {needsPayment(start) && start.next_step?.payment ? <ChargeHelp payment={start.next_step.payment} provider={provider} onLeave={access.client.forgetPayment} /> : null}
-            {start.next_step?.reason ? <p className="late small">{start.next_step.reason}</p> : null}
-            {needsPurchaseOrder(start) ? <Upload access={access} path={`${base}/project-starts/${start.id}/purchase-order`} label="Orden de compra" material={null} onDone={onDone} /> : null}
-            {start.materials.length > 0 ? (
-              <ul className="materials">
-                {start.materials.map((material) => (
-                  <li key={material.id}>
-                    {material.status === "pending" ? (
-                      <Upload access={access} path={`${base}/project-materials/${material.id}`} label={`${material.label}${material.required ? "" : " (opcional)"}`} material={material} onDone={onDone} />
-                    ) : (
-                      <p className="small">
-                        <Icon name="tick" /> {material.label}
-                        {webLink(material.url) ? (
-                          <a className="link" href={webLink(material.url) as string} target="_blank" rel="noopener noreferrer">
-                            Ver enlace
-                          </a>
-                        ) : null}
-                      </p>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-export default function Home({ access, base, overview, requests, starts, provider, onPayments, onRequest, onNew, onProjects, onStarts }: { access: PanelAccess; base: string; overview: Overview; requests: RequestRow[]; starts: ProjectStart[]; provider: string; onPayments: () => void; onRequest: (id: number) => void; onNew: () => void; onProjects: () => void; onStarts: () => void }) {
-  const action = nextAction(overview, requests, starts);
+export default function Home({ access, base, overview, requests, starts, projects, provider, onPayments, onRequest, onNew, onWork }: { access: PanelAccess; base: string; overview: Overview; requests: RequestRow[]; starts: ProjectStart[]; projects: Projects; provider: string; onPayments: () => void; onRequest: (id: number) => void; onNew: () => void; onWork: (id: number) => void }) {
+  const detail = (start: ProjectStart) => (start.project ? (projects.rows[start.project.id]?.project ?? null) : null);
+  const waits = starts.flatMap((start) => waitOf(start, detail(start)) ?? []);
+  const action = nextAction(overview, requests, starts, waits);
+  const running = action.kind === "clear" ? starts.find((start) => ["active", "paused"].includes(detail(start)?.status ?? "")) : undefined;
+  const work = running ? detail(running) : null;
+  const paused = (start: ProjectStart) => {
+    const project = detail(start);
+    return project !== null && pauseOf(project) === "silence";
+  };
+  const shown = "start" in action ? action.start.id : running?.id;
+  const others = starts.filter((start) => start.id !== shown && (detail(start)?.status ?? "active") !== "cancelled");
   const charge = nextCharge(overview);
   const empty = overview.services.length === 0 && overview.pending.length === 0 && requests.length === 0 && starts.length === 0;
 
@@ -246,16 +115,34 @@ export default function Home({ access, base, overview, requests, starts, provide
         : action.kind === "proposal"
           ? card("magenta", "Tienes una propuesta", action.request.title, action.request.quoted_price_cop != null ? money(action.request.quoted_price_cop) : "", "Ver propuesta", () => onRequest(action.request.id))
           : action.kind === "order"
-            ? card("orange", STEP_TEXT[action.start.next_step?.state ?? ""] ?? "Falta un paso", action.start.project?.name ?? "Tu proyecto", "", "Enviar orden", onProjects)
+            ? card("orange", STEP_TEXT[action.start.next_step?.state ?? ""] ?? "Falta un paso", action.start.project?.name ?? "Tu proyecto", "", "Enviar orden", () => onWork(action.start.id))
             : action.kind === "charge"
-              ? card("magenta", STEP_TEXT[action.start.next_step?.state ?? ""] ?? "Hay un cobro por pagar", action.start.project?.name ?? "Tu proyecto", fromCents(action.start.next_step?.amount_cents ?? 0), "Ver cómo pagar", onProjects)
+              ? card("magenta", STEP_TEXT[action.start.next_step?.state ?? ""] ?? "Hay un cobro por pagar", action.start.project?.name ?? "Tu proyecto", fromCents(action.start.next_step?.amount_cents ?? 0), "Ver cómo pagar", () => onWork(action.start.id))
             : action.kind === "materials"
-              ? card("magenta", "Tu proyecto necesita material", action.start.project?.name ?? "Tu proyecto", `${missingMaterials(action.start)} por enviar`, "Enviar material", onProjects)
+              ? card("magenta", paused(action.start) ? "En pausa mientras llega tu material" : action.missing === 1 ? "Falta un material tuyo" : `Faltan ${action.missing} materiales tuyos`, action.start.project?.name ?? "Tu trabajo", "", "Enviar material", () => onWork(action.start.id))
+              : action.kind === "review"
+              ? card("magenta", action.stage.review?.expires_at ? `Responde antes del ${formatDay(action.stage.review.expires_at)}` : "Te toca responder", `Revisa «${action.stage.name}»`, "", "Revisar", () => onWork(action.start.id))
+              : action.kind === "price"
+              ? card("orange", "Un cambio se cotiza aparte", action.stage.name, fromCents(action.stage.change_quote?.amount_cents ?? 0), "Ver el valor", () => onWork(action.start.id))
               : action.kind === "due"
                 ? card("magenta", "Tienes un pago pendiente", concept(action.items), money(sumPending(action.items)), "Ver pago", onPayments)
                 : empty
                   ? card("magenta", `Aún no hay servicios con ${provider}`, "¿Qué necesitas?", "", "Pedir un trabajo", onNew)
-                  : (
+                  : work && running ? (
+                    <section className="first next state">
+                      <div className="mute strong">{work.name}</div>
+                      <h2>{currentStage(work)?.name ?? "En cierre"}</h2>
+                      <p>{nowText(work)}</p>
+                      <div className="foot">
+                        <span className="small">
+                          {[progressText(work), dueText(work) ? `Entrega: ${dueText(work)?.toLowerCase()}` : ""].filter(Boolean).join(" · ")}
+                        </span>
+                        <button type="button" className="soft" onClick={() => onWork(running.id)}>
+                          Ver trabajo
+                        </button>
+                      </div>
+                    </section>
+                  ) : (
                     <section className="first done">
                       <span className="tile ok-tile">
                         <Icon name="tick" />
@@ -303,7 +190,21 @@ export default function Home({ access, base, overview, requests, starts, provide
         ) : !empty ? (
           <p className="mute">Cuando {provider} registre tus servicios, verás aquí su valor y su renovación.</p>
         ) : null}
-        <Projects access={access} base={base} starts={starts} provider={provider} onDone={onStarts} />
+        {others.length > 0 ? (
+          <section>
+            <h3>Tus trabajos</h3>
+            <ul>
+              {others.map((start) => (
+                <li className="row" key={start.id}>
+                  <button type="button" className="body open" onClick={() => onWork(start.id)}>
+                    <b>{start.project?.name ?? "Trabajo por arrancar"}</b>
+                    <span className="mute small">{rowText(start, detail(start))}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
         <Points key={base} access={access} base={base} />
       </div>
     </div>
