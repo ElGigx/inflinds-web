@@ -1,3 +1,5 @@
+import type { ChatProgress, ChatSelection, ChatSolution, SelectionInput } from "./offer";
+
 export type ChatMessage = {
   id: number;
   mine: boolean;
@@ -14,7 +16,13 @@ export type ChatReply = {
   ask_contact?: boolean;
   intake?: { state: string; ask: string | null } | null;
   typing_ms?: number;
+  progress?: ChatProgress;
+  solution?: ChatSolution | null;
+  selection?: ChatSelection | null;
+  not_understood?: boolean;
 };
+
+export type ChatState = Pick<ChatReply, "progress" | "solution" | "selection">;
 
 export type ChatSessionOptions = {
   key: string;
@@ -117,19 +125,20 @@ export function createChatSession(options: ChatSessionOptions) {
       if (message.id) last = message.id;
       return true;
     },
-    history: (value: string | null = token) => post<{ messages: ChatMessage[] }>("/site-chat/poll", { token: value }),
+    history: (value: string | null = token) => post<{ messages: ChatMessage[] } & ChatState>("/site-chat/poll", { token: value }),
     async send(message: string, extra: Record<string, unknown> = {}): Promise<ChatReply> {
       const reply = await post<ChatReply>("/site-chat/messages", token ? { token, message, after: last, ...extra } : { message, ...extra });
       if (!token) keep(reply.token);
       return reply;
     },
+    correct: (correct: { key: string; value: string }, extra: { selection?: SelectionInput } = {}) => post<ChatReply>("/site-chat/messages", { token, correct, after: last, ...extra }),
     contact: (data: Record<string, unknown>) => post<{ messages: ChatMessage[] }>("/site-chat/contact", { token, ...data, after: last }),
-    listen(deliver: (messages: ChatMessage[]) => void): void {
+    listen(deliver: (messages: ChatMessage[], state: ChatState) => void): void {
       stop();
       if (!token) return;
       timer = window.setInterval(() => {
-        void post<{ messages: ChatMessage[] }>("/site-chat/poll", { token, after: last })
-          .then((r) => deliver(r.messages))
+        void post<{ messages: ChatMessage[] } & ChatState>("/site-chat/poll", { token, after: last })
+          .then((r) => deliver(r.messages, r))
           .catch(() => undefined);
       }, POLL_MS);
     },

@@ -1,3 +1,4 @@
+import { TERM_NOTE, termTimeline } from "./timeline";
 import { choice, choiceKeyDown } from "./choice";
 import { esc } from "./escape";
 import { icon } from "./icons";
@@ -6,6 +7,7 @@ import {
   buildSolution,
   describeSolution,
   initialSelection,
+  pickExtra,
   planTitle,
   quantityOf,
   stepScale,
@@ -25,6 +27,9 @@ export type EngineContext = {
   showTotal(text: string): void;
   announce(text: string): void;
   askAgent(text: string): void;
+  embedded?: boolean;
+  changed?(solution: Solution): void;
+  group?(): number;
 };
 
 export type ComposerEngine = {
@@ -90,13 +95,15 @@ export function createEngine(context: EngineContext): ComposerEngine {
   };
 
   const link = (url: string, label: string, className = "mzb-link") =>
-    `<a class="${className}" href="${esc(url)}" data-mzb-go>${label}</a>`;
+    `<a class="${className}" href="${esc(url)}" ${context.embedded ? "data-mzb-link" : "data-mzb-go"}>${label}</a>`;
 
   const paint = (view: string, inner: string, focusHeading: boolean) => {
     const moved = current !== view;
     current = view;
-    viewHost.innerHTML = `<div class="mzb-view-inner" data-view="${view}"><button type="button" class="mzb-back" data-mzb-back>${icon("back")}Volver a la página</button>${inner}</div>`;
+    const back = context.embedded ? "" : `<button type="button" class="mzb-back" data-mzb-back>${icon("back")}Volver a la página</button>`;
+    viewHost.innerHTML = `<div class="mzb-view-inner" data-view="${view}">${back}${inner}</div>`;
     context.open();
+    if (context.embedded) return;
     const page = viewHost.ownerDocument.defaultView;
     if (moved && page && page.scrollY > 0) page.scrollTo({ top: 0, behavior: "instant" });
     if (focusHeading) viewHost.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
@@ -211,7 +218,7 @@ export function createEngine(context: EngineContext): ComposerEngine {
     const starting = solution.plan.starting?.[extra.id];
     const chosen = solution.lines.find((line) => line.id === extra.id)?.amount;
     const from = extra.scale?.steps[0]?.price ?? extra.price;
-    const each = from === 0 ? "Gratis" : from == null ? "Se cotiza" : `${extra.scale ? "Desde " : ""}${formatPesos(from)}${extra.suffix ? ` ${esc(extra.suffix)}` : ""}`;
+    const each = from === 0 ? "Gratis" : from == null ? esc(extra.quote ?? "Se cotiza") : `${extra.scale ? "Desde " : ""}${formatPesos(from)}${extra.suffix ? ` ${esc(extra.suffix)}` : ""}`;
     const cost = starting
       ? `Ya trae ${starting}${chosen ? ` · suma ${formatPesos(chosen)}` : ""}`
       : chosen != null && chosen > 0 && extra.scale
@@ -227,8 +234,37 @@ export function createEngine(context: EngineContext): ComposerEngine {
     return `<li><span><b>${esc(extra.label)}</b><small>${price}</small>${note}</span>${control}</li>`;
   };
 
+  const termBlock = (data: ComposerCatalog, picks: Selection, solution: Solution) => {
+    const savings = solution.plan.savings;
+    const months = solution.current.months;
+    const heading = `<h3 class="mzb-kicker">Plazo</h3>`;
+    if (!months || !solution.terms.every((term) => term.months)) {
+      const options = solution.terms.map((term) => {
+        const total = buildSolution(data, { ...picks, term: term.key }).total;
+        return { value: term.key, label: term.label, detail: total ? formatPesos(total) : undefined };
+      });
+      const line = solution.term === "annual" && savings ? `<p class="mzb-savings">${esc(savings)}</p>` : "";
+      return `${heading}${choice("data-mzb-term", "Plazo", solution.term, options)}${line}`;
+    }
+    const monthly = Math.round(solution.total / months / 100) * 100;
+    const saving = !savings ? "" : solution.term === "annual" || savings.startsWith("Con el año") ? savings : `Con 1 año: ${savings.charAt(0).toLowerCase()}${savings.slice(1)}`;
+    const exact = monthly * months === solution.total;
+    return `${heading}
+      <p class="mzb-figure">${formatPesos(solution.total)}</p>
+      <p>${exact ? "" : "Cerca de "}${formatPesos(monthly)} al mes · un solo pago</p>
+      ${saving ? `<p class="mzb-savings">${esc(saving)}</p>` : ""}
+      ${termTimeline({
+        attribute: "data-mzb-term",
+        label: "Plazo",
+        selected: solution.term,
+        options: solution.terms.map((term) => ({ value: term.key, label: term.label, months: term.months as number })),
+      })}
+      <p class="term-note">${TERM_NOTE}</p>`;
+  };
+
   const builderMarkup = (data: ComposerCatalog, solution: Solution) => {
     const picks = selection as Selection;
+    const group = context.embedded ? data.groups?.[context.group?.() ?? 0] : undefined;
     const variants = data.variants?.length
       ? `<h3 class="mzb-kicker">${esc(copy.variant)}</h3>${choice(
           "data-mzb-variant",
@@ -245,20 +281,17 @@ export function createEngine(context: EngineContext): ComposerEngine {
       solution.plan.key,
       visiblePlans(data, picks.variant).map((plan) => ({ value: plan.key, label: plan.name, detail: planDetail(plan) })),
     );
-    const terms =
-      solution.plan.free || solution.terms.length < 2
-        ? ""
-        : `<h3 class="mzb-kicker">Plazo</h3>${choice(
-            "data-mzb-term",
-            "Plazo",
-            solution.term,
-            solution.terms.map((term) => {
-              const total = buildSolution(data, { ...picks, term: term.key }).total;
-              return { value: term.key, label: term.label, detail: total ? formatPesos(total) : undefined };
-            }),
-          )}`;
+    const terms = solution.plan.free || solution.terms.length < 2 ? "" : termBlock(data, picks, solution);
     const open = data.extras.filter((extra) => !extra.hidden && !extra.includedIn?.includes(solution.plan.key));
     const extras = open.map((extra) => extraRow(extra, solution)).join("");
+    if (group) {
+      const rows = open.filter((extra) => extra.group === group.key);
+      const notes = solution.terms.filter((term) => term.note).map((term) => `<p>${esc(term.note as string)}</p>`).join("");
+      const levels = group.plans
+        ? `${variants}<h3 class="mzb-kicker">${esc(copy.start)}</h3>${plans}${solution.plan.note ? `<p>${esc(solution.plan.note)}</p>` : ""}${terms}${terms ? notes : ""}`
+        : "";
+      return `${group.hint ? `<p>${esc(group.hint)}</p>` : ""}${levels}${rows.length ? `<div class="mzb-extras"><ul>${rows.map((extra) => extraRow(extra, solution)).join("")}</ul></div>` : ""}`;
+    }
     const extrasOpen = viewHost.querySelector("details")?.open || solution.plan.custom ? " open" : "";
     const picked = solution.lines.filter((line) => line.amount !== 0 && open.some((extra) => extra.id === line.id)).length;
     const action =
@@ -284,14 +317,15 @@ export function createEngine(context: EngineContext): ComposerEngine {
       : `${solution.total ? `<p class="mzb-grand"><span>Total</span><strong>${formatPesos(solution.total)}${solution.current.suffix ?? ""}</strong></p>` : ""}
         <ul>${single.map(row).join("")}</ul>
         <p class="mzb-grand"><span>${esc(copy.once)}</span><strong>${solution.once ? formatPesos(solution.once) : "Gratis"}</strong></p>`;
-    return `<p class="mzb-kicker">Constructor</p><h2 tabindex="-1">${esc(copy.title)}</h2>
+    const heading = context.embedded ? "" : `<p class="mzb-kicker">Constructor</p><h2 tabindex="-1">${esc(copy.title)}</h2>`;
+    return `${heading}
       ${variants}
       <h3 class="mzb-kicker">${esc(copy.start)}</h3>${plans}
       ${solution.plan.note ? `<p>${esc(solution.plan.note)}</p>` : ""}
       ${terms}
       ${solution.terms.filter((term) => term.note && !solution.plan.free).map((term) => `<p>${esc(term.note as string)}</p>`).join("")}
       ${open.length ? `<details class="mzb-extras"${extrasOpen}><summary>${esc(copy.extras)}${picked ? ` · ${picked}` : ""}</summary><ul>${extras}</ul></details>` : ""}
-      <section class="mzb-summary" aria-label="Resumen">
+      ${context.embedded ? "" : `<section class="mzb-summary" aria-label="Resumen">
         <ul>
           ${base}
           ${solution.lines.filter((line) => !single.includes(line)).map(row).join("")}
@@ -299,10 +333,9 @@ export function createEngine(context: EngineContext): ComposerEngine {
         ${grand}
         ${solution.quoted ? `<p>Y ${plural(solution.quoted, "cosa por cotizar", "cosas por cotizar")}. Te llega con su precio antes de que pagues nada.</p>` : ""}
         ${notes}
-        ${!solution.plan.free && solution.term === "annual" && solution.plan.savings ? `<p class="mzb-savings">${esc(solution.plan.savings)}</p>` : ""}
         ${solution.action === "pay" ? `<p>${esc(config.totalLine)}</p>` : ""}
         <div class="mzb-actions">${action}<button type="button" class="link-text mzb-text" data-mzb-ask="${esc(`Revisa mi solución:\n${describeSolution(solution)}`)}">${esc(copy.review || `Que la revise ${config.agentName}`)}</button></div>
-      </section>`;
+      </section>`}`;
   };
 
   const selectorOf = (element: HTMLElement) => {
@@ -330,8 +363,9 @@ export function createEngine(context: EngineContext): ComposerEngine {
       return;
     }
     if (!selection || preset) {
-      selection = { ...initialSelection(data), ...preset };
-      selection.quantities = { ...selection.quantities };
+      const held = data.groups ? selection : null;
+      selection = { ...(held ?? initialSelection(data)), ...preset };
+      selection.quantities = { ...held?.quantities, ...selection.quantities };
       preset = null;
     }
     const solution = buildSolution(data, selection);
@@ -344,6 +378,7 @@ export function createEngine(context: EngineContext): ComposerEngine {
       revealChosen(item);
     });
     if (focused) viewHost.querySelector<HTMLElement>(focused)?.focus({ preventScroll: true });
+    context.changed?.(solution);
     context.showTotal(totalText(solution));
     context.announce(`Total ${totalText(solution)}`);
   };
@@ -463,7 +498,7 @@ export function createEngine(context: EngineContext): ComposerEngine {
       });
     } else if (mzbToggle) {
       update((picks) => {
-        picks.quantities[mzbToggle] = picks.quantities[mzbToggle] ? 0 : 1;
+        pickExtra(resolved, picks.quantities, mzbToggle);
       });
     } else if (mzbStep && id) {
       update((picks) => {

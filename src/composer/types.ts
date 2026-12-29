@@ -5,10 +5,12 @@ export type PlanTerm = string;
 export type ComposerTerm = {
   key: PlanTerm;
   label: string;
+  months?: number;
   phrase?: string;
   factor?: number;
   suffix?: string;
   note?: string;
+  total?: string;
 };
 
 export type ComposerPlan = {
@@ -25,7 +27,23 @@ export type ComposerPlan = {
   totals: Record<PlanTerm, number>;
   savings: string | null;
   note: string | null;
+  included?: number;
+  includedLabel?: string;
+  partial?: Record<string, string>;
+  space?: { total: number; amounts: Record<PlanTerm, number | null> }[];
 };
+
+export type ComposerStageModule = {
+  key: string;
+  name: string;
+  line: string;
+  does: string[];
+  plans: string[];
+  from: string;
+  note: string;
+};
+
+export type ComposerStage = { key: string; label: string; hint: string; modules: ComposerStageModule[]; soon: string[] };
 
 export type ComposerScale = {
   unit: string;
@@ -45,6 +63,9 @@ export type ComposerExtra = {
   suffix?: string;
   note?: string;
   hidden?: boolean;
+  group?: string;
+  exclusive?: string;
+  quote?: string;
   link?: { href: string; label: string; detail: string };
 };
 
@@ -58,6 +79,21 @@ export type ComposerCopy = {
   review: string;
 };
 
+export type ComposerGroup = { key: string; label: string; hint?: string; plans?: boolean };
+
+export type ComposerProposal = {
+  name: string;
+  title: string;
+  empty: string;
+  once: string;
+  quoted: string;
+  request: string;
+  action: string;
+  short: string;
+  note: string;
+  sent: string;
+};
+
 export type ComposerCatalog = {
   plans: ComposerPlan[];
   extras: ComposerExtra[];
@@ -66,6 +102,9 @@ export type ComposerCatalog = {
   variants?: { key: string; label: string }[];
   copy?: Partial<ComposerCopy>;
   describeTotals?: boolean;
+  stages?: ComposerStage[];
+  groups?: ComposerGroup[];
+  proposal?: ComposerProposal;
 };
 
 export type EntryKind = "answer" | "page" | "module" | "article" | "tool" | "case";
@@ -126,16 +165,41 @@ export type QuoteRequest = {
   marketing: boolean;
 };
 
+export type BusinessFamily = { key: string; name: string; examples: string };
+
+export type BusinessType = { key: string; name: string; family: string; words: string[] };
+
+export type BusinessDirectory = { families: BusinessFamily[]; types: BusinessType[]; generic?: string[] };
+
+export type ComposerOffer = { label: string } & ({ action: "find" } | { action: "build" } | { action: "send" } | { action: "contact" } | { action: "reply"; reply: string });
+
+export type ComposerBrand = { logo: string; label: string; href: string };
+
+export type ChatPerson = { name: string; email?: string; phone?: string; company?: string };
+
+export type ComposerFactPrompt = { key: string; label: string; ask: string };
+
 export type ComposerChat = {
+  brand?: ComposerBrand;
+  facts?: ComposerFactPrompt[];
+  keepsFacts?: boolean;
+  builds?: boolean;
+  guide?(text: string): string | null;
+  planPrompts?: string[];
+  offers?: ComposerOffer[];
+  directory?(): Promise<BusinessDirectory>;
+  typeField?: string;
   key: string;
   api: string;
   greeting: string;
+  planNotes?: Record<string, string>;
   policyVersion: string;
   clientHref?: string;
   turnstileKey?: string;
   fields?(): Record<string, unknown>;
   adopt?(): string | null;
   forgotten?(): void;
+  identified?(person: ChatPerson | null): void;
 };
 
 export type ComposerConfig = ShellOptions & {
@@ -149,7 +213,7 @@ export type ComposerConfig = ShellOptions & {
     pricing: string;
     contact: string;
     signup?: string;
-    checkout?(plan: string, term: PlanTerm): string;
+    checkout?(plan: string, term: PlanTerm, space?: number): string;
     agent(text: string): string;
   };
   loadCatalog(): Promise<ComposerCatalog | null>;

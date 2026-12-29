@@ -4,6 +4,7 @@
 @import "./ui/fonts.css";
 @import "./ui/motion.css";
 @import "../composer/choice.css";
+@import "../composer/term-timeline.css";
 @import "../composer/composer.css";
 @import "./composer-theme.css";
 

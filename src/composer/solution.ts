@@ -1,5 +1,5 @@
 import { formatPesos } from "./text";
-import type { ComposerCatalog, ComposerExtra, ComposerPlan, ComposerScale, ComposerTerm, PlanTerm } from "./types";
+import type { ComposerCatalog, ComposerExtra, ComposerPlan, ComposerProposal, ComposerScale, ComposerTerm, PlanTerm } from "./types";
 
 export type Selection = {
   plan: string;
@@ -8,7 +8,7 @@ export type Selection = {
   quantities: Record<string, number>;
 };
 
-export type SolutionLine = { id: string; label: string; quantity: number; amount: number | null; once: boolean; note: string | null };
+export type SolutionLine = { id: string; label: string; quantity: number; amount: number | null; once: boolean; note: string | null; quote?: string };
 
 export type Solution = {
   plan: ComposerPlan;
@@ -23,8 +23,8 @@ export type Solution = {
 };
 
 export const DEFAULT_TERMS: ComposerTerm[] = [
-  { key: "annual", label: "1 año" },
-  { key: "semiannual", label: "6 meses" },
+  { key: "annual", label: "1 año", months: 12 },
+  { key: "semiannual", label: "6 meses", months: 6 },
 ];
 
 export function initialSelection(catalog: ComposerCatalog): Selection {
@@ -83,14 +83,15 @@ export function buildSolution(catalog: ComposerCatalog, selection: Selection): S
     if (quantity <= 0 || extra.link || extra.includedIn?.includes(plan.key)) continue;
     const once = extra.billing === "once";
     const note = extra.note ?? null;
+    const quote = extra.quote ? { quote: extra.quote } : {};
     const price = priceOf(extra, quantity);
     if (price == null && extra.scale) continue;
     const starting = priceOf(extra, plan.starting?.[extra.id] ?? 0) ?? 0;
     const amount = price == null ? null : (price - starting) * (once ? 1 : factor);
     if (extra.scale) {
-      lines.push({ id: extra.id, label: `${extra.label}: ${quantity} ${extra.scale.unit}`, quantity: 1, amount, once, note });
+      lines.push({ id: extra.id, label: `${extra.label}: ${quantity} ${extra.scale.unit}`, quantity: 1, amount, once, note, ...quote });
     } else {
-      lines.push({ id: extra.id, label: extra.label, quantity, amount, once, note });
+      lines.push({ id: extra.id, label: extra.label, quantity, amount, once, note, ...quote });
     }
   }
   const sum = (once: boolean) => lines.filter((line) => line.once === once).reduce((value, line) => value + (line.amount ?? 0), 0);
@@ -100,6 +101,15 @@ export function buildSolution(catalog: ComposerCatalog, selection: Selection): S
   const idle = plan.custom ? (lines.length ? "quote" : "none") : plan.free ? "signup" : "none";
   const action = quoted > 0 ? "quote" : total + once > 0 ? "pay" : idle;
   return { plan, term: current.key, terms, current, lines, total, once, quoted, action };
+}
+
+export function pickExtra(catalog: ComposerCatalog | null, quantities: Record<string, number>, id: string): void {
+  const next = quantities[id] ? 0 : 1;
+  const exclusive = catalog?.extras.find((extra) => extra.id === id)?.exclusive;
+  if (next && exclusive) {
+    for (const extra of catalog?.extras ?? []) if (extra.exclusive === exclusive) quantities[extra.id] = 0;
+  }
+  quantities[id] = next;
 }
 
 export function planTitle(plan: ComposerPlan): string {
@@ -123,4 +133,33 @@ export function describeSolution(solution: Solution): string {
   const head = solution.plan.free || solution.plan.custom ? title : `${title} ${phrase}`;
   const rest = solution.lines.map((line) => (line.quantity > 1 ? `${line.label} × ${line.quantity}` : line.label));
   return [head, ...rest].join("\n");
+}
+
+export type SolutionPart = { label: string; rows: [string, string][]; total: string | null };
+
+export const pickedCount = (solution: Solution) => solution.lines.length + (solution.plan.custom || solution.plan.free ? 0 : 1);
+
+export function solutionParts(solution: Solution, proposal: ComposerProposal): SolutionPart[] {
+  const name = (line: SolutionLine) => (line.quantity > 1 ? `${line.label} × ${line.quantity}` : line.label);
+  const priced = (once: boolean) => solution.lines.filter((line) => line.once === once && line.amount != null).map((line): [string, string] => [name(line), line.amount ? formatPesos(line.amount) : once ? "Gratis" : "Incluido"]);
+  const recurring = priced(false);
+  if (!solution.plan.custom && !solution.plan.free) recurring.unshift([planTitle(solution.plan), formatPesos(solution.plan.totals[solution.term])]);
+  const once = priced(true);
+  const quoted = solution.lines.filter((line) => line.amount == null).map((line): [string, string] => [name(line), line.quote ?? "Se cotiza"]);
+  return [
+    ...(once.length ? [{ label: proposal.once, rows: once, total: solution.once ? formatPesos(solution.once) : "Gratis" }] : []),
+    ...(recurring.length ? [{ label: solution.current.total ?? solution.current.label, rows: recurring, total: formatPesos(solution.total) }] : []),
+    ...(quoted.length ? [{ label: proposal.quoted, rows: quoted, total: null }] : []),
+  ];
+}
+
+export function describeProposal(solution: Solution, proposal: ComposerProposal, facts: [string, string][] = []): string {
+  const parts = solutionParts(solution, proposal).flatMap((part) => [
+    "",
+    part.label,
+    ...part.rows.map(([label, value]) => `- ${label}: ${value}`),
+    ...(part.total && part.rows.length > 1 ? [`Total: ${part.total}`] : []),
+  ]);
+  const known = facts.length ? ["", ...facts.map(([label, value]) => `${label}: ${value}`)] : [];
+  return [proposal.request, ...parts, ...known].join("\n");
 }

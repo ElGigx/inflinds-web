@@ -45,7 +45,6 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
   let talking = false;
   let talkBefore: HTMLElement | null = null;
   let inerted: HTMLElement[] = [];
-  const phone = win.matchMedia?.("(max-width: 767px), (max-height: 480px)");
 
   const listen = (target: EventTarget, type: string, handler: (event: Event) => void, options?: AddEventListenerOptions) => {
     target.addEventListener(type, handler, options);
@@ -125,7 +124,6 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
 
   const isolate = () => {
     release();
-    if (!phone?.matches) return;
     html.setAttribute("data-mzb-talking", "");
     for (let node: HTMLElement = root; node !== doc.body && node.parentElement; node = node.parentElement) {
       for (const sibling of Array.from(node.parentElement.children) as HTMLElement[]) {
@@ -159,7 +157,7 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
     (usable ? talkBefore : (pill ?? root.querySelector<HTMLElement>(".mzb-door")))?.focus({ preventScroll: true });
   };
 
-  const openTalk = (text = "", quiet = false) => {
+  const openTalk = (text = "", quiet = false, build?: { preset?: Partial<Selection> }) => {
     if (!talking) {
       talking = true;
       talkBefore = doc.activeElement as HTMLElement | null;
@@ -173,7 +171,7 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
     }
     if (!talkLoading) {
       talkLoading = import("./talk").then((module) => {
-        talk = module.createTalk(root, config, { think: () => mood.think(), speak: (active) => mood.talk(active) });
+        talk = module.createTalk(root, config, { think: () => mood.think(), speak: (active) => mood.talk(active), celebrate: () => mood.joy() });
         return talk;
       });
     }
@@ -181,6 +179,7 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
       (ready) => {
         if (!talking) return;
         ready.show(text, quiet);
+        if (build) ready.build(build.preset);
         isolate();
       },
       () => {
@@ -388,7 +387,8 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
       input.value = "";
       root.removeAttribute("data-typed");
       win.clearTimeout(typing);
-      run((ready) => ready.show(mzbView as "prices" | "builder"));
+      if (mzbView === "builder" && config.chat?.builds) openTalk("", true, {});
+      else run((ready) => ready.show(mzbView as "prices" | "builder"));
     } else if (mzbMode) {
       hidePopovers();
       if (mzbMode === "agent" && config.chat) {
@@ -430,7 +430,7 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
     if (talking) {
       if (key.key === "Escape" && !popoverOpen()) {
         key.preventDefault();
-        closeTalk();
+        if (!talk?.escape()) closeTalk();
       }
       return;
     }
@@ -496,11 +496,6 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
     input.focus({ preventScroll: true });
     if (text.length >= 2) search();
   });
-  if (phone && "addEventListener" in phone) {
-    listen(phone, "change", () => {
-      if (talking) isolate();
-    });
-  }
 
   listen(win, "popstate", () => {
     if (droppingTalk) {
@@ -619,7 +614,8 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
       watchFields();
     },
     build(preset) {
-      run((ready) => ready.show("builder", preset));
+      if (config.chat?.builds) openTalk("", true, { preset });
+      else run((ready) => ready.show("builder", preset));
     },
     destroy() {
       win.clearTimeout(typing);

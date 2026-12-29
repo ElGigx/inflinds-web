@@ -1,0 +1,135 @@
+.term-timeline {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  height: calc(48px + 2.9em);
+  font-size: 14px;
+  line-height: 1.3;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.term-timeline.has-detail {
+  height: calc(48px + 5.6em);
+}
+
+.term-timeline::before,
+.term-timeline::after {
+  content: "";
+  position: absolute;
+  top: 20px;
+  left: 22px;
+  height: 4px;
+  border-radius: 4px;
+}
+
+.term-timeline::before {
+  right: 22px;
+  background: hsl(var(--on-background) / 0.16);
+}
+
+.term-timeline::after {
+  width: calc((100% - 44px) * var(--fill, 1));
+  background: hsl(var(--selected, var(--on-background)));
+}
+
+.term-timeline .term-origin,
+.term-timeline .term-stop {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: hsl(var(--on-surface-variant));
+  font: inherit;
+  white-space: nowrap;
+}
+
+.term-timeline .term-origin {
+  left: 0;
+  align-items: flex-start;
+}
+
+.term-timeline .term-stop {
+  left: calc(22px + (100% - 44px) * var(--at));
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+
+.term-timeline .term-stop.is-end {
+  right: 0;
+  left: auto;
+  align-items: flex-end;
+  text-align: right;
+  transform: none;
+}
+
+.term-timeline i {
+  position: relative;
+  display: block;
+  width: 44px;
+  height: 44px;
+}
+
+.term-timeline i::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 3px solid hsl(var(--on-background) / 0.55);
+  border-radius: 50%;
+  background: hsl(var(--surface-container-lowest));
+  transform: translate(-50%, -50%);
+}
+
+.term-timeline .term-origin i::before,
+.term-timeline .is-past i::before {
+  border-color: hsl(var(--selected, var(--on-background)));
+  background: hsl(var(--selected, var(--on-background)));
+}
+
+.term-timeline .term-stop[aria-checked="true"] i::before {
+  width: 28px;
+  height: 28px;
+  border: 9px solid hsl(var(--selected, var(--on-background)));
+  background: hsl(var(--on-selected, var(--surface-container-lowest)));
+}
+
+.term-timeline b {
+  color: hsl(var(--on-background));
+  font-weight: 700;
+}
+
+.term-timeline .term-stop[aria-checked="true"] span {
+  color: hsl(var(--on-background));
+  font-weight: 700;
+}
+
+.term-timeline small {
+  max-width: 8.5em;
+  font-size: 13px;
+  white-space: normal;
+}
+
+.term-timeline .term-stop:focus-visible {
+  outline: none;
+}
+
+.term-timeline .term-stop:focus-visible i::before {
+  outline: 3px solid hsl(var(--on-background));
+  outline-offset: 3px;
+}
+
+.term-note {
+  margin: 4px 0 0;
+  color: hsl(var(--on-surface-variant));
+  font-size: 13px;
+}
