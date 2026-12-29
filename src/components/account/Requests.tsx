@@ -31,6 +31,7 @@ function standing(row: RequestRow): string {
 function Detail({ access, base, id, provider, version, onBack, onChange }: { access: PanelAccess; base: string; id: number; provider: string; version: number; onBack: () => void; onChange: () => void }) {
   const [request, setRequest] = useState<RequestRow | null>(null);
   const [terms, setTerms] = useState<StartTerms | null>(null);
+  const [promotions, setPromotions] = useState(false);
   const [confirm, setConfirm] = useState<"accept" | "reject" | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -70,7 +71,8 @@ function Detail({ access, base, id, provider, version, onBack, onChange }: { acc
           return;
         }
       }
-      const body = decision === "accept" && terms ? { start_version: terms.version } : undefined;
+      const offer = request?.contact_authorization;
+      const body = decision === "accept" && terms ? { start_version: terms.version, ...(offer ? { authorization_version: offer.version, marketing_consent: promotions } : {}) } : undefined;
       await client.portal(`${base}/requests/${id}/${decision}`, "POST", body);
       setConfirm(null);
       setAttempt((value) => value + 1);
@@ -184,6 +186,15 @@ function Detail({ access, base, id, provider, version, onBack, onChange }: { acc
                 <li key={line}>{line}</li>
               ))}
             </ul>
+          ) : null}
+          {confirm === "accept" && terms && request.contact_authorization ? (
+            <>
+              <label className="check">
+                <input type="checkbox" checked={promotions} onChange={(event) => setPromotions(event.target.checked)} />
+                <span>{request.contact_authorization.marketing} (opcional)</span>
+              </label>
+              <p>{request.contact_authorization.project}</p>
+            </>
           ) : null}
           <p className="mute">{confirm === "accept" ? `${provider} recibe tu respuesta y abre el trabajo.` : "La solicitud se cierra."}</p>
           <div className="acts">

@@ -61,7 +61,14 @@ export interface StartTerms {
   payment_plan?: { mode: string; advance_cents: number | null; stages: { name: string; amount_cents: number }[] };
 }
 
+export interface ContactOffer {
+  version: string;
+  project: string;
+  marketing: string;
+}
+
 export interface RequestRow {
+  contact_authorization?: ContactOffer | null;
   id: number;
   title: string;
   kind: string;
