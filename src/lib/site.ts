@@ -233,7 +233,7 @@ export const plans: Plan[] = [
     cta: "Cotizar mi tienda",
     selfServe: {
       question: "¿Prefieres montarla tú?",
-      detail: "En Merez, el sitio con páginas y los pagos en línea vienen desde el plan Plus. El dominio y el correo van aparte.",
+      detail: "En Merez, el sitio con páginas y los pagos en línea vienen desde el plan Plus. El dominio y el buzón de correo van aparte.",
       label: "Empezar con Merez",
       href: "https://www.merez.co/pricing/",
     },
