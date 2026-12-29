@@ -1,14 +1,35 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { money, quoteChanged, REQUEST_STATUS, termLines, type RequestRow, type StartTerms } from "@/lib/client/rules";
+import { includedText, money, quoteChanged, readIncluded, REQUEST_STATUS, respondText, termLines, type RequestRow, type StartTerms } from "@/lib/client/rules";
 import { FILE_ACCEPT, fileProblem, LIMITS, loadRequestTypes, OTHER_TYPE, typedProblem, typedRequest, type Answers, type RequestType, type TypeList } from "@/lib/client/request-types";
 import { webLink } from "@/lib/client/entry";
 import { ApiError } from "@/lib/client/session";
-import { actionError, errorText, Icon, Loading, Modal, openFile, Problem, type PanelAccess } from "./parts";
+import { actionError, errorText, Icon, Loading, Modal, openFile, Problem, useResource, type PanelAccess } from "./parts";
 import Thread from "./Thread";
 
 export type RequestView = { kind: "list" } | { kind: "open"; id: number } | { kind: "new"; draft: string };
+
+function Included({ access, base }: { access: PanelAccess; base: string }) {
+  const { data } = useResource<unknown>(access, `${base}/request-types`);
+  const included = readIncluded(data);
+  if (!included) return null;
+  return (
+    <section className="plan">
+      <h2>Tu plan</h2>
+      <p>
+        <b>{included.name}</b>
+      </p>
+      <p className={included.state === "overdue" ? "late small" : "mute"}>{includedText(included)}</p>
+    </section>
+  );
+}
+
+function standing(row: RequestRow): string {
+  if (row.status !== "requested") return REQUEST_STATUS[row.status] ?? row.status;
+  const included = row.attention?.handling === "included" ? "Incluida en tu plan" : REQUEST_STATUS.requested;
+  return [included, respondText(row.attention?.respond_by)].filter(Boolean).join(" · ");
+}
 
 function NewRequest({ access, base, draft, provider, onCreated, onCancel }: { access: PanelAccess; base: string; draft: string; provider: string; onCreated: (id: number) => void; onCancel: () => void }) {
   const [list, setList] = useState<TypeList | null>(null);
@@ -294,7 +315,7 @@ function Detail({ access, base, id, provider, version, onBack, onChange }: { acc
       ) : (
         <>
           <section className="next quote">
-            <div className="mute strong">{REQUEST_STATUS[request.status] ?? request.status}</div>
+            <div className="mute strong">{standing(request)}</div>
             <h2>{request.title}</h2>
             {request.quoted_price_cop != null ? <div className="num price">{money(request.quoted_price_cop)}</div> : null}
             {request.quote_detail ? <p className="pre">{request.quote_detail}</p> : null}
@@ -407,6 +428,7 @@ export default function Requests({ access, base, view, requests, provider, versi
 
   return (
     <div className="list">
+      <Included access={access} base={base} />
       <section>
         <div className="section-head">
           <h2>Tus solicitudes</h2>
@@ -421,9 +443,9 @@ export default function Requests({ access, base, view, requests, provider, versi
             <li className={row.status === "quoted" ? "row stack" : "row"} key={row.id}>
               <button type="button" className="body open" onClick={() => onView({ kind: "open", id: row.id })}>
                 <b>{row.title}</b>
-                <span className="mute small">{REQUEST_STATUS[row.status] ?? row.status}</span>
+                <span className="mute small">{standing(row)}</span>
               </button>
-              <div className="value">{row.quoted_price_cop != null ? money(row.quoted_price_cop) : row.status === "requested" ? <span className="mute small">Sin precio aún</span> : null}</div>
+              <div className="value">{row.quoted_price_cop != null ? money(row.quoted_price_cop) : row.status === "requested" && row.attention?.handling !== "included" ? <span className="mute small">Sin precio aún</span> : null}</div>
               {row.status === "quoted" ? (
                 <div className="acts">
                   <button type="button" className={row.id === firstQuoted ? "act" : "soft"} onClick={() => onView({ kind: "open", id: row.id })}>
