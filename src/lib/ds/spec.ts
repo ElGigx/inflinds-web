@@ -149,6 +149,7 @@ export const FOUNDATION_SPECS: Spec[] = [
           "Trazo 1,5, terminaciones y uniones redondeadas, cuadrícula de 24.",
           "Heredan el color del texto; tienen color propio solo si significan.",
           "Un botón de solo ícono lleva nombre accesible y zona táctil de 44 px.",
+          "Estos íconos son de las acciones de la interfaz. La identidad de una app, carpeta o destino está en Isotipos.",
         ] },
       ],
       behavior: [{ type: "p", text: "El nombre de un ícono se muestra con una etiqueta propia al apuntar o enfocar." }],

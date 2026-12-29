@@ -279,7 +279,7 @@ export default function Home() {
       {/* ---------- TRES FRENTES ---------- */}
       <section className="py-20">
         <Container>
-          <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
             <div className="min-w-0 lg:self-center">
               <Eyebrow>Tres frentes</Eyebrow>
               <h2 className="mt-3 font-display text-3xl font-extrabold leading-tight text-ink sm:text-4xl">
@@ -300,13 +300,13 @@ export default function Home() {
             <div className="min-w-0 border-t border-line">
               <Link
                 href="/tools/"
-                className="group flex items-center gap-3 border-b border-line py-6 min-[360px]:gap-4 sm:gap-5"
+                className="group flex items-center gap-3 border-b border-line py-6 sm:gap-5"
               >
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-yellow/30 text-ink">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl sm:h-12 sm:w-12 bg-yellow/30 text-ink">
                   <Icon name="calculator" className="h-5 w-5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-display text-xl font-extrabold leading-tight text-ink min-[360px]:text-2xl sm:text-3xl">
+                  <span className="block font-display text-xl font-extrabold leading-tight text-ink min-[375px]:text-2xl sm:text-3xl">
                     Herramientas
                   </span>
                   <span className="mt-1 block text-sm leading-relaxed text-slate">
@@ -327,13 +327,13 @@ export default function Home() {
 
               <Link
                 href="/apps/"
-                className="group flex items-center gap-3 border-b border-line py-6 min-[360px]:gap-4 sm:gap-5"
+                className="group flex items-center gap-3 border-b border-line py-6 sm:gap-5"
               >
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-magenta/10 text-magenta-text">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl sm:h-12 sm:w-12 bg-magenta/10 text-magenta-text">
                   <Icon name="receivables" className="h-5 w-5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-display text-xl font-extrabold leading-tight text-ink min-[360px]:text-2xl sm:text-3xl">
+                  <span className="block font-display text-xl font-extrabold leading-tight text-ink min-[375px]:text-2xl sm:text-3xl">
                     Aplicaciones
                   </span>
                   <span className="mt-1 block text-sm leading-relaxed text-slate">
@@ -354,13 +354,13 @@ export default function Home() {
 
               <Link
                 href="/services/"
-                className="group flex items-center gap-3 border-b border-line py-6 min-[360px]:gap-4 sm:gap-5"
+                className="group flex items-center gap-3 border-b border-line py-6 sm:gap-5"
               >
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-orange/10 text-orange">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl sm:h-12 sm:w-12 bg-orange/10 text-orange">
                   <Icon name="code" className="h-5 w-5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-display text-xl font-extrabold leading-tight text-ink min-[360px]:text-2xl sm:text-3xl">
+                  <span className="block font-display text-xl font-extrabold leading-tight text-ink min-[375px]:text-2xl sm:text-3xl">
                     Servicios
                   </span>
                   <span className="mt-1 block text-sm leading-relaxed text-slate">

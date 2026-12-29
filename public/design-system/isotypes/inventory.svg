@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Inventario y caja">
+  <rect width="512" height="512" fill="#0E0A1B"/>
+  <g fill="none" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" stroke="#FCFBF7">
+    <rect x="108" y="124" width="296" height="76" rx="24"/>
+    <path d="M136 200V352a32 32 0 0 0 32 32H344a32 32 0 0 0 32-32V200"/>
+  </g>
+  <g fill="none" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" stroke="#CDAEF2">
+    <path d="M196 284H268"/>
+  </g>
+  <circle cx="320" cy="284" r="28" fill="#FFD80A"/>
+</svg>

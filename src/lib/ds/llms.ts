@@ -17,11 +17,39 @@ import {
   type Block,
   type DsPage,
 } from "@/lib/ds/model";
+import { ISOTYPES, contrastRows, familyLabel, hex, markColorsRows, type IsotypePart } from "@/lib/ds/isotypes";
+import { identityLines } from "@/lib/ds/identity";
 
 const BASE = "https://inflinds.com";
 
 function bullets(items: string[], ordered = false): string[] {
   return items.map((item, index) => `${ordered ? `${index + 1}.` : "-"} ${item}`);
+}
+
+function isotypeLines(part: IsotypePart): string[] {
+  const { construction, colors } = ISOTYPES;
+  switch (part) {
+    case "kinds":
+      return ISOTYPES.backgrounds.map((item) => `- ${item.name}: ${item.when}. ${item.look}. ${item.action}.`);
+    case "anatomy":
+      return [`Lienzo ${construction.canvas}, trazo ${construction.stroke}, área viva ${construction.liveArea.min} a ${construction.liveArea.max}, punto de radio ${construction.dot.radius}.`];
+    case "palette":
+      return colors.steps.map((step) => `- ${step.step} (${step.use}): ${colors.families.map((family) => `${family.label} ${hex(`${family.id}-${step.step}`)}`).join(", ")}`);
+    case "pairs":
+      return ISOTYPES.pairs.map((pair) => `- ${pair.rule}.`);
+    case "contrast":
+      return [...contrastRows(), ...markColorsRows()].map((row) => `- ${row.join(": ")}`);
+    case "catalog":
+      return [
+        ...ISOTYPES.apps.map((app) => `- ${app.name} (${familyLabel(app.family)}): ${app.object}. Línea: ${app.line}. Punto: ${app.point}.`),
+        ...ISOTYPES.web.map((app) => `- ${app.name}: ${app.object}.`),
+        ...ISOTYPES.modules.map((entry) => `- ${entry.name} (${familyLabel(entry.family)})`),
+      ];
+    case "exceptions":
+      return ISOTYPES.exceptions.map((exception) => `- ${[...ISOTYPES.apps, ...ISOTYPES.web, ...ISOTYPES.modules].find((entry) => entry.key === exception.key)?.name ?? exception.key}: ${exception.reason}`);
+    default:
+      return [];
+  }
 }
 
 function blockLines(block: Block): string[] {
@@ -49,6 +77,10 @@ function blockLines(block: Block): string[] {
       return ["El texto completo está en las secciones de reglas, arriba."];
     case "sketch":
       return bullets(block.items);
+    case "isotype":
+      return isotypeLines(block.part);
+    case "identity":
+      return identityLines(block.part);
     default:
       return [];
   }
@@ -141,6 +173,9 @@ export function buildLlmsFull(): string {
     `- Un patrón «${STATUS_LABELS.live}» ya se usa en producción. Uno «${STATUS_LABELS.building}» se diseña así, pero no se presenta como disponible.`,
     "- Si dos indicaciones chocan, gana la más reciente.",
     `- Versión de la base: ${sourceInfo().version}. Índice corto: ${BASE}/design-system/llms.txt`,
+    "",
+    "## Identidad Inflinds",
+    ...bySection("identity").flatMap(pageLines),
     "",
     "## Cómo diseñamos",
     ...bySection("method").flatMap(pageLines),

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { PageHead, PatternsTabs } from "../PageHead";
 import { SECTIONS, STATUS_LABELS, pageHref, pagesOf, type SectionKey } from "@/lib/ds/model";
 
-const LISTED: SectionKey[] = ["method", "foundations", "components", "panel-patterns", "site-patterns"];
+const LISTED: SectionKey[] = ["identity", "method", "foundations", "components", "panel-patterns", "site-patterns"];
 
 export function generateStaticParams() {
   return LISTED.map((section) => ({ section }));

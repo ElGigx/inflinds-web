@@ -267,7 +267,7 @@ export default async function PricingPage() {
           <div className="rounded-3xl border border-line bg-paper-soft p-6 text-sm text-slate leading-relaxed">
             <h2 className="font-display font-bold text-ink">Notas comerciales</h2>
             <ul className="mt-3 space-y-2 list-disc pl-5">
-              <li>Todos los precios están expresados en pesos colombianos (COP), antes de IVA, y son valores base de referencia.</li>
+                <li>Todos los precios están en pesos colombianos (COP). El precio publicado es el total que pagas. Pasa el cursor o toca una cifra abreviada para ver su valor completo.</li>
               <li>Los valores pueden ajustarse según alcance, complejidad y necesidades de cada cliente, y pueden cambiar sin previo aviso.</li>
               <li>Toda propuesta comercial firmada tiene prioridad sobre esta lista cuando existan acuerdos específicos.</li>
               <li>Los proyectos personalizados requieren cotización independiente.</li>
