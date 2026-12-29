@@ -33,8 +33,8 @@ test("a pause by silence can be resumed and a pause of the team cannot", () => {
   assert.equal(takesMaterials(waiting, null), false);
   assert.equal(waitOf(waiting, held), null);
   assert.equal(waitOf(start({ project: { status: "finished" }, materials: [pendingMaterial] }), project({ status: "finished" })), null);
-  assert.equal(dueText(silent), "Fecha nueva al retomar");
-  assert.equal(dueText(project({ due_on: null })), "Por confirmar");
+  assert.equal(dueText(silent), "por confirmar al retomar");
+  assert.equal(dueText(project({ due_on: null })), "por confirmar");
   assert.equal(dueText(project(), new Date("2027-01-02T12:00:00")), "15 de enero");
   assert.equal(dueText(project({ status: "finished" })), null);
 });

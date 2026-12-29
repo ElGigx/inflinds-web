@@ -166,8 +166,8 @@ export function nowText(project: Project): string {
 
 export function dueText(project: Project, today = new Date()): string | null {
   if (["finished", "cancelled"].includes(project.status)) return null;
-  if (project.status === "paused") return "Fecha nueva al retomar";
-  return project.due_on ? formatDay(project.due_on, today) : "Por confirmar";
+  if (project.status === "paused") return "por confirmar al retomar";
+  return project.due_on ? formatDay(project.due_on, today) : "por confirmar";
 }
 
 export function serviceText(service: NextService): string {

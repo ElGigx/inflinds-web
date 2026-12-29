@@ -216,3 +216,7 @@
 .cp .tabs button{font-size:15px}
 }
 @media(prefers-reduced-motion:reduce){.cp *,.cp *::before,.cp *::after{transition:none!important;animation:none!important}}
+
+html:has(.cp) {
+  scroll-padding-block: 5rem 8rem;
+}
