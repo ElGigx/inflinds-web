@@ -67,11 +67,11 @@ export function buildServices(offer: CatalogProduct[], all: CatalogProduct[], li
       empty: "Marca lo que necesitas. Aquí ves por separado lo de una vez y lo de cada mes.",
       once: "De una vez",
       quoted: "Se cotiza",
-      request: "Quiero una propuesta con esto:",
+      request: "Quiero que una persona del equipo me envíe una propuesta con esto:",
       action: "Pedir mi propuesta",
       short: "Pedirla",
-      note: `Una persona del equipo te envía la propuesta. ${promises.rounds}`,
-      sent: `Tu selección quedó en esta conversación. Una persona del equipo la revisa y te envía la propuesta. ${promises.hours}`,
+      note: `La propuesta la prepara una persona del equipo. ${promises.rounds}`,
+      sent: `Tu selección quedó en esta conversación. La propuesta la prepara una persona del equipo. ${promises.hours}`,
     },
   };
 }

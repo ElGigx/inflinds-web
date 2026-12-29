@@ -266,10 +266,12 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
   let catalog: ComposerCatalog | null = null;
   let services: (ComposerCatalog & Required<Pick<ComposerCatalog, "groups" | "proposal">>) | null = null;
   let group = 0;
+  let waiting: Partial<Selection> | undefined;
   let awaiting = "";
   const guided = new Set<string>();
   let proposing = "";
   let proposed = "";
+  let toLevels = false;
   let draft = emptyDraft();
   let directory: Promise<BusinessDirectory> | null = null;
   let stalled = 0;
@@ -401,6 +403,19 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
     if (focused) current?.focus({ preventScroll: true });
   };
 
+  const paintCount = () => {
+    const marked = built ? pickedCount(built) : 0;
+    count.textContent = String(marked);
+    count.hidden = !marked;
+  };
+
+  const openLevels = () => {
+    const levels = services?.groups.findIndex((item) => item.plans) ?? -1;
+    if (!toLevels || levels < 0) return;
+    toLevels = false;
+    group = levels;
+  };
+
   const paintStages = () => {
     if (services) {
       paintGroups(services);
@@ -479,8 +494,14 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
           services = { ...loaded, groups: loaded.groups, proposal: loaded.proposal };
           find<HTMLElement>(".mzb-build").setAttribute("aria-label", loaded.copy?.title ?? "Armar");
           planCard.setAttribute("aria-label", loaded.proposal.name);
+          openLevels();
           paintStages();
+          paintCount();
           paintPlan();
+          if (element.dataset.view === "build") void loadEngine().then((ready) => {
+            ready.show("builder", waiting);
+            waiting = undefined;
+          });
           return;
         }
         if (!loaded?.stages?.length) return;
@@ -515,9 +536,7 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
           changed: (solution) => {
             built = solution;
             if (services) {
-              const marked = pickedCount(solution);
-              count.textContent = String(marked);
-              count.hidden = !marked;
+              paintCount();
               paintGroups(services);
               paintPlan();
               live.textContent = manual ? totalText(solution) : "";
@@ -1552,8 +1571,9 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
     },
     build(preset) {
       if (preset) manual = true;
-      const levels = services?.groups.findIndex((item) => item.plans) ?? -1;
-      if (levels >= 0 && preset?.plan) group = levels;
+      toLevels = !!preset?.plan;
+      waiting = services ? undefined : preset;
+      openLevels();
       view("build");
       void loadEngine().then((ready) => ready.show("builder", preset));
       (stageTabs.querySelector<HTMLElement>('[aria-selected="true"]') ?? stageTabs).focus({ preventScroll: true });
