@@ -221,6 +221,12 @@ body {
 .article-prose td {
   @apply border border-line px-3 py-2 text-left;
 }
+@media (max-width: 639px) {
+  .article-prose table {
+    display: block;
+    overflow-x: auto;
+  }
+}
 .article-prose img {
   @apply rounded-2xl border border-line;
 }
