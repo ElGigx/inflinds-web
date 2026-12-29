@@ -145,7 +145,7 @@ function costText(type: RequestType | null, included: Included | null, linked: b
     return `${includedText(included, true)} Si no alcanza, te damos el valor antes de hacerlo.`;
   }
   if (type && !linked && type.priceCop !== null) return `Vale ${money(type.priceCop)}. Al enviarla ves la propuesta y decides si la aceptas.`;
-  return "Te damos el valor antes de hacerlo. Tú decides si lo aceptas.";
+  return "Si tiene costo, te damos el valor antes de hacerlo y tú decides.";
 }
 
 export default function NewRequest({ flow, included, provider, onChat, onCancel }: { flow: RequestTalk; included: Included | null; provider: string; onChat: (text: string) => void; onCancel: () => void }) {
@@ -218,7 +218,7 @@ export default function NewRequest({ flow, included, provider, onChat, onCancel 
           <div className="replies">
             <button type="button" className="reply" onClick={() => flow.move({ ...talk, undecided: false })}>
               <b>Pedir un trabajo</b>
-              <small>Te decimos el valor antes de hacerlo</small>
+              <small>Un cambio, un arreglo o algo nuevo</small>
             </button>
             <button type="button" className="reply" onClick={() => onChat(talk.message)}>
               <b>Preguntar por el chat</b>

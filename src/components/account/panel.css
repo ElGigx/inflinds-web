@@ -182,6 +182,7 @@
 .cp .photos img{display:block;width:100%;height:auto;max-height:420px;object-fit:contain;border-radius:14px}
 .cp .charges{font-size:17px}
 .cp .modal h2:focus,.cp .turn:focus{outline:0}
+.cp .ask{max-width:640px;margin:0 auto}
 .cp .ask .thread:not(:empty){margin-bottom:12px}
 .cp .said,.cp .turn{display:grid;gap:12px}
 .cp .replies{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-left:auto;max-width:560px}
