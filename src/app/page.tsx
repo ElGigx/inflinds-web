@@ -212,7 +212,7 @@ export default function Home() {
                 </SecondaryButton>
               </div>
               <p className="mt-6 text-sm text-fog-300">
-                <CatalogPrice slug="landing-page" before="Sitios desde " className="font-bold text-white" after=", sin IVA." missing="Te cotizamos tu sitio." />{" "}
+                <CatalogPrice slug="landing-page" before="Sitios desde " className="font-bold text-white" after="." missing="Te cotizamos tu sitio." />{" "}
                 <Link href="/pricing/" className="font-bold text-white underline decoration-human decoration-2 underline-offset-4">
                   Ver precios
                 </Link>
@@ -564,7 +564,7 @@ export default function Home() {
                     <CatalogPrice slug="landing-page" before="Landing page por " missing="Landing page: se cotiza" />
                   </p>
                   <p className="mt-1 text-sm leading-relaxed text-slate">
-                    Entrega en 10 días hábiles. Dominio, hosting y correo incluidos.
+                    Lista en 5 días hábiles desde tu pago y tus materiales. Dominio, hosting y correo incluidos.
                   </p>
                   <Link
                     href="/pricing/"

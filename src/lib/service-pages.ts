@@ -117,7 +117,7 @@ export const servicePages: ServicePage[] = [
       },
       {
         q: "¿Cuántas rondas de ajuste incluye?",
-        a: "Las que estén escritas en la propuesta, con el alcance definido. Cada ronda se revisa sobre el prototipo o la pantalla concreta, no sobre opiniones sueltas.",
+        a: "Dos por entrega: mandas todos los cambios juntos en una lista. Lo que pase de ahí se cotiza. Cada ronda se revisa sobre el prototipo o la pantalla concreta, no sobre opiniones sueltas.",
       },
       {
         q: "¿Qué necesitas de mi parte para empezar?",
@@ -197,7 +197,7 @@ export const servicePages: ServicePage[] = [
       },
       {
         q: "¿Cuánto tarda?",
-        a: "Un sitio informativo toma semanas; una plataforma con permisos, datos y cobros toma meses. La propuesta dice el rango y qué lo mueve.",
+        a: "Una página de aterrizaje, 5 días hábiles; un sitio informativo, 10; una tienda, 15. Cuentan desde tu pago y tus materiales completos. Una plataforma con permisos, datos y cobros toma meses y la propuesta dice el rango.",
       },
       {
         q: "¿Puedo empezar por un módulo?",

@@ -45,7 +45,7 @@ const faqs = [
   },
   {
     q: "¿Cuánto tarda un proyecto?",
-    a: "Depende del alcance. Un sitio informativo toma semanas; una plataforma con permisos, datos y cobros toma meses. La propuesta dice el rango y qué lo mueve.",
+    a: "Una página de aterrizaje, 5 días hábiles; un sitio informativo, 10; una tienda, 15. Cuentan desde tu pago y tus materiales completos. Una plataforma con permisos, datos y cobros toma meses y la propuesta dice el rango.",
   },
   {
     q: "¿Qué pasa después de entregar?",
