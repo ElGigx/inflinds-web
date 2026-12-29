@@ -19,7 +19,7 @@ Las respuestas se guardan 300 segundos (`REVALIDATE_SECONDS`). Si Merez no respo
 
 `/pricing/hosting/` lee los valores del catálogo del sitio en Merez desde `src/lib/service-rates.ts`: `GET /catalog/products?per_page=100&page=N` con `Authorization: Bearer ${MEREZ_CATALOG_TOKEN}` (token del Sitio con la habilidad `catalog`, solo servidor). El sitio necesita el módulo `portfolio` activo.
 
-Cada servicio es un producto activo, fuera de las categorías `planes` y `creditos`, con su valor anual en `price` y su SKU en `reference`: `INF-REN-HOST`, `INF-REN-MAIL15`, `INF-REN-MAIL15-5`, `INF-REN-COM`, `INF-REN-CO`.
+Cada servicio es un producto activo, sin plan asociado y con una categoría asignada que no sea `planes` ni `creditos` (sin categoría queda excluido cuando el sitio tiene esas dos), con su valor anual en `price` y su SKU en `reference`: `INF-REN-HOST`, `INF-REN-MAIL15`, `INF-REN-MAIL15-5`, `INF-REN-COM`, `INF-REN-CO`.
 
 No se guarda en caché. Sin token, sin el SKU o sin respuesta en 5 segundos, la página muestra «Consultar valor».
 

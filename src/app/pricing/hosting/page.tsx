@@ -92,7 +92,7 @@ export default async function HostingRatesPage() {
               <h2 className="font-display text-xl font-extrabold text-ink">Qué incluye</h2>
               <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate">
                 <li>El servicio elegido durante un año.</li>
-                <li>El certificado de seguridad del sitio, sin cobro aparte.</li>
+                <li>Con el alojamiento, el certificado de seguridad del sitio, sin cobro aparte.</li>
                 <li>Las tarifas se aplican al renovar: lo que ya pagaste no se vuelve a cobrar.</li>
               </ul>
             </div>
