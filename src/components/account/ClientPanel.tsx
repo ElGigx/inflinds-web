@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { MEREZ_API, PORTAL_PARTNER } from "@/lib/merez";
 import { accountSection, captured, classifyAccount, withoutEntryParams, type AccountSection } from "@/lib/client/entry";
-import { changesProblem, CHANGES_MAX, secureLink } from "@/lib/client/projects";
+import { changesProblem, CHANGES_MAX } from "@/lib/client/projects";
+import { fileLink } from "@/lib/client/request-types";
+import { joinWorks } from "@/lib/client/works";
 import { chooseSite, featureAbsent, products, readIncluded, returnedPayment, type LinkedService, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
 import { ApiError, createClient, type Client, type Outcome, type PendingLink } from "@/lib/client/session";
 import AccountArea from "./AccountArea";
@@ -17,7 +19,7 @@ import Requests, { type RequestView } from "./Requests";
 import Shell, { type MenuData } from "./Shell";
 import Thread from "./Thread";
 import VerifyEmail from "./VerifyEmail";
-import Work, { useProjects, type WriteTarget } from "./Work";
+import Work, { useProjectList, useProjects, type WriteTarget } from "./Work";
 import "./panel.css";
 
 type Tab = "home" | "work" | "payments" | "requests" | "chat";
@@ -453,23 +455,31 @@ function Panel(props: PanelProps) {
 
   const offered = useResource<unknown>(access, base && tab === "requests" && !section ? `${base}/request-types` : null);
   const included = readIncluded(offered.data);
-  const projectIds = (starts.data?.data ?? []).flatMap((start) => (start.project ? [start.project.id] : []));
+  const works = useProjectList(access, base);
+  const projectRows = joinWorks(starts.data?.data ?? [], works.rows);
+  const firstRunning = projectRows.find((work) => work.summary && ["active", "paused"].includes(work.summary.status));
+  const projectIds = projectRows.flatMap((work) => (work.project && (!work.summary || work.summary.waiting_for_you || work === firstRunning || work.id === props.openWork || projectRows.length === 1) ? [work.project.id] : []));
   const projects = useProjects(access, base, projectIds);
   const [changes, setChanges] = useState<string | null>(null);
   const writing = useRef(false);
-  const [linkSent, setLinkSent] = useState({ base: "", label: "" });
+  const approveWith = useRef<((code: string) => void) | null>(null);
+  const listen = useCallback((run: ((code: string) => void) | null) => {
+    approveWith.current = run;
+  }, []);
 
   const asking = tab === "requests" && !section && requestView.kind === "new";
   const reloadProjects = projects.reload;
   const reloadOverview = overview.reload;
   const reloadRequests = requests.reload;
   const reloadStarts = starts.reload;
+  const reloadWorks = works.reload;
   const refresh = useCallback(() => {
     reloadOverview();
     reloadRequests();
     reloadStarts();
+    reloadWorks();
     reloadProjects();
-  }, [reloadOverview, reloadRequests, reloadStarts, reloadProjects]);
+  }, [reloadOverview, reloadRequests, reloadStarts, reloadWorks, reloadProjects]);
 
   const setRequestView = props.setRequestView;
   const flow = useRequestTalk(access, base, asking, (id) => {
@@ -479,7 +489,6 @@ function Panel(props: PanelProps) {
   });
 
   const view = overview.data?.overview ?? null;
-  const projectRows = starts.data?.data ?? [];
   const requestRows = requests.data?.requests ?? [];
   const startsFailed = starts.error !== null && !featureAbsent(starts.error.status);
 
@@ -525,7 +534,8 @@ function Panel(props: PanelProps) {
 
   const newRequest = (text = "") => {
     if (text) {
-      flow.begin(text, true);
+      if (flow.started) flow.meet(text);
+      else flow.begin(text, true);
       props.setDraft("");
     }
     props.setTab("requests");
@@ -546,7 +556,7 @@ function Panel(props: PanelProps) {
   };
 
   const target = tab === "work" && !section ? props.target : null;
-  const aimKey = target ? (target.kind === "changes" ? `changes-${target.stage.id}` : `material-${target.id}`) : "";
+  const aimKey = target ? (target.kind === "material" ? `material-${target.id}` : `${target.kind}-${target.stage.id}`) : "";
   const written = asking ? flow.text : aimKey ? (props.aims[aimKey] ?? "") : props.draft;
   const rewrite = (value: string) => (aimKey ? props.setAim(aimKey, value) : props.setDraft(value));
   const aim = (next: WriteTarget | null) => {
@@ -565,7 +575,6 @@ function Panel(props: PanelProps) {
       if (currentSite.current !== from) return;
       rewrite("");
       if (target) {
-        setLinkSent({ base: base ?? "", label: target.kind === "material" && target.format === "chat" ? target.label : "" });
         props.setTarget(null);
         return refresh();
       }
@@ -573,7 +582,8 @@ function Panel(props: PanelProps) {
     } catch (failure) {
       if (failure instanceof ApiError && failure.status === 401) return access.authLost();
       if (currentSite.current !== from) return;
-      props.setSendError(errorText(failure));
+      const refused = target?.kind === "material" && target.format === "file" && failure instanceof ApiError && failure.status === 422;
+      props.setSendError(refused ? "No pudimos recibir ese enlace. Revisa que abra o mándalo por el chat." : errorText(failure));
     } finally {
       writing.current = false;
       props.setSending(false);
@@ -592,9 +602,15 @@ function Panel(props: PanelProps) {
       props.setSendError(problem ?? "");
       return problem ? undefined : setChanges(text);
     }
-    if (target?.kind === "material" && target.format === "chat" && base) {
-      if (!secureLink(text)) return props.setSendError("Pega un enlace completo, empezando por https://");
-      return void send(`${base}/messages`, `${target.label}: ${text}`);
+    if (target?.kind === "code") {
+      const code = text.replace(/[\s-]/g, "");
+      if (!/^\d{6}$/.test(code)) return props.setSendError("El código tiene 6 números.");
+      return approveWith.current?.(code);
+    }
+    if (target?.format === "file" && base) {
+      const url = fileLink(text);
+      if (!url) return props.setSendError("Pega un enlace completo, empezando por https://");
+      return void send(`${base}/project-materials/${target.id}`, text, { url });
     }
     if (target && base) return void send(`${base}/project-materials/${target.id}`, text, target.format === "link" ? { url: text } : { text });
     if (threadPath) return void send(threadPath, text);
@@ -603,16 +619,16 @@ function Panel(props: PanelProps) {
 
   const composing = ready && !section;
 
-  const hint = asking ? flow.hint : target?.kind === "changes" ? "Un cambio por línea" : target ? (target.format === "text" ? "Escribe la información" : "https://") : threadPath ? "Escribe tu mensaje" : "Escríbenos qué necesitas";
-  const limit = asking ? flow.limit : target?.kind === "changes" || (target?.kind === "material" && target.format === "link") ? CHANGES_MAX : target ? 5000 : 4000;
+  const hint = asking ? flow.hint : target?.kind === "changes" ? "Un cambio por línea" : target?.kind === "code" ? "Código de 6 números" : target ? (target.format === "text" ? "Escribe la información" : "https://") : threadPath ? "Escribe tu mensaje" : "Escríbenos qué necesitas";
+  const limit = asking ? flow.limit : target?.kind === "changes" || (target?.kind === "material" && target.format !== "text") ? CHANGES_MAX : target?.kind === "code" ? 12 : target ? 5000 : 4000;
   const multiline = target?.kind === "changes" || (target?.kind === "material" && target.format === "text");
 
   const composer = composing ? (
     <div className="composer">
       {target ? (
         <div className="aim">
-          <span className="clip">{target.kind === "changes" ? `Cambios de «${target.stage.name}»` : target.label}</span>
-          {written.length > limit * 0.8 ? (
+          <span className="clip">{target.kind === "changes" ? `Cambios de «${target.stage.name}»` : target.kind === "code" ? `Código para aprobar «${target.stage.name}»` : target.label}</span>
+          {target.kind !== "code" && written.length > limit * 0.8 ? (
             <span className="small">
               {written.length} de {limit}
             </span>
@@ -629,12 +645,14 @@ function Panel(props: PanelProps) {
       ) : null}
       <form className="write" onSubmit={write}>
         <label className="sr" htmlFor="msg">
-          {target ? (target.kind === "changes" ? `Tus cambios de ${target.stage.name}` : target.label) : hint}
+          {target ? (target.kind === "changes" ? `Tus cambios de ${target.stage.name}` : target.kind === "code" ? `Código para aprobar ${target.stage.name}` : target.label) : hint}
         </label>
         <textarea
           id="msg"
           rows={1}
           maxLength={limit}
+          inputMode={target?.kind === "code" ? "numeric" : undefined}
+          autoComplete={target?.kind === "code" ? "one-time-code" : undefined}
           value={written}
           placeholder={hint}
           aria-describedby={asking ? "asked" : undefined}
@@ -813,6 +831,7 @@ function Panel(props: PanelProps) {
               included={included}
               onNew={() => newRequest()}
               onChat={toChat}
+              onKeep={props.setDraft}
               requests={{ data: requests.data?.requests ?? null, error: requests.error?.message ?? "", reload: requests.reload }}
               provider={PROVIDER}
               version={props.chatVersion}
@@ -820,7 +839,7 @@ function Panel(props: PanelProps) {
               onChange={refresh}
             />
           ) : tab === "work" ? (
-            starts.loading || projects.loading ? (
+            starts.loading || works.loading || projects.loading ? (
               <Loading />
             ) : projectRows.length === 0 ? (
               startsFailed ? (
@@ -830,7 +849,13 @@ function Panel(props: PanelProps) {
               )
             ) : (
               <Work
-                notice={linkSent.base === base && linkSent.label ? `Recibimos el enlace de «${linkSent.label}» por el chat. Sigue en la lista hasta que lo revisemos.` : ""}
+                more={works.more}
+                listFailed={works.failed}
+                onListRetry={works.reload}
+                onListen={listen}
+                onSending={props.setSending}
+                onSendError={props.setSendError}
+                onClear={(stage) => props.setAim(`code-${stage.id}`, "")}
                 access={access}
                 base={base}
                 starts={projectRows}
@@ -859,7 +884,7 @@ function Panel(props: PanelProps) {
             )
           ) : tab === "payments" ? (
             <Payments access={access} base={base} siteId={siteId} overview={view} provider={PROVIDER} onChange={refresh} />
-          ) : requests.loading || starts.loading || projects.loading ? (
+          ) : requests.loading || starts.loading || works.loading || projects.loading ? (
             <Loading />
           ) : (
             <>
@@ -875,6 +900,10 @@ function Panel(props: PanelProps) {
                 onRequest={openRequest}
                 onNew={() => newRequest()}
                 onWork={openWork}
+                onWorks={() => {
+                  props.setOpenWork(null);
+                  props.setTab("work");
+                }}
               />
               {requests.error ? <Problem message={requests.error.message} retry={requests.reload} /> : null}
               {startsFailed || Object.values(projects.rows).some((row) => row.failed) ? <Problem message="No pudimos actualizar tu trabajo." retry={refresh} /> : null}

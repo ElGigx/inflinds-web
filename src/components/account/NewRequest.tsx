@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fitFile, fittedText, openPicture, refusalText } from "@/lib/client/images";
-import { askHint, askLimit, askText, beginTalk, EMPTY_TALK, giveAnswer, nextAsk, pickedType, reopen, sayText, skip, started, talkBody, talkProblem, turns, type Ask, type Talk } from "@/lib/client/request-talk";
-import { FILE_ACCEPT, loadRequestTypes, withoutFile, type RequestType, type TypeList } from "@/lib/client/request-types";
-import { includedText, money, type Included, type RequestRow } from "@/lib/client/rules";
+import { askHint, askLimit, askText, beginTalk, EMPTY_TALK, giveAnswer, keepTalk, nextAsk, pickedType, reopen, rival, sayText, skip, started, swapTalk, talkBody, talkName, talkProblem, turns, type Ask, type Talk } from "@/lib/client/request-talk";
+import { FILE_ACCEPT, loadRequestTypes, type RequestType, type TypeList } from "@/lib/client/request-types";
+import { includedText, money, spendText, type Included, type RequestRow } from "@/lib/client/rules";
 import { ApiError } from "@/lib/client/session";
 import { errorText, Loading, type PanelAccess } from "./parts";
 
@@ -13,9 +13,10 @@ interface Held {
   talk: Talk;
   text: string;
   note: string;
+  kept: string;
 }
 
-const CLEAN: Held = { base: null, talk: EMPTY_TALK, text: "", note: "" };
+const CLEAN: Held = { base: null, talk: EMPTY_TALK, text: "", note: "", kept: "" };
 
 export function useRequestTalk(access: PanelAccess, base: string | null, active: boolean, onCreated: (id: number) => void) {
   const [held, setHeld] = useState<Held>(CLEAN);
@@ -55,14 +56,14 @@ export function useRequestTalk(access: PanelAccess, base: string | null, active:
   const own = held.base === base ? held : { ...CLEAN, base };
   const list = loaded.base === base ? loaded.list : null;
   const talk = own.talk;
-  const ask: Ask | null = talk.undecided ? { kind: "where" } : list ? nextAsk(list, talk) : null;
+  const ask: Ask | null = talk.rival ? { kind: "which" } : talk.undecided ? { kind: "where" } : list ? nextAsk(list, talk) : null;
 
   const move = useCallback(
     (next: Talk, text = "", note = "") => {
       reading.current += 1;
       setBusy(false);
       setError("");
-      setHeld({ base, talk: next, text, note });
+      setHeld({ base, talk: next, text, note, kept: "" });
     },
     [base],
   );
@@ -96,7 +97,7 @@ export function useRequestTalk(access: PanelAccess, base: string | null, active:
     try {
       const reply = await client.portal<{ request: RequestRow }>(`${base}/requests`, "POST", talkBody(list, talk));
       if (place.current !== base) return;
-      move(EMPTY_TALK);
+      setHeld((current) => (current.base === base && current.talk.rival ? { ...CLEAN, base, talk: swapTalk(current.talk) } : CLEAN));
       onCreated(reply.request.id);
     } catch (failure) {
       if (failure instanceof ApiError && failure.status === 401) return authLost();
@@ -117,7 +118,18 @@ export function useRequestTalk(access: PanelAccess, base: string | null, active:
     error,
     hint: ask ? askHint(ask) : "",
     limit: ask ? askLimit(ask) : 4000,
-    started: started(talk),
+    started: started(talk) || own.text.trim() !== "",
+    meet: (text: string) => {
+      reading.current += 1;
+      setError("");
+      if (!sending.current) setBusy(false);
+      setHeld(talk.rival ? { ...own, talk: rival(talk, `${talk.rival}\n${text}`) } : { ...own, kept: own.text, text: "", talk: rival(talk, text) });
+    },
+    keep: () => {
+      setError("");
+      setHeld({ ...own, talk: keepTalk(talk), text: own.kept, kept: "" });
+    },
+    swap: () => move(swapTalk(talk)),
     write: (text: string) => setHeld({ ...own, text }),
     begin: (text: string, undecided: boolean) => move(beginTalk(text, undecided)),
     reset: () => move(EMPTY_TALK),
@@ -136,19 +148,24 @@ export type RequestTalk = ReturnType<typeof useRequestTalk>;
 
 function price(type: RequestType, included: Included | null): string {
   if (type.priceCop !== null) return money(type.priceCop);
-  return type.category === "adjustment" && included ? "De tu plan" : "Te cotizamos";
+  if (!covered(type, included)) return "Te cotizamos";
+  return included?.unit && typeof type.includedUnits === "number" ? `De tu plan, usa ${type.includedUnits}` : "De tu plan";
 }
 
-function costText(type: RequestType | null, included: Included | null, linked: boolean): string {
-  if (type && !linked && type.category === "adjustment" && included) {
-    if (included.state === "overdue" || included.remaining === 0) return includedText(included, true);
-    return `${includedText(included, true)} Si no alcanza, te damos el valor antes de hacerlo.`;
+function covered(type: RequestType, included: Included | null): boolean {
+  return type.category === "adjustment" && included !== null && type.includedUnits !== null;
+}
+
+function costText(type: RequestType | null, included: Included | null): string {
+  if (type && included && covered(type, included)) {
+    if (included.state === "overdue" || !included.remaining) return includedText(included, true);
+    return `${includedText(included, true)} ${spendText(included, type.includedUnits) || "Si no alcanza, te damos el valor antes de hacerlo."}`;
   }
-  if (type && !linked && type.priceCop !== null) return `Vale ${money(type.priceCop)}. Al enviarla ves la propuesta y decides si la aceptas.`;
+  if (type && type.priceCop !== null) return `Vale ${money(type.priceCop)}. Al enviarla ves la propuesta y decides si la aceptas.`;
   return "Si tiene costo, te damos el valor antes de hacerlo y tú decides.";
 }
 
-export default function NewRequest({ flow, included, provider, onChat, onCancel }: { flow: RequestTalk; included: Included | null; provider: string; onChat: (text: string) => void; onCancel: () => void }) {
+export default function NewRequest({ flow, included, provider, onChat, onKeep, onCancel }: { flow: RequestTalk; included: Included | null; provider: string; onChat: (text: string) => void; onKeep: (text: string) => void; onCancel: () => void }) {
   const { ask, list, talk, busy, error } = flow;
   const [fixing, setFixing] = useState(false);
   const question = useRef<HTMLDivElement>(null);
@@ -168,8 +185,7 @@ export default function NewRequest({ flow, included, provider, onChat, onCancel 
 
   const type = list ? pickedType(list, talk) : null;
   const rows = list ? turns(list, talk) : [];
-  const early = talk.message !== "" && ask.kind !== "review";
-  const linked = type ? withoutFile(type, talk.answers[type.key] ?? {}) : false;
+  const early = talk.message !== "" && ask.kind !== "review" && ask.kind !== "which";
   const optional = (ask.kind === "question" && !ask.question.required) || (ask.kind === "note" && !ask.required);
   const fix = (id: string) => {
     const back = reopen(talk, id);
@@ -181,13 +197,15 @@ export default function NewRequest({ flow, included, provider, onChat, onCancel 
     <div className="list ask">
       <div className="section-head">
         <h2>Nueva solicitud</h2>
-        <button type="button" className="link" onClick={onCancel}>
-          Cancelar
-        </button>
+        {ask.kind === "which" ? null : (
+          <button type="button" className="link" onClick={onCancel}>
+            Cancelar
+          </button>
+        )}
       </div>
       <ul className="thread">
         {early ? <li className="bubble mine">{talk.message}</li> : null}
-        {ask.kind === "review"
+        {ask.kind === "review" || ask.kind === "which"
           ? null
           : rows
               .filter((row) => row.id !== "note")
@@ -199,7 +217,7 @@ export default function NewRequest({ flow, included, provider, onChat, onCancel 
               ))}
       </ul>
       <div className="turn" ref={question} tabIndex={-1} role="group" aria-labelledby="asked">
-        {list?.kind === "failed" && ask.kind !== "where" ? (
+        {list?.kind === "failed" && ask.kind !== "where" && ask.kind !== "which" ? (
           <div className="note">
             <p>No pudimos cargar los tipos de trabajo. Puedes escribirnos aquí mismo.</p>
             <button type="button" className="link" onClick={flow.retry}>
@@ -211,7 +229,27 @@ export default function NewRequest({ flow, included, provider, onChat, onCancel 
           <div className="bubble" id="asked">
             {askText(ask)}
             {ask.kind === "where" ? <span>Todavía no se ha enviado.</span> : null}
+            {ask.kind === "which" ? <span>Si sigues la de antes, lo nuevo te espera en Inicio. Si empiezas la nueva, la de antes se borra.</span> : null}
             {ask.kind === "question" && ask.question.kind === "file" ? <span>PDF o foto. Si la foto pesa mucho, le bajamos el peso.</span> : null}
+          </div>
+        ) : null}
+        {ask.kind === "which" ? (
+          <div className="replies">
+            <button
+              type="button"
+              className="reply"
+              onClick={() => {
+                onKeep(talk.rival);
+                flow.keep();
+              }}
+            >
+              <b>Seguir la de antes</b>
+              <small className="clip">{talkName(list, talk)}</small>
+            </button>
+            <button type="button" className="reply" onClick={flow.swap}>
+              <b>Empezar la nueva</b>
+              <small className="clip">{talk.rival}</small>
+            </button>
           </div>
         ) : null}
         {ask.kind === "where" ? (
@@ -279,7 +317,7 @@ export default function NewRequest({ flow, included, provider, onChat, onCancel 
                 </div>
               ))}
             </dl>
-            <p className="mute">{costText(type, included, linked)}</p>
+            <p className="mute">{costText(type, included)}</p>
             {fixing ? (
               <>
                 <p>¿Qué corregimos?</p>

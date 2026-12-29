@@ -200,7 +200,7 @@ function Detail({ access, base, id, provider, version, onBack, onChange }: { acc
   );
 }
 
-export default function Requests({ access, base, view, flow, included, requests, provider, version, onView, onNew, onChat, onChange }: { access: PanelAccess; base: string; view: RequestView; flow: RequestTalk; included: Included | null; onNew: () => void; onChat: (text: string) => void; requests: { data: RequestRow[] | null; error: string; reload: () => void }; provider: string; version: number; onView: (view: RequestView) => void; onChange: () => void }) {
+export default function Requests({ access, base, view, flow, included, requests, provider, version, onView, onNew, onChat, onKeep, onChange }: { access: PanelAccess; base: string; view: RequestView; flow: RequestTalk; included: Included | null; onNew: () => void; onChat: (text: string) => void; onKeep: (text: string) => void; requests: { data: RequestRow[] | null; error: string; reload: () => void }; provider: string; version: number; onView: (view: RequestView) => void; onChange: () => void }) {
   if (view.kind === "new") {
     return (
       <NewRequest
@@ -208,6 +208,7 @@ export default function Requests({ access, base, view, flow, included, requests,
         included={included}
         provider={provider}
         onChat={onChat}
+        onKeep={onKeep}
         onCancel={() => {
           flow.reset();
           onView({ kind: "list" });

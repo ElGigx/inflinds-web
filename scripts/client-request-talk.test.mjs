@@ -80,10 +80,10 @@ test("a link in place of a file is never lost", () => {
   const study = list.types[0];
   let talk = say(say({ ...EMPTY_TALK, picked: "study" }, "https://a.test"), "Ventas");
   talk = giveAnswer(talk, study.questions[2], "https://files.test/a.pdf");
-  assert.deepEqual(talkBody(list, talk), { type: "study", message: "Muestra: https://files.test/a.pdf", answers: { site: "https://a.test", goal: "Ventas" } });
+  assert.deepEqual(talkBody(list, talk), { type: "study", message: "Muestra: https://files.test/a.pdf", answers: { site: "https://a.test", goal: "Ventas", file: "https://files.test/a.pdf" } });
   const menu = say(say({ ...EMPTY_TALK, picked: "menu" }, "https://files.test/m.pdf"), "Gracias");
   assert.equal(talkProblem(list, menu), null);
-  assert.deepEqual(talkBody(list, menu), { type: "other", title: "Cambiar el menú", message: "Menú: https://files.test/m.pdf\nGracias" });
+  assert.deepEqual(talkBody(list, menu), { type: "menu", message: "Menú: https://files.test/m.pdf\nGracias", answers: { pdf: "https://files.test/m.pdf" } });
 });
 
 test("a text that would be cut is refused", () => {

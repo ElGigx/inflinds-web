@@ -1,4 +1,4 @@
-import { isWebLink, LIMITS, OTHER_TYPE, typedProblem, typedRequest, type Answers, type RequestType, type TypeList, type TypeQuestion } from "./request-types.ts";
+import { fileLink, isWebLink, LIMITS, OTHER_TYPE, typedProblem, typedRequest, type Answers, type RequestType, type TypeList, type TypeQuestion } from "./request-types.ts";
 
 export interface Talk {
   undecided: boolean;
@@ -7,9 +7,10 @@ export interface Talk {
   skipped: string[];
   message: string;
   noted: boolean;
+  rival: string;
 }
 
-export type Ask = { kind: "where" } | { kind: "type" } | { kind: "question"; question: TypeQuestion } | { kind: "note"; required: boolean } | { kind: "review" };
+export type Ask = { kind: "which" } | { kind: "where" } | { kind: "type" } | { kind: "question"; question: TypeQuestion } | { kind: "note"; required: boolean } | { kind: "review" };
 
 export interface Turn {
   id: string;
@@ -18,7 +19,7 @@ export interface Turn {
   answer: string;
 }
 
-export const EMPTY_TALK: Talk = { undecided: false, picked: null, answers: {}, skipped: [], message: "", noted: false };
+export const EMPTY_TALK: Talk = { undecided: false, picked: null, answers: {}, skipped: [], message: "", noted: false, rival: "" };
 
 export function beginTalk(text: string, undecided: boolean): Talk {
   const message = text.trim();
@@ -29,13 +30,30 @@ export function started(talk: Talk): boolean {
   return talk.picked !== null || talk.message !== "";
 }
 
+export function rival(talk: Talk, text: string): Talk {
+  return { ...talk, rival: text.trim() };
+}
+
+export function keepTalk(talk: Talk): Talk {
+  return { ...talk, rival: "" };
+}
+
+export function swapTalk(talk: Talk): Talk {
+  return beginTalk(talk.rival, true);
+}
+
 const typesOf = (list: TypeList): RequestType[] => (list.kind === "types" ? list.types : []);
 
 export function pickedType(list: TypeList, talk: Talk): RequestType | null {
   return typesOf(list).find((type) => type.key === talk.picked) ?? null;
 }
 
+export function talkName(list: TypeList | null, talk: Talk): string {
+  return (list && pickedType(list, talk)?.name) || talk.message.split("\n")[0] || "Sin terminar";
+}
+
 export function nextAsk(list: TypeList, talk: Talk): Ask {
+  if (talk.rival) return { kind: "which" };
   if (talk.undecided) return { kind: "where" };
   const type = pickedType(list, talk);
   if (list.kind === "types" && !type) return { kind: "type" };
@@ -50,6 +68,7 @@ export function nextAsk(list: TypeList, talk: Talk): Ask {
 }
 
 export function askText(ask: Ask): string {
+  if (ask.kind === "which") return "Tienes una solicitud a medias. ¿Cuál seguimos?";
   if (ask.kind === "where") return "¿Es un trabajo para hacer o una pregunta?";
   if (ask.kind === "type") return "¿Qué necesitas?";
   if (ask.kind === "question") return ask.question.required ? ask.question.label : `${ask.question.label} (opcional)`;
@@ -60,6 +79,7 @@ export function askText(ask: Ask): string {
 export function askHint(ask: Ask): string {
   if (ask.kind === "question") return ask.question.kind === "url" ? "https://" : ask.question.kind === "file" ? "O pega un enlace" : ask.question.kind === "choice" ? "Elige o escríbela" : "Escribe tu respuesta";
   if (ask.kind === "note") return "Escribe tu respuesta";
+  if (ask.kind === "which") return "Elige una de las dos";
   return ask.kind === "type" ? "O escríbelo aquí" : "Agrega algo más";
 }
 
@@ -82,6 +102,7 @@ const same = (first: string, second: string) => first.localeCompare(second, "es"
 
 export function sayText(list: TypeList, talk: Talk, ask: Ask, raw: string): { talk: Talk; problem?: undefined } | { talk?: undefined; problem: string } {
   const text = raw.trim();
+  if (ask.kind === "which") return { problem: "Elige cuál seguimos." };
   if (text === "") return { problem: "Escribe tu respuesta." };
   if (ask.kind === "question") {
     const { question } = ask;
@@ -89,7 +110,11 @@ export function sayText(list: TypeList, talk: Talk, ask: Ask, raw: string): { ta
       const option = question.options.find((entry) => same(entry, text));
       return option ? { talk: giveAnswer(talk, question, option) } : { problem: "Elige una de las opciones." };
     }
-    if ((question.kind === "url" || question.kind === "file") && !isWebLink(text)) return { problem: `${question.kind === "file" ? "Sube un archivo o pega" : "Pega"} un enlace completo, empezando por https://` };
+    if (question.kind === "file") {
+      const link = fileLink(text);
+      return link ? { talk: giveAnswer(talk, question, link) } : { problem: "Sube un archivo o pega un enlace completo, empezando por https://" };
+    }
+    if (question.kind === "url" && !isWebLink(text)) return { problem: "Pega un enlace completo, empezando por https://" };
     return { talk: giveAnswer(talk, question, text) };
   }
   if (ask.kind === "type") {

@@ -8,7 +8,11 @@ const REDIRECT = `${SITE}/login/`;
 
 const day = (offset) => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);
 
-const WORK = ["chargereview", "work", "materials", "review", "last", "extra", "price", "toquote", "rejected", "silence", "team", "delivered", "expiredreview", "code", "moved", "stuck", "lost", "photos", "noname", "two", "noproject", "many"];
+const WORK = ["chargereview", "work", "materials", "review", "last", "extra", "price", "toquote", "rejected", "silence", "team", "delivered", "expiredreview", "code", "moved", "stuck", "lost", "photos", "noname", "two", "noproject", "many", "pages", "vchanged", "answered", "codetwo", "codespent", "codelate", "silentreview", "oldserver", "oldcode"];
+const OLD = ["oldserver", "oldcode"];
+const CODE = "246810";
+const CODED = ["code", "codetwo", "codespent", "codelate"];
+const PER_PAGE = 20;
 const proof = [
   { title: "Diseño de la página de inicio", type: "link", url: "https://prueba.example.test/v1" },
   { title: "Manual de uso", type: "file", file_id: 81, file_name: "manual.pdf" },
@@ -20,21 +24,28 @@ function makeProject(name) {
   const review = (over = {}) => ({ status: "pending", report: "Esta es la primera versión de tu sitio: inicio, menú de panes y contacto.\nMira cómo se ve en tu celular.", proofs: proof, photo_ids: [], billing_cents: 64080000, next_services: [], requires_code: false, expires_at: `${day(12)}T23:00:00+00:00`, ...over });
   const stage = (id, label, status, over = {}) => ({ id, name: label, status, rounds: { included: 2, used: 0 }, review: null, change_quote: null, changes_in_review: false, ...over });
   const base = { id: 2, number: "P-002", name: "Sitio de la panadería", status: "active", waiting_for_you: false, due_on: day(11), delivery: null };
+  const extra = [{ name: "Cambios adicionales · Diseño", amount_cents: 6480000 }];
   const next = stage(23, "Publicación", "pending");
   const first = stage(21, "Contenidos", "paid", { review: review({ status: "accepted" }) });
   const sent = (over, rounds = { included: 2, used: 0 }) => ({ ...base, waiting_for_you: true, stages: [first, stage(22, "Diseño", "submitted", { rounds, review: review(over) }), next] });
   if (name === "materials") return { ...base, waiting_for_you: true, due_on: null, stages: [stage(21, "Contenidos", "in_progress"), stage(22, "Diseño", "pending"), next] };
   if (name === "silence") return { ...base, status: "paused", waiting_for_you: true, stages: [stage(21, "Contenidos", "in_progress"), stage(22, "Diseño", "pending"), next] };
   if (name === "team") return { ...base, status: "paused", stages: [first, stage(22, "Diseño", "in_progress"), next] };
-  if (["review", "chargereview", "moved", "stuck", "lost", "noname", "two", "many"].includes(name)) return sent({}, name === "many" ? { included: 2, used: 1 } : undefined);
+  if (["review", "chargereview", "moved", "stuck", "lost", "noname", "two", "many", "pages", "vchanged", "answered", "oldserver"].includes(name)) return sent({}, name === "many" ? { included: 2, used: 1 } : undefined);
   if (name === "expiredreview") return sent({ status: "expired", expires_at: day(-1) });
-  if (name === "code") return sent({ requires_code: true });
+  if (CODED.includes(name) || name === "oldcode") return sent({ requires_code: true });
+  if (name === "silentreview") return { ...sent({}), status: "paused" };
   if (name === "photos") return sent({ proofs: [], photo_ids: [91, 92] });
-  if (name === "extra") return sent({}, { included: 2, used: 3 });
+  if (name === "extra") {
+    const work = sent({}, { included: 2, used: 3 });
+    work.stages[1].extras = extra;
+    return work;
+  }
   if (name === "last") return { ...sent({ next_services: [care] }, { included: 2, used: 2 }), stages: [first, stage(22, "Publicación", "submitted", { rounds: { included: 2, used: 2 }, review: review({ next_services: [care] }) })] };
   const open = (over) => ({ ...base, stages: [first, stage(22, "Diseño", "in_progress", over), next] });
   if (name === "price") return { ...open({ rounds: { included: 2, used: 3 }, change_quote: { amount_cents: 6480000, reason: "- Agregar una sección de recetas\n- Cambiar las fotos del menú", round: 3 } }), waiting_for_you: true };
-  if (name === "toquote" || name === "rejected") return open({ rounds: { included: 2, used: 3 }, changes_in_review: true });
+  if (name === "toquote") return open({ rounds: { included: 2, used: 3 }, changes_in_review: true });
+  if (name === "rejected") return open({ rounds: { included: 2, used: 3 }, change_price_rejected: true });
   if (name === "delivered") {
     const row = (label, at) => ({ name: label, report: "Quedó publicado y revisado en celular y computador.", accepted_at: `${day(at)}T15:00:00+00:00`, accepted_by: "Laura Gómez", proofs: proof.slice(0, 2) });
     return { ...base, status: "finished", stages: [first, stage(23, "Publicación", "billed", { review: review({ status: "accepted" }) })], delivery: { delivered_at: `${day(-1)}T15:00:00+00:00`, stages: [row("Diseño", -6), row("Publicación", -1)], next_services: [care] } };
@@ -43,6 +54,66 @@ function makeProject(name) {
 }
 
 let state = fresh("proposal");
+
+const digest = (value) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
+
+function chargeOf(stage) {
+  const lines = [{ kind: "stage", name: stage.name, amount_cents: stage.review.billing_cents }, ...(stage.extras ?? []).map((row) => ({ kind: "extra", ...row }))].filter((row) => row.amount_cents > 0);
+  return { total_cents: lines.reduce((sum, row) => sum + row.amount_cents, 0), lines };
+}
+
+function codeState(stage) {
+  if (!stage.review.requires_code || stage.review.status !== "pending") return null;
+  const live = state.code.expires > Date.now();
+  const at = (value) => new Date(value).toISOString();
+  return {
+    channels: [{ channel: "email", to: "l***@example.test" }, ...(state.name === "codetwo" ? [{ channel: "whatsapp", to: "*** *** 4567" }] : [])],
+    sends_left: state.code.left,
+    next_send_at: state.code.next > Date.now() ? at(state.code.next) : null,
+    expires_at: live ? at(state.code.expires) : null,
+    attempts_left: live ? state.code.attempts : null,
+  };
+}
+
+const reviewVersion = (stage) => digest([stage.id, stage.review.report, stage.review.proofs, chargeOf(stage), stage.rounds]);
+const quoteVersion = (stage) => digest(stage.change_quote);
+
+function pausedBy(work) {
+  if (work.status !== "paused") return null;
+  if (state.name === "team") return "other";
+  return state.name === "silence" ? "materials" : "silence";
+}
+
+function present(work) {
+  const stages = work.stages.map(({ extras, ...stage }) => {
+    if (OLD.includes(state.name)) return stage;
+    const whole = { ...stage, extras };
+    return {
+      ...stage,
+      review: stage.review && { ...stage.review, code: codeState(stage), version: reviewVersion(whole), charge: chargeOf(whole) },
+      change_quote: stage.change_quote && { ...stage.change_quote, version: quoteVersion(stage) },
+      change_price_rejected: stage.change_price_rejected ?? false,
+    };
+  });
+  return { ...work, stages, ...(OLD.includes(state.name) ? {} : { pause_reason: pausedBy(work) }) };
+}
+
+const paid = (stage) => ["accepted", "billed", "paid"].includes(stage.status);
+
+function summary(work) {
+  return { id: work.id, number: work.number, name: work.name, status: work.status, pause_reason: pausedBy(work), waiting_for_you: work.waiting_for_you, due_on: work.due_on, stages_total: work.stages.length, stages_approved: work.stages.filter(paid).length, current_stage: work.stages.find((stage) => !paid(stage))?.name ?? null, delivered_at: work.delivery?.delivered_at ?? null };
+}
+
+function sideWork(id) {
+  const [first] = state.project.stages;
+  const done = id === 4;
+  return { ...state.project, id, number: `P-${String(id).padStart(3, "0")}`, name: id === 3 ? "Redes de enero" : done ? "Tarjetas de presentación" : `Trabajo de prueba ${id}`, status: done ? "finished" : "active", waiting_for_you: false, stages: [{ ...first, id: id * 10 + 1, name: "Piezas del mes", status: done ? "paid" : "in_progress", review: null }], delivery: done ? { delivered_at: `${day(-20)}T15:00:00+00:00`, stages: [], next_services: [] } : null };
+}
+
+function sideWorks() {
+  if (state.name === "many") return [3, 4].map(sideWork);
+  return state.name === "pages" ? Array.from({ length: 22 }, (_, index) => sideWork(30 - index)) : [];
+}
 
 function fresh(name) {
   const overdue = name === "overdue" || name === "stay";
@@ -54,6 +125,8 @@ function fresh(name) {
     linked: name !== "link",
     verified: !["verify", "noportalnew"].includes(name),
     reads: 0,
+    code: { left: name === "codespent" ? 0 : 3, next: 0, expires: 0, attempts: 0 },
+    answers: {},
     codes: new Map(),
     requests: new Map(),
     paying: null,
@@ -227,6 +300,8 @@ const types = {
   ],
 };
 
+const secure = (value) => /^https:\/\/[^\s]+$/.test(value ?? "") && value.length <= 500;
+
 function createRequest(body, res) {
   const answers = { ...(body.answers ?? {}) };
   const files = {};
@@ -241,9 +316,11 @@ function createRequest(body, res) {
   if (body.type === "other" && !message) return send(res, 422, { message: "Cuéntanos qué necesitas." });
   const rows = [];
   for (const question of type?.questions ?? []) {
-    const value = question.kind === "file" ? files[question.key]?.name : String(answers[question.key] ?? "").trim();
+    const typed = String(answers[question.key] ?? "").trim();
+    const value = files[question.key]?.name ?? typed;
+    if (question.kind === "file" && !files[question.key] && typed && !secure(typed)) return send(res, 422, { message: `Pega un enlace completo que empiece por https:// en «${question.label}».` });
     if (!value && question.required) return send(res, 422, { message: `Falta responder «${question.label}».` });
-    if (value) rows.push({ label: question.label, kind: question.kind, value, file_id: question.kind === "file" ? 700 : null });
+    if (value) rows.push({ label: question.label, kind: question.kind === "file" && !files[question.key] ? "url" : question.kind, value, file_id: files[question.key] ? 700 : null });
   }
   const fixed = type?.pricing === "fixed";
   const row = { id: (state.nextId += 1), title: String(body.title || type?.name || message.slice(0, 80)), kind: "work", status: fixed ? "quoted" : "requested", type: type ? { key: type.key, name: type.name } : null, answers: rows, quoted_price_cop: fixed ? type.price_cop : null, quote_detail: fixed ? type.name : null, has_quote_document: fixed, updated_at: day(0), thread: [{ id: (state.nextId += 1), mine: true, system: false, body: message || type.name, created_at: day(0) }] };
@@ -329,8 +406,8 @@ function portal(method, path, url, body, token, res) {
   }
   if (rest === "/request-types") {
     if (state.name === "typesdown") return send(res, 500, {});
-    const included = { plan: { name: "Mantenimiento Base", state: "active", limit: 2, used: 1, remaining: 1 }, planunit: { name: "Mantenimiento Base", state: "active", limit: 4, used: 1, remaining: 3, unit: "medias horas" }, planout: { name: "Mantenimiento Base", state: "active", limit: 2, used: 2, remaining: 0 }, planlate: { name: "Mantenimiento Base", state: "overdue", limit: 2, used: 0, remaining: 2 } }[state.name];
-    return state.name === "new" || included ? send(res, 200, { ...types, included: included ?? null }) : send(res, 404, {});
+    const included = { plan: { name: "Mantenimiento Base", state: "active", limit: 2, used: 1, remaining: 1 }, planunit: { name: "Mantenimiento Base", state: "active", limit: 4, used: 1, remaining: 3, unit: "medias horas" }, planfew: { name: "Mantenimiento Base", state: "active", limit: 2, used: 1, remaining: 1, unit: "medias horas" }, planout: { name: "Mantenimiento Base", state: "active", limit: 2, used: 2, remaining: 0 }, planlate: { name: "Mantenimiento Base", state: "overdue", limit: 2, used: 0, remaining: 2 } }[state.name];
+    return state.name === "new" || included ? send(res, 200, { types: types.types.map((type) => ({ ...type, included_units: included && type.category === "adjustment" ? (included.unit ? 2 : 1) : null })), included: included ? { unit: null, ...included } : null }) : send(res, 404, {});
   }
   const request = rest.match(/^\/requests\/(\d+)\/(messages|accept|reject|quote-pdf)$/);
   if (request) {
@@ -373,44 +450,89 @@ function portal(method, path, url, body, token, res) {
     const count = () => (state.posts[rest] = (state.posts[rest] ?? 0) + 1);
     if (rest === "/project-starts") {
       const row = (id, project, materials) => ({ id, quote_id: id, status: "started", start_condition: "payment", next_step: { state: "started", amount_cents: 0, payment: null }, project: project && { id: project.id, number: project.number, name: project.name, status: project.status }, materials });
-      const kept = ["materials", "silence"].includes(state.name) ? state.kit : state.kit.map((entry) => ({ ...entry, status: "received", received_at: `${day(-9)}T15:00:00+00:00` }));
+      const kept = ["materials", "silence", "oldserver"].includes(state.name) ? state.kit : state.kit.map((entry) => ({ ...entry, status: "received", received_at: `${day(-9)}T15:00:00+00:00` }));
       const rows = [row(9, work, kept)];
       if (state.name === "many") rows.push(row(8, { id: 3, number: "P-001", name: "Redes de enero", status: "active" }, []));
       return send(res, 200, { data: rows });
+    }
+    if (rest === "/projects" && method === "GET") {
+      if (state.name === "noproject" || OLD.includes(state.name)) return send(res, 404, {});
+      const all = state.name === "two" && match[1] === "12" ? [] : [...sideWorks().filter((row) => row.id > 2), work].sort((first, second) => second.id - first.id);
+      const page = Number(url.searchParams.get("page") ?? 1);
+      return send(res, 200, { data: all.slice((page - 1) * PER_PAGE, page * PER_PAGE).map(summary), meta: { current_page: page, last_page: Math.max(1, Math.ceil(all.length / PER_PAGE)), total: all.length } });
     }
     if (rest === "/projects/2" && method === "GET") {
       if (state.name === "noproject") return send(res, 404, {});
       state.reads += 1;
       if (state.name === "moved" && state.reads === 2) work.stages[1].review.report = "Versión nueva: cambiamos la portada.";
       if (state.name === "two" && match[1] === "12") return send(res, 404, {});
-      return send(res, 200, work);
+      return send(res, 200, present(work));
     }
-    if (rest === "/projects/3") return send(res, 200, { ...work, id: 3, name: "Redes de enero", waiting_for_you: false, stages: [{ ...work.stages[0], id: 31, name: "Piezas del mes", status: "in_progress", review: null }] });
+    const side = rest.match(/^\/projects\/(\d+)$/);
+    if (side) return send(res, 200, present(sideWork(Number(side[1]))));
     const file = rest.match(/^\/projects\/2\/files\/(\d+)$/);
     if (file && file[1] === "81") return send(res, 200, Buffer.from("%PDF-1.4\n%%EOF"), "application/pdf");
     if (file) return send(res, 200, Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64"), "image/png");
-    const answer = rest.match(/^\/project-stages\/(\d+)\/(accept|request-changes|change-quote)$/);
+    const answer = rest.match(/^\/project-stages\/(\d+)\/(accept|request-changes|change-quote|code)$/);
     if (answer && method === "POST") {
       count();
       const stage = work.stages.find((entry) => entry.id === Number(answer[1]));
       if (!stage) return send(res, 404, {});
       state.lastBody = body;
+      if (OLD.includes(state.name)) delete body.version;
+      if (answer[2] === "code") {
+        if (OLD.includes(state.name)) return send(res, 404, {});
+        if (stage.status !== "submitted") return send(res, 409, { message: "Esta etapa no está esperando tu respuesta.", reason: "not_waiting" });
+        const known = codeState(stage);
+        const channel = body.channel ?? known?.channels[0].channel;
+        if (!known) return send(res, 422, { message: "Este documento no pide código.", reason: "no_code" });
+        if (!known.channels.some((entry) => entry.channel === channel)) return send(res, 422, { message: "Ese medio no está disponible para este documento.", reason: "no_channel" });
+        if (state.code.left <= 0) return send(res, 429, { message: "Ya se enviaron los códigos permitidos. Pídele al negocio un enlace nuevo.", reason: "too_many_codes" });
+        if (state.code.next > Date.now()) return send(res, 429, { message: "Espera un minuto antes de pedir otro código.", reason: "cooldown" });
+        if (state.name === "codelate" && !state.failed) {
+          state.failed = true;
+          return send(res, 502, { message: "No pudimos enviar el código. Inténtalo de nuevo en un momento.", reason: "delivery_failed" });
+        }
+        state.code = { left: state.code.left - 1, next: Date.now() + (state.name === "codelate" ? 3000 : 60000), expires: Date.now() + (state.name === "codelate" ? 6000 : 600000), attempts: 5 };
+        return send(res, 200, present(work));
+      }
+      const given = JSON.stringify([answer[2], body.version, body.text ?? body.decision ?? null]);
+      if (body.version && state.answers[stage.id] === given) return send(res, 200, present(work));
+      const current = answer[2] === "change-quote" ? stage.change_quote && quoteVersion(stage) : stage.review && stage.status === "submitted" && reviewVersion(stage);
+      if (state.name === "vchanged" && !stage.extras) {
+        stage.extras = [{ name: "Cambios adicionales · Diseño", amount_cents: 6480000 }];
+        return send(res, 409, { message: "Lo que ibas a responder cambió. Revísalo de nuevo antes de continuar.", reason: "version_changed" });
+      }
+      if (state.name === "answered") {
+        stage.status = "billed";
+        return send(res, 409, { message: "Esta etapa no está esperando tu respuesta.", reason: "not_waiting" });
+      }
+      if (body.version && current && body.version !== current) return send(res, 409, { message: "Lo que ibas a responder cambió. Revísalo de nuevo antes de continuar.", reason: "version_changed" });
       if (answer[2] === "change-quote") {
         if (!stage.change_quote) return send(res, 409, { message: "Este valor ya no está pendiente de tu respuesta.", reason: "no_change" });
         if (stage.change_quote.amount_cents !== body.amount_cents) return send(res, 409, { message: "El valor cambió. Revísalo antes de responder.", reason: "amount_changed" });
         stage.change_quote = null;
-        stage.changes_in_review = body.decision === "reject";
+        stage.change_price_rejected = body.decision === "reject";
         work.waiting_for_you = false;
-        return send(res, 200, work);
+        state.answers[stage.id] = given;
+        return send(res, 200, present(work));
       }
       if (stage.status !== "submitted") return send(res, 409, { message: "Esta etapa no está esperando tu respuesta.", reason: "not_waiting" });
       if (state.name === "stuck") return send(res, 409, { message: "El documento cambió después de enviarte el enlace. Pídele al negocio uno nuevo.", reason: "changed" });
       if (answer[2] === "accept") {
         if (String(body.signer_name ?? "").length < 3 || body.consent !== true) return send(res, 422, { message: "Falta tu nombre.", errors: { signer_name: ["Escribe tu nombre completo."] } });
+        if (stage.review.requires_code) {
+          if (state.code.expires <= Date.now()) return send(res, 422, { message: "Pide un código nuevo para aceptar.", reason: "code_missing" });
+          if (state.code.attempts <= 0) return send(res, 429, { message: "Demasiados intentos con este código. Pide uno nuevo.", reason: "code_locked" });
+          state.code.attempts -= 1;
+          if (body.code !== CODE) return send(res, 422, { message: "El código no es correcto.", reason: "code_wrong" });
+          stage.review.status = "accepted";
+        }
+        const total = chargeOf(stage).total_cents;
         stage.status = "billed";
         const following = work.stages.find((entry) => entry.status === "pending");
         if (following) following.status = "in_progress";
-        if (stage.review.billing_cents > 0) state.pending.push({ key: "stage-1", concept: `Etapa ${stage.name}`, amount_cop: stage.review.billing_cents / 100, due_on: day(5) });
+        if (total > 0) state.pending.push({ key: "stage-1", concept: `Etapa ${stage.name}`, amount_cop: total / 100, due_on: day(5) });
       } else {
         if (String(body.text ?? "").length < 3 || body.text.length > 500) return send(res, 422, { message: "Revisa el texto." });
         stage.rounds.used += 1;
@@ -419,8 +541,10 @@ function portal(method, path, url, body, token, res) {
         stage.changes_in_review = stage.rounds.used > stage.rounds.included;
       }
       work.waiting_for_you = false;
+      if (work.status === "paused") work.status = "active";
+      state.answers[stage.id] = given;
       if (state.name === "lost") return res.destroy();
-      return send(res, 200, work);
+      return send(res, 200, present(work));
     }
     const sent = rest.match(/^\/project-materials\/(\d+)$/);
     if (sent && method === "POST") {
@@ -429,7 +553,9 @@ function portal(method, path, url, body, token, res) {
       if (!found) return send(res, 404, {});
       if (found.kind === "text" && !body.text) return send(res, 422, { message: "Escribe la información." });
       if (found.kind === "link" && !/^https?:\/\//.test(body.url ?? "")) return send(res, 422, { message: "Pega un enlace completo que empiece por https://" });
-      if (found.kind === "file" && !body.file) return send(res, 422, { message: "Adjunta el archivo." });
+      state.lastBody = { ...body, file: Boolean(body.file) };
+      if (found.kind === "file" && !body.file && (OLD.includes(state.name) || !body.url)) return send(res, 422, { message: "Adjunta el archivo o pega un enlace." });
+      if (found.kind === "file" && !body.file && !secure(body.url)) return send(res, 422, { message: "Pega un enlace completo que empiece por https://" });
       Object.assign(found, { status: "received", text: body.text ?? null, url: body.url ?? null, has_file: Boolean(body.file), received_at: new Date().toISOString() });
       if (work.status === "paused") Object.assign(work, { status: "active", due_on: day(16) });
       if (!state.kit.some((entry) => entry.required && entry.status === "pending")) Object.assign(work, { waiting_for_you: false, due_on: work.due_on ?? day(14) });

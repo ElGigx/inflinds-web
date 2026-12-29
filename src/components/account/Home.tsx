@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { currentStage, dueText, nowText, pauseOf, progressText, waitOf } from "@/lib/client/projects";
+import { currentStage, dueText, nowText, progressText, resumable, waitOf } from "@/lib/client/projects";
 import { formatDay, fromCents, money, nextAction, nextCharge, renewal, STEP_TEXT, sumPending, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
 import { actionError, Icon, useResource, type PanelAccess } from "./parts";
 import { rowText, type Projects } from "./Work";
@@ -14,6 +14,8 @@ interface Loyalty {
   rewards: { id: number; name: string; points_cost: number; can_redeem: boolean }[];
   coupons: { code: string; ends_on: string | null; state: string }[];
 }
+
+const SHOWN = 5;
 
 function Points({ access, base }: { access: PanelAccess; base: string }) {
   const { data, reload } = useResource<Loyalty>(access, `${base}/loyalty`);
@@ -78,7 +80,7 @@ function Points({ access, base }: { access: PanelAccess; base: string }) {
   );
 }
 
-export default function Home({ access, base, overview, requests, starts, projects, provider, onPayments, onRequest, onNew, onWork }: { access: PanelAccess; base: string; overview: Overview; requests: RequestRow[]; starts: ProjectStart[]; projects: Projects; provider: string; onPayments: () => void; onRequest: (id: number) => void; onNew: () => void; onWork: (id: number) => void }) {
+export default function Home({ access, base, overview, requests, starts, projects, provider, onPayments, onRequest, onNew, onWork, onWorks }: { access: PanelAccess; base: string; overview: Overview; requests: RequestRow[]; starts: ProjectStart[]; projects: Projects; provider: string; onPayments: () => void; onRequest: (id: number) => void; onNew: () => void; onWork: (id: number) => void; onWorks: () => void }) {
   const detail = (start: ProjectStart) => (start.project ? (projects.rows[start.project.id]?.project ?? null) : null);
   const waits = starts.flatMap((start) => waitOf(start, detail(start)) ?? []);
   const action = nextAction(overview, requests, starts, waits);
@@ -86,10 +88,10 @@ export default function Home({ access, base, overview, requests, starts, project
   const work = running ? detail(running) : null;
   const paused = (start: ProjectStart) => {
     const project = detail(start);
-    return project !== null && pauseOf(project) === "silence";
+    return project !== null && resumable(project);
   };
   const shown = "start" in action ? action.start.id : running?.id;
-  const others = starts.filter((start) => start.id !== shown && (detail(start)?.status ?? "active") !== "cancelled");
+  const others = starts.filter((start) => start.id !== shown && (detail(start)?.status ?? start.project?.status) !== "cancelled");
   const charge = nextCharge(overview);
   const empty = overview.services.length === 0 && overview.pending.length === 0 && requests.length === 0 && starts.length === 0;
 
@@ -194,7 +196,7 @@ export default function Home({ access, base, overview, requests, starts, project
           <section>
             <h3>Tus trabajos</h3>
             <ul>
-              {others.map((start) => (
+              {others.slice(0, SHOWN).map((start) => (
                 <li className="row" key={start.id}>
                   <button type="button" className="body open" onClick={() => onWork(start.id)}>
                     <b>{start.project?.name ?? "Trabajo por arrancar"}</b>
@@ -203,6 +205,11 @@ export default function Home({ access, base, overview, requests, starts, project
                 </li>
               ))}
             </ul>
+            {others.length > SHOWN ? (
+              <button type="button" className="link" onClick={onWorks}>
+                Ver todos
+              </button>
+            ) : null}
           </section>
         ) : null}
         <Points key={base} access={access} base={base} />

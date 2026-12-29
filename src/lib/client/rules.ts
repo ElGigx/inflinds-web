@@ -1,4 +1,5 @@
 import type { Wait } from "./projects.ts";
+import type { ProjectSummary } from "./works.ts";
 
 export interface Service {
   key: string;
@@ -101,6 +102,7 @@ export interface ProjectStart {
   next_step: { state: string; amount_cents: number; due_on?: string | null; reason?: string | null; payment?: StartPayment | null } | null;
   project: { id: number; number: string | null; name: string; status: string } | null;
   materials: Material[];
+  summary?: ProjectSummary | null;
 }
 
 export interface LinkedService {
@@ -287,14 +289,23 @@ export function includedText(included: Included, adjusting = false): string {
   return `Te ${included.remaining === 1 ? "queda" : "quedan"} ${included.remaining} de ${included.limit} ${unit}.`;
 }
 
+export function spendText(included: Included, units: number | null | undefined): string {
+  if (!included.unit || typeof units !== "number" || included.remaining === null) return "";
+  return units > included.remaining ? `Esta solicitud usa ${units}: te cotizamos antes de hacerla.` : `Esta solicitud usa ${units}.`;
+}
+
 const ZONE = "America/Bogota";
+
+export function clockText(value: string): string {
+  return new Intl.DateTimeFormat("es-CO", { timeZone: ZONE, hour: "numeric", minute: "2-digit", hour12: true }).format(new Date(value)).replace(/\s+/g, " ");
+}
 
 export function respondText(value: string | null | undefined, now = new Date()): string {
   const at = value ? new Date(value) : null;
   if (!at || Number.isNaN(at.getTime())) return "";
   if (at.getTime() <= now.getTime()) return "Ya debíamos haberte respondido. Escríbenos aquí y lo revisamos.";
   const dayOf = (date: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: ZONE }).format(date);
-  const time = new Intl.DateTimeFormat("es-CO", { timeZone: ZONE, hour: "numeric", minute: "2-digit", hour12: true }).format(at).replace(/\s+/g, " ");
+  const time = clockText(at.toISOString());
   const date = new Intl.DateTimeFormat("es-CO", { timeZone: ZONE, weekday: "long", day: "numeric", month: "long" }).format(at).replace(",", "");
   const day = dayOf(at) === dayOf(now) ? "hoy" : dayOf(at) === dayOf(new Date(now.getTime() + 86400000)) ? "mañana" : `el ${date}`;
   return `Te respondemos ${day} antes de ${time.startsWith("1:") ? "la" : "las"} ${time}`;

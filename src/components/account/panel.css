@@ -96,7 +96,9 @@
 .cp .back{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-bottom:8px;font-weight:700}
 .cp .note,.cp .band{border-radius:14px;background:#f3ece1;padding:12px 16px;margin-top:12px;font-size:15px}
 .cp .band{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:0 0 16px;font-size:16px}
-.cp .band>span{flex:1 1 220px}
+.cp .band>span,.cp .band .told{flex:1 1 220px}
+.cp .told ul{display:grid;gap:4px;margin-top:6px;font-weight:700}
+.cp .note .again{margin-top:10px}
 .cp .band.good{background:#dcf3e7;color:#0b5136}
 .cp .thread{display:grid;gap:12px}
 .cp .bubble{max-width:min(520px,85%);justify-self:start;padding:12px 16px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px #ece2d4;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -181,6 +183,9 @@
 .cp .photos li{flex:0 0 min(85%,360px);scroll-snap-align:start}
 .cp .photos img{display:block;width:100%;height:auto;max-height:420px;object-fit:contain;border-radius:14px}
 .cp .charges{font-size:17px}
+.cp .bill>div{display:flex;justify-content:space-between;gap:4px 16px}
+.cp .bill dd{margin:0;white-space:nowrap}
+.cp .bill .total{font-size:18px;font-weight:700}
 .cp .modal h2:focus,.cp .turn:focus{outline:0}
 .cp .ask{max-width:640px;margin:0 auto}
 .cp .ask .thread:not(:empty){margin-bottom:12px}

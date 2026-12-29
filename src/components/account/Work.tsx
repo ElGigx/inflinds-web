@@ -2,14 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { checkoutTarget, webLink } from "@/lib/client/entry";
-import { approvalLines, canReview, currentStage, dueText, fingerprint, firstCharge, isApproved, nowText, pauseOf, progressText, readProject, roundsLeft, roundText, secureLink, sendingText, serviceText, settled, STATEMENT, stageText, takesMaterials, waitOf, type Decision, type Delivery, type Project, type Proof, type Stage } from "@/lib/client/projects";
+import { approvalLines, canReview, chargeOf, chargesOnApproval, codeProblem, codeStep, codeWait, currentStage, decisionBody, dueText, fingerprint, firstCharge, isApproved, nowText, progressText, readProject, resumable, roundsLeft, roundText, secureLink, sendingText, serviceText, settled, STATEMENT, stageText, takesMaterials, waitOf, whatChanged, type Decision, type Delivery, type Project, type Proof, type Stage } from "@/lib/client/projects";
 import { fitFile, fittedText, openPicture, refusalText } from "@/lib/client/images";
 import { FILE_ACCEPT } from "@/lib/client/request-types";
-import { featureAbsent, formatDay, fromCents, needsPayment, needsPurchaseOrder, railLabel, STEP_TEXT, type ProjectStart, type StartPayment } from "@/lib/client/rules";
+import { clockText, featureAbsent, formatDay, fromCents, needsPayment, needsPurchaseOrder, railLabel, STEP_TEXT, type ProjectStart, type StartPayment } from "@/lib/client/rules";
 import { ApiError } from "@/lib/client/session";
+import { mergePage, readProjectPage, summaryText, type ProjectSummary } from "@/lib/client/works";
 import { actionError, errorText, Icon, Modal, openFile, Problem, type PanelAccess } from "./parts";
 
-export type WriteTarget = { kind: "changes"; stage: Stage } | { kind: "material"; id: number; label: string; format: "text" | "link" | "chat" };
+export type WriteTarget = { kind: "changes"; stage: Stage } | { kind: "code"; stage: Stage } | { kind: "material"; id: number; label: string; format: "text" | "link" | "file" };
 
 export interface ProjectRow {
   project: Project | null;
@@ -62,6 +63,52 @@ export function useProjects(access: PanelAccess, base: string | null, ids: numbe
   );
   const rows = state.base === base ? state.rows : {};
   return { rows, loading: ids.some((id) => !rows[id]), reload, keep };
+}
+
+interface Listed {
+  base: string | null;
+  rows: ProjectSummary[] | null;
+  last: number;
+  failed: boolean;
+}
+
+export function useProjectList(access: PanelAccess, base: string | null) {
+  const [state, setState] = useState<Listed>({ base: null, rows: null, last: 1, failed: false });
+  const [asked, setAsked] = useState<{ base: string | null; pages: number }>({ base: null, pages: 1 });
+  const [version, setVersion] = useState(0);
+  const { client, authLost } = access;
+  const pages = asked.base === base ? asked.pages : 1;
+
+  useEffect(() => {
+    if (base === null) return;
+    let alive = true;
+    void (async () => {
+      let rows: ProjectSummary[] = [];
+      let last = 1;
+      try {
+        for (let page = 1; page <= Math.min(pages, last); page += 1) {
+          const found = readProjectPage(await client.portal<unknown>(`${base}/projects?page=${page}`));
+          if (!alive) return;
+          if (!found) throw new Error("projects");
+          rows = mergePage(rows, found.rows);
+          last = found.last;
+        }
+        setState({ base, rows, last, failed: false });
+      } catch (failure) {
+        if (!alive) return;
+        if (failure instanceof ApiError && failure.status === 401) return authLost();
+        const absent = failure instanceof ApiError && featureAbsent(failure.status);
+        setState((previous) => ({ base, rows: !absent && previous.base === base ? previous.rows : null, last: !absent && previous.base === base ? previous.last : 1, failed: !absent }));
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [client, authLost, base, pages, version]);
+
+  const reload = useCallback(() => setVersion((value) => value + 1), []);
+  const own = state.base === base;
+  return { rows: own ? state.rows : null, loading: base !== null && !own, failed: own && state.failed, more: own && state.rows !== null && pages < state.last ? () => setAsked({ base, pages: pages + 1 }) : null, reload };
 }
 
 function FileUpload({ access, path, label, action, onDone, onLink }: { access: PanelAccess; path: string; label: string; action: string; onDone: () => void; onLink?: () => void }) {
@@ -140,8 +187,8 @@ function FileUpload({ access, path, label, action, onDone, onLink }: { access: P
           {error}
         </p>
       ) : null}
-      {linkable && onLink ? (
-        <button type="button" className="soft" onClick={onLink}>
+      {onLink && !file ? (
+        <button type="button" className={linkable ? "soft" : "link"} aria-label={`Pegar enlace: ${label}`} onClick={onLink}>
           Pegar enlace
         </button>
       ) : null}
@@ -343,7 +390,7 @@ function Materials({ access, base, start, open, target, onTarget, onDone }: { ac
                 {material.required ? null : <div className="mute small">Opcional</div>}
               </div>
               {!open ? null : material.kind === "file" ? (
-                <FileUpload access={access} path={`${base}/project-materials/${material.id}`} label={material.label} action="Subir archivo" onDone={onDone} onLink={() => onTarget({ kind: "material", id: material.id, label: material.label, format: "chat" })} />
+                <FileUpload access={access} path={`${base}/project-materials/${material.id}`} label={material.label} action="Subir archivo" onDone={onDone} onLink={() => onTarget({ kind: "material", id: material.id, label: material.label, format: "file" })} />
               ) : (
                 <button
                   type="button"
@@ -386,6 +433,57 @@ function Materials({ access, base, start, open, target, onTarget, onDone }: { ac
     </section>
   );
 }
+
+function CodeNote({ stage, to, busy, onAgain }: { stage: Stage; to: string; busy: boolean; onAgain: () => void }) {
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const code = stage.review?.code;
+  if (!code) return null;
+  const live = codeStep(stage, now) === "write";
+  const wait = codeWait(code, now);
+  const until = code.expires_at ? clockText(code.expires_at) : "";
+  const cost = chargeOf(stage)?.total_cents ?? stage.review?.billing_cents ?? 0;
+
+  return (
+    <div className="note human">
+      <p role="status">
+        <b>{!live ? "Ese código ya no sirve." : to ? `Enviamos el código a ${to}.` : "Ya te enviamos un código."}</b>
+      </p>
+      {live ? <p>Escríbelo abajo. Al enviarlo apruebas la etapa{cost > 0 ? ` y se genera un cobro de ${fromCents(cost)}` : ""}.</p> : null}
+      {live ? (
+        <p className="mute small">
+          Vence a {until.startsWith("1:") ? "la" : "las"} {until} · {code.attempts_left === 1 ? "Te queda 1 intento" : `Te quedan ${code.attempts_left} intentos`}
+        </p>
+      ) : null}
+      {code.sends_left > 0 ? (
+        <button type="button" className="soft again" disabled={busy || wait > 0} onClick={onAgain}>
+          {wait > 0 ? `Otro código en ${wait} s` : "Pedir otro código"}
+        </button>
+      ) : (
+        <p className="small">{live ? "Es el último código que podemos enviarte." : "Ya no podemos enviarte más. Escríbenos por el chat."}</p>
+      )}
+    </div>
+  );
+}
+
+const CHANNELS: Record<string, string> = { email: "Correo", whatsapp: "WhatsApp" };
+
+const ANSWERED: Record<Decision, string> = {
+  approve: "Esta etapa ya se había aprobado.",
+  changes: "Ya se habían pedido cambios en esta etapa.",
+  price: "Ese valor ya se había respondido.",
+};
+
+const CODE_BLOCKED: Partial<Record<ReturnType<typeof codeStep>, string>> = {
+  elsewhere: "Para aprobar esta etapa hace falta un código. Usa el enlace que te enviamos o pídelo por el chat.",
+  spent: "Ya enviamos todos los códigos posibles para esta etapa. Escríbenos por el chat y seguimos.",
+  nowhere: "Para aprobar hace falta un código y no tenemos a dónde enviártelo. Escríbenos por el chat.",
+};
 
 function Stages({ project }: { project: Project }) {
   const current = project.delivery ? null : currentStage(project);
@@ -459,11 +557,17 @@ export interface WorkProps {
   onChangesClose: (sent: boolean) => void;
   onDone: () => void;
   onProfile: () => void;
-  notice: string;
+  onListen: (run: ((code: string) => void) | null) => void;
+  onSending: (busy: boolean) => void;
+  onSendError: (text: string) => void;
+  onClear: (stage: Stage) => void;
+  more: (() => void) | null;
+  listFailed: boolean;
+  onListRetry: () => void;
   onPayments: () => void;
 }
 
-type Asking = { kind: "approve"; stage: Stage } | { kind: "price"; stage: Stage; accept: boolean } | { kind: "changes"; stage: Stage; text: string };
+type Asking = { kind: "approve"; stage: Stage; code?: string } | { kind: "channel"; stage: Stage } | { kind: "price"; stage: Stage; accept: boolean } | { kind: "changes"; stage: Stage; text: string };
 
 function Detail({ start, back, ...props }: WorkProps & { start: ProjectStart; back: boolean }) {
   const { access, base, projects, provider, signer, target } = props;
@@ -475,8 +579,9 @@ function Detail({ start, back, ...props }: WorkProps & { start: ProjectStart; ba
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [note, setNote] = useState<{ tone: string; text: string; pay?: boolean } | null>(null);
+  const [note, setNote] = useState<{ tone: string; text: string; lines?: string[]; pay?: boolean } | null>(null);
   const [stale, setStale] = useState("");
+  const [sentTo, setSentTo] = useState("");
   const running = useRef(false);
   const band = useRef<HTMLDivElement>(null);
   const alive = useRef(true);
@@ -506,21 +611,108 @@ function Detail({ start, back, ...props }: WorkProps & { start: ProjectStart; ba
     return fresh;
   }
 
-  async function send(work: Asking) {
+  const find = (from: Project | null, stage: Stage) => from?.stages.find((entry) => entry.id === stage.id) ?? null;
+
+  function tell(text: string) {
+    if (asking) setError(text);
+    else props.onSendError(text);
+  }
+
+  function moved(shown: Stage, now: Stage | null) {
+    close();
+    setNote({ tone: "", text: "Esta etapa cambió mientras la veías. Léela de nuevo antes de responder.", lines: now ? whatChanged(shown, now) : [] });
+  }
+
+  function resend(stage: Stage) {
+    close();
+    props.onTarget(null);
+    setStale(fingerprint(stage));
+    setNote({ tone: "", text: "Hicimos un cambio en esta etapa después de enviártela. Nos toca enviártela de nuevo; tú no tienes que hacer nada por ahora." });
+  }
+
+  function writeCode(stage: Stage) {
+    close();
+    props.onClear(stage);
+    props.onTarget({ kind: "code", stage });
+  }
+
+  async function askCode(stage: Stage, channel: string) {
     if (running.current) return;
-    if (work.kind === "approve" && !consent) return setError("Marca la casilla para confirmar que apruebas.");
+    running.current = true;
+    setBusy(true);
+    setError("");
+    props.onSendError("");
+    try {
+      const after = readProject(await access.client.portal<unknown>(`${base}/project-stages/${stage.id}/code`, "POST", { channel }));
+      if (after) projects.keep(after);
+      if (!alive.current) return;
+      const now = find(after, stage);
+      if (!now || fingerprint(now) !== fingerprint(stage)) {
+        props.onTarget(null);
+        return moved(stage, now);
+      }
+      setSentTo(now.review?.code?.channels.find((entry) => entry.channel === channel)?.to ?? "");
+      writeCode(now);
+    } catch (failure) {
+      const status = failure instanceof ApiError ? failure.status : 0;
+      const reason = failure instanceof ApiError ? failure.data.reason : null;
+      if (status === 401) return access.authLost();
+      const now = await read().then(
+        (fresh) => find(fresh, stage),
+        () => null,
+      );
+      if (!alive.current) return;
+      if (reason === "changed") return resend(stage);
+      if (now && fingerprint(now) !== fingerprint(stage)) {
+        props.onTarget(null);
+        return moved(stage, now);
+      }
+      if (now && reason === "cooldown" && codeStep(now) === "write") return writeCode(now);
+      tell(codeProblem(reason, now?.review?.code ?? null) ?? (status === 0 ? "No sabemos si el código salió. Mira si te llegó antes de pedir otro." : errorText(failure)));
+    } finally {
+      running.current = false;
+      if (alive.current) setBusy(false);
+    }
+  }
+
+  function pickChannel(stage: Stage) {
+    const channels = stage.review?.code?.channels ?? [];
+    if (channels.length === 1) return void askCode(stage, channels[0].channel);
+    setError("");
+    setAsked({ kind: "channel", stage });
+  }
+
+  function approve(stage: Stage) {
+    if (!consent) return setError("Marca la casilla para confirmar que apruebas.");
+    const fresh = find(project, stage) ?? stage;
+    if (fingerprint(fresh) !== fingerprint(stage)) return moved(stage, fresh);
+    const step = codeStep(fresh);
+    if (step === "none") return void send({ kind: "approve", stage });
+    if (step === "write") return writeCode(stage);
+    pickChannel(fresh);
+  }
+
+  async function send(work: Exclude<Asking, { kind: "channel" }>) {
+    if (running.current) return;
+    if (work.kind === "approve" && !work.code && !consent) return setError("Marca la casilla para confirmar que apruebas.");
     running.current = true;
     setBusy(true);
     setError("");
     const kind: Decision = work.kind;
-    const find = (from: Project | null) => from?.stages.find((stage) => stage.id === work.stage.id) ?? null;
+    const coded = work.kind === "approve" && work.code !== undefined;
+    const body = decisionBody(work.kind === "approve" ? { ...work, signer } : work);
+    if (coded) {
+      props.onSending(true);
+      props.onSendError("");
+    }
     const done = () => {
       if (!alive.current) return;
       close(true);
+      if (coded) props.onClear(work.stage);
       props.onTarget(null);
       setNote(
         kind === "approve"
-          ? { tone: "good", text: `Aprobaste «${work.stage.name}».`, pay: (work.stage.review?.billing_cents ?? 0) > 0 }
+          ? { tone: "good", text: `Aprobaste «${work.stage.name}».`, pay: chargesOnApproval(work.stage) }
           : kind === "changes"
             ? { tone: "good", text: "Recibimos tu lista de cambios." }
             : { tone: "good", text: work.kind === "price" && work.accept ? "Aceptaste el valor. Empezamos con los cambios." : "No aceptaste el valor. Te escribimos para ver cómo seguir." },
@@ -528,50 +720,71 @@ function Detail({ start, back, ...props }: WorkProps & { start: ProjectStart; ba
       props.onDone();
     };
     try {
-      const now = find(await read());
+      const now = find(await read(), work.stage);
       if (!alive.current) return;
-      if (!now || fingerprint(now) !== fingerprint(work.stage)) {
-        close();
-        if (now && work.kind === "changes") props.onTarget(canReview(now) ? { kind: "changes", stage: now } : null);
-        return setNote({ tone: "", text: "Esta etapa cambió mientras la veías. Léela de nuevo antes de responder." });
+      const repeated = now !== null && "version" in body && settled(kind, work.stage, now);
+      if (!repeated && (!now || fingerprint(now) !== fingerprint(work.stage))) {
+        if (work.kind === "changes" && now) props.onTarget(canReview(now) ? { kind: "changes", stage: now } : null);
+        if (coded) props.onTarget(null);
+        return moved(work.stage, now);
       }
-      const [action, body] =
-        work.kind === "approve"
-          ? ["accept", { signer_name: signer, consent: true }]
-          : work.kind === "changes"
-            ? ["request-changes", { text: work.text.trim() }]
-            : ["change-quote", { decision: work.accept ? "accept" : "reject", amount_cents: work.stage.change_quote?.amount_cents }];
+      const action = { approve: "accept", changes: "request-changes", price: "change-quote" }[kind];
       const after = readProject(await access.client.portal<unknown>(`${base}/project-stages/${work.stage.id}/${action}`, "POST", body));
       if (after) projects.keep(after);
       done();
     } catch (failure) {
       const status = failure instanceof ApiError ? failure.status : 0;
       if (status === 401) return access.authLost();
-      const now = status === 0 || status === 409 || status >= 500 ? await read().then(find, () => null) : null;
+      const reason = failure instanceof ApiError ? failure.data.reason : null;
+      const refusedCode = codeProblem(reason, null) !== null;
+      const now =
+        status === 0 || status === 409 || status >= 500 || refusedCode
+          ? await read().then(
+              (fresh) => find(fresh, work.stage),
+              () => null,
+            )
+          : null;
       if (!alive.current) return;
-      if (now && settled(kind, work.stage, now)) return done();
-      if (failure instanceof ApiError && failure.data.reason === "changed") {
-        close();
-        setStale(fingerprint(work.stage));
-        return setNote({ tone: "", text: "Lo que revisabas cambió y hay que enviártelo de nuevo. Por ahora no se puede responder." });
+      if (now && settled(kind, work.stage, now)) {
+        if (status !== 409) return done();
+        close(true);
+        props.onTarget(null);
+        setNote({ tone: "", text: ANSWERED[kind] });
+        return props.onDone();
       }
+      if (reason === "changed") return resend(work.stage);
       if (now && fingerprint(now) !== fingerprint(work.stage)) {
-        close();
-        return setNote({ tone: "", text: "Esta etapa cambió mientras la veías. Léela de nuevo antes de responder." });
+        if (work.kind === "changes") props.onTarget(canReview(now) ? { kind: "changes", stage: now } : null);
+        if (coded) props.onTarget(null);
+        return moved(work.stage, now);
       }
-      setError(status === 0 ? "No sabemos si tu respuesta llegó. Revisa tu conexión y vuelve a intentar." : errorText(failure));
+      if (refusedCode) {
+        if (coded) props.onClear(work.stage);
+        return tell(codeProblem(reason, now?.review?.code ?? null) ?? errorText(failure));
+      }
+      tell(status === 0 ? "No sabemos si tu respuesta llegó. Revisa tu conexión y vuelve a intentar." : errorText(failure));
     } finally {
       running.current = false;
+      if (coded) props.onSending(false);
       if (alive.current) setBusy(false);
     }
   }
 
-  const silent = project !== null && pauseOf(project) === "silence";
+  const listen = props.onListen;
+  useEffect(() => {
+    listen(target?.kind === "code" ? (code) => void send({ kind: "approve", stage: target.stage, code }) : null);
+    return () => listen(null);
+  });
+
+  const silent = project !== null && resumable(project);
   const due = project ? dueText(project) : null;
   const review = wait?.kind === "review" ? wait.stage : null;
   const price = wait?.kind === "price" ? wait.stage : null;
   const blocked = review !== null && stale === fingerprint(review);
   const writing = target?.kind === "changes" && target.stage.id === review?.id;
+  const coding = target?.kind === "code" && target.stage.id === review?.id;
+  const step = review ? codeStep(review) : "none";
+  const charge = asking?.kind === "approve" ? chargeOf(asking.stage) : null;
   const stepText = start.next_step && start.next_step.state !== "started" ? STEP_TEXT[start.next_step.state] : null;
 
   return (
@@ -592,17 +805,21 @@ function Detail({ start, back, ...props }: WorkProps & { start: ProjectStart; ba
       </header>
       {note ? (
         <div className={`band ${note.tone}`} role="status" tabIndex={-1} ref={band}>
-          <span>{note.text}</span>
+          <div className="told">
+            {note.text}
+            {note.lines?.length ? (
+              <ul>
+                {note.lines.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
           {note.pay ? (
             <button type="button" className="link" onClick={props.onPayments}>
               Ver el cobro
             </button>
           ) : null}
-        </div>
-      ) : null}
-      {props.notice ? (
-        <div className="band good" role="status">
-          {props.notice}
         </div>
       ) : null}
       <div className="work-body">
@@ -618,15 +835,17 @@ function Detail({ start, back, ...props }: WorkProps & { start: ProjectStart; ba
               <Proofs access={access} path={path} proofs={review.review.proofs ?? []} />
               <Photos key={(review.review.photo_ids ?? []).join()} access={access} path={path} ids={review.review.photo_ids ?? []} />
               {roundText(review) ? <p className="mute small rounds">{roundText(review)}</p> : null}
-              {review.review.requires_code ? <p className="note">Para aprobar esta etapa hace falta un código. Usa el enlace que te enviamos o pídelo por el chat.</p> : null}
-              {writing ? (
+              {CODE_BLOCKED[step] && !coding ? <p className="note">{CODE_BLOCKED[step]}</p> : null}
+              {coding ? (
+                <CodeNote stage={review} to={sentTo} busy={busy} onAgain={() => pickChannel(review)} />
+              ) : writing ? (
                 <p className="note human">Escribe abajo todos tus cambios en una sola lista.</p>
               ) : (
                 <div className="foot">
                   <button type="button" className="soft" disabled={blocked} onClick={() => props.onTarget({ kind: "changes", stage: review })}>
                     Pedir cambios
                   </button>
-                  {review.review.requires_code ? null : (
+                  {CODE_BLOCKED[step] ? null : (
                     <button
                       type="button"
                       className="act"
@@ -690,18 +909,36 @@ function Detail({ start, back, ...props }: WorkProps & { start: ProjectStart; ba
       </div>
       {row?.failed ? <Problem message="No pudimos actualizar este trabajo." retry={projects.reload} /> : null}
       {asking ? (
-        <Modal title={asking.kind === "approve" ? "¿Aprobar la etapa?" : asking.kind === "changes" ? (roundsLeft(asking.stage) === 0 ? "¿Pedir otra cotización?" : "¿Enviar los cambios?") : asking.accept ? "¿Aceptar el valor?" : "¿No aceptar el valor?"} onClose={() => (busy ? undefined : close())}>
+        <Modal key={asking.kind} title={asking.kind === "approve" ? "¿Aprobar la etapa?" : asking.kind === "channel" ? "¿Dónde lo recibes?" : asking.kind === "changes" ? (roundsLeft(asking.stage) === 0 ? "¿Pedir otra cotización?" : "¿Enviar los cambios?") : asking.accept ? "¿Aceptar el valor?" : "¿No aceptar el valor?"} onClose={() => (busy ? undefined : close())}>
           <p>
             <b>{asking.stage.name}</b>
             {asking.kind === "price" && asking.stage.change_quote ? ` · ${fromCents(asking.stage.change_quote.amount_cents)}` : ""}
           </p>
           {asking.kind === "approve" ? (
             <>
-              <ul className="terms charges">
-                {approvalLines(asking.stage).map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
+              {charge && charge.total_cents > 0 ? (
+                <dl className="terms bill">
+                  <div className="total">
+                    <dt>Se cobra al aprobar</dt>
+                    <dd>{fromCents(charge.total_cents)}</dd>
+                  </div>
+                  {charge.lines.length > 1 || charge.lines[0]?.kind === "extra"
+                    ? charge.lines.map((line, index) => (
+                        <div key={`${index}-${line.name}`}>
+                          <dt>{line.kind === "stage" ? `Etapa ${line.name}` : line.name}</dt>
+                          <dd>{fromCents(line.amount_cents)}</dd>
+                        </div>
+                      ))
+                    : null}
+                </dl>
+              ) : null}
+              {approvalLines(asking.stage).length > 0 ? (
+                <ul className="terms charges">
+                  {approvalLines(asking.stage).map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              ) : null}
               {signer.trim().length < 3 ? (
                 <p className="note">Para aprobar necesitamos tu nombre completo. Escríbelo en tu perfil y vuelve aquí.</p>
               ) : (
@@ -716,6 +953,15 @@ function Detail({ start, back, ...props }: WorkProps & { start: ProjectStart; ba
                 </>
               )}
             </>
+          ) : asking.kind === "channel" ? (
+            <div className="replies">
+              {(asking.stage.review?.code?.channels ?? []).map((entry) => (
+                <button type="button" className="reply" key={entry.channel} disabled={busy} onClick={() => void askCode(asking.stage, entry.channel)}>
+                  <b>{CHANNELS[entry.channel] ?? entry.channel}</b>
+                  <small>{entry.to}</small>
+                </button>
+              ))}
+            </div>
           ) : asking.kind === "changes" ? (
             <>
               <p className="quoted">{asking.text.trim()}</p>
@@ -737,9 +983,13 @@ function Detail({ start, back, ...props }: WorkProps & { start: ProjectStart; ba
               <button type="button" className="soft" onClick={props.onProfile}>
                 Ir a mi perfil
               </button>
+            ) : asking.kind === "channel" ? null : asking.kind === "approve" ? (
+              <button type="button" className="act" disabled={busy} onClick={() => approve(asking.stage)}>
+                {{ write: "Escribir el código", send: "Recibir el código", choose: "Pedir el código" }[step as string] ?? "Sí, aprobar"}
+              </button>
             ) : (
               <button type="button" className={asking.kind === "price" && !asking.accept ? "soft" : "act"} disabled={busy} onClick={() => void send(asking)}>
-                {asking.kind === "approve" ? "Sí, aprobar" : asking.kind === "changes" ? "Enviar cambios" : asking.accept ? "Sí, aceptar" : "Sí, no aceptar"}
+                {asking.kind === "changes" ? "Enviar cambios" : asking.accept ? "Sí, aceptar" : "Sí, no aceptar"}
               </button>
             )}
           </div>
@@ -755,9 +1005,10 @@ export function rowText(start: ProjectStart, project: Project | null): string {
   if (wait?.kind === "price") return "Responde el valor de un cambio";
   if (wait?.kind === "materials") return wait.missing === 1 ? "Falta 1 material" : `Faltan ${wait.missing} materiales`;
   if (start.next_step && start.next_step.state !== "started") return STEP_TEXT[start.next_step.state] ?? "En curso";
-  if (!project) return "En curso";
+  if (!project) return start.summary ? summaryText(start.summary) : "En curso";
   if (project.delivery) return `Entregado el ${formatDay(project.delivery.delivered_at)}`;
   if (project.status === "paused") return "En pausa";
+  if (project.status === "cancelled") return "Cancelado";
   const due = dueText(project);
   return [progressText(project), due ? `Entrega: ${due.toLowerCase()}` : ""].filter(Boolean).join(" · ");
 }
@@ -766,13 +1017,15 @@ export default function Work(props: WorkProps) {
   const { starts, projects } = props;
   const chosen = starts.length === 1 ? starts[0] : starts.find((start) => start.id === props.open);
   if (chosen) return <Detail key={chosen.id} {...props} start={chosen} back={starts.length > 1} />;
+  const waits = (start: ProjectStart) => start.summary?.waiting_for_you === true || waitOf(start, start.project ? (projects.rows[start.project.id]?.project ?? null) : null) !== null;
+  const sorted = [...starts.filter(waits), ...starts.filter((start) => !waits(start))];
 
   return (
     <div className="list">
       <section>
         <h2>Tus trabajos</h2>
         <ul>
-          {starts.map((start) => {
+          {sorted.map((start) => {
             const project = start.project ? (projects.rows[start.project.id]?.project ?? null) : null;
             return (
               <li className="row" key={start.id}>
@@ -784,6 +1037,12 @@ export default function Work(props: WorkProps) {
             );
           })}
         </ul>
+        {props.more ? (
+          <button type="button" className="soft" onClick={props.more}>
+            Ver más trabajos
+          </button>
+        ) : null}
+        {props.listFailed ? <Problem message="No pudimos cargar todos tus trabajos." retry={props.onListRetry} /> : null}
       </section>
     </div>
   );

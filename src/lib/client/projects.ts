@@ -16,6 +16,19 @@ export interface NextService {
   first_charge_days?: number;
 }
 
+export interface CodeState {
+  channels: { channel: string; to: string }[];
+  sends_left: number;
+  next_send_at: string | null;
+  expires_at: string | null;
+  attempts_left: number | null;
+}
+
+export interface Charge {
+  total_cents: number;
+  lines: { kind: string; name: string; amount_cents: number }[];
+}
+
 export interface Review {
   status: string;
   report: string | null;
@@ -25,6 +38,9 @@ export interface Review {
   next_services: NextService[];
   requires_code: boolean;
   expires_at: string | null;
+  code?: CodeState | null;
+  version?: string;
+  charge?: Charge;
 }
 
 export interface Stage {
@@ -33,8 +49,9 @@ export interface Stage {
   status: string;
   rounds: { included: number | null; used: number };
   review: Review | null;
-  change_quote: { amount_cents: number; reason?: string; round?: number } | null;
+  change_quote: { amount_cents: number; reason?: string; round?: number; version?: string } | null;
   changes_in_review: boolean;
+  change_price_rejected?: boolean;
 }
 
 export interface Delivery {
@@ -49,6 +66,7 @@ export interface Project {
   name: string;
   status: string;
   waiting_for_you: boolean;
+  pause_reason?: string | null;
   due_on: string | null;
   stages: Stage[];
   delivery: Delivery | null;
@@ -104,23 +122,101 @@ export function fingerprint(stage: Stage): string {
     stage.status,
     stage.rounds.included,
     stage.rounds.used,
-    review && [review.status, review.report, review.proofs, review.photo_ids, review.billing_cents, review.next_services, review.requires_code, review.expires_at],
-    stage.change_quote && [stage.change_quote.amount_cents, stage.change_quote.reason ?? null, stage.change_quote.round ?? null],
+    review && [review.status, review.report, review.proofs, review.photo_ids, review.billing_cents, review.next_services, review.requires_code, review.expires_at, review.version ?? null, review.charge ?? null],
+    stage.change_quote && [stage.change_quote.amount_cents, stage.change_quote.reason ?? null, stage.change_quote.round ?? null, stage.change_quote.version ?? null],
   ]);
 }
 
-export function pauseOf(project: Project): "silence" | "team" | null {
+export function whatChanged(shown: Stage, fresh: Stage): string[] {
+  if (isApproved(fresh) && !isApproved(shown)) return ["Esta etapa ya se aprobó."];
+  const lines: string[] = [];
+  const differs = (first: unknown, second: unknown) => JSON.stringify(first ?? null) !== JSON.stringify(second ?? null);
+  const before = shown.review;
+  const after = fresh.review;
+  if (before && after) {
+    if (before.report !== after.report) lines.push("Cambió lo que te contamos de la etapa.");
+    if (differs(before.proofs, after.proofs) || differs(before.photo_ids, after.photo_ids)) lines.push("Cambiaron las pruebas que puedes abrir.");
+    const cost = (review: Review) => review.charge?.total_cents ?? review.billing_cents;
+    const [was, is] = [cost(before), cost(after)];
+    if (was !== is && typeof was === "number" && typeof is === "number") lines.push(`Al aprobar ahora se cobran ${fromCents(is)}, antes ${fromCents(was)}.`);
+    else if (differs(before.charge, after.charge)) lines.push("Cambió de dónde sale el cobro.");
+    if (differs(before.next_services, after.next_services)) lines.push("Cambió lo que sigue después.");
+    if (before.expires_at !== after.expires_at && after.expires_at) lines.push(`Ahora puedes responder hasta el ${formatDay(after.expires_at)}.`);
+  }
+  if (differs(shown.rounds, fresh.rounds)) lines.push("Cambiaron tus rondas de cambios.");
+  const quote = shown.change_quote;
+  if (quote && fresh.change_quote) {
+    if (quote.amount_cents !== fresh.change_quote.amount_cents) lines.push(`El cambio ahora vale ${fromCents(fresh.change_quote.amount_cents)}, antes ${fromCents(quote.amount_cents)}.`);
+    if (differs(quote.reason, fresh.change_quote.reason)) lines.push("Cambió la lista que cotizamos.");
+  }
+  return lines;
+}
+
+export type Answer = { kind: "approve"; stage: Stage; signer: string; code?: string } | { kind: "changes"; stage: Stage; text: string } | { kind: "price"; stage: Stage; accept: boolean };
+
+export function decisionBody(answer: Answer): Record<string, unknown> {
+  const version = answer.kind === "price" ? answer.stage.change_quote?.version : answer.stage.review?.version;
+  const seen = version ? { version } : {};
+  if (answer.kind === "approve") return { signer_name: answer.signer, consent: true, ...(answer.code ? { code: answer.code } : {}), ...seen };
+  if (answer.kind === "changes") return { text: answer.text.trim(), ...seen };
+  return { decision: answer.accept ? "accept" : "reject", amount_cents: answer.stage.change_quote?.amount_cents, ...seen };
+}
+
+export type CodeStep = "none" | "elsewhere" | "write" | "spent" | "nowhere" | "choose" | "send";
+
+export const CODE_WAIT_MAX = 60;
+
+export function codeStep(stage: Stage, now = new Date()): CodeStep {
+  if (!stage.review?.requires_code) return "none";
+  const code = stage.review.code;
+  if (!code) return "elsewhere";
+  if (code.expires_at && Date.parse(code.expires_at) > now.getTime() && (code.attempts_left ?? 0) > 0) return "write";
+  if (code.sends_left <= 0) return "spent";
+  if (code.channels.length === 0) return "nowhere";
+  return code.channels.length > 1 ? "choose" : "send";
+}
+
+export function codeWait(code: CodeState, now = new Date()): number {
+  const left = code.next_send_at ? Math.ceil((Date.parse(code.next_send_at) - now.getTime()) / 1000) : 0;
+  return Math.min(CODE_WAIT_MAX, Math.max(0, left || 0));
+}
+
+export function codeProblem(reason: unknown, code: CodeState | null): string | null {
+  const left = code?.attempts_left ?? null;
+  if (reason === "code_wrong") {
+    if (left === null) return "Ese código no es correcto.";
+    if (left === 0) return "Ese código no es correcto y ya no quedan intentos. Pide otro.";
+    return `Ese código no es correcto. Te ${left === 1 ? "queda 1 intento" : `quedan ${left} intentos`}.`;
+  }
+  const texts: Record<string, string> = {
+    code_locked: "Se acabaron los intentos de este código. Pide otro.",
+    code_missing: "Ese código ya no sirve. Pide uno nuevo.",
+    cooldown: "Espera un minuto para pedir otro código.",
+    too_many_codes: "Ya enviamos todos los códigos posibles. Escríbenos por el chat.",
+    no_channel: "No podemos enviarlo por ese medio. Elige otro o escríbenos por el chat.",
+    no_code: "Esta etapa ya no pide código. Apruébala de nuevo.",
+    delivery_failed: "No pudimos enviar el código. Inténtalo de nuevo en un momento.",
+  };
+  return typeof reason === "string" ? (texts[reason] ?? null) : null;
+}
+
+export function pauseOf(project: Project): "silence" | "materials" | "team" | null {
   if (project.status !== "paused") return null;
+  if (typeof project.pause_reason === "string") return project.pause_reason === "silence" || project.pause_reason === "materials" ? project.pause_reason : "team";
   return project.waiting_for_you ? "silence" : "team";
+}
+
+export function resumable(project: Project): boolean {
+  return ["silence", "materials"].includes(pauseOf(project) ?? "");
 }
 
 export function takesMaterials(start: ProjectStart, project: Project | null): boolean {
   const status = project?.status ?? start.project?.status;
-  return status === "active" || (project !== null && pauseOf(project) === "silence");
+  return status === "active" || (project !== null && resumable(project));
 }
 
 export function waitOf(start: ProjectStart, project: Project | null): Wait | null {
-  if (project && (project.status === "active" || pauseOf(project) === "silence")) {
+  if (project && (project.status === "active" || resumable(project))) {
     const review = project.stages.find(canReview);
     if (review) return { kind: "review", start, stage: review };
     const price = project.stages.find((stage) => stage.change_quote);
@@ -139,6 +235,7 @@ export function stageText(stage: Stage): string {
   if (reviewExpired(stage)) return "Venció el plazo";
   if (stage.status === "submitted") return "Espera tu revisión";
   if (stage.change_quote) return "Espera tu respuesta";
+  if (stage.change_price_rejected) return "No aceptaste el valor";
   if (stage.changes_in_review) return "Revisamos tus cambios";
   if (stage.status === "in_progress") return stage.rounds.used > 0 ? "Aplicamos tus cambios" : "En curso";
   return "Sigue después";
@@ -157,7 +254,9 @@ export function nowText(project: Project): string {
   const stage = currentStage(project);
   if (!stage) return "Ya aprobaste todas las etapas. Estamos cerrando la entrega.";
   if (reviewExpired(stage)) return `Venció el plazo para responder «${stage.name}». Escríbenos por el chat y te la enviamos de nuevo.`;
+  if (pauseOf(project) === "materials") return "El trabajo está en pausa mientras llegan tus materiales.";
   if (pauseOf(project) === "silence") return "El trabajo está en pausa. Escríbenos por el chat y lo retomamos con una fecha nueva.";
+  if (stage.change_price_rejected) return `No aceptaste el valor de los cambios en «${stage.name}». Te escribimos para ver cómo seguir.`;
   if (stage.changes_in_review) return `Estamos revisando los cambios que pediste en «${stage.name}». Aquí verás cómo siguen.`;
   if (stage.status === "in_progress" && stage.rounds.used > 0) return `Estamos aplicando tus cambios en «${stage.name}». Cuando estén listos, los revisas aquí.`;
   if (stage.status === "in_progress") return `Estamos trabajando en «${stage.name}». Cuando esté lista, la revisas aquí.`;
@@ -181,7 +280,18 @@ export function firstCharge(service: NextService): string {
   return days <= 1 ? "Primer cobro al día siguiente de la entrega" : `Primer cobro ${days} días después de la entrega`;
 }
 
-export function approvalLines(stage: Stage): string[] {
+export function chargeOf(stage: Stage): Charge | null {
+  const charge = stage.review?.charge;
+  return charge && typeof charge.total_cents === "number" && Array.isArray(charge.lines) ? charge : null;
+}
+
+export function chargesOnApproval(stage: Stage): boolean {
+  return (chargeOf(stage)?.total_cents ?? stage.review?.billing_cents ?? 0) > 0;
+}
+
+function chargeLines(stage: Stage): string[] {
+  const charge = chargeOf(stage);
+  if (charge) return charge.total_cents > 0 ? [] : ["Esta etapa no tiene un valor por cobrar."];
   const lines: string[] = [];
   const cents = stage.review?.billing_cents ?? null;
   const extra = stage.rounds.included !== null && stage.rounds.used > stage.rounds.included;
@@ -189,6 +299,11 @@ export function approvalLines(stage: Stage): string[] {
   else if (cents === null) lines.push("Aprobar puede generar un cobro. Si no tienes claro el valor, pregúntanos antes por el chat.");
   else if (!extra) lines.push("Esta etapa no tiene un valor por cobrar.");
   if (extra) lines.push("También se cobran los cambios adicionales que hayas aceptado en esta etapa.");
+  return lines;
+}
+
+export function approvalLines(stage: Stage): string[] {
+  const lines = chargeLines(stage);
   for (const service of stage.review?.next_services ?? []) lines.push([`Después sigue ${serviceText(service)}.`, firstCharge(service) && `${firstCharge(service)}.`].filter(Boolean).join(" "));
   return lines;
 }
