@@ -493,7 +493,7 @@ export default function Home() {
                     Landing page por <PriceTag value={landing.price} />
                   </p>
                   <p className="mt-1 text-sm leading-relaxed text-slate">
-                    Entrega en 10 días hábiles. Dominio, hosting y correo incluidos.
+                    Entrega en 5 días hábiles desde el pago y tus materiales completos. Dominio, hosting y correo incluidos.
                   </p>
                   <Link
                     href="/pricing/"

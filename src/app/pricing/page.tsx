@@ -132,7 +132,7 @@ export default async function PricingPage() {
                     </p>
                     {plan.medida && (
                       <p className="mt-2 text-xs text-slate-400">
-                        A la medida: <PriceTag value={plan.medida.from} /> a <PriceTag value={plan.medida.to} align="right" />
+                        Con más alcance: <PriceTag value={plan.medida.from} /> a <PriceTag value={plan.medida.to} align="right" />
                       </p>
                     )}
                     <hr className="my-5 border-white/10" />
@@ -170,7 +170,7 @@ export default async function PricingPage() {
                       </p>
                       {plan.medida && (
                         <p className="mt-2 text-xs text-muted">
-                          A la medida: <PriceTag value={plan.medida.from} /> a <PriceTag value={plan.medida.to} align="right" />
+                          Con más alcance: <PriceTag value={plan.medida.from} /> a <PriceTag value={plan.medida.to} align="right" />
                         </p>
                       )}
                     </>

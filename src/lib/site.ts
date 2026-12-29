@@ -193,7 +193,7 @@ export const plans: Plan[] = [
       "Formulario y botón de chat que llegan a alguien de verdad",
       "Medición instalada: sabes de dónde llegan tus visitas y cuáles te escriben",
       "Soporte durante los 12 meses siguientes",
-      "Entrega en 10 días hábiles desde que tenemos tus textos y fotos",
+      "Entrega en 5 días hábiles desde el pago y tus textos y fotos completos",
     ],
     cta: "Comenzar ahora",
   },
