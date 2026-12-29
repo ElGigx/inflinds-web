@@ -26,7 +26,7 @@ const pages = [
   { name: "Página", slug: "pagina-adicional-simple", price: "50000.00" },
 ];
 const links = [{ id: "product:learn", label: "Learn", href: "/products/learn/", action: "Ver", detail: "Academia" }];
-const catalog = buildServices(rows, pages, links);
+const catalog = buildServices(rows, [...pages, ...rows], links);
 const extra = (id) => catalog.extras.find((item) => item.id === id);
 const solve = (change) => buildSolution(catalog, { ...initialSelection(catalog), ...change });
 const clean = (value) => String(value).replace(/\s/g, " ");

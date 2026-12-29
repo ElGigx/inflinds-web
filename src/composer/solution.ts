@@ -137,7 +137,9 @@ export function describeSolution(solution: Solution): string {
 
 export type SolutionPart = { label: string; rows: [string, string][]; total: string | null };
 
-export const pickedCount = (solution: Solution) => solution.lines.length + (solution.plan.custom || solution.plan.free ? 0 : 1);
+export const pickedLines = (solution: Solution) => solution.lines.filter((line) => line.once || line.amount !== 0);
+
+export const pickedCount = (solution: Solution) => pickedLines(solution).length + (solution.plan.custom || solution.plan.free ? 0 : 1);
 
 export function solutionParts(solution: Solution, proposal: ComposerProposal): SolutionPart[] {
   const name = (line: SolutionLine) => (line.quantity > 1 ? `${line.label} × ${line.quantity}` : line.label);

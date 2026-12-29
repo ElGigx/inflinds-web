@@ -56,7 +56,7 @@ import {
   type PlanView,
   type SelectionInput,
 } from "./offer";
-import { describeProposal, pickedCount, totalText, type Selection, type Solution } from "./solution";
+import { describeProposal, pickedCount, pickedLines, totalText, type Selection, type Solution } from "./solution";
 import type { BusinessDirectory, BusinessType, ChatPerson as Identity, ComposerCatalog, ComposerChat, ComposerConfig, ComposerOffer } from "./types";
 
 export const TALK_DRAFT = "merez.chat.draft";
@@ -269,6 +269,7 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
   let awaiting = "";
   const guided = new Set<string>();
   let proposing = "";
+  let proposed = "";
   let draft = emptyDraft();
   let directory: Promise<BusinessDirectory> | null = null;
   let stalled = 0;
@@ -369,7 +370,7 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
     const reading = planCard.querySelector(".mzb-plan-body")?.scrollTop ?? 0;
     const held = planCard.contains(doc.activeElement) ? (doc.activeElement as HTMLElement).dataset.planTerm : undefined;
     planCard.innerHTML = `<div class="mzb-plan-head"><h2><small>${esc(shown.kicker ?? "Tu plan")}</small>${esc(shown.name)}</h2><button type="button" data-view-tab="build">Cambiar</button></div><div class="mzb-plan-body">${shown.body}</div><div class="mzb-plan-foot">${shown.foot}</div>`;
-    planBar.innerHTML = `<button type="button" data-plan-toggle aria-expanded="${open}" aria-controls="mzb-plan">${shown.bar ?? `<b>${esc(shown.name)} · ${esc(shown.figure)}</b>`}<small>${open ? "Volver" : "Ver qué trae"}${chevron(!open)}</small></button>${shown.action}`;
+    planBar.innerHTML = `<button type="button" data-plan-toggle aria-expanded="${open}" aria-controls="mzb-plan">${shown.bar ? (open ? "" : shown.bar) : `<b>${esc(shown.name)} · ${esc(shown.figure)}</b>`}<small>${open ? "Volver" : "Ver qué trae"}${chevron(!open)}</small></button>${shown.action}`;
     (planCard.querySelector(".mzb-plan-body") as HTMLElement).scrollTop = reading;
     if (held) planCard.querySelector<HTMLElement>(`[data-plan-term="${held}"]`)?.focus({ preventScroll: true });
   };
@@ -378,7 +379,7 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
     const focused = stageTabs.contains(doc.activeElement);
     const picked = (key: string) => {
       if (!built) return 0;
-      const lines = built.lines.filter((line) => loaded.extras.some((extra) => extra.id === line.id && extra.group === key)).length;
+      const lines = pickedLines(built).filter((line) => loaded.extras.some((extra) => extra.id === line.id && extra.group === key)).length;
       return lines + (loaded.groups.some((item) => item.key === key && item.plans) && !built.plan.custom ? 1 : 0);
     };
     stageTabs.hidden = false;
@@ -689,6 +690,10 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
     if (!services || !built || busy) return;
     const known = (progress?.known ?? []).map((fact): [string, string] => [fact.label, fact.value ?? ""]);
     const text = describeProposal(built, services.proposal, known);
+    if (text === proposed && session.token) {
+      view("talk");
+      return;
+    }
     if (proposing && pending === proposing) pending = "";
     proposing = text;
     awaiting = "";
@@ -1222,6 +1227,7 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
       render(reply.messages, true, apply(reply, true));
       stalled = reply.not_understood ? stalled + 1 : 0;
       if (services && proposing && text.includes(proposing)) {
+        proposed = proposing;
         proposing = "";
         bubble({ id: 0, mine: false, system: true, body: services.proposal.sent, created_at: null });
         noted = true;
@@ -1377,7 +1383,7 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
     finder?.close();
     unidentified(null);
     facts.set("");
-    awaiting = proposing = "";
+    awaiting = proposing = proposed = "";
     guided.clear();
     group = 0;
     progress = blank();

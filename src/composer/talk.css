@@ -1277,6 +1277,10 @@ html[data-mzb-talking] {
   line-height: 1.15;
 }
 
+.mzb .mzb-plan-head button {
+  flex: none;
+}
+
 .mzb-plan-head small {
   display: block;
   color: var(--mzb-fog);

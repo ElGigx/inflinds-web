@@ -21,7 +21,7 @@ export function buildServices(offer: CatalogProduct[], all: CatalogProduct[], li
   const base = buildOffer(offer, links);
   const bySlug = new Map(all.map((product) => [product.slug, product]));
   const priceOf = (slug: string | undefined) => {
-    const value = Math.trunc(Number.parseFloat(String(bySlug.get(slug)?.price ?? "")));
+    const value = slug ? Math.trunc(Number.parseFloat(String(bySlug.get(slug)?.price ?? ""))) : 0;
     return value > 0 ? value : null;
   };
 
@@ -70,7 +70,7 @@ export function buildServices(offer: CatalogProduct[], all: CatalogProduct[], li
       request: "Quiero una propuesta con esto:",
       action: "Pedir mi propuesta",
       short: "Pedirla",
-      note: `Una persona del equipo te la envía. ${promises.rounds}`,
+      note: `Una persona del equipo te envía la propuesta. ${promises.rounds}`,
       sent: `Tu selección quedó en esta conversación. Una persona del equipo la revisa y te envía la propuesta. ${promises.hours}`,
     },
   };
