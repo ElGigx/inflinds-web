@@ -257,15 +257,6 @@ export const plans: Plan[] = [
 ];
 
 // Cotizados a medida (sin tarifa fija).
-export const renewals: { name: string; value: number; note: string }[] = [
-  { name: "Dominio .com", value: 79000, note: "por año" },
-  { name: "Dominio .co", value: 148000, note: "por año" },
-  { name: "Alojamiento común", value: 210000, note: "por año" },
-  { name: "Buzón de correo de 5 GB", value: 118000, note: "por año" },
-  { name: "Buzón de correo de 20 GB", value: 178000, note: "por año" },
-  { name: "Buzón de correo de 50 GB", value: 255000, note: "por año" },
-];
-
 export const extraPages: { name: string; value: number }[] = [
   { name: "Página simple", value: 148000 },
   { name: "Página normal", value: 235000 },

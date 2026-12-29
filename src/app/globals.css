@@ -465,6 +465,10 @@ body:has([data-ds-example]) main {
   flex: none;
 }
 
+.choice-scope .choice .choice-option {
+  padding-inline: 8px;
+}
+
 .ds-app[data-theme="dark"] {
   color-scheme: dark;
   --surface: #0b0d0e;
@@ -488,7 +492,8 @@ body:has([data-ds-example]) main {
   --color-fog-100: #22262b;
 }
 
-.ds-app {
+.ds-app,
+.choice-scope {
   --selected: 252 48% 13%;
   --on-selected: 0 0% 100%;
   --on-background: 210 10% 23%;

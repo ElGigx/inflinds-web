@@ -15,6 +15,14 @@ Sin credencial. Base: `${NEXT_PUBLIC_MEREZ_API_URL}` (o `MEREZ_CONTENT_API_URL` 
 
 Las respuestas se guardan 300 segundos (`REVALIDATE_SECONDS`). Si Merez no responde, la función devuelve `null` o una lista vacía y el sitio muestra su página de «sin publicaciones» en vez de romperse.
 
+## Tarifas anuales
+
+`/pricing/hosting/` lee los valores del catálogo del sitio en Merez desde `src/lib/service-rates.ts`: `GET /catalog/products?per_page=100&page=N` con `Authorization: Bearer ${MEREZ_CATALOG_TOKEN}` (token del Sitio con la habilidad `catalog`, solo servidor). El sitio necesita el módulo `portfolio` activo.
+
+Cada servicio es un producto activo, fuera de las categorías `planes` y `creditos`, con su valor anual en `price` y su SKU en `reference`: `INF-REN-HOST`, `INF-REN-MAIL15`, `INF-REN-MAIL15-5`, `INF-REN-COM`, `INF-REN-CO`.
+
+No se guarda en caché. Sin token, sin el SKU o sin respuesta en 5 segundos, la página muestra «Consultar valor».
+
 ## SDK de Merez
 
 `MerezSdk` carga `NEXT_PUBLIC_MEREZ_SDK_URL` solo si existe `NEXT_PUBLIC_MEREZ_INGEST_KEY`, y lo inicia con la API, el nombre del socio del chat (`NEXT_PUBLIC_MEREZ_PORTAL_PARTNER`) y la versión de la política de privacidad. Ahí vive la analítica, los formularios y el chat.
