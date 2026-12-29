@@ -1,5 +1,5 @@
 import type { ComposerConfig, ComposerInvitation, ShellOptions } from "@/composer/types";
-import { offerProducts } from "@/lib/catalog";
+import { allProducts, offerProducts } from "@/lib/catalog";
 import { DRAFT_NAME } from "@/lib/composer-draft";
 import {
   closePreferences,
@@ -12,11 +12,14 @@ import { attributionFields, sendLead } from "@/lib/lead";
 import { MEREZ_API, MEREZ_INGEST_KEY, TURNSTILE_SITE_KEY } from "@/lib/merez";
 import { buildOffer, type ProductLink } from "@/lib/offer";
 import { POLICY_VERSION } from "@/lib/policy";
+import { PRODUCT_GUIDE, productGuide } from "@/lib/product-guide";
+import { DELIVERY_DAYS, promises } from "@/lib/promises";
 import { PRODUCTS } from "@/lib/routes";
+import { buildServices } from "@/lib/services-offer";
 
 const AGENT_HREF = "#colibri:";
 
-export const COMPOSER_CHAT = process.env.NEXT_PUBLIC_COMPOSER_CHAT !== "off" && !!MEREZ_INGEST_KEY;
+export const COMPOSER_CHAT = process.env.NEXT_PUBLIC_COMPOSER_CHAT === "on" && !!MEREZ_INGEST_KEY;
 
 export const SHELL_OPTIONS: ShellOptions = {
   agentName: "Colibrí",
@@ -67,13 +70,17 @@ async function merezLinks(): Promise<ProductLink[]> {
 }
 
 function productLinks(): ProductLink[] {
-  return PRODUCTS.filter((product) => product.key === "learn").map((product) => ({
+  return PRODUCTS.filter((product) => product.key === "learn" || (COMPOSER_CHAT && product.key === "llevalo")).map((product) => ({
     id: `product:${product.key}`,
     label: product.label,
     href: product.href,
     action: "Conocerlo",
-    detail: product.tagline,
+    detail: COMPOSER_CHAT && product.key === "learn" ? `${product.tagline} Por ahora, con invitación.` : product.tagline,
   }));
+}
+
+function merezLink(): ProductLink[] {
+  return PRODUCTS.filter((product) => product.key === "merez").map((product) => ({ id: "product:merez", label: product.label, href: product.href, action: "Conocerlo", detail: product.tagline }));
 }
 
 function focusChat(): void {
@@ -126,12 +133,32 @@ export function composerConfig(push: (href: string, replace?: boolean) => void, 
           greeting: "Hola, soy Colibrí, de Inflinds. Cuéntame qué necesitas: tu sitio web, vender en línea o ayuda con tu servicio.",
           policyVersion: POLICY_VERSION,
           clientHref: "/account/",
+          brand: { logo: '<img src="/brand/logo-blanco.svg" alt="" width="128" height="32">', label: "Inflinds, ir al inicio", href: "/" },
+          builds: true,
+          keepsFacts: true,
+          guide: productGuide,
+          facts: [
+            { key: "sells", label: "Qué vendes", ask: "Cuéntame qué vendes y a quién." },
+            { key: "goal", label: "Qué buscas", ask: "¿Qué quieres lograr primero: que te escriban, vender en línea o verte mejor?" },
+            { key: "site", label: "Tu sitio hoy", ask: "¿Ya tienes sitio? Si lo tienes, escríbeme la dirección." },
+            { key: "date", label: "Para cuándo", ask: "¿Para cuándo lo necesitas?" },
+          ],
+          offers: [
+            { action: "build", label: "Armar mi solución" },
+            {
+              action: "reply",
+              label: "¿Cuánto se demora?",
+              reply: `- Página de aterrizaje: ${DELIVERY_DAYS.landing} días hábiles\n- Sitio informativo: ${DELIVERY_DAYS["sitio-informativo"]} días hábiles\n- Tienda en línea: ${DELIVERY_DAYS.ecommerce} días hábiles\n${promises.start} ${promises.rounds}`,
+            },
+            { action: "reply", label: "Busco Merez, Llévalo o Learn", reply: PRODUCT_GUIDE },
+            { action: "contact", label: "Hablar con una persona" },
+          ],
           turnstileKey: TURNSTILE_SITE_KEY || undefined,
           fields: attributionFields,
         }
       : undefined,
     ownFieldSelector: "#content form textarea",
-    totalLine: "Precios sin IVA. Este total lo cobra Inflinds.",
+    totalLine: "El precio publicado es el total que pagas.",
     consent: {
       status: getConsentStatus,
       reopened: isPreferencesOpen,
@@ -145,7 +172,8 @@ export function composerConfig(push: (href: string, replace?: boolean) => void, 
       agent: (text) => `${AGENT_HREF}${encodeURIComponent(text)}`,
     },
     loadCatalog: async () => {
-      const [products, merez] = await Promise.all([offerProducts(), merezLinks()]);
+      const [products, merez, all] = await Promise.all([offerProducts(), merezLinks(), COMPOSER_CHAT ? allProducts() : []]);
+      if (COMPOSER_CHAT) return buildServices(products, all, [...(merez.length ? merez : merezLink()), ...productLinks()]);
       return buildOffer(products, [...merez, ...productLinks()]);
     },
     requestQuote: async (request) => {
