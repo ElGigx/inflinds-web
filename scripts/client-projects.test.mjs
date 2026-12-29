@@ -107,7 +107,7 @@ test("proof links are only secure ones", () => {
 
 test("what the plan includes and when we answer read in plain words", () => {
   const included = readIncluded({ included: { name: "Base", state: "active", limit: 2, used: 1, remaining: 1 } });
-  assert.equal(includedText(included), "Te queda 1 de 2 en este periodo.");
+  assert.equal(includedText(included), "Tu plan incluye ajustes y todavía te quedan.");
   assert.match(includedText({ ...included, remaining: 0 }), /se cotiza/);
   assert.match(includedText({ ...included, state: "overdue" }), /vencido/);
   assert.match(includedText({ ...included, limit: null, remaining: null }), /incluidos/);

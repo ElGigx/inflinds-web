@@ -11,6 +11,7 @@ export interface RequestType {
   name: string;
   summary: string;
   priceCop: number | null;
+  category: string | null;
   questions: TypeQuestion[];
 }
 
@@ -42,6 +43,7 @@ export function parseRequestTypes(payload: unknown): RequestType[] | null {
         name: row.name,
         summary: typeof row.summary === "string" ? row.summary : "",
         priceCop: row.pricing === "fixed" && typeof row.price_cop === "number" ? row.price_cop : null,
+        category: typeof row.category === "string" ? row.category : null,
         questions: questions.map((q) => ({
           key: String(q.key),
           label: String(q.label),
@@ -71,7 +73,7 @@ export function fileProblem(file: File): string | null {
   return file.size > LIMITS.fileBytes ? "El archivo pesa más de 1,5 MB. Sube uno más liviano." : null;
 }
 
-function isWebLink(value: string): boolean {
+export function isWebLink(value: string): boolean {
   try {
     return ["http:", "https:"].includes(new URL(value).protocol);
   } catch {
@@ -89,23 +91,44 @@ export function typedProblem(type: RequestType, answers: Answers, message: strin
     if (typeof value !== "string") {
       const problem = fileProblem(value);
       if (problem) return `${question.label}: ${problem}`;
-    } else if (question.kind === "url" && !isWebLink(value.trim())) {
+    } else if ((question.kind === "url" || question.kind === "file") && !isWebLink(value.trim())) {
       return `Pega un enlace completo en «${question.label}», empezando por https://`;
     }
   }
-  return type.key === OTHER_TYPE && message.trim() === "" ? "Cuéntanos qué necesitas." : null;
+  if (type.key === OTHER_TYPE && message.trim() === "") return "Cuéntanos qué necesitas.";
+  return spoken(type, answers, message).length > LIMITS.message ? `Acorta el texto: caben ${LIMITS.message} letras.` : null;
+}
+
+function linked(question: TypeQuestion, value: string | File | undefined): value is string {
+  return question.kind === "file" && typeof value === "string" && value.trim() !== "";
+}
+
+export function withoutFile(type: RequestType, answers: Answers): boolean {
+  return type.questions.some((question) => question.required && linked(question, answers[question.key]));
+}
+
+function spoken(type: RequestType, answers: Answers, message: string): string {
+  const whole = withoutFile(type, answers);
+  const lines = type.questions.flatMap((question) => {
+    const value = answers[question.key];
+    if (value === undefined || (!whole && !linked(question, value))) return [];
+    const text = typeof value === "string" ? value.trim() : value.name;
+    return text ? [`${question.label}: ${text}`] : [];
+  });
+  return [...lines, message.trim()].filter(Boolean).join("\n");
 }
 
 export function typedRequest(type: RequestType, answers: Answers, message: string): FormData | Record<string, unknown> {
+  const note = spoken(type, answers, message);
+  if (withoutFile(type, answers)) return { type: OTHER_TYPE, title: type.name.slice(0, LIMITS.title), message: note };
   const text: Record<string, string> = {};
   const files: [string, File][] = [];
   for (const question of type.questions) {
     const value = answers[question.key];
     if (value === undefined) continue;
     if (typeof value !== "string") files.push([question.key, value]);
-    else if (value.trim() !== "") text[question.key] = value.trim();
+    else if (question.kind !== "file" && value.trim() !== "") text[question.key] = value.trim();
   }
-  const note = message.trim().slice(0, LIMITS.message);
   if (files.length === 0) return { type: type.key, ...(note ? { message: note } : {}), ...(Object.keys(text).length ? { answers: text } : {}) };
   const form = new FormData();
   form.append("type", type.key);

@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { checkoutTarget, webLink } from "@/lib/client/entry";
 import { approvalLines, canReview, currentStage, dueText, fingerprint, firstCharge, isApproved, nowText, pauseOf, progressText, readProject, roundsLeft, roundText, secureLink, sendingText, serviceText, settled, STATEMENT, stageText, takesMaterials, waitOf, type Decision, type Delivery, type Project, type Proof, type Stage } from "@/lib/client/projects";
-import { FILE_ACCEPT, fileProblem } from "@/lib/client/request-types";
+import { fitFile, fittedText, openPicture, refusalText } from "@/lib/client/images";
+import { FILE_ACCEPT } from "@/lib/client/request-types";
 import { featureAbsent, formatDay, fromCents, needsPayment, needsPurchaseOrder, railLabel, STEP_TEXT, type ProjectStart, type StartPayment } from "@/lib/client/rules";
 import { ApiError } from "@/lib/client/session";
 import { actionError, errorText, Icon, Modal, openFile, Problem, type PanelAccess } from "./parts";
 
-export type WriteTarget = { kind: "changes"; stage: Stage } | { kind: "material"; id: number; label: string; format: "text" | "link" };
+export type WriteTarget = { kind: "changes"; stage: Stage } | { kind: "material"; id: number; label: string; format: "text" | "link" | "chat" };
 
 export interface ProjectRow {
   project: Project | null;
@@ -63,11 +64,33 @@ export function useProjects(access: PanelAccess, base: string | null, ids: numbe
   return { rows, loading: ids.some((id) => !rows[id]), reload, keep };
 }
 
-function FileUpload({ access, path, label, action, onDone }: { access: PanelAccess; path: string; label: string; action: string; onDone: () => void }) {
+function FileUpload({ access, path, label, action, onDone, onLink }: { access: PanelAccess; path: string; label: string; action: string; onDone: () => void; onLink?: () => void }) {
   const [file, setFile] = useState<File | null>(null);
+  const [from, setFrom] = useState<number | null>(null);
+  const [preparing, setPreparing] = useState(false);
+  const [linkable, setLinkable] = useState(false);
+  const turn = useRef(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const sending = useRef(false);
+
+  async function choose(next: File | null) {
+    if (!next) return;
+    const mine = (turn.current += 1);
+    setError("");
+    setLinkable(false);
+    setFile(null);
+    setPreparing(true);
+    const fitted = await fitFile(next, openPicture);
+    if (turn.current !== mine) return;
+    setPreparing(false);
+    if (fitted.kind === "ready") {
+      setFrom(fitted.from);
+      return setFile(fitted.file);
+    }
+    setError(refusalText(fitted.problem, fitted.linkable, onLink !== undefined));
+    setLinkable(fitted.linkable);
+  }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -96,13 +119,11 @@ function FileUpload({ access, path, label, action, onDone }: { access: PanelAcce
           type="file"
           accept={FILE_ACCEPT}
           aria-label={`${file ? "Cambiar" : action}: ${label}`}
-          disabled={busy}
+          disabled={busy || preparing}
           onChange={(event) => {
             const next = event.target.files?.[0] ?? null;
-            const problem = next ? fileProblem(next) : null;
-            setError(problem ?? "");
-            setFile(problem ? null : next);
             event.target.value = "";
+            void choose(next);
           }}
         />
       </label>
@@ -111,11 +132,18 @@ function FileUpload({ access, path, label, action, onDone }: { access: PanelAcce
           {busy ? "Enviando" : "Enviar"}
         </button>
       ) : null}
-      <span className="mute small">{file ? file.name : "PDF, JPG o PNG de hasta 1,5 MB"}</span>
+      <span className="mute small" role="status">
+        {preparing ? "Preparando el archivo" : file ? fittedText(from, file) : "PDF de hasta 1,5 MB o una foto"}
+      </span>
       {error ? (
         <p className="error" role="alert">
           {error}
         </p>
+      ) : null}
+      {linkable && onLink ? (
+        <button type="button" className="soft" onClick={onLink}>
+          Pegar enlace
+        </button>
       ) : null}
     </form>
   );
@@ -315,7 +343,7 @@ function Materials({ access, base, start, open, target, onTarget, onDone }: { ac
                 {material.required ? null : <div className="mute small">Opcional</div>}
               </div>
               {!open ? null : material.kind === "file" ? (
-                <FileUpload access={access} path={`${base}/project-materials/${material.id}`} label={material.label} action="Subir archivo" onDone={onDone} />
+                <FileUpload access={access} path={`${base}/project-materials/${material.id}`} label={material.label} action="Subir archivo" onDone={onDone} onLink={() => onTarget({ kind: "material", id: material.id, label: material.label, format: "chat" })} />
               ) : (
                 <button
                   type="button"
@@ -431,6 +459,7 @@ export interface WorkProps {
   onChangesClose: (sent: boolean) => void;
   onDone: () => void;
   onProfile: () => void;
+  notice: string;
   onPayments: () => void;
 }
 
@@ -569,6 +598,11 @@ function Detail({ start, back, ...props }: WorkProps & { start: ProjectStart; ba
               Ver el cobro
             </button>
           ) : null}
+        </div>
+      ) : null}
+      {props.notice ? (
+        <div className="band good" role="status">
+          {props.notice}
         </div>
       ) : null}
       <div className="work-body">

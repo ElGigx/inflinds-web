@@ -263,6 +263,7 @@ export function termLines(terms: StartTerms): string[] {
 }
 
 export interface Included {
+  unit: string | null;
   name: string;
   state: string;
   limit: number | null;
@@ -274,14 +275,16 @@ export function readIncluded(payload: unknown): Included | null {
   const row = (payload as { included?: Partial<Included> | null } | null)?.included;
   if (!row || typeof row.name !== "string" || typeof row.state !== "string") return null;
   const count = (value: unknown) => (typeof value === "number" ? value : null);
-  return { name: row.name, state: row.state, limit: count(row.limit), used: count(row.used) ?? 0, remaining: count(row.remaining) };
+  return { unit: typeof row.unit === "string" && row.unit.trim() ? row.unit.trim() : null, name: row.name, state: row.state, limit: count(row.limit), used: count(row.used) ?? 0, remaining: count(row.remaining) };
 }
 
-export function includedText(included: Included): string {
+export function includedText(included: Included, adjusting = false): string {
   if (included.state === "overdue") return "Tu plan tiene un cobro vencido. Al pagarlo vuelves a usar lo incluido.";
   if (included.limit === null || included.remaining === null) return "Los ajustes están incluidos en tu plan.";
   if (included.remaining === 0) return "Ya usaste lo incluido en este periodo. Lo que pidas ahora se cotiza antes de hacerlo.";
-  return `Te ${included.remaining === 1 ? "queda" : "quedan"} ${included.remaining} de ${included.limit} en este periodo.`;
+  const unit = included.unit ?? (adjusting ? "ajustes" : null);
+  if (unit === null) return "Tu plan incluye ajustes y todavía te quedan.";
+  return `Te ${included.remaining === 1 ? "queda" : "quedan"} ${included.remaining} de ${included.limit} ${unit}.`;
 }
 
 const ZONE = "America/Bogota";

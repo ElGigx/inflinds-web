@@ -216,13 +216,14 @@ const terms = { version: "v1", start_condition: "payment", credit_days: null, to
 
 const types = {
   types: [
-    { key: "web-study", name: "Estudio de mejora del sitio", summary: "Revisamos velocidad, textos y recorrido.", pricing: "quote", price_cop: null, questions: [
+    { key: "web-study", name: "Estudio de mejora del sitio", summary: "Revisamos velocidad, textos y recorrido.", category: "new_work", pricing: "quote", price_cop: null, questions: [
       { key: "site", label: "¿Cuál es el sitio?", kind: "url", required: true },
       { key: "goal", label: "¿Qué quieres mejorar?", kind: "choice", options: ["Velocidad", "Ventas", "Textos"], required: true },
       { key: "file", label: "Algo que quieras mostrarnos", kind: "file", required: false },
     ] },
-    { key: "photos", name: "Cambio de fotos", summary: "Hasta diez fotos en tu sitio.", pricing: "fixed", price_cop: 96800, questions: [] },
-    { key: "other", name: "Otra cosa", summary: "Cuéntanos qué necesitas y lo revisamos.", pricing: "quote", price_cop: null, questions: [] },
+    { key: "text-change", name: "Ajustar un texto", summary: "Un cambio corto en tu sitio.", category: "adjustment", pricing: "quote", price_cop: null, questions: [{ key: "page", label: "¿En qué página está?", kind: "text", required: true }] },
+    { key: "photos", name: "Cambio de fotos", summary: "Hasta diez fotos en tu sitio.", category: "new_work", pricing: "fixed", price_cop: 96800, questions: [] },
+    { key: "other", name: "Otra cosa", summary: "Cuéntanos qué necesitas y lo revisamos.", category: null, pricing: "quote", price_cop: null, questions: [] },
   ],
 };
 
@@ -328,7 +329,7 @@ function portal(method, path, url, body, token, res) {
   }
   if (rest === "/request-types") {
     if (state.name === "typesdown") return send(res, 500, {});
-    const included = { plan: { name: "Mantenimiento Base", state: "active", limit: 2, used: 1, remaining: 1 }, planout: { name: "Mantenimiento Base", state: "active", limit: 2, used: 2, remaining: 0 }, planlate: { name: "Mantenimiento Base", state: "overdue", limit: 2, used: 0, remaining: 2 } }[state.name];
+    const included = { plan: { name: "Mantenimiento Base", state: "active", limit: 2, used: 1, remaining: 1 }, planunit: { name: "Mantenimiento Base", state: "active", limit: 4, used: 1, remaining: 3, unit: "medias horas" }, planout: { name: "Mantenimiento Base", state: "active", limit: 2, used: 2, remaining: 0 }, planlate: { name: "Mantenimiento Base", state: "overdue", limit: 2, used: 0, remaining: 2 } }[state.name];
     return state.name === "new" || included ? send(res, 200, { ...types, included: included ?? null }) : send(res, 404, {});
   }
   const request = rest.match(/^\/requests\/(\d+)\/(messages|accept|reject|quote-pdf)$/);

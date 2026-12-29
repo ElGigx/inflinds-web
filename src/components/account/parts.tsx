@@ -110,11 +110,13 @@ export function Problem({ message, retry }: { message: string; retry?: () => voi
 
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     const node = dialog.current;
     const opener = document.activeElement as HTMLElement | null;
     if (node && !node.open) node.showModal();
+    heading.current?.focus();
     return () => {
       node?.close();
       opener?.focus();
@@ -136,7 +138,9 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
     >
       <div className="modal-body">
         <div className="modal-head">
-          <h2>{title}</h2>
+          <h2 ref={heading} tabIndex={-1}>
+            {title}
+          </h2>
           <button type="button" className="icon-btn" aria-label="Cerrar" onClick={onClose}>
             <Icon name="close" />
           </button>

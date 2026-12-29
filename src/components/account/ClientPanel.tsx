@@ -3,14 +3,15 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { MEREZ_API, PORTAL_PARTNER } from "@/lib/merez";
 import { accountSection, captured, classifyAccount, withoutEntryParams, type AccountSection } from "@/lib/client/entry";
-import { changesProblem, CHANGES_MAX } from "@/lib/client/projects";
-import { chooseSite, featureAbsent, products, returnedPayment, type LinkedService, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
+import { changesProblem, CHANGES_MAX, secureLink } from "@/lib/client/projects";
+import { chooseSite, featureAbsent, products, readIncluded, returnedPayment, type LinkedService, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
 import { ApiError, createClient, type Client, type Outcome, type PendingLink } from "@/lib/client/session";
 import AccountArea from "./AccountArea";
 import Home from "./Home";
 import InvitationCard from "./Invitation";
 import { Guest } from "./Outside";
-import { errorText, Icon, Loading, Modal, Problem, useResource, type PanelAccess } from "./parts";
+import { useRequestTalk } from "./NewRequest";
+import { errorText, Icon, Loading, Problem, useResource, type PanelAccess } from "./parts";
 import Payments from "./Payments";
 import Requests, { type RequestView } from "./Requests";
 import Shell, { type MenuData } from "./Shell";
@@ -130,7 +131,6 @@ export default function ClientPanel() {
   const [section, setSection] = useState<AccountSection | null>(null);
   const [requestView, setRequestView] = useState<RequestView>({ kind: "list" });
   const [draft, setDraft] = useState("");
-  const [choosing, setChoosing] = useState(false);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
   const [chatVersion, setChatVersion] = useState(0);
@@ -307,7 +307,6 @@ export default function ClientPanel() {
         setTarget(null);
         setOpenWork(null);
         setSendError("");
-        setChoosing(false);
       }}
       welcome={welcome}
       closeWelcome={() => setWelcome(false)}
@@ -328,8 +327,6 @@ export default function ClientPanel() {
       setRequestView={setRequestView}
       draft={draft}
       setDraft={setDraft}
-      choosing={choosing}
-      setChoosing={setChoosing}
       sending={sending}
       setSending={setSending}
       sendError={sendError}
@@ -378,8 +375,6 @@ interface PanelProps {
   setRequestView: (view: RequestView) => void;
   draft: string;
   setDraft: (value: string) => void;
-  choosing: boolean;
-  setChoosing: (value: boolean) => void;
   sending: boolean;
   setSending: (value: boolean) => void;
   sendError: string;
@@ -456,11 +451,15 @@ function Panel(props: PanelProps) {
   const requests = useResource<{ requests: RequestRow[] }>(access, base ? `${base}/requests` : null);
   const starts = useResource<{ data: ProjectStart[] }>(access, base ? `${base}/project-starts` : null);
 
+  const offered = useResource<unknown>(access, base && tab === "requests" && !section ? `${base}/request-types` : null);
+  const included = readIncluded(offered.data);
   const projectIds = (starts.data?.data ?? []).flatMap((start) => (start.project ? [start.project.id] : []));
   const projects = useProjects(access, base, projectIds);
   const [changes, setChanges] = useState<string | null>(null);
   const writing = useRef(false);
+  const [linkSent, setLinkSent] = useState({ base: "", label: "" });
 
+  const asking = tab === "requests" && !section && requestView.kind === "new";
   const reloadProjects = projects.reload;
   const reloadOverview = overview.reload;
   const reloadRequests = requests.reload;
@@ -471,6 +470,13 @@ function Panel(props: PanelProps) {
     reloadStarts();
     reloadProjects();
   }, [reloadOverview, reloadRequests, reloadStarts, reloadProjects]);
+
+  const setRequestView = props.setRequestView;
+  const flow = useRequestTalk(access, base, asking, (id) => {
+    refresh();
+    setRequestView({ kind: "open", id });
+    window.scrollTo(0, 0);
+  });
 
   const view = overview.data?.overview ?? null;
   const projectRows = starts.data?.data ?? [];
@@ -517,9 +523,21 @@ function Panel(props: PanelProps) {
     props.setRequestView({ kind: "open", id });
   };
 
-  const newRequest = (text: string) => {
+  const newRequest = (text = "") => {
+    if (text) {
+      flow.begin(text, true);
+      props.setDraft("");
+    }
     props.setTab("requests");
-    props.setRequestView({ kind: "new", draft: text });
+    props.setRequestView({ kind: "new" });
+  };
+
+  const toChat = (text: string) => {
+    flow.reset();
+    props.setRequestView({ kind: "list" });
+    props.setTab("chat");
+    props.setDraft(text);
+    if (base) void send(`${base}/messages`, text);
   };
 
   const openWork = (id: number) => {
@@ -529,7 +547,7 @@ function Panel(props: PanelProps) {
 
   const target = tab === "work" && !section ? props.target : null;
   const aimKey = target ? (target.kind === "changes" ? `changes-${target.stage.id}` : `material-${target.id}`) : "";
-  const written = aimKey ? (props.aims[aimKey] ?? "") : props.draft;
+  const written = asking ? flow.text : aimKey ? (props.aims[aimKey] ?? "") : props.draft;
   const rewrite = (value: string) => (aimKey ? props.setAim(aimKey, value) : props.setDraft(value));
   const aim = (next: WriteTarget | null) => {
     props.setTarget(next);
@@ -547,6 +565,7 @@ function Panel(props: PanelProps) {
       if (currentSite.current !== from) return;
       rewrite("");
       if (target) {
+        setLinkSent({ base: base ?? "", label: target.kind === "material" && target.format === "chat" ? target.label : "" });
         props.setTarget(null);
         return refresh();
       }
@@ -565,6 +584,7 @@ function Panel(props: PanelProps) {
 
   function write(event?: FormEvent) {
     event?.preventDefault();
+    if (asking) return flow.say();
     const text = written.trim();
     if (!text || props.sending) return;
     if (target?.kind === "changes") {
@@ -572,15 +592,19 @@ function Panel(props: PanelProps) {
       props.setSendError(problem ?? "");
       return problem ? undefined : setChanges(text);
     }
+    if (target?.kind === "material" && target.format === "chat" && base) {
+      if (!secureLink(text)) return props.setSendError("Pega un enlace completo, empezando por https://");
+      return void send(`${base}/messages`, `${target.label}: ${text}`);
+    }
     if (target && base) return void send(`${base}/project-materials/${target.id}`, text, target.format === "link" ? { url: text } : { text });
     if (threadPath) return void send(threadPath, text);
-    props.setChoosing(true);
+    newRequest(text);
   }
 
-  const composing = ready && !section && !(tab === "requests" && requestView.kind === "new");
+  const composing = ready && !section;
 
-  const hint = target?.kind === "changes" ? "Un cambio por línea" : target ? (target.format === "link" ? "https://" : "Escribe la información") : threadPath ? "Escribe tu mensaje" : "Escríbenos qué necesitas";
-  const limit = target?.kind === "changes" || (target?.kind === "material" && target.format === "link") ? CHANGES_MAX : target ? 5000 : 4000;
+  const hint = asking ? flow.hint : target?.kind === "changes" ? "Un cambio por línea" : target ? (target.format === "text" ? "Escribe la información" : "https://") : threadPath ? "Escribe tu mensaje" : "Escríbenos qué necesitas";
+  const limit = asking ? flow.limit : target?.kind === "changes" || (target?.kind === "material" && target.format === "link") ? CHANGES_MAX : target ? 5000 : 4000;
   const multiline = target?.kind === "changes" || (target?.kind === "material" && target.format === "text");
 
   const composer = composing ? (
@@ -613,14 +637,15 @@ function Panel(props: PanelProps) {
           maxLength={limit}
           value={written}
           placeholder={hint}
-          onChange={(event) => rewrite(event.target.value)}
+          aria-describedby={asking ? "asked" : undefined}
+          onChange={(event) => (asking ? flow.write(event.target.value) : rewrite(event.target.value))}
           onKeyDown={(event) => {
             if (event.key !== "Enter" || multiline || event.shiftKey || event.nativeEvent.isComposing || event.keyCode === 229) return;
             event.preventDefault();
             write();
           }}
         />
-        <button type="submit" className="send" aria-label="Enviar" disabled={props.sending}>
+        <button type="submit" className="send" aria-label={asking ? "Responder" : "Enviar"} disabled={props.sending || (asking && flow.busy)}>
           <Icon name="send" />
         </button>
       </form>
@@ -784,6 +809,10 @@ function Panel(props: PanelProps) {
               access={access}
               base={base}
               view={requestView}
+              flow={flow}
+              included={included}
+              onNew={() => newRequest()}
+              onChat={toChat}
               requests={{ data: requests.data?.requests ?? null, error: requests.error?.message ?? "", reload: requests.reload }}
               provider={PROVIDER}
               version={props.chatVersion}
@@ -801,6 +830,7 @@ function Panel(props: PanelProps) {
               )
             ) : (
               <Work
+                notice={linkSent.base === base && linkSent.label ? `Recibimos el enlace de «${linkSent.label}» por el chat. Sigue en la lista hasta que lo revisemos.` : ""}
                 access={access}
                 base={base}
                 starts={projectRows}
@@ -843,7 +873,7 @@ function Panel(props: PanelProps) {
                 provider={PROVIDER}
                 onPayments={() => props.setTab("payments")}
                 onRequest={openRequest}
-                onNew={() => newRequest("")}
+                onNew={() => newRequest()}
                 onWork={openWork}
               />
               {requests.error ? <Problem message={requests.error.message} retry={requests.reload} /> : null}
@@ -860,37 +890,6 @@ function Panel(props: PanelProps) {
   return (
     <Shell menu={menu} dock={composer}>
       {body}
-      {props.choosing ? (
-        <Modal title="¿Qué quieres hacer?" onClose={() => props.setChoosing(false)}>
-          <p className="quoted">{props.draft}</p>
-          <div className="options">
-            <button
-              type="button"
-              className="act"
-              onClick={() => {
-                props.setChoosing(false);
-                newRequest(props.draft.trim());
-                props.setDraft("");
-              }}
-            >
-              Pedir un trabajo
-            </button>
-            <button
-              type="button"
-              className="soft"
-              disabled={!base}
-              onClick={() => {
-                props.setChoosing(false);
-                props.setTab("chat");
-                if (base) void send(`${base}/messages`, props.draft.trim());
-              }}
-            >
-              Escribir al chat
-            </button>
-          </div>
-          <p className="mute small">Un trabajo recibe cotización. El chat es para preguntar.</p>
-        </Modal>
-      ) : null}
     </Shell>
   );
 }
