@@ -8,6 +8,40 @@ const REDIRECT = `${SITE}/login/`;
 
 const day = (offset) => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);
 
+const WORK = ["work", "materials", "review", "last", "extra", "price", "toquote", "rejected", "silence", "team", "delivered", "expiredreview", "code", "moved", "stuck", "lost", "photos", "noname", "two", "noproject", "many"];
+const proof = [
+  { title: "Diseño de la página de inicio", type: "link", url: "https://prueba.example.test/v1" },
+  { title: "Manual de uso", type: "file", file_id: 81, file_name: "manual.pdf" },
+  { title: "Colores", type: "note", text: "Usamos los colores del aviso del local." },
+];
+const care = { name: "Cuidado del sitio", amount_cents: 6480000, interval: "monthly", first_charge_days: 30, included_units: 2 };
+
+function makeProject(name) {
+  const review = (over = {}) => ({ status: "pending", report: "Esta es la primera versión de tu sitio: inicio, menú de panes y contacto.\nMira cómo se ve en tu celular.", proofs: proof, photo_ids: [], billing_cents: 64080000, next_services: [], requires_code: false, expires_at: `${day(12)}T23:00:00+00:00`, ...over });
+  const stage = (id, label, status, over = {}) => ({ id, name: label, status, rounds: { included: 2, used: 0 }, review: null, change_quote: null, changes_in_review: false, ...over });
+  const base = { id: 2, number: "P-002", name: "Sitio de la panadería", status: "active", waiting_for_you: false, due_on: day(11), delivery: null };
+  const next = stage(23, "Publicación", "pending");
+  const first = stage(21, "Contenidos", "paid", { review: review({ status: "accepted" }) });
+  const sent = (over, rounds = { included: 2, used: 0 }) => ({ ...base, waiting_for_you: true, stages: [first, stage(22, "Diseño", "submitted", { rounds, review: review(over) }), next] });
+  if (name === "materials") return { ...base, waiting_for_you: true, due_on: null, stages: [stage(21, "Contenidos", "in_progress"), stage(22, "Diseño", "pending"), next] };
+  if (name === "silence") return { ...base, status: "paused", waiting_for_you: true, stages: [stage(21, "Contenidos", "in_progress"), stage(22, "Diseño", "pending"), next] };
+  if (name === "team") return { ...base, status: "paused", stages: [first, stage(22, "Diseño", "in_progress"), next] };
+  if (["review", "moved", "stuck", "lost", "noname", "two", "many"].includes(name)) return sent({}, name === "many" ? { included: 2, used: 1 } : undefined);
+  if (name === "expiredreview") return sent({ status: "expired", expires_at: day(-1) });
+  if (name === "code") return sent({ requires_code: true });
+  if (name === "photos") return sent({ proofs: [], photo_ids: [91, 92] });
+  if (name === "extra") return sent({ billing_cents: 0 }, { included: 2, used: 3 });
+  if (name === "last") return { ...sent({ next_services: [care] }, { included: 2, used: 2 }), stages: [first, stage(22, "Publicación", "submitted", { rounds: { included: 2, used: 2 }, review: review({ next_services: [care] }) })] };
+  const open = (over) => ({ ...base, stages: [first, stage(22, "Diseño", "in_progress", over), next] });
+  if (name === "price") return { ...open({ rounds: { included: 2, used: 3 }, change_quote: { amount_cents: 6480000, reason: "- Agregar una sección de recetas\n- Cambiar las fotos del menú", round: 3 } }), waiting_for_you: true };
+  if (name === "toquote" || name === "rejected") return open({ rounds: { included: 2, used: 3 }, changes_in_review: true });
+  if (name === "delivered") {
+    const row = (label, at) => ({ name: label, report: "Quedó publicado y revisado en celular y computador.", accepted_at: `${day(at)}T15:00:00+00:00`, accepted_by: "Laura Gómez", proofs: proof.slice(0, 2) });
+    return { ...base, status: "finished", stages: [first, stage(23, "Publicación", "billed", { review: review({ status: "accepted" }) })], delivery: { delivered_at: `${day(-1)}T15:00:00+00:00`, stages: [row("Diseño", -6), row("Publicación", -1)], next_services: [care] } };
+  }
+  return open({});
+}
+
 let state = fresh("proposal");
 
 function fresh(name) {
@@ -43,6 +77,12 @@ function fresh(name) {
     rows: empty
       ? []
       : [
+          ...(name.startsWith("plan")
+            ? [
+                { id: 7, title: "Cambiar el horario", kind: "work", status: "requested", attention: { category: "adjustment", handling: "included", respond_by: new Date(Date.now() + 20 * 3600000).toISOString() }, quoted_price_cop: null, quote_detail: null, has_quote_document: false, updated_at: day(0) },
+                { id: 6, title: "La página no abre", kind: "work", status: "requested", attention: { category: "fault", handling: "person", respond_by: new Date(Date.now() - 3600000).toISOString() }, quoted_price_cop: null, quote_detail: null, has_quote_document: false, updated_at: day(0) },
+              ]
+            : []),
           ...(quoted ? [{ id: 5, title: "Estudio para mejorar el sitio web", kind: "work", status: "quoted", quoted_price_cop: 640800, quote_detail: "Revisión de velocidad, textos y recorrido de compra.\nEntrega en 8 días hábiles.", has_quote_document: true, updated_at: day(-1) }] : []),
           { id: 4, title: "Cambiar las fotos del catálogo", kind: "work", status: "done", quoted_price_cop: null, quote_detail: null, has_quote_document: false, updated_at: day(-30) },
         ],
@@ -53,6 +93,14 @@ function fresh(name) {
           { id: 2, mine: false, system: false, body: "Claro. Queda cambiado hoy en la tarde.", created_at: day(-3) },
         ],
     nextId: 100,
+    posts: {},
+    project: WORK.includes(name) ? makeProject(name) : null,
+    kit: [
+      { id: 71, label: "Logo del negocio", kind: "file", required: true, status: "pending", text: null, url: null, has_file: false, received_at: null },
+      { id: 72, label: "Texto de quiénes son", kind: "text", required: true, status: "pending", text: null, url: null, has_file: false, received_at: null },
+      { id: 73, label: "Enlace a tus redes", kind: "link", required: false, status: "pending", text: null, url: null, has_file: false, received_at: null },
+      { id: 74, label: "Horario de atención", kind: "text", required: true, status: "received", text: "Lunes a sábado, 6 a. m. a 7 p. m.", url: null, has_file: false, received_at: `${day(-2)}T15:00:00+00:00` },
+    ],
     materials: [
       { id: 61, label: "Logo del negocio", kind: "file", required: true, status: "pending", text: null, url: null, has_file: false },
       { id: 62, label: "Enlace a tus redes", kind: "link", required: false, status: "pending", text: null, url: null, has_file: false },
@@ -211,7 +259,7 @@ function receipt() {
 function portal(method, path, url, body, token, res) {
   if (state.name === "expired") return send(res, 401, { message: "Sesión vencida." });
   if (token !== "mock-portal") return send(res, 401, { message: "Unauthenticated." });
-  if (path === "/me") return send(res, 200, { user: state.name === "foreign" ? { name: "Carlos Ruiz", email: "carlos@example.test" } : state.name === "renamed" ? { name: account.name, email: "anterior@example.test" } : { name: account.name, email: account.email }, partner: { name: "Inflinds" }, businesses: state.businesses });
+  if (path === "/me") return send(res, 200, { user: state.name === "foreign" ? { name: "Carlos Ruiz", email: "carlos@example.test" } : state.name === "noname" ? { name: "", email: account.email } : state.name === "renamed" ? { name: account.name, email: "anterior@example.test" } : { name: account.name, email: account.email }, partner: { name: "Inflinds" }, businesses: state.businesses });
   if (path === "/logout") return send(res, 200, {});
   if (path === "/password") return send(res, 200, { ok: true });
   const match = path.match(/^\/businesses\/(\d+)(\/.*)?$/);
@@ -280,7 +328,8 @@ function portal(method, path, url, body, token, res) {
   }
   if (rest === "/request-types") {
     if (state.name === "typesdown") return send(res, 500, {});
-    return state.name === "new" ? send(res, 200, types) : send(res, 404, {});
+    const included = { plan: { name: "Mantenimiento Base", state: "active", limit: 2, used: 1, remaining: 1 }, planout: { name: "Mantenimiento Base", state: "active", limit: 2, used: 2, remaining: 0 }, planlate: { name: "Mantenimiento Base", state: "overdue", limit: 2, used: 0, remaining: 2 } }[state.name];
+    return state.name === "new" || included ? send(res, 200, { ...types, included: included ?? null }) : send(res, 404, {});
   }
   const request = rest.match(/^\/requests\/(\d+)\/(messages|accept|reject|quote-pdf)$/);
   if (request) {
@@ -316,6 +365,74 @@ function portal(method, path, url, body, token, res) {
     Object.assign(found, { status: "received", url: body.url ?? null, has_file: Boolean(body.file) });
     return send(res, 200, found);
   }
+  if (state.project) {
+    const work = state.project;
+    const count = () => (state.posts[rest] = (state.posts[rest] ?? 0) + 1);
+    if (rest === "/project-starts") {
+      const row = (id, project, materials) => ({ id, quote_id: id, status: "started", start_condition: "payment", next_step: { state: "started", amount_cents: 0, payment: null }, project: project && { id: project.id, number: project.number, name: project.name, status: project.status }, materials });
+      const kept = ["materials", "silence"].includes(state.name) ? state.kit : state.kit.map((entry) => ({ ...entry, status: "received", received_at: `${day(-9)}T15:00:00+00:00` }));
+      const rows = [row(9, work, kept)];
+      if (state.name === "many") rows.push(row(8, { id: 3, number: "P-001", name: "Redes de enero", status: "active" }, []));
+      return send(res, 200, { data: rows });
+    }
+    if (rest === "/projects/2" && method === "GET") {
+      if (state.name === "noproject") return send(res, 404, {});
+      state.reads += 1;
+      if (state.name === "moved" && state.reads === 2) work.stages[1].review.report = "Versión nueva: cambiamos la portada.";
+      if (state.name === "two" && match[1] === "12") return send(res, 404, {});
+      return send(res, 200, work);
+    }
+    if (rest === "/projects/3") return send(res, 200, { ...work, id: 3, name: "Redes de enero", waiting_for_you: false, stages: [{ ...work.stages[0], id: 31, name: "Piezas del mes", status: "in_progress", review: null }] });
+    const file = rest.match(/^\/projects\/2\/files\/(\d+)$/);
+    if (file && file[1] === "81") return send(res, 200, Buffer.from("%PDF-1.4\n%%EOF"), "application/pdf");
+    if (file) return send(res, 200, Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64"), "image/png");
+    const answer = rest.match(/^\/project-stages\/(\d+)\/(accept|request-changes|change-quote)$/);
+    if (answer && method === "POST") {
+      count();
+      const stage = work.stages.find((entry) => entry.id === Number(answer[1]));
+      if (!stage) return send(res, 404, {});
+      state.lastBody = body;
+      if (answer[2] === "change-quote") {
+        if (!stage.change_quote) return send(res, 409, { message: "Este valor ya no está pendiente de tu respuesta.", reason: "no_change" });
+        if (stage.change_quote.amount_cents !== body.amount_cents) return send(res, 409, { message: "El valor cambió. Revísalo antes de responder.", reason: "amount_changed" });
+        stage.change_quote = null;
+        stage.changes_in_review = body.decision === "reject";
+        work.waiting_for_you = false;
+        return send(res, 200, work);
+      }
+      if (stage.status !== "submitted") return send(res, 409, { message: "Esta etapa no está esperando tu respuesta.", reason: "not_waiting" });
+      if (state.name === "stuck") return send(res, 409, { message: "El documento cambió después de enviarte el enlace. Pídele al negocio uno nuevo.", reason: "changed" });
+      if (answer[2] === "accept") {
+        if (String(body.signer_name ?? "").length < 3 || body.consent !== true) return send(res, 422, { message: "Falta tu nombre.", errors: { signer_name: ["Escribe tu nombre completo."] } });
+        stage.status = "billed";
+        const following = work.stages.find((entry) => entry.status === "pending");
+        if (following) following.status = "in_progress";
+        if (stage.review.billing_cents > 0) state.pending.push({ key: "stage-1", concept: `Etapa ${stage.name}`, amount_cop: stage.review.billing_cents / 100, due_on: day(5) });
+      } else {
+        if (String(body.text ?? "").length < 3 || body.text.length > 500) return send(res, 422, { message: "Revisa el texto." });
+        stage.rounds.used += 1;
+        stage.status = "in_progress";
+        stage.review = null;
+        stage.changes_in_review = stage.rounds.used > stage.rounds.included;
+      }
+      work.waiting_for_you = false;
+      if (state.name === "lost") return res.destroy();
+      return send(res, 200, work);
+    }
+    const sent = rest.match(/^\/project-materials\/(\d+)$/);
+    if (sent && method === "POST") {
+      count();
+      const found = state.kit.find((entry) => entry.id === Number(sent[1]));
+      if (!found) return send(res, 404, {});
+      if (found.kind === "text" && !body.text) return send(res, 422, { message: "Escribe la información." });
+      if (found.kind === "link" && !/^https?:\/\//.test(body.url ?? "")) return send(res, 422, { message: "Pega un enlace completo que empiece por https://" });
+      if (found.kind === "file" && !body.file) return send(res, 422, { message: "Adjunta el archivo." });
+      Object.assign(found, { status: "received", text: body.text ?? null, url: body.url ?? null, has_file: Boolean(body.file), received_at: new Date().toISOString() });
+      if (work.status === "paused") Object.assign(work, { status: "active", due_on: day(16) });
+      if (!state.kit.some((entry) => entry.required && entry.status === "pending")) Object.assign(work, { waiting_for_you: false, due_on: work.due_on ?? day(14) });
+      return send(res, 200, found);
+    }
+  }
   return send(res, 404, {});
 }
 
@@ -327,7 +444,7 @@ createServer(async (req, res) => {
     state = fresh(url.searchParams.get("name") ?? "proposal");
     return send(res, 200, { scenario: state.name });
   }
-  if (url.pathname === "/__posted") return send(res, 200, { count: state.posted ?? 0, last: state.lastBody ?? null });
+  if (url.pathname === "/__posted") return send(res, 200, { count: state.posted ?? 0, last: state.lastBody ?? null, posts: state.posts });
   if (url.pathname === "/checkout") {
     if (state.name === "stay") {
       res.writeHead(204);
