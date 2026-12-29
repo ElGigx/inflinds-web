@@ -4,13 +4,10 @@ import { useState } from "react";
 import Choice from "@/components/Choice";
 import { PrimaryButton } from "@/components/ui";
 import { cop } from "@/lib/format";
-import { VOLUME_MAILBOXES, type ServiceRates } from "@/lib/service-rates";
-
-const MAX_MAILBOXES = 200;
+import type { ServiceRates } from "@/lib/service-rates";
+import { contactHref, mailboxLabel, MAX_MAILBOXES, VOLUME_MAILBOXES, type Domain } from "@/lib/service-selection";
 
 const UNKNOWN = "Consultar valor";
-
-type Domain = "com" | "co" | "none";
 
 type Line = { label: string; value: number | null };
 
@@ -34,7 +31,7 @@ export default function ServiceRatesCalculator({ rates }: { rates: ServiceRates 
   if (domain !== "none") lines.push({ label: `Dominio .${domain}`, value: rates[domain] });
   if (mailboxes > 0) {
     lines.push({
-      label: `${mailboxes} ${mailboxes === 1 ? "buzón" : "buzones"} de 15 GB${unit === null ? "" : ` × ${cop(unit)}`}`,
+      label: `${mailboxLabel(mailboxes)}${unit === null ? "" : ` × ${cop(unit)}`}`,
       value: unit === null ? null : unit * mailboxes,
     });
   }
@@ -114,10 +111,9 @@ export default function ServiceRatesCalculator({ rates }: { rates: ServiceRates 
             {lines.length === 0 ? "Elige un servicio" : total === null ? UNKNOWN : cop(total)}
           </p>
         </div>
-        <PrimaryButton href="/contact/" className="mt-7 w-full">
+        <PrimaryButton href={contactHref({ hosting: hosting === "yes", domain, mailboxes })} className="mt-7 w-full">
           Pedir estos servicios
         </PrimaryButton>
-        <p className="mt-3 text-sm text-fog-400">En el mensaje, cuéntanos qué dominio y cuántos buzones necesitas.</p>
       </div>
     </div>
   );

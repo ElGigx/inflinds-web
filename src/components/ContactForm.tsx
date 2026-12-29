@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { projectTypes } from "@/lib/site";
 import { POLICY_VERSION } from "@/lib/policy";
 import { sendLead } from "@/lib/lead";
+import { contactMessage } from "@/lib/service-selection";
 
 type FormState = "idle" | "submitting" | "success" | "error" | "no-consent";
 
@@ -12,6 +13,12 @@ const fieldBase =
 
 export default function ContactForm() {
   const [state, setState] = useState<FormState>("idle");
+  const messageRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const field = messageRef.current;
+    if (field && !field.value) field.value = contactMessage(window.location.search);
+  }, []);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -115,6 +122,7 @@ export default function ContactForm() {
           Mensaje <span className="text-magenta-text">*</span>
         </label>
         <textarea
+          ref={messageRef}
           id="message"
           name="message"
           required

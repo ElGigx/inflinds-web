@@ -21,7 +21,7 @@ Las respuestas se guardan 300 segundos (`REVALIDATE_SECONDS`). Si Merez no respo
 
 Cada servicio es un producto activo, sin plan asociado y con una categoría asignada que no sea `planes` ni `creditos` (sin categoría queda excluido cuando el sitio tiene esas dos), con su valor anual en `price` y su SKU en `reference`: `INF-REN-HOST`, `INF-REN-MAIL15`, `INF-REN-MAIL15-5`, `INF-REN-COM`, `INF-REN-CO`.
 
-No se guarda en caché. Sin token, sin el SKU o sin respuesta en 5 segundos, la página muestra «Consultar valor».
+La respuesta correcta se guarda 10 minutos en la memoria del servidor. Un fallo no se guarda y un valor vencido no se muestra: sin token, sin el SKU o sin respuesta en 5 segundos, la página muestra «Consultar valor».
 
 ## SDK de Merez
 

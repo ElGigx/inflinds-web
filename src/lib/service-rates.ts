@@ -1,10 +1,12 @@
+import "server-only";
+
 const API = (process.env.MEREZ_CONTENT_API_URL ?? process.env.NEXT_PUBLIC_MEREZ_API_URL ?? "https://api.merez.co/api/v1").replace(/\/$/, "");
 
 const TIMEOUT_MS = 5000;
 
 const MAX_PAGES = 20;
 
-export const VOLUME_MAILBOXES = 5;
+const CACHE_MS = 10 * 60 * 1000;
 
 export const RATE_SKUS = {
   hosting: "INF-REN-HOST",
@@ -29,10 +31,15 @@ function amount(price: string | number | null | undefined): number | null {
   return Number.isFinite(value) && value > 0 ? value : null;
 }
 
+let cached: { rates: ServiceRates; expires: number } | null = null;
+
 export async function serviceRates(): Promise<ServiceRates> {
   const rates = emptyRates();
   const token = process.env.MEREZ_CATALOG_TOKEN;
   if (!token) return rates;
+  const started = Date.now();
+  if (cached && started < cached.expires) return cached.rates;
+  cached = null;
   const keys = Object.keys(RATE_SKUS) as RateKey[];
   try {
     const signal = AbortSignal.timeout(TIMEOUT_MS);
@@ -53,5 +60,6 @@ export async function serviceRates(): Promise<ServiceRates> {
   } catch {
     return emptyRates();
   }
+  cached = { rates, expires: started + CACHE_MS };
   return rates;
 }

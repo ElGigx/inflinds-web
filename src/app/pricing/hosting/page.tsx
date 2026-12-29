@@ -3,7 +3,8 @@ import Link from "next/link";
 import ServiceRatesCalculator from "@/components/ServiceRatesCalculator";
 import { Container, Eyebrow } from "@/components/ui";
 import { cop } from "@/lib/format";
-import { serviceRates, VOLUME_MAILBOXES } from "@/lib/service-rates";
+import { serviceRates } from "@/lib/service-rates";
+import { VOLUME_MAILBOXES } from "@/lib/service-selection";
 
 export const dynamic = "force-dynamic";
 
