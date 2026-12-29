@@ -1,4 +1,4 @@
-import { formatDay, fromCents, missingMaterials, type ProjectStart } from "./rules.ts";
+import { formatDay, fromCents, missingMaterials, parseDay, type ProjectStart } from "./rules.ts";
 
 export interface Proof {
   title?: string;
@@ -38,6 +38,7 @@ export interface Review {
   next_services: NextService[];
   requires_code: boolean;
   expires_at: string | null;
+  pauses_on?: string | null;
   code?: CodeState | null;
   version?: string;
   charge?: Charge;
@@ -103,6 +104,13 @@ export function canReview(stage: Stage): boolean {
   return stage.status === "submitted" && stage.review?.status === "pending";
 }
 
+export function answerBy(review: Review | null, today = new Date()): string {
+  const pause = parseDay(review?.pauses_on);
+  if (pause && pause <= today) return "En pausa hasta que respondas";
+  const limit = pause ? review?.pauses_on : review?.expires_at;
+  return limit ? `Responde antes del ${formatDay(limit, today)}` : "Te toca responder";
+}
+
 export function reviewExpired(stage: Stage): boolean {
   return stage.status === "submitted" && stage.review?.status === "expired";
 }
@@ -141,7 +149,7 @@ export function whatChanged(shown: Stage, fresh: Stage): string[] {
     if (was !== is && typeof was === "number" && typeof is === "number") lines.push(`Al aprobar ahora se cobran ${fromCents(is)}, antes ${fromCents(was)}.`);
     else if (differs(before.charge, after.charge)) lines.push("Cambió de dónde sale el cobro.");
     if (differs(before.next_services, after.next_services)) lines.push("Cambió lo que sigue después.");
-    if (before.expires_at !== after.expires_at && after.expires_at) lines.push(`Ahora puedes responder hasta el ${formatDay(after.expires_at)}.`);
+    if (answerBy(before) !== answerBy(after)) lines.push(`Cambió tu plazo: ${answerBy(after).toLowerCase()}.`);
   }
   if (differs(shown.rounds, fresh.rounds)) lines.push("Cambiaron tus rondas de cambios.");
   const quote = shown.change_quote;

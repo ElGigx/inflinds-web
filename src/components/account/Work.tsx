@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { checkoutTarget, webLink } from "@/lib/client/entry";
-import { approvalLines, canReview, chargeOf, chargesOnApproval, codeProblem, codeStep, codeWait, currentStage, decisionBody, dueText, fingerprint, firstCharge, isApproved, nowText, progressText, readProject, resumable, roundsLeft, roundText, secureLink, sendingText, serviceText, settled, STATEMENT, stageText, takesMaterials, waitOf, whatChanged, type Decision, type Delivery, type Project, type Proof, type Stage } from "@/lib/client/projects";
+import { answerBy, approvalLines, canReview, chargeOf, chargesOnApproval, codeProblem, codeStep, codeWait, currentStage, decisionBody, dueText, fingerprint, firstCharge, isApproved, nowText, progressText, readProject, resumable, roundsLeft, roundText, secureLink, sendingText, serviceText, settled, STATEMENT, stageText, takesMaterials, waitOf, whatChanged, type Decision, type Delivery, type Project, type Proof, type Stage } from "@/lib/client/projects";
 import { fitFile, fittedText, openPicture, refusalText } from "@/lib/client/images";
 import { FILE_ACCEPT } from "@/lib/client/request-types";
 import { clockText, featureAbsent, formatDay, fromCents, needsPayment, needsPurchaseOrder, railLabel, STEP_TEXT, type ProjectStart, type StartPayment } from "@/lib/client/rules";
@@ -844,7 +844,7 @@ function Detail({ start, back, ...props }: WorkProps & { start: ProjectStart; ba
           {project?.delivery ? <Delivered access={access} path={path} delivery={project.delivery} /> : null}
           {review?.review ? (
             <section className="next" id="review" tabIndex={-1}>
-              <div className="mute strong">{review.review.expires_at ? `Responde antes del ${formatDay(review.review.expires_at)}` : "Te toca responder"}</div>
+              <div className="mute strong">{answerBy(review.review)}</div>
               <h2>Revisa esta etapa</h2>
               <p className="strong">{review.name}</p>
               {silent ? <p className="note">El trabajo está en pausa mientras lo ves con calma. Al responder, lo retomamos y verás la fecha nueva.</p> : null}

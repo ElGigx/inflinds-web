@@ -2,10 +2,10 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { checkoutTarget } from "@/lib/client/entry";
-import { formatDay, howToPay, money, paymentState, railLabel, type Overview, type PaymentRow, type Pending } from "@/lib/client/rules";
+import { formatDay, howToPay, money, paymentState, railLabel, takesTransfer, type Overview, type PaymentRow, type Pending } from "@/lib/client/rules";
 import { actionError, Loading, Modal, openFile, Problem, useResource, type PanelAccess } from "./parts";
 
-function PendingRow({ access, base, siteId, item, online, primary, provider, onChange }: { access: PanelAccess; base: string; siteId: number; item: Pending; online: boolean; primary: boolean; provider: string; onChange: () => void }) {
+function PendingRow({ access, base, siteId, item, online, transfer, primary, provider, onChange }: { access: PanelAccess; base: string; siteId: number; item: Pending; online: boolean; transfer: boolean; primary: boolean; provider: string; onChange: () => void }) {
   const [telling, setTelling] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -73,9 +73,11 @@ function PendingRow({ access, base, siteId, item, online, primary, provider, onC
       <div className="value">{money(item.amount_cop)}</div>
       {state !== "review" ? (
         <div className="acts">
-          <button type="button" className="link" aria-expanded={telling} onClick={() => setTelling((open) => !open)}>
-            Ya pagué
-          </button>
+          {transfer ? (
+            <button type="button" className="link" aria-expanded={telling} onClick={() => setTelling((open) => !open)}>
+              Ya pagué
+            </button>
+          ) : null}
           {online ? (
             <button type="button" className={primary ? "act" : "soft"} disabled={busy} onClick={() => void pay()}>
               Pagar
@@ -154,7 +156,7 @@ export default function Payments({ access, base, siteId, overview, provider, onC
           <>
             <ul>
               {overview.pending.map((item) => (
-                <PendingRow key={item.key} access={access} base={base} siteId={siteId} item={item} online={overview.can_pay_online === true} primary={item.key === firstPayable} provider={provider} onChange={onChange} />
+                <PendingRow key={item.key} access={access} base={base} siteId={siteId} item={item} online={overview.can_pay_online === true} transfer={takesTransfer(overview)} primary={item.key === firstPayable} provider={provider} onChange={onChange} />
               ))}
             </ul>
             <p className="note">{howToPay(overview, provider)}</p>

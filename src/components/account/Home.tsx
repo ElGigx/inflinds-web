@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { currentStage, dueText, inProgress, nowText, progressText, resumable, waitOf } from "@/lib/client/projects";
+import { answerBy, currentStage, dueText, inProgress, nowText, progressText, resumable, waitOf } from "@/lib/client/projects";
 import { formatDay, fromCents, money, nextAction, nextCharge, renewal, STEP_TEXT, sumPending, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
 import { actionError, Icon, useResource, type PanelAccess } from "./parts";
 import { rowText, type Projects } from "./Work";
@@ -123,7 +123,7 @@ export default function Home({ access, base, overview, requests, starts, project
             : action.kind === "materials"
               ? card("magenta", paused(action.start) ? "En pausa mientras llega tu material" : action.missing === 1 ? "Falta un material tuyo" : `Faltan ${action.missing} materiales tuyos`, action.start.project?.name ?? "Tu trabajo", "", "Enviar material", () => onWork(action.start.id))
               : action.kind === "review"
-              ? card("magenta", action.stage.review?.expires_at ? `Responde antes del ${formatDay(action.stage.review.expires_at)}` : "Te toca responder", `Revisa «${action.stage.name}»`, "", "Revisar", () => onWork(action.start.id))
+              ? card("magenta", answerBy(action.stage.review), `Revisa «${action.stage.name}»`, "", "Revisar", () => onWork(action.start.id))
               : action.kind === "price"
               ? card("orange", "Un cambio se cotiza aparte", action.stage.name, fromCents(action.stage.change_quote?.amount_cents ?? 0), "Ver el valor", () => onWork(action.start.id))
               : action.kind === "due"

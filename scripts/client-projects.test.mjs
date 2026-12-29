@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { includedText, nextAction, readIncluded, respondText } from "../src/lib/client/rules.ts";
-import { approvalLines, canReview, changesProblem, currentStage, dueText, fingerprint, nowText, pauseOf, progressText, readProject, roundText, secureLink, sendingText, settled, stageText, takesMaterials, waitOf, inProgress } from "../src/lib/client/projects.ts";
+import { includedText, nextAction, readIncluded, respondText, takesTransfer } from "../src/lib/client/rules.ts";
+import { answerBy, approvalLines, canReview, changesProblem, currentStage, dueText, fingerprint, nowText, pauseOf, progressText, readProject, roundText, secureLink, sendingText, settled, stageText, takesMaterials, waitOf, inProgress } from "../src/lib/client/projects.ts";
 import { createClient } from "../src/lib/client/session.ts";
 
 const review = (over = {}) => ({ status: "pending", report: "Listo", proofs: [], photo_ids: [], billing_cents: 5000000, next_services: [], requires_code: false, expires_at: "2027-01-20T00:00:00Z", ...over });
@@ -37,6 +37,21 @@ test("a pause by silence can be resumed and a pause of the team cannot", () => {
   assert.equal(dueText(project({ due_on: null })), "por confirmar");
   assert.equal(dueText(project(), new Date("2027-01-02T12:00:00")), "15 de enero");
   assert.equal(dueText(project({ status: "finished" })), null);
+});
+
+test("the client reads the day the work really pauses", () => {
+  const today = new Date("2027-01-02T12:00:00");
+  assert.equal(answerBy(review({ pauses_on: "2027-01-13", expires_at: "2027-02-27T00:00:00Z" }), today), "Responde antes del 13 de enero");
+  assert.equal(answerBy(review({ pauses_on: "2027-01-02" }), today), "En pausa hasta que respondas");
+  assert.equal(answerBy(review({ pauses_on: null, expires_at: "2027-01-20T15:00:00Z" }), today), "Responde antes del 20 de enero");
+  assert.equal(answerBy(review({ expires_at: null }), today), "Te toca responder");
+});
+
+test("telling a payment is only for a direct transfer", () => {
+  const overview = { services: [], pending: [], payment: null };
+  assert.equal(takesTransfer({ ...overview, can_pay_online: true, payments: [{ rail: "wompi", kind: "gateway" }] }), false);
+  assert.equal(takesTransfer({ ...overview, can_pay_online: true, payments: [{ rail: "wompi", kind: "gateway" }, { rail: "bre-b", kind: "transfer", key: "@estudio" }] }), true);
+  assert.equal(takesTransfer({ ...overview, can_pay_online: false, payments: [] }), true);
 });
 
 test("a decision goes before materials on the home", () => {

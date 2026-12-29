@@ -126,7 +126,7 @@ export function fromCents(value: number): string {
   return money(value / 100);
 }
 
-function parseDay(value: string | null | undefined): Date | null {
+export function parseDay(value: string | null | undefined): Date | null {
   if (!value) return null;
   const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00` : value);
   return Number.isNaN(date.getTime()) ? null : date;
@@ -342,6 +342,11 @@ export function railLabel(rail: string | null): string {
   return rail === "manual" ? "Manual" : (rail ?? "");
 }
 
+export function takesTransfer(overview: Overview): boolean {
+  if (!overview.can_pay_online) return true;
+  return overview.payments ? overview.payments.some((rail) => rail.rail === "bre-b" && Boolean(rail.key)) : Boolean(overview.payment?.key);
+}
+
 export function howToPay(overview: Overview, provider: string): string {
   const lines: string[] = [];
   if (overview.payments) {
@@ -352,5 +357,6 @@ export function howToPay(overview: Overview, provider: string): string {
   } else if (overview.payment?.key) {
     lines.push(`Transfiere por Bre-B a la llave ${overview.payment.key}${overview.payment.instructions ? ` · ${overview.payment.instructions}` : ""}. Después toca «Ya pagué» y ${provider} lo confirma.`);
   }
+  if (lines.length === 0 && overview.can_pay_online) return "Para pagar en línea, toca «Pagar».";
   return lines.length > 0 ? lines.join(" ") : `Paga con el medio que acordaste con ${provider} y toca «Ya pagué»: le llega el aviso y lo confirma.`;
 }
