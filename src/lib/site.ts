@@ -173,6 +173,9 @@ export type Plan = {
   features: string[];
   cta: string;
   popular?: boolean;
+  priceNote?: string;
+  startNote?: string;
+  selfServe?: { question: string; detail: string; label: string; href: string };
 };
 
 export const plans: Plan[] = [
@@ -213,24 +216,34 @@ export const plans: Plan[] = [
   },
   {
     slug: "ecommerce",
-    name: "E-commerce",
-    desc: "Para vender en línea con catálogo, pedidos y pagos.",
+    name: "Tienda en línea",
+    desc: "Para vender tus productos en línea: catálogo, carrito, pagos y pedidos.",
     price: null,
+    priceNote: "Te cotizamos según tu catálogo",
     featuresIntro: "Todo lo de Sitio informativo, más:",
     features: [
       "Tienda sobre Merez, con pago por transferencia, tarjeta y débito bancario",
       "Catálogo con fichas de producto que sí se leen",
+      "Carrito de compras",
       "Gestión de pedidos y del inventario en el mismo lugar",
       "SEO técnico y rendimiento",
-      "Integraciones según tu operación",
+      "Conexión de la tienda con lo que ya usas, según tu operación",
     ],
-    cta: "Comenzar ahora",
+    startNote: "Nos cuentas qué vendes y te enviamos la propuesta con alcance y valor.",
+    cta: "Cotizar mi tienda",
+    selfServe: {
+      question: "¿Prefieres montarla tú?",
+      detail: "En Merez, el sitio con páginas y los pagos en línea vienen desde el plan Plus. El dominio y el correo van aparte.",
+      label: "Empezar con Merez",
+      href: "https://www.merez.co/pricing/",
+    },
   },
   {
     slug: "personalizado",
-    name: "Personalizado",
-    desc: "Soluciones a la medida para grandes desafíos.",
+    name: "A la medida",
+    desc: "Para lo que no cabe en una página, un sitio o una tienda: sistemas e integraciones.",
     price: null,
+    priceNote: "Se cotiza según el alcance",
     featuresIntro: "Según tu proyecto:",
     features: [
       "Sistemas y plataformas a medida",
