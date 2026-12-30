@@ -1420,6 +1420,7 @@ async function contact(size, tag) {
   await shot(page, `${tag}-contact`);
   await page.click('dialog[open] [aria-label="Cerrar"]');
   await wait(300);
+  expect(Boolean(await page.$(".cp .dock-row>.tools")), `${tag}: tools not outside the resting composer`);
   await page.click("#find-open");
   await wait(400);
   await page.click('.cp .finder.open .plus');
