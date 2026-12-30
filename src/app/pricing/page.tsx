@@ -14,7 +14,7 @@ import {
 export const metadata: Metadata = {
   title: "Precios",
   description:
-    "Planes y precios de Inflinds en pesos colombianos: landing page, sitio informativo, e-commerce y proyectos personalizados.",
+    "Planes y precios de Inflinds en pesos colombianos: landing page, sitio informativo, tienda en línea y proyectos a la medida.",
 };
 
 // Razones de valor del hero (columna derecha).
@@ -110,7 +110,7 @@ export default async function PricingPage() {
           <SectionHeading
             eyebrow="Elige tu plan"
             title="Planes diseñados para cada etapa de tu negocio"
-            intro="Precios en pesos colombianos. Los dos primeros son de precio fijo; el e-commerce y los proyectos personalizados se cotizan según el alcance."
+            intro="Precios en pesos colombianos. Los dos primeros son de precio fijo. La tienda en línea se cotiza según tu catálogo; los sistemas e integraciones, según su alcance."
           />
           <div className="mt-12 grid items-stretch gap-6 md:grid-cols-2 xl:grid-cols-4">
             {pricingPlans.map((plan) =>
@@ -132,7 +132,7 @@ export default async function PricingPage() {
                     </p>
                     {plan.medida && (
                       <p className="mt-2 text-xs text-slate-400">
-                        A la medida: <PriceTag value={plan.medida.from} /> a <PriceTag value={plan.medida.to} align="right" />
+                        Con más alcance: <PriceTag value={plan.medida.from} /> a <PriceTag value={plan.medida.to} align="right" />
                       </p>
                     )}
                     <hr className="my-5 border-white/10" />
@@ -170,13 +170,13 @@ export default async function PricingPage() {
                       </p>
                       {plan.medida && (
                         <p className="mt-2 text-xs text-muted">
-                          A la medida: <PriceTag value={plan.medida.from} /> a <PriceTag value={plan.medida.to} align="right" />
+                          Con más alcance: <PriceTag value={plan.medida.from} /> a <PriceTag value={plan.medida.to} align="right" />
                         </p>
                       )}
                     </>
                   ) : (
-                    <p className="mt-6 font-display font-extrabold text-3xl text-brand-600">
-                      A la medida
+                    <p className="mt-6 font-display font-extrabold text-xl leading-snug text-brand-600">
+                      {plan.priceNote}
                     </p>
                   )}
                   <hr className="my-5 border-line" />
@@ -193,9 +193,19 @@ export default async function PricingPage() {
                       </li>
                     ))}
                   </ul>
+                  {plan.startNote && <p className="mt-6 text-sm leading-relaxed text-slate">{plan.startNote}</p>}
                   <SecondaryButton href="/contact/" className="mt-7 w-full">
                     {plan.cta} <span aria-hidden="true" className="ml-2">→</span>
                   </SecondaryButton>
+                  {plan.selfServe && (
+                    <div className="mt-5 border-t border-line pt-4">
+                      <p className="text-sm font-bold text-ink">{plan.selfServe.question}</p>
+                      <p className="mt-1 text-sm leading-relaxed text-slate">{plan.selfServe.detail}</p>
+                      <a href={plan.selfServe.href} className="link-text mt-1">
+                        {plan.selfServe.label} <span aria-hidden="true" className="ml-2">→</span>
+                      </a>
+                    </div>
+                  )}
                 </div>
               )
             )}
@@ -251,7 +261,7 @@ export default async function PricingPage() {
         <Container>
           <div className="grid gap-12 lg:grid-cols-2">
             <div>
-              <Eyebrow tone="dark">Cotizados a medida</Eyebrow>
+              <Eyebrow tone="dark">Se cotizan aparte</Eyebrow>
               <h2 className="mt-3 font-display font-extrabold text-3xl leading-tight">
                 Proyectos sin tarifa fija
               </h2>
@@ -305,7 +315,7 @@ export default async function PricingPage() {
               <li>Todos los precios están en pesos colombianos (COP). El precio publicado es el total que pagas. Los valores completos de los planes son $ 990.000 (Landing Page) y $ 1.530.000 (Sitio informativo); pasa el cursor o toca una cifra abreviada para ver su valor completo.</li>
               <li>Los valores pueden ajustarse según alcance, complejidad y necesidades de cada cliente, y pueden cambiar sin previo aviso.</li>
               <li>Toda propuesta comercial firmada tiene prioridad sobre esta lista cuando existan acuerdos específicos.</li>
-              <li>Los proyectos personalizados requieren cotización independiente.</li>
+              <li>La tienda en línea y los proyectos a la medida requieren cotización independiente.</li>
             </ul>
           </div>
         </Container>

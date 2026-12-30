@@ -1,6 +1,7 @@
 import data from "@/content/design-system/identity.json";
 import tokens from "@/content/design-system/tokens.json";
 import { contrast } from "@/lib/ds/isotypes";
+import { MEREZ_AGENTS } from "@/lib/ds/products";
 import type { Block, DsPage } from "@/lib/ds/model";
 
 export type IdentityPart = "brand" | "role" | "logo" | "backgrounds" | "light" | "button";
@@ -92,6 +93,8 @@ export function identityPage(): DsPage {
         list(data.light),
         heading("Qué se muestra · Decidido · 25-dic-2026", "shown"),
         list(data.shown),
+        heading("Agentes de Merez", "agents"),
+        { type: "links", items: [MEREZ_AGENTS] },
       ],
       behavior: [
         heading("Movimiento", "movement"),

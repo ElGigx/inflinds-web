@@ -6,6 +6,7 @@ import MerezAnalytics from "@/components/MerezAnalytics";
 import MerezSdk from "@/components/MerezSdk";
 import MetaPixel from "@/components/MetaPixel";
 import PrivacyBoundary from "@/components/PrivacyBoundary";
+import GoogleAnalytics from "@/components/GoogleAnalytics";
 import ConsentBanner from "@/components/ConsentBanner";
 import SectionNav from "@/components/SectionNav";
 import TabBar from "@/components/TabBar";
@@ -96,6 +97,7 @@ export default function RootLayout({
         <MerezSdk />
         <MerezAnalytics />
         <MetaPixel />
+        <GoogleAnalytics />
         <div data-site-chrome data-site-frame className="contents">
           <Header />
           <SectionNav />

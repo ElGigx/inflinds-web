@@ -1,4 +1,5 @@
 import data from "@/content/design-system/isotypes.json";
+import { MEREZ_AGENTS } from "@/lib/ds/products";
 import type { Block, DsPage, PatternStatus } from "@/lib/ds/model";
 
 export type IsotypePart = "kinds" | "anatomy" | "palette" | "pairs" | "themes" | "sizes" | "contrast" | "catalog" | "exceptions";
@@ -81,6 +82,8 @@ export function isotypePage(): DsPage {
         { type: "list", items: data.howTo, ordered: true },
         heading("Catálogo", "catalog"),
         part("catalog"),
+        heading("Agentes de Merez", "agents"),
+        { type: "links", items: [MEREZ_AGENTS] },
       ],
       behavior: [
         { type: "list", items: data.behavior },

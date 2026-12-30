@@ -166,6 +166,19 @@ export default function DsBlocks({ blocks }: { blocks: Block[] }) {
                 <code>{block.text}</code>
               </pre>
             );
+          case "links":
+            return (
+              <ul key={index} className="space-y-2">
+                {block.items.map((item) => (
+                  <li key={item.href}>
+                    <a href={item.href} className="link-sales min-h-11">
+                      {item.label} <span aria-hidden="true">↗</span>
+                    </a>
+                    <p className="text-sm text-slate">{item.text}</p>
+                  </li>
+                ))}
+              </ul>
+            );
           case "tokens":
             return <Tokens key={index} group={block.group} />;
           case "rules":

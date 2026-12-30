@@ -1,4 +1,5 @@
 import { PAGES, SECTIONS, newsEntries, pageHref } from "@/lib/ds/model";
+import { RELATION, productLines } from "@/lib/ds/products";
 
 export const dynamic = "force-static";
 
@@ -12,6 +13,10 @@ export function GET() {
     "",
     "## Para empezar",
     `- [Todo en un solo archivo](${BASE}/design-system/llms-full.txt): método, reglas, patrones y tokens completos en texto plano.`,
+    "",
+    "## Sistemas de cada producto",
+    RELATION,
+    ...productLines(),
     "",
     "## Datos",
     `- [Tokens](${BASE}/design-system/tokens.json): roles de color, tipografía y forma.`,

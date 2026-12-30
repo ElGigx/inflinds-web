@@ -18,6 +18,7 @@ import {
   type DsPage,
 } from "@/lib/ds/model";
 import { ISOTYPES, contrastRows, familyLabel, hex, markColorsRows, type IsotypePart } from "@/lib/ds/isotypes";
+import { RELATION, productLines } from "@/lib/ds/products";
 import { identityLines } from "@/lib/ds/identity";
 
 const BASE = "https://inflinds.com";
@@ -66,6 +67,8 @@ function blockLines(block: Block): string[] {
       return [`Columnas: ${block.head.join(" | ")}`, ...block.rows.map((row) => `- ${row.join(" | ")}`)];
     case "code":
       return [block.text];
+    case "links":
+      return block.items.map((item) => `- ${item.label}: ${item.href}. ${item.text}`);
     case "rules":
       return block.ids.length ? [`Reglas: ${block.ids.join(", ")}`] : [];
     case "tokens":
@@ -173,6 +176,10 @@ export function buildLlmsFull(): string {
     `- Un patrón «${STATUS_LABELS.live}» ya se usa en producción. Uno «${STATUS_LABELS.building}» se diseña así, pero no se presenta como disponible.`,
     "- Si dos indicaciones chocan, gana la más reciente.",
     `- Versión de la base: ${sourceInfo().version}. Índice corto: ${BASE}/design-system/llms.txt`,
+    "",
+    "## Sistemas de cada producto",
+    RELATION,
+    ...productLines(),
     "",
     "## Identidad Inflinds",
     ...bySection("identity").flatMap(pageLines),
