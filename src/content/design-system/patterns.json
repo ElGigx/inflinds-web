@@ -938,10 +938,10 @@
       "desktop": "Igual que en teléfono.",
       "phone": "Igual que en escritorio.",
       "accessibility": [
-        "El color nunca va solo: icono y etiqueta («Castor propone», «Tú»).",
+        "El color nunca va solo: icono y etiqueta («El asistente propone», «Tú»).",
         "En claro el amarillo no es texto."
       ],
-      "yes": "Etiqueta e icono junto al color: «Castor propone», «Tú».",
+      "yes": "Etiqueta e icono junto al color: «El asistente propone», «Tú».",
       "no": "Verde como adorno, o amarillo como texto en claro.",
       "components": [
         "CostButton"
@@ -1017,7 +1017,7 @@
         "Se va",
         "Un error no es un toast: es ErrorBand"
       ],
-      "desktop": "Abajo a la derecha, sobre el compositor (CastorStack).",
+      "desktop": "Abajo a la derecha, sobre el compositor.",
       "phone": "Sobre el compositor, con .above-composer.",
       "accessibility": [
         "role status.",

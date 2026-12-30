@@ -897,12 +897,6 @@ body:has([data-ds-example]) main {
   color: var(--cat-ink);
 }
 
-.ds-tile-folder {
-  background: var(--cat-full);
-  color: #fff;
-  box-shadow: 4px -4px 0 -1px var(--cat-soft), 8px -8px 0 -2px var(--cat-ink);
-}
-
 .ds-soft {
   background: var(--cat-soft);
   color: var(--cat-ink);

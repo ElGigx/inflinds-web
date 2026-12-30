@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/Icon";
-import { BlockHead, Glyph, People, iconButton } from "./pieces";
+import { BlockHead, Glyph, People, iconButton, roundButton } from "./pieces";
 import { Measure, Segment, Stage, sideWidth, useWidth } from "./stage";
 
 export default function DocumentsExample() {
@@ -87,7 +87,20 @@ export default function DocumentsExample() {
               <span className="block text-sm underline">Abrir para leer</span>
             </button>
           </div>
-          <input ref={field} inert={phone && open && !changing} aria-label="Escribe o pregunta" placeholder={changing ? "¿Qué cambias?" : "Escribe o pregunta"} className="mt-auto h-12 w-full rounded-full bg-paper px-5 text-base text-ink" />
+          <div className="mt-auto flex w-full gap-2" inert={phone && open && !changing}>
+            <button type="button" className={roundButton} aria-label="Herramientas">
+              <Glyph kind="tools" />
+            </button>
+            <span className="flex h-12 min-w-0 flex-1 items-center rounded-full bg-paper">
+              <input ref={field} aria-label="Escribe o pregunta" placeholder={changing ? "¿Qué cambias?" : "Escribe o pregunta"} className="h-12 w-full min-w-0 rounded-full bg-transparent pl-5 text-base text-ink" />
+              <button type="button" className={`${roundButton} bg-transparent`} aria-label="Dictar">
+                <Glyph kind="mic" />
+              </button>
+            </span>
+            <button type="button" className={roundButton} aria-label="Agregar">
+              <Glyph kind="plus" />
+            </button>
+          </div>
         </div>
         {open && (
           <section

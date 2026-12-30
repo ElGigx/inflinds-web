@@ -110,7 +110,7 @@
     },
     {
       "id": "castor-notices-top-right",
-      "text": "Avisos de Castor (CastorStack). Aparecen arriba a la derecha, bajo la barra superior, en escritorio; en teléfono, arriba bajo la barra. Nunca abajo."
+      "text": "Avisos del asistente. Aparecen arriba a la derecha, bajo la barra superior, en escritorio; en teléfono, arriba bajo la barra. Nunca abajo."
     },
     {
       "id": "profile-gear",
@@ -122,7 +122,7 @@
     },
     {
       "id": "destination-icon-map",
-      "text": "Mapa de íconos de destino. Cada destino tiene su propio símbolo del sprite; ninguno se repite entre áreas ni entre barra y rail: Inicio home · Notificaciones bell · Conversaciones chat-bubbles · Asistencia y chat de Castor assistant · Marketplace layers · Agentes user-group · Leads y Clientes user-group · Contactos building-office · Correo envelope · Tareas inbox · Automatizaciones bolt · Ventas y cobros banknotes · Inventario cube · Calendario y Citas calendar y clock · Sitio globe · Marca sparkles · Ajustes gear (nunca sun, que es solo del tema claro) · Cuenta Inflinds bolt · Corona MerezMark para lo del negocio en Merez."
+      "text": "Mapa de íconos de destino. Cada destino tiene su propio símbolo del sprite; ninguno se repite entre áreas ni entre barra y rail: Inicio home · Notificaciones bell · Conversaciones chat-bubbles · Asistencia y chat del asistente assistant · Marketplace layers · Agentes user-group · Leads y Clientes user-group · Contactos building-office · Correo envelope · Tareas inbox · Automatizaciones bolt · Ventas y cobros banknotes · Inventario cube · Calendario y Citas calendar y clock · Sitio globe · Marca sparkles · Ajustes gear (nunca sun, que es solo del tema claro) · Cuenta Inflinds bolt · Corona MerezMark para lo del negocio en Merez."
     },
     {
       "id": "pay-signal",
@@ -138,11 +138,11 @@
     },
     {
       "id": "one-composer",
-      "text": "El panel nunca muestra dos chats ni dos interfaces de chat a la vez. Hay un solo compositor y cambia de modo: responder al cliente, nota interna o pedir a Castor. Las pantallas se registran en él con useScreenPart; ninguna dibuja su propio campo de texto."
+      "text": "El panel nunca muestra dos chats ni dos interfaces de chat a la vez. Hay un solo compositor y cambia de modo: responder al cliente, nota interna o pedir al asistente. Las pantallas se registran en él con useScreenPart; ninguna dibuja su propio campo de texto."
     },
     {
       "id": "note-never-sent",
-      "text": "La nota interna se distingue por un contorno amarillo discontinuo de 1 px sobre el fondo neutro del campo, sin relleno ni trama, con «Solo tu equipo», y nunca viaja al canal. Esto es el campo; la nota ya puesta en la conversación sí lleva fondo amarillo suave. Si el servidor no la guarda aún, el modo queda apagado con su razón."
+      "text": "La nota interna se reconoce en amarillo mientras se escribe y ya puesta en la conversación: fondo amarillo suave y borde discontinuo, sin trama, con «Solo tu equipo», y nunca viaja al canal. Si el servidor no la guarda aún, el modo queda apagado con su razón."
     },
     {
       "id": "ai-apply-in-ink",
@@ -150,7 +150,7 @@
     },
     {
       "id": "tools-are-ai-jobs",
-      "text": "Una herramienta del compositor es un trabajo de la IA que razona y deja todo listo para que la persona solo decida; cambia según la pantalla. En la fila deslizable lo manual va en amarillo y lo de Castor con contorno verde."
+      "text": "Una herramienta del compositor es un trabajo de la IA que razona y deja todo listo para que la persona solo decida; cambia según la pantalla. En la fila deslizable lo manual va en amarillo y lo del asistente con contorno verde."
     },
     {
       "id": "autonomy-hard-limit",
@@ -162,7 +162,7 @@
     },
     {
       "id": "ai-failure-block",
-      "text": "Un fallo o rechazo de la IA es un bloque de Castor con la razón, «Reintentar» sin cobro y «Hacerlo a mano»; nunca una línea roja suelta. «Requiere tu aprobación» dice una frase en lenguaje de persona, nunca el nombre técnico de la herramienta."
+      "text": "Un fallo o rechazo de la IA es un bloque del asistente con la razón, «Reintentar» sin cobro y «Hacerlo a mano»; nunca una línea roja suelta. «Requiere tu aprobación» dice una frase en lenguaje de persona, nunca el nombre técnico de la herramienta."
     },
     {
       "id": "rust-only-broken",
@@ -320,14 +320,14 @@
     "Tinte de categoría: category-sell, category-run, category-publish, category-assist (alias de ai) y category-service (lo que te presta quien te atiende, en gris azulado) viven solo en el lanzador y en la cabecera de su app; nunca en botones, estados ni texto corrido. Cada una tiene soft, ink y full (este último solo para la carpeta del lanzador, con category-glyph encima); en el panel se escriben en components.css y lib/category-tone.ts.",
     "Marca de Merez: la Corona de tres ondas (logo/merez-mark.svg, merez-mark-dark.svg), con las ondas en mark-outer, mark-middle y mark-inner. Junto a ella, «Merez» en Raleway ExtraBold itálica.",
     "Tabla compacta: IdentityCell + RowHover. Una fila muestra solo lo que identifica el registro: nombre y, como mucho, una línea secundaria. Todo el bloque de identidad es el disparador del DetailPeek (hover o foco en escritorio, toque en teléfono); el resto de la fila y el chevrón abren el registro. Sin ícono ⓘ. A la izquierda del nombre hay una ranura fija de 12 px (CompletenessSlot), así todos los nombres empiezan en la misma x. En ella va un punto de estado, nunca texto: relleno human = por completar (faltan dos o más datos básicos), contorno neutro = incompleto (falta uno), state-done = completo. Los dos primeros se ven siempre; el completo aparece solo al pasar el cursor por la fila (group/row, REVEAL_ON_ROW_HOVER), que revela el estado de cualquier fila. El peek lleva los demás datos con ActionField (copiar con «Copiado», llamar, escribir un mensaje, correo; en teléfono un ⋯ por campo con las opciones en la misma hoja) y marca con un punto sutil los campos vacíos, sin la palabra «Falta». El hover de fila es una capa de comportamiento: revela, nunca mueve el diseño; en táctil esas cosas viven en el peek. Las tablas de Merez son compactas (Contacto, Etapa y Responsable por defecto); las extensas son de los sitios de los clientes.",
-    "Mapa de íconos de destino (cada destino tiene su propio símbolo del sprite; ninguno se repite entre áreas ni entre barra y rail): Inicio home · Notificaciones bell · Conversaciones chat-bubbles · Asistencia y chat de Castor assistant · Marketplace layers · Agentes user-group · Leads y Clientes user-group · Contactos building-office · Correo envelope · Tareas inbox · Automatizaciones bolt · Ventas y cobros banknotes · Inventario cube · Calendario y Citas calendar/clock · Sitio globe · Marca sparkles · Ajustes gear (nunca sun, que es solo del tema claro) · Cuenta Inflinds bolt · Corona MerezMark para lo del negocio en Merez.",
+    "Mapa de íconos de destino (cada destino tiene su propio símbolo del sprite; ninguno se repite entre áreas ni entre barra y rail): Inicio home · Notificaciones bell · Conversaciones chat-bubbles · Asistencia y chat del asistente assistant · Marketplace layers · Agentes user-group · Leads y Clientes user-group · Contactos building-office · Correo envelope · Tareas inbox · Automatizaciones bolt · Ventas y cobros banknotes · Inventario cube · Calendario y Citas calendar/clock · Sitio globe · Marca sparkles · Ajustes gear (nunca sun, que es solo del tema claro) · Cuenta Inflinds bolt · Corona MerezMark para lo del negocio en Merez.",
     "Bloque Cuenta Inflinds y selector de productos: al pie del menú, el rayo con el correo de la cuenta (recortado) y una fila «Productos» que lista Merez, Learn y Llévalo. La marca del negocio es el selector de marcas (modal con búsqueda en escritorio, hoja con búsqueda en teléfono); su subtítulo es la organización.",
     "Peek por hover (DetailPeek con hover). Abierto por hover o foco, se cierra cuando el puntero o el foco salen del disparador y de la tarjeta, tras una gracia de 220 ms, como un tooltip normal; un clic lo fija (queda hasta clic fuera, Esc o segundo clic). Muestra primero un esqueleto (≈140 ms) y luego el contenido. Se coloca solo en el lado visible (placement=\"auto\": arriba si abajo no cabe), nunca se corta y su alto máximo es el espacio disponible, con desplazamiento interno. Título de página con explicación: en escritorio el propio título abre el tooltip enriquecido al pasar o enfocar (subrayado punteado al pasar, sin ícono); en teléfono se conserva el ⓘ que abre la hoja inferior.",
     "Menú ⋯ agrupado. Las acciones de una pantalla se agrupan por tipo, con etiqueta mono y separador entre grupos (MoreMenuItem.group): Agregar, Organizar, Vista, Papelera. «Columnas…» abre un diálogo pequeño (hoja en teléfono) con casillas en vez de una entrada por columna; «Papelera» es un cambio de vista; no hay «Actualizar» (los datos se refrescan solos).",
     "Filtros en un solo control. Todo lo que filtra vive en «Filtros» (popover en escritorio, hoja en teléfono) y lo activo se ve como chips quitables justo debajo de la cabecera. El botón «Filtros» vive siempre en la cabecera de la página, a la derecha de la fila del título (PageHeader tools, chips en chips), nunca dentro de la columna de una lista ni en una barra propia. En teléfono «Filtros» es un botón de icono en la fila de la cabecera. La búsqueda no vive en las listas ni en «Filtros»: está en el compositor, en «/» y en Ctrl K, y arranca acotada a la colección de la lista (sección 5-nonies, «Búsqueda con ámbito»). Seleccionar es un modo que se activa desde ⋯: solo ahí aparecen casillas y acciones en lote.",
     "AnnouncementSlot. El espacio libre de la barra superior en teléfono es el hueco reservado para los anuncios de Merez (novedades, promociones, avisos de plataforma), alimentado por los avisos guardados del sitio de tipo announcement; sin anuncios no muestra nada. El logo se queda y enlaza a Inicio.",
     "Selector de marca. El bloque de marca del menú muestra el nombre de la marca y la organización debajo; al abrirlo es un modal centrado con búsqueda en escritorio y una hoja con búsqueda en teléfono, agrupado por organización.",
-    "Avisos de Castor (CastorStack). Aparecen arriba a la derecha, bajo la barra superior, en escritorio; en teléfono, arriba bajo la barra. Nunca abajo.",
+    "Avisos del asistente. Aparecen arriba a la derecha, bajo la barra superior, en escritorio; en teléfono, arriba bajo la barra. Nunca abajo.",
     "Perfil y ajustes. El menú de perfil usa el ícono gear (nunca sun) y no lleva el selector de apariencia: Claro/Oscuro/Sistema vive en Ajustes → Preferencias.",
     "Identidad de marca (una sola pantalla). «Identidad y voz» y «Kit de marca» son una pantalla con pestañas subrayadas Logo y colores · Voz · Recursos (?section=), en la cabecera de página. Recursos (la antigua biblioteca) solo aparece a quien puede usar el Estudio; las rutas viejas redirigen (/brand/library → ?section=resources, ?tab=voice → Voz).",
     "Toda lista de registros usa RecordTable. Es la tabla compartida de la regla 14: IdentityCell a la izquierda (con el punto de completitud o, donde el estado es lo que importa, StatusSlot con un StateDot), tres columnas visibles como máximo y el resto en el selector de columnas (useColumnPrefs guarda la elección por pantalla y ColumnsDialog la ofrece desde «Columnas…» en el ⋯). Las acciones por fila van en un ⋯ agrupado (MoreMenu con group), nunca como tira de botones. La búsqueda y «Filtros» (ListFilters con FilterPanel) viven en la cabecera de la página con los filtros activos como chips; ListTemplate ya no acepta una fila propia de filtros (filters). Los cambios de vista (Cobros | Suscripciones, Día | Calendario, Códigos | Campañas) son TabBar en tabs. Excepciones: Medios y Fotos (rejillas), Correo y Documentos (lista y lectura lado a lado) y Solicitudes y Por cobrar (filas que se despliegan) cambian solo la cabecera.",

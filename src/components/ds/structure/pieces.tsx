@@ -82,12 +82,19 @@ export function BlockHead({ name, children }: { name: string; children?: ReactNo
   );
 }
 
+export const roundButton = "grid h-12 w-12 flex-none place-items-center rounded-full bg-paper text-ink";
+
 export function Composer() {
   return (
     <div className="mx-auto flex w-full gap-2" style={{ maxWidth: 672 }} data-measure="composer">
-      <span className="grid h-12 flex-none place-items-center rounded-full bg-paper px-4 text-sm font-bold text-ink">Herramientas</span>
-      <span className="flex h-12 min-w-0 flex-1 items-center rounded-full bg-paper px-5 text-sm text-ink">Escribir</span>
-      <span className="grid h-12 w-12 flex-none place-items-center rounded-full bg-paper text-ink">
+      <span className={roundButton} data-part="tools">
+        <Glyph kind="tools" />
+      </span>
+      <span className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-full bg-paper pl-5 pr-4 text-sm text-ink" data-part="field">
+        <span className="min-w-0 flex-1 truncate">Escribir</span>
+        <Glyph kind="mic" />
+      </span>
+      <span className={roundButton} data-part="plus">
         <Glyph kind="plus" />
       </span>
     </div>

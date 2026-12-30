@@ -2,10 +2,22 @@
 
 import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/Icon";
+import { Mark } from "@/components/ds/DsIsotypes";
 import { BlockHead, Bubbles, Composer, Facts, Glyph, People, iconButton } from "./pieces";
 import { Measure, Segment, Stage, Toggle, blockLayout, showsList, useWidth } from "./stage";
 
 type Mode = "menu" | "app";
+
+const HOME = [
+  ["Sitio", "folder", "app-site", "publish"],
+  ["Catálogo", "folder", "app-catalog", "run"],
+  ["Clientes", "folder", "app-customers", "sell"],
+  ["Tareas", "element", "tasks", "run"],
+  ["Chat", "folder", "app-chat", "assist"],
+  ["Ventas", "folder", "app-sales", "sell"],
+  ["Agenda", "folder", "app-agenda", "run"],
+  ["Mostrador", "folder", "app-counter", "sell"],
+] as const;
 
 const SECTIONS = [
   { key: "clients", name: "Clientes", icon: "users", parts: ["Compradores", "Embudo", "Seguimientos"] },
@@ -265,9 +277,9 @@ function Desktop({ mode, width, measures }: { mode: Mode; width: number; measure
             </>
           ) : (
             <div className="grid flex-1 grid-cols-4 content-start gap-4">
-              {["Sitio", "Catálogo", "Clientes", "Tareas", "Chat", "Ventas", "Agenda", "Caja"].map((name) => (
-                <span key={name} className="text-center text-sm text-ink">
-                  <span className="mx-auto mb-2 block h-16 w-16 rounded-2xl bg-paper" />
+              {HOME.map(([name, kind, symbol, family]) => (
+                <span key={name} className="flex flex-col items-center gap-2 text-center text-sm text-ink">
+                  <Mark kind={kind} name={symbol} family={family} size={64} />
                   {name}
                 </span>
               ))}

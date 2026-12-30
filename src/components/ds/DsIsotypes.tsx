@@ -41,7 +41,7 @@ function AppArt({ markup }: { markup: string }) {
   return <svg viewBox="0 0 512 512" aria-hidden="true" className="iso-svg" dangerouslySetInnerHTML={{ __html: markup }} />;
 }
 
-function Mark({ kind, name, family, size, theme }: { kind: Kind; name: string; family: string; size: number; theme?: Theme }) {
+export function Mark({ kind, name, family, size, theme }: { kind: Kind; name: string; family: string; size: number; theme?: Theme }) {
   const forced = theme ? ` iso-force-${theme}` : "";
   return (
     <span className={`iso-mark iso-${kind}${forced}`} style={{ ...baseVars(), ...familyVars(family), width: size, height: size }} data-iso-mark={name}>
