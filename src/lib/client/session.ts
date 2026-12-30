@@ -213,7 +213,7 @@ export function createClient(env: Environment) {
     const res = await send(`/portal-session${path}`, "GET", undefined, sent);
     if (res === null) throw new ApiError(0, failureText(0, {}));
     if (res.status === 401) dropPortal(sent);
-    if (!res.ok) throw new ApiError(res.status, failureText(res.status, {}));
+    if (!res.ok) throw new ApiError(res.status, failureText(res.status, (await res.json().catch(() => ({}))) as Record<string, unknown>));
     return res;
   }
 

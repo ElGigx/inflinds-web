@@ -351,3 +351,35 @@ html:has(.cp) {
 .cp .find .narrow{display:inline}
 .cp button.find{padding-inline:12px}
 }
+.cp .today{font-size:28px;margin:6px 0 12px}
+.cp .section-head h2{display:flex;align-items:center;gap:10px}
+.cp .section-head h2 small{font:400 15px var(--cp-body);color:var(--cp-muted)}
+.cp .service-links{margin-top:28px}
+.cp .split{display:grid;grid-template-columns:minmax(0,1fr)}
+.cp .split-list,.cp .split-detail{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start}
+.cp .split .view-head{margin:0}
+.cp .split .chip-off{margin:0}
+.cp .split:not(.open)>.split-detail,.cp .split.open>.split-list{display:none}
+.cp .split-empty{padding-top:12px}
+.cp .record{font-size:24px;margin:0}
+.cp .split-detail>.back{justify-self:start;margin:0}
+.cp .split-detail>p{margin:0}
+.cp a.soft{gap:8px}
+.cp button.soft{gap:8px}
+.cp li.row-link{cursor:default}
+.cp .row-link[aria-current]{background:var(--cp-tint)}
+.cp .total-line{display:flex;justify-content:space-between;gap:12px;padding:0 14px;margin:0;font-variant-numeric:tabular-nums}
+.cp .list-search{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 12px;border-radius:var(--cp-r-field);border:1px solid var(--cp-field-line);background:var(--cp-surface)}
+.cp .list-search:focus-within{outline:3px solid var(--cp-focus);outline-offset:2px}
+.cp .list-search input:not([type=checkbox]):not([type=radio]){flex:1;border:0;padding:0;background:none;outline:0;min-height:44px}
+.cp .work-form h2{margin:0}
+.cp .catalog{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.cp .lines>li{padding-block:8px 12px}
+.cp .line-name{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cp .line-values{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
+.cp:has(.work-form) .dock{display:none}
+@container (min-width:860px){
+.cp .split{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+.cp .split:not(.open)>.split-detail,.cp .split.open>.split-list{display:grid}
+.cp .split-back{display:none}
+}

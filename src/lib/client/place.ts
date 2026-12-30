@@ -7,11 +7,13 @@ export interface Place {
   request: number | "new" | null;
   work: number | null;
   site: number | null;
+  item?: number | "new" | null;
 }
 
-const TABS: PanelTab[] = ["home", "work", "payments", "requests", "chat"];
+const TABS: PanelTab[] = ["home", "work", "payments", "requests", "chat", "customers", "quotes", "service"];
+const RECORDS: PanelTab[] = ["customers", "quotes"];
 const SECTIONS: AccountSection[] = ["profile", "security", "services"];
-const KEYS = ["tab", "account", "r", "w", "b"];
+const KEYS = ["tab", "account", "r", "w", "b", "i"];
 
 function number(value: string | null): number | null {
   return value && /^[1-9]\d{0,14}$/.test(value) ? Number(value) : null;
@@ -22,7 +24,9 @@ export function readPlace(search: string): Place {
   const wanted = query.get("tab");
   const section = SECTIONS.find((key) => key === (query.get("account") ?? wanted)) ?? null;
   const tab = TABS.find((key) => key === wanted) ?? "home";
+  const item = RECORDS.includes(tab) ? (query.get("i") === "new" ? "new" : number(query.get("i"))) : null;
   return {
+    ...(item === null ? {} : { item }),
     tab,
     section,
     request: tab === "requests" ? (query.get("r") === "new" ? "new" : number(query.get("r"))) : null,
@@ -38,6 +42,7 @@ export function writePlace(search: string, place: Place): string {
   else if (place.tab !== "home") query.set("tab", place.tab);
   if (!place.section && place.tab === "requests" && place.request !== null) query.set("r", String(place.request));
   if (!place.section && place.tab === "work" && place.work !== null) query.set("w", String(place.work));
+  if (!place.section && RECORDS.includes(place.tab) && place.item) query.set("i", String(place.item));
   if (place.site !== null) query.set("b", String(place.site));
   const rest = query.toString();
   return rest === "" ? "" : `?${rest}`;

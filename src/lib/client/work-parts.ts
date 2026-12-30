@@ -1,0 +1,151 @@
+export type PartKey = "home" | "customers" | "quotes" | "service" | "requests" | "payments" | "chat";
+
+export interface Part {
+  key: PartKey;
+  label: string;
+  position: number;
+}
+
+export interface Guard {
+  can?: { create: boolean; edit: boolean };
+  reason?: string | null;
+}
+
+export interface Customer {
+  id: number;
+  name: string | null;
+  company: string | null;
+  email: string | null;
+  phone: string | null;
+  created_at?: string | null;
+  stage?: { id: number; name: string } | null;
+  form_data?: Record<string, unknown> | null;
+  custom_fields?: Record<string, unknown> | null;
+}
+
+export interface CustomerPage extends Guard {
+  data: Customer[];
+  total: number;
+  stages: { id: number; name: string; count: number }[];
+  unattended: number;
+}
+
+export interface QuoteLine {
+  product_id: number | null;
+  description: string | null;
+  quantity: number | string;
+  unit_price: number | string;
+  vat_rate?: number | string | null;
+  subtotal?: number | string | null;
+  lead_item_id?: number | null;
+  fields?: unknown;
+}
+
+export interface Quote {
+  id: number;
+  lead_id?: number | null;
+  number: string | null;
+  status: string;
+  customer_name: string | null;
+  customer_company: string | null;
+  customer_email: string | null;
+  customer_phone: string | null;
+  subtotal: number | string | null;
+  vat_amount: number | string | null;
+  total: number | string | null;
+  expires_at?: string | null;
+  notes?: string | null;
+  items?: QuoteLine[];
+}
+
+export interface QuotePage extends Guard {
+  data: Quote[];
+  total: number;
+  counts: Record<string, number>;
+}
+
+export interface Product {
+  id: number;
+  name: string;
+  price: number;
+  type: string;
+}
+
+export interface Line {
+  product_id: number;
+  name: string;
+  price: number;
+  quantity: string;
+  unit: string;
+  saved?: { description: string | null; vat_rate: number | string | null; lead_item_id: number | null };
+}
+
+const KNOWN: PartKey[] = ["home", "customers", "quotes", "service", "requests", "payments", "chat"];
+const INSIDE_SERVICE = ["payments", "requests", "chat", "work"];
+
+export function readParts(panel: unknown): Part[] | null {
+  const rows = (panel as { parts?: unknown } | null | undefined)?.parts;
+  if (!Array.isArray(rows)) return null;
+  return (rows as Part[])
+    .filter((row) => row && KNOWN.includes(row.key) && typeof row.label === "string")
+    .sort((one, two) => (one.position ?? 0) - (two.position ?? 0));
+}
+
+export function activeKey(entries: { key: string }[], tab: string): string {
+  if (entries.some((entry) => entry.key === tab)) return tab;
+  return INSIDE_SERVICE.includes(tab) && entries.some((entry) => entry.key === "service") ? "service" : tab;
+}
+
+export function tabAllowed(entries: { key: string }[], tab: string): boolean {
+  if (entries.some((entry) => entry.key === activeKey(entries, tab))) return true;
+  return tab === "work" && entries.some((entry) => entry.key === "home") && entries.some((entry) => entry.key === "payments");
+}
+
+export function whatsappLink(phone: string | null | undefined): string | null {
+  if (!phone) return null;
+  const digits = phone.replace(/\D/g, "");
+  if (phone.trim().startsWith("+")) return digits.length >= 10 ? `https://wa.me/${digits}` : null;
+  return digits.length === 10 && digits.startsWith("3") ? `https://wa.me/57${digits}` : null;
+}
+
+export function lineItems(lines: Line[]): Record<string, unknown>[] {
+  return lines.map((line) => ({
+    product_id: line.product_id,
+    quantity: Number(line.quantity),
+    ...(line.saved || (line.unit !== "" && Number(line.unit) !== line.price) ? { unit_price: Number(line.unit) } : {}),
+    ...(line.saved?.description ? { description: line.saved.description } : {}),
+    ...(line.saved?.vat_rate != null ? { vat_rate: Number(line.saved.vat_rate) } : {}),
+    ...(line.saved?.lead_item_id ? { lead_item_id: line.saved.lead_item_id } : {}),
+  }));
+}
+
+export function sumOf(rows: { total: number | string | null }[], count: number): number | null {
+  return rows.length < count ? null : rows.reduce((sum, row) => sum + Number(row.total ?? 0), 0);
+}
+
+export const STATUS: Record<string, string> = { draft: "Borrador", confirmed: "Confirmada", sent: "Enviada", accepted: "Aceptada", rejected: "Rechazada" };
+
+export function statusView(quote: { status: string; expires_at?: string | null }, today = new Date()): { label: string; late: boolean } {
+  const open = quote.status === "confirmed" || quote.status === "sent";
+  if (open && quote.expires_at && quote.expires_at.slice(0, 10) < today.toISOString().slice(0, 10)) return { label: "Venció", late: true };
+  return { label: STATUS[quote.status] ?? quote.status, late: false };
+}
+
+export function refusalText(status: number, message: string): string {
+  return status === 404 ? "No encontramos este registro. Puede que ya no exista." : message;
+}
+
+export function customerName(row: { name?: string | null; company?: string | null }): string {
+  return row.name || row.company || "Sin nombre";
+}
+
+export function quoteName(row: { customer_name: string | null; customer_company: string | null }): string {
+  return row.customer_name || row.customer_company || "Sin cliente";
+}
+
+const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+export function matchQuotes(rows: Quote[], text: string): Quote[] {
+  const wanted = plain(text.trim());
+  return wanted ? rows.filter((row) => plain(`${row.number ?? ""} ${row.customer_name ?? ""} ${row.customer_company ?? ""}`).includes(wanted)) : [];
+}

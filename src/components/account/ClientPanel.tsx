@@ -10,23 +10,28 @@ import { fileLink } from "@/lib/client/request-types";
 import { joinWorks } from "@/lib/client/works";
 import { keepPlace, readPlace, resumePlace, writePlace, type Place } from "@/lib/client/place";
 import { attention, navEntries, partnerText, searchPanel, type AttentionTarget, type Found, type PanelTab } from "@/lib/client/panel";
+import { activeKey, customerName, matchQuotes, quoteName, readParts, tabAllowed, type Customer, type CustomerPage, type QuotePage } from "@/lib/client/work-parts";
 import { chooseSite, endedText, linkEnded, products, readIncluded, returnedPayment, troubled, type Link, type LinkedService, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
 import { ApiError, createClient, type Client, type Outcome, type PendingLink } from "@/lib/client/session";
 import AccountArea from "./AccountArea";
 import Bell from "./Bell";
 import Composer from "./Composer";
+import Customers from "./Customers";
 import Home from "./Home";
 import InvitationCard from "./Invitation";
 import { Guest } from "./Outside";
 import { useRequestTalk } from "./NewRequest";
 import { errorText, Icon, Loading, Problem, useResource, type PanelAccess } from "./parts";
 import Payments from "./Payments";
+import Quotes from "./Quotes";
 import Requests, { type RequestView } from "./Requests";
 import Shell, { type MenuData } from "./Shell";
 import Thread from "./Thread";
 import { useAssistant } from "./useAssistant";
+import { useSettled } from "./work-shared";
 import VerifyEmail from "./VerifyEmail";
 import Work, { useProjectList, useProjects, type WriteTarget } from "./Work";
+import WorkHome from "./WorkHome";
 import "./panel.css";
 
 type Tab = PanelTab;
@@ -46,6 +51,7 @@ interface Business {
   site_id: number;
   name: string | null;
   link?: Link | null;
+  role?: string;
 }
 
 let opening: Promise<Outcome> | null = null;
@@ -142,6 +148,7 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
   const [target, setTarget] = useState<WriteTarget | null>(null);
   const [aims, setAims] = useState<Record<string, string>>({});
   const [openWork, setOpenWork] = useState<number | null>(null);
+  const [item, setItem] = useState<number | "new" | null>(null);
   const [placed, setPlaced] = useState(false);
   const wantedSite = useRef<number | null>(null);
   const holder = useRef<string | null>(null);
@@ -152,6 +159,7 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
     setTab(place.tab);
     setRequestView(place.request === "new" ? { kind: "new" } : place.request ? { kind: "open", id: place.request } : { kind: "list" });
     setOpenWork(place.work);
+    setItem(place.item ?? null);
   }, []);
 
   const leave = useCallback((url: string) => {
@@ -195,6 +203,7 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
       setTab(place.tab);
       setRequestView(place.request === "new" ? { kind: "new" } : place.request ? { kind: "open", id: place.request } : { kind: "list" });
       setOpenWork(place.work);
+      setItem(place.item ?? null);
       setClient(instance);
     });
   }, []);
@@ -229,6 +238,7 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
             setAims({});
             setTarget(null);
             setOpenWork(null);
+            setItem(null);
             setRequestView({ kind: "list" });
           }
           who.current = me.user.email;
@@ -276,6 +286,7 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
   const goTab = useCallback((next: Tab) => {
     setTab(next);
     setSection(null);
+    setItem(null);
     if (next !== "work") setTarget(null);
     setSendError("");
     window.scrollTo(0, 0);
@@ -291,16 +302,18 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
       section,
       request: requestView.kind === "new" ? "new" : requestView.kind === "open" ? requestView.id : null,
       work: openWork,
+      item,
       site: many ? siteId : null,
     });
     if (next !== window.location.search) {
       const url = `${window.location.pathname}${next}`;
-      const created = readPlace(window.location.search).request === "new" && requestView.kind === "open";
+      const before = readPlace(window.location.search);
+      const created = (before.request === "new" && requestView.kind === "open") || (before.item === "new" && typeof item === "number");
       if (!placed || created) window.history.replaceState(null, "", url);
       else window.history.pushState(null, "", url);
     }
     if (!placed) queueMicrotask(() => setPlaced(true));
-  }, [client, settled, placed, tab, section, requestView, openWork, many, siteId]);
+  }, [client, settled, placed, tab, section, requestView, openWork, item, many, siteId]);
 
   useEffect(() => {
     const back = () => {
@@ -382,6 +395,11 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
       aims={aims}
       setAim={(key, value) => setAims((previous) => ({ ...previous, [key]: value }))}
       openWork={openWork}
+      item={item}
+      setItem={(value) => {
+        setItem(value);
+        window.scrollTo(0, 0);
+      }}
       setOpenWork={(id) => {
         setOpenWork(id);
         setTarget(null);
@@ -400,6 +418,7 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
         setAims({});
         setTarget(null);
         setOpenWork(null);
+        setItem(null);
         setSendError("");
       }}
       welcome={welcome}
@@ -446,6 +465,8 @@ interface PanelProps {
   setAim: (key: string, value: string) => void;
   openWork: number | null;
   setOpenWork: (id: number | null) => void;
+  item: number | "new" | null;
+  setItem: (item: number | "new" | null) => void;
   outcome: Outcome | null;
   bootError: string;
   person: Person | null;
@@ -537,8 +558,11 @@ function Panel(props: PanelProps) {
     currentSite.current = siteId;
   }, [siteId]);
   const ready = outcome?.kind === "ready" && businesses !== null && siteId !== null;
-  const base = ready ? `/businesses/${siteId}` : null;
   const business = businesses?.find((entry) => entry.site_id === siteId);
+  const member = business?.role === "member";
+  const root = ready ? `/businesses/${siteId}` : null;
+  const base = member ? null : root;
+  const granted = useResource<{ panel: unknown }>(access, member && root ? `${root}/panel` : null);
   const overview = useResource<{ overview: Overview }>(access, base);
   const requests = useResource<{ requests: RequestRow[] }>(access, base ? `${base}/requests` : null);
   const ended = linkEnded(business?.link);
@@ -620,6 +644,35 @@ function Panel(props: PanelProps) {
     },
     [setTab, siteInAddress],
   );
+
+  const shownTab: Tab = ended && tab !== "payments" && tab !== "requests" ? "payments" : tab;
+  const closed = Boolean(shared) && props.central !== null;
+  const parts = ended || shared ? null : readParts(member ? granted.data?.panel : view?.panel);
+  const entries = navEntries({ ready, ended, closed, parts: member ? (parts ?? []) : parts });
+  const known = ready && !ended && !shared && (member ? granted.data !== null : view !== null);
+  const holds = (key: Tab) => entries.some((entry) => entry.key === key);
+  const custom = holds("customers") || holds("quotes") || holds("service");
+  const first = entries[0]?.key;
+  const lostPart = known && !section && first !== undefined && !tabAllowed(entries, shownTab);
+  useEffect(() => {
+    if (lostPart) redirect(first);
+  }, [lostPart, first, redirect]);
+
+  const [lenses, setLenses] = useState<{ site: number | null; customers: string; quotes: string }>({ site: siteId, customers: "", quotes: "" });
+  const lens = lenses.site === siteId ? lenses : { site: siteId, customers: "", quotes: "" };
+  const [edited, setEdited] = useState<string | null>(null);
+  const recordKey = `${siteId}:${tab}:${props.item}`;
+  const editing = edited === recordKey;
+  const [seed, setSeed] = useState<{ site: number | null; customer: Customer } | null>(null);
+  const openRecord = (to: "customers" | "quotes", item: number | "new") => {
+    props.setTab(to);
+    props.setItem(item);
+  };
+  const setLens = (to: "customers" | "quotes", value: string) => setLenses({ ...lens, [to]: value });
+  const quoteFor = (customer: Customer) => {
+    setSeed({ site: siteId, customer });
+    openRecord("quotes", "new");
+  };
 
   const lostSection = ready && ended && !section && tab !== "payments" && tab !== "requests";
   const lostWork = ready && !section && tab === "work" && !ended && (Boolean(shared) || (!starts.loading && !works.loading && !worksFailed && projectRows.length === 0));
@@ -718,8 +771,6 @@ function Panel(props: PanelProps) {
     newRequest(text);
   }
 
-  const shownTab: Tab = ended && tab !== "payments" && tab !== "requests" ? "payments" : tab;
-  const closed = Boolean(shared) && props.central !== null;
   const composing = ready && !section && !ended && !closed && (asking || target !== null || threadPath !== null);
 
   const hint = asking ? flow.hint : target?.kind === "changes" ? "Un cambio por línea" : target?.kind === "code" ? "Código de 6 números" : target ? (target.format === "text" ? "Escribe la información" : "https://") : threadPath ? "Escribe tu mensaje" : "Escríbenos qué necesitas";
@@ -776,6 +827,8 @@ function Panel(props: PanelProps) {
 
   const goTo = (key: Tab) => {
     props.setTab(key);
+    setSeed(null);
+    setEdited(null);
     if (key === "requests") props.setRequestView({ kind: "list" });
     if (key === "work" && !target) props.setOpenWork(null);
     if (key !== "chat") refresh();
@@ -788,6 +841,7 @@ function Panel(props: PanelProps) {
 
   const openTarget = (to: AttentionTarget | Found["target"]) => {
     setSought({ site: siteId, text: "" });
+    if (to.kind === "customers" || to.kind === "quotes") return openRecord(to.kind, to.id);
     if (to.kind === "request") return openRequest(to.id);
     if (to.kind === "work") return openWork(to.id);
     if (to.kind === "service") return showService(to.key);
@@ -795,20 +849,22 @@ function Panel(props: PanelProps) {
   };
 
   const canAsk = ready && !ended && !shared;
+  const quoting = useResource<{ can?: { create: boolean } }>(access, root && holds("quotes") && tab === "customers" ? `${root}/quotes?per_page=1` : null);
+  const canQuote = Boolean(quoting.data?.can?.create);
   const menu: MenuData | null =
     ready || props.signedIn
       ? {
           name: person?.name ?? "",
           products: products(person?.linked ?? []),
-          services: ended ? [] : (view?.services ?? []),
+          services: ended || member ? [] : (view?.services ?? []),
           section,
           accountSections: props.accountSections,
           businesses: (businesses ?? []).map((entry) => ({ id: entry.site_id, name: entry.name ?? `Negocio ${entry.site_id}` })),
           siteId,
           onBusiness: props.setSiteId,
-          onAsk: canAsk ? () => newRequest() : null,
-          onPayments: ready && !closed ? () => goTo("payments") : null,
-          onWork: ready && !ended && !shared && projectRows.length > 0 ? () => goTo("work") : null,
+          onAsk: canAsk && !member ? () => newRequest() : null,
+          onPayments: ready && !closed && !member ? () => goTo("payments") : null,
+          onWork: ready && !member && !ended && !shared && projectRows.length > 0 ? () => goTo("work") : null,
           onService: showService,
           onAccount: props.openAccount,
           onLogout: props.logout,
@@ -817,13 +873,34 @@ function Panel(props: PanelProps) {
 
   const waits = projectRows.flatMap((start) => waitOf(start, start.project ? (projects.rows[start.project.id]?.project ?? null) : null) ?? []);
   const notices = ended ? attention(view, [], [], []) : attention(view, requestRows, projectRows, waits);
-  const entries = navEntries({ ready, ended, closed });
   const checked = ended ? view !== null : view !== null && requests.data !== null && !requests.error && !starts.loading && !works.loading && !projects.loading && !worksFailed;
   const unchecked = checked ? null : shared ? "Ahora no podemos revisar tus pagos." : "Todavía no pudimos revisar todo.";
   const talk = useAssistant(access, live, view?.assistant, refresh);
   const soughtText = sought.site === siteId ? sought.text : "";
+  const writingRecord = !section && (tab === "customers" || tab === "quotes") && (props.item === "new" || editing);
+  const sought_ = useSettled(soughtText.trim());
+  const foundCustomers = useResource<CustomerPage>(access, root && holds("customers") && sought_ ? `${root}/customers?per_page=4&q=${encodeURIComponent(sought_)}` : null);
+  const listedQuotes = useResource<QuotePage>(access, root && holds("quotes") && sought_ ? `${root}/quotes?per_page=100` : null);
+  const customerRows: Found[] = (foundCustomers.data?.data ?? []).map((row) => ({ key: `customer-${row.id}`, title: customerName(row), where: "Clientes", target: { kind: "customers", id: row.id } }));
+  const quoteRows: Found[] = matchQuotes(listedQuotes.data?.data ?? [], soughtText)
+    .slice(0, 4)
+    .map((row) => ({ key: `quote-${row.id}`, title: `${quoteName(row)}${row.number ? ` · ${row.number}` : ""}`, where: "Cotizaciones", target: { kind: "quotes", id: row.id } }));
+  const workRows = tab === "quotes" ? [...quoteRows, ...customerRows] : [...customerRows, ...quoteRows];
+  const oldRows = member ? [] : searchPanel(soughtText, { services: view?.services ?? [], pending: view?.pending ?? [], requests: requestRows, starts: projectRows });
+  const creating = !section && (tab === "customers" || tab === "quotes") && holds(tab) ? tab : null;
+  const canCreate = useResource<{ can?: { create: boolean } }>(access, root && creating ? `${root}/${creating}?per_page=1` : null);
+  const create =
+    creating && canCreate.data?.can?.create
+      ? {
+          label: creating === "customers" ? "Cliente" : "Cotización",
+          run: () => {
+            setSeed(null);
+            openRecord(creating, "new");
+          },
+        }
+      : null;
   const finder =
-    canAsk && !section && !asking && !target && !threadPath ? (
+    ((canAsk && !member) || (ready && custom)) && !section && !asking && !target && !threadPath && !writingRecord ? (
       <Composer
         key={shownTab}
         provider={provider}
@@ -834,8 +911,9 @@ function Panel(props: PanelProps) {
           goTo("chat");
         }}
         value={soughtText}
-        found={searchPanel(soughtText, { services: view?.services ?? [], pending: view?.pending ?? [], requests: requestRows, starts: projectRows })}
-        askLabel={flow.started ? "Seguir" : "Solicitud"}
+        found={tab === "customers" || tab === "quotes" ? [...workRows, ...oldRows].slice(0, 4) : [...oldRows, ...workRows].slice(0, 4)}
+        askLabel={member ? null : flow.started ? "Seguir" : "Solicitud"}
+        create={create}
         onChange={(text) => setSought({ site: siteId, text })}
         onOpen={openTarget}
         onAsk={(text) => {
@@ -941,6 +1019,46 @@ function Panel(props: PanelProps) {
         </button>
       </>
     );
+  } else if (member && root && siteId !== null && (granted.error || !first || (shownTab !== "customers" && shownTab !== "quotes"))) {
+    body = granted.error ? <Problem message={granted.error.message} retry={granted.reload} /> : known && !first ? <p className="mute">Todavía no tienes partes para ver en este panel. Pídeselas al dueño del negocio.</p> : <Loading />;
+  } else if (root && siteId !== null && (shownTab === "customers" || shownTab === "quotes") && holds(shownTab)) {
+    body = (
+      <div className="panel-view" id="view" key={root}>
+        {shownTab === "customers" ? (
+          <Customers
+            access={access}
+            base={root}
+            item={props.item}
+            view={lens.customers}
+            onView={(value) => setLens("customers", value)}
+            onItem={(value) => {
+              setEdited(null);
+              props.setItem(value);
+            }}
+            editing={editing}
+            onEditing={(value) => setEdited(value ? recordKey : null)}
+            onQuote={holds("quotes") && canQuote ? quoteFor : null}
+          />
+        ) : (
+          <Quotes
+            access={access}
+            base={root}
+            item={props.item}
+            view={lens.quotes}
+            onView={(value) => setLens("quotes", value)}
+            onItem={(value) => {
+              setSeed(null);
+              setEdited(null);
+              props.setItem(value);
+            }}
+            editing={editing}
+            onEditing={(value) => setEdited(value ? recordKey : null)}
+            seed={seed?.site === siteId ? seed.customer : null}
+            pickCustomer={holds("customers")}
+          />
+        )}
+      </div>
+    );
   } else if (base && siteId !== null) {
     body = (
       <>
@@ -968,6 +1086,12 @@ function Panel(props: PanelProps) {
                 Ahora no
               </button>
             </div>
+          ) : null}
+          {holds("service") && (shownTab === "requests" || shownTab === "payments" || shownTab === "chat") ? (
+            <button type="button" className="back" onClick={() => goTo("service")}>
+              <Icon name="back" />
+              Mi servicio
+            </button>
           ) : null}
           {props.returning && (props.returning.siteId === null || props.returning.siteId === siteId) ? <Confirming access={access} base={base} payKey={props.returning.key} onDone={refresh} /> : null}
           {shared && shownTab !== "chat" && shownTab !== "requests" ? null : shownTab === "chat" ? (
@@ -997,9 +1121,9 @@ function Panel(props: PanelProps) {
             />
           ) : shownTab === "work" ? (
             <>
-              <button type="button" className="back" onClick={goHome}>
+              <button type="button" className="back" onClick={holds("home") ? goHome : () => goTo("service")}>
                 <Icon name="back" />
-                Inicio
+                {holds("home") ? "Inicio" : "Mi servicio"}
               </button>
               {starts.loading || works.loading || workLoading ? (
               <Loading />
@@ -1048,10 +1172,23 @@ function Panel(props: PanelProps) {
             )
           ) : shownTab === "payments" ? (
             <Payments access={access} base={base} siteId={siteId} overview={view} provider={provider} onChange={refresh} />
+          ) : shownTab === "home" && (holds("customers") || holds("quotes")) ? (
+            <WorkHome
+              access={access}
+              base={base}
+              customers={holds("customers")}
+              quotes={holds("quotes")}
+              onOpen={openRecord}
+              onView={(to, value) => {
+                setLens(to, value);
+                goTo(to);
+              }}
+            />
           ) : requests.loading || starts.loading || works.loading || projects.loading ? (
             <Loading />
           ) : (
             <>
+              {shownTab === "service" ? <h2 className="today">Mi servicio</h2> : null}
               <Home
                 access={access}
                 base={base}
@@ -1071,6 +1208,25 @@ function Panel(props: PanelProps) {
               />
               {requests.error ? <Problem message={requests.error.message} retry={requests.reload} /> : null}
               {worksFailed || Object.values(projects.rows).some((row) => row.failed) ? <Problem message="No pudimos actualizar tu trabajo." retry={refresh} /> : null}
+              {shownTab === "service" ? (
+                <ul className="cards service-links">
+                  {(
+                    [
+                      ["requests", "Solicitudes", "file"],
+                      ["payments", "Pagos", "card"],
+                      ["chat", "Chat", "chat"],
+                    ] as const
+                  ).map(([key, label, icon]) => (
+                    <li key={key}>
+                      <button type="button" className="row-link" onClick={() => goTo(key)}>
+                        <Icon name={icon} />
+                        <span className="body">{label}</span>
+                        <Icon name="next" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </>
           )}
         </div>
@@ -1085,8 +1241,8 @@ function Panel(props: PanelProps) {
       theme={theme}
       menu={menu}
       place={(businesses?.length ?? 0) > 1 ? (business?.name ?? `Negocio ${siteId}`) : ""}
-      nav={{ entries, current: section ? null : shownTab, onPick: goTo }}
-      bell={ready && !closed ? <Bell items={notices} unchecked={unchecked} onOpen={openTarget} /> : undefined}
+      nav={{ entries, current: section ? null : (activeKey(entries, shownTab) as Tab), onPick: goTo }}
+      bell={ready && !closed && !member ? <Bell items={notices} unchecked={unchecked} onOpen={openTarget} /> : undefined}
       dock={composer ?? finder}
     >
       {body}

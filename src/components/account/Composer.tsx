@@ -12,6 +12,7 @@ interface Props {
   value: string;
   found: Found[];
   askLabel: string | null;
+  create?: { label: string; run: () => void } | null;
   provider: string;
   talk: Talk;
   onChange: (value: string) => void;
@@ -20,7 +21,7 @@ interface Props {
   onChat: (text: string) => void;
 }
 
-export default function Composer({ value, found, askLabel, provider, talk, onChange, onOpen, onAsk, onChat }: Props) {
+export default function Composer({ value, found, askLabel, create = null, provider, talk, onChange, onOpen, onAsk, onChat }: Props) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
@@ -28,7 +29,8 @@ export default function Composer({ value, found, askLabel, provider, talk, onCha
   const restore = useRef(false);
   const text = value.trim();
   const talking = talk.mode === "talk" && talk.assistant !== null;
-  const title = talking ? `Habla con ${talk.assistant?.name}` : askLabel ? "Buscar o pedir algo" : "Buscar";
+  const asks = Boolean(askLabel) && !create;
+  const title = talking ? `Habla con ${talk.assistant?.name}` : asks ? "Buscar o pedir algo" : "Buscar";
   const topup = talk.mode === "empty" ? talk.assistant : null;
 
   const close = (back: boolean) => {
@@ -105,7 +107,7 @@ export default function Composer({ value, found, askLabel, provider, talk, onCha
               <span className="clip draft">{text}</span>
             ) : talking ? (
               <span className="clip">{title}</span>
-            ) : askLabel ? (
+            ) : asks ? (
               <span className="clip">
                 <span className="wide">{title}</span>
                 <span className="narrow">Buscar o pedir</span>
@@ -114,7 +116,12 @@ export default function Composer({ value, found, askLabel, provider, talk, onCha
               <span className="clip">{title}</span>
             )}
           </button>
-          {askLabel ? (
+          {create ? (
+            <button type="button" className="ask-new" onClick={create.run}>
+              <Icon name="plus" />
+              {create.label}
+            </button>
+          ) : askLabel ? (
             <button type="button" className="ask-new" onClick={ask}>
               <Icon name="plus" />
               {askLabel}
@@ -226,7 +233,7 @@ export default function Composer({ value, found, askLabel, provider, talk, onCha
               >
                 Ir al chat
               </button>
-              {talking ? (
+              {talking || create ? (
                 <button type="button" className="link" onClick={ask}>
                   {askLabel}
                 </button>
@@ -255,8 +262,8 @@ export default function Composer({ value, found, askLabel, provider, talk, onCha
               maxLength={4000}
               autoComplete="off"
               aria-label={talking ? title : undefined}
-              aria-describedby={askLabel && !talking ? "find-to" : undefined}
-              placeholder={talking ? title : askLabel ? "Escribe tu pedido" : "Escribe lo que buscas"}
+              aria-describedby={asks && !talking ? "find-to" : undefined}
+              placeholder={talking ? title : asks ? "Escribe tu pedido" : "Escribe lo que buscas"}
               value={value}
               onChange={(event) => onChange(event.target.value)}
               onKeyDown={(event) => {
@@ -265,7 +272,7 @@ export default function Composer({ value, found, askLabel, provider, talk, onCha
                   event.preventDefault();
                   return void say();
                 }
-                if (!text || found.length > 0 || !askLabel || value.includes("\n")) return;
+                if (!text || found.length > 0 || !asks || value.includes("\n")) return;
                 event.preventDefault();
                 ask();
               }}
@@ -280,6 +287,18 @@ export default function Composer({ value, found, askLabel, provider, talk, onCha
                   <Icon name="mic" />
                 </button>
               )
+            ) : create ? (
+              <button
+                type="button"
+                className="ask-new"
+                onClick={() => {
+                  close(false);
+                  create.run();
+                }}
+              >
+                <Icon name="plus" />
+                {create.label}
+              </button>
             ) : askLabel ? (
               <button type="button" className="ask-new" onClick={ask}>
                 <Icon name="plus" />
@@ -288,7 +307,7 @@ export default function Composer({ value, found, askLabel, provider, talk, onCha
             ) : null}
           </div>
         )}
-        {askLabel && !talking ? (
+        {asks && !talking ? (
           <p id="find-to" className="to mute small">
             Lo que pidas le llega a {provider}.
           </p>

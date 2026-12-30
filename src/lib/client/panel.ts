@@ -1,12 +1,14 @@
 import type { Wait } from "./projects.ts";
 import { formatDay, fromCents, money, needsPayment, needsPurchaseOrder, STEP_TEXT, type Overview, type Pending, type ProjectStart, type RequestRow, type Service } from "./rules.ts";
 
-export type PanelTab = "home" | "work" | "payments" | "requests" | "chat";
+import type { Part } from "./work-parts.ts";
+
+export type PanelTab = "home" | "work" | "payments" | "requests" | "chat" | "customers" | "quotes" | "service";
 
 export interface NavEntry {
   key: PanelTab;
   label: string;
-  icon: "home" | "file" | "card" | "chat";
+  icon: "home" | "file" | "card" | "chat" | "people" | "money" | "work";
 }
 
 export const BASE_ENTRIES: NavEntry[] = [
@@ -21,9 +23,14 @@ export const ENDED_ENTRIES: NavEntry[] = [
   { key: "requests", label: "Cotizaciones", icon: "file" },
 ];
 
-export function navEntries(state: { ready: boolean; ended: boolean; closed: boolean }): NavEntry[] {
+const ICONS: Record<string, NavEntry["icon"]> = { home: "home", requests: "file", payments: "card", chat: "chat", customers: "people", quotes: "money", service: "work" };
+
+export function navEntries(state: { ready: boolean; ended: boolean; closed: boolean; parts?: Part[] | null }): NavEntry[] {
   if (!state.ready || state.closed) return [];
-  return state.ended ? ENDED_ENTRIES : BASE_ENTRIES;
+  if (state.ended) return ENDED_ENTRIES;
+  if (!state.parts) return BASE_ENTRIES;
+  const entries = state.parts.map((part): NavEntry => ({ key: part.key, label: part.label, icon: ICONS[part.key] }));
+  return entries.map((entry) => entry.key).join() === BASE_ENTRIES.map((entry) => entry.key).join() ? BASE_ENTRIES : entries;
 }
 
 export type Area = "publish" | "sell" | "run" | "none";
@@ -92,7 +99,7 @@ export interface Found {
   key: string;
   title: string;
   where: string;
-  target: AttentionTarget | { kind: "service"; key: string };
+  target: AttentionTarget | { kind: "service"; key: string } | { kind: "customers" | "quotes"; id: number };
 }
 
 const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
