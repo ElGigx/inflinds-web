@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useState, type CSSProperties } from "react";
+import Icon from "@/components/Icon";
 import { BlockHead, Bubbles, Composer, Facts, Glyph, People } from "./pieces";
 import { Measure, Segment, Stage, Toggle, blockLayout, showsList, useWidth } from "./stage";
 
@@ -27,10 +28,10 @@ function Strip({ on, style }: { on: boolean; style: CSSProperties }) {
   return on ? <span aria-hidden="true" className="ds-gap pointer-events-none absolute z-20" style={style} /> : null;
 }
 
-function Tag({ x, row, text }: { x: number; row: 0 | 1; text: string }) {
+function Tag({ x, at = x, row, text }: { x: number; at?: number; row: 0 | 1; text: string }) {
   return (
     <>
-      <span aria-hidden="true" className="absolute z-20 w-px bg-action" style={{ left: x, top: row ? 58 : 28, height: row ? 8 : 38 }} />
+      <span aria-hidden="true" className="absolute z-20 w-px bg-action" style={{ left: at, top: row ? 46 : 16, height: row ? 20 : 50 }} />
       <span aria-hidden="true" data-tag="" className="absolute z-30 -translate-x-1/2 whitespace-nowrap rounded-md bg-action px-1.5 font-mono font-bold leading-snug text-on-action" style={{ left: x, top: row ? 34 : 4, fontSize: "var(--measure, 14px)" }}>
         {text}
       </span>
@@ -60,10 +61,10 @@ function PageGrid({ phone, measures }: { phone: boolean; measures: boolean }) {
       </div>
       {measures && !phone && (
         <>
-          <Tag x={margin / 2 + 56} row={1} text="borde 24" />
+          <Tag x={margin / 2 + 46} at={margin / 2} row={1} text="borde 24" />
           <Tag x={margin + 2 * column + 1.5 * gutter} row={1} text="canal 24" />
           <Tag x={width / 2} row={0} text="Contenedor 1152 · 12 columnas" />
-          <Tag x={width - margin / 2 - 56} row={1} text="borde 24" />
+          <Tag x={width - margin / 2 - 46} at={width - margin / 2} row={1} text="borde 24" />
         </>
       )}
       <div className="relative space-y-6 pt-20" style={{ paddingLeft: margin, paddingRight: margin }}>
@@ -111,22 +112,24 @@ function WorkGrid({ width, pin, right, measures, phone }: { width: number; pin: 
       <div className="relative h-16 flex-none">
         {tags && (
           <>
-            <Tag x={60} row={0} text="riel 64" />
+            <Tag x={54} at={32} row={0} text="riel 64" />
             <Tag x={68} row={1} text="8" />
             {left && <Tag x={72 + side / 2} row={0} text={`${side}`} />}
             {left && <Tag x={76 + side} row={1} text="8" />}
             <Tag x={centreStart + centre / 2} row={0} text={`centro ${centre}`} />
-            <Tag x={centreStart + air / 2 + 58} row={1} text={`aire ${Math.round(air)}`} />
+            <Tag x={centreStart + air / 2 + 40} at={centreStart + air / 2} row={1} text={`aire ${Math.round(air)}`} />
             {right && !over && <Tag x={rightStart - 4} row={1} text="8" />}
             {right && <Tag x={rightStart + side / 2} row={0} text={over ? `${side} encima` : `${side}`} />}
-            <Tag x={width - 66} row={1} text="borde 12" />
+            <Tag x={width - 52} at={width - 6} row={1} text="borde 12" />
           </>
         )}
       </div>
       <div className="relative flex min-h-0 flex-1">
         <div className="w-16 flex-none pt-2" data-measure="rail">
-          {[1, 2, 3, 4].map((item) => (
-            <span key={item} className="mx-auto mb-3 block h-10 w-10 rounded-xl bg-paper" />
+          {["users", "banknote", "chat", "calendar"].map((icon) => (
+            <span key={icon} aria-hidden="true" className="mx-auto mb-3 grid h-10 w-10 place-items-center rounded-xl bg-paper text-ink">
+              <Icon name={icon} />
+            </span>
           ))}
         </div>
         <Gap on={measures} size={8} />
@@ -138,7 +141,7 @@ function WorkGrid({ width, pin, right, measures, phone }: { width: number; pin: 
                 <People />
               </div>
               {inside}
-              {tags && <Measure place="foot">12 + 8 = texto a 20</Measure>}
+              {tags && <Measure place="foot">texto a 20</Measure>}
             </div>
             <Gap on={measures} size={8} />
           </>
@@ -186,15 +189,24 @@ function Note({ on, children }: { on: boolean; children: string }) {
 function ContentGrid({ phone, measures }: { phone: boolean; measures: boolean }) {
   const columns = phone ? 4 : 6;
   const gap = measures ? "ds-gap" : "";
-  const names = ["Sitio", "Catálogo", "Clientes", "Ventas", "Agenda", "Caja"].slice(0, columns);
+  const names = [
+    ["Sitio", "layout"],
+    ["Catálogo", "grid"],
+    ["Clientes", "users"],
+    ["Ventas", "banknote"],
+    ["Agenda", "calendar"],
+    ["Caja", "receipt"],
+  ].slice(0, columns);
   return (
     <div className="space-y-6 p-4">
       <div>
         <Note on={measures}>{`Accesos: ${columns} columnas · 12 entre ellos`}</Note>
         <div className={`grid gap-3 ${gap}`} style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
-          {names.map((name) => (
+          {names.map(([name, icon]) => (
             <span key={name} className="ds-stage block pb-1 text-center text-sm text-ink">
-              <span className="mx-auto mb-1 block h-14 w-14 rounded-2xl bg-paper" />
+              <span aria-hidden="true" className="mx-auto mb-1 grid h-14 w-14 place-items-center rounded-2xl bg-paper">
+                <Icon name={icon} />
+              </span>
               {name}
             </span>
           ))}

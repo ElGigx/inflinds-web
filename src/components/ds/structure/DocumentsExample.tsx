@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Glyph, iconButton } from "./pieces";
-import { useWidth } from "./stage";
+import { BlockHead, Glyph, People, iconButton } from "./pieces";
+import { Segment, Stage, sideWidth, useWidth } from "./stage";
 
 export default function DocumentsExample() {
-  const [ref, width] = useWidth();
+  const [ref, available] = useWidth();
+  const [size, setSize] = useState(1440);
   const [open, setOpen] = useState(false);
   const [more, setMore] = useState(false);
   const [approved, setApproved] = useState(false);
@@ -13,8 +14,13 @@ export default function DocumentsExample() {
   const card = useRef<HTMLButtonElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const restore = useRef(false);
-  const phone = width > 0 && width < 600;
-  const beside = width >= 720;
+  const phone = available > 0 && available < 600;
+  const sheet = Math.max(360, sideWidth(size));
+  const room = (list: number) => size - 64 - list - sheet - 36;
+  const full = sideWidth(size);
+  const narrowed = open && room(full) < 600 && room(256) >= 600;
+  const beside = !phone && room(256) >= 600;
+  const list = narrowed ? 256 : full;
   const state = approved ? "Aprobado" : "Borrador";
 
   const close = () => {
@@ -28,10 +34,9 @@ export default function DocumentsExample() {
     card.current?.focus();
   }, [open]);
 
-  return (
-    <div ref={ref}>
+  const view = (
       <div
-        className="ds-stage relative flex h-[30rem] gap-2 overflow-hidden rounded-2xl p-3"
+        className={`ds-stage relative flex gap-2 overflow-hidden p-3 ${phone ? "h-[30rem] rounded-2xl" : "h-full"}`}
         onKeyDown={(event) => {
           if (event.key !== "Escape" || !open) return;
           event.preventDefault();
@@ -39,7 +44,22 @@ export default function DocumentsExample() {
           else close();
         }}
       >
-        <div className="flex min-w-0 flex-1 flex-col gap-2" inert={open && !beside && !changing}>
+        {!phone && (
+          <>
+            <div className="w-10 flex-none" />
+            <section aria-label="Lista fija" className="flex flex-none flex-col overflow-hidden rounded-3xl bg-paper" style={{ width: list }} data-measure="list">
+              <BlockHead name="Lista fija">
+                <span className="grid h-11 w-11 place-items-center text-ink">
+                  <Glyph kind="pin" />
+                </span>
+              </BlockHead>
+              <div className="px-3">
+                <People />
+              </div>
+            </section>
+          </>
+        )}
+        <div className="flex min-w-0 flex-1 flex-col gap-2 px-3" data-measure="talk">
           <div className="space-y-2">
             <p className="ds-say ds-say-me ml-auto">Escribe el artículo sobre cómo pintar un muro</p>
             <p className="ds-say ds-say-ai ml-auto">Listo, revísalo antes de publicar.</p>
@@ -55,8 +75,8 @@ export default function DocumentsExample() {
           <section
             aria-label="Documento"
             data-document={beside ? "beside" : "over"}
-            className={`flex flex-col rounded-3xl bg-paper ${beside ? "w-[360px] flex-none" : phone ? "absolute inset-x-0 top-0 z-10" : "absolute bottom-3 right-3 top-3 z-10 w-[360px] shadow-2xl"}`}
-            style={phone ? { bottom: changing ? 72 : 0 } : undefined}
+            className={`flex flex-col rounded-3xl bg-paper ${beside ? "flex-none" : phone ? "absolute inset-x-0 top-0 z-10" : "absolute right-3 top-3 z-10 shadow-2xl"}`}
+            style={phone ? { bottom: changing ? 72 : 0 } : beside ? { width: sheet } : { width: sheet, bottom: 72 }}
           >
             <div className="flex items-center justify-between gap-2 px-2 pt-2">
               {phone ? (
@@ -123,6 +143,23 @@ export default function DocumentsExample() {
           </section>
         )}
       </div>
+  );
+
+  return (
+    <div ref={ref} className="space-y-3">
+      {phone ? (
+        view
+      ) : (
+        <>
+          <Segment label="Ancho de la ventana" value={size} onChange={setSize} options={[1280, 1440].map((value) => ({ value, label: String(value) }))} />
+          <p className="text-sm text-ink" aria-live="polite">
+            {`Ventana ${size}, lista fija: documento ${sheet}, ${beside ? "al lado" : "encima de la conversación; el pin no se apaga"}.`}
+          </p>
+          <Stage width={size} height={620} available={available}>
+            {view}
+          </Stage>
+        </>
+      )}
     </div>
   );
 }

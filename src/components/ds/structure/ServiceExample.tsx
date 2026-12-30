@@ -1,3 +1,5 @@
+import Icon from "@/components/Icon";
+
 const STATES = [
   ["ring", "Propuesta"],
   ["half", "Tomado"],
@@ -5,7 +7,11 @@ const STATES = [
   ["done", "Listo"],
 ];
 
-const SERVICES = ["Plan", "Facturas", "Ayuda"];
+const SERVICES = [
+  ["Plan", "card"],
+  ["Facturas", "receipt"],
+  ["Ayuda", "info"],
+];
 
 export default function ServiceExample() {
   return (
@@ -26,10 +32,10 @@ export default function ServiceExample() {
       <div>
         <p className="mb-2 text-sm font-bold text-ink">Servicio: lo que te presta quien te atiende. Ficha con dibujo y nombre.</p>
         <ul className="flex gap-3">
-          {SERVICES.map((name) => (
+          {SERVICES.map(([name, icon]) => (
             <li key={name} className="text-center text-sm text-ink">
               <span aria-hidden="true" className="ds-tile ds-soft ds-cat-service mx-auto mb-1">
-                {name[0]}
+                <Icon name={icon} />
               </span>
               {name}
             </li>

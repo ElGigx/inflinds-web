@@ -20,6 +20,7 @@ function Desktop({ mode, width, measures }: { mode: Mode; width: number; measure
   const [choice, setChoice] = useState<boolean | null>(null);
   const [record, setRecord] = useState(false);
   const [resume, setResume] = useState(false);
+  const [prefs, setPrefs] = useState(false);
   const [left, setLeft] = useState(false);
   const timer = useRef<number | null>(null);
   const quiet = useRef(false);
@@ -94,7 +95,7 @@ function Desktop({ mode, width, measures }: { mode: Mode; width: number; measure
       <Glyph kind="summary" />
     </button>
   );
-  const totals = resume && <p className="mb-2 rounded-xl bg-action/10 px-3 py-2 text-sm font-bold text-ink">4 abiertas · 1 sin responder</p>;
+  const totals = resume && <p className="mb-2 rounded-xl bg-action/10 px-3 py-2 text-sm font-bold text-ink">3 por cobrar · $ 1.240.000</p>;
 
   if (app && left) {
     return (
@@ -132,6 +133,19 @@ function Desktop({ mode, width, measures }: { mode: Mode; width: number; measure
             </button>
           )}
         </div>
+        {app && (
+          <div className="absolute bottom-0 left-2.5 z-30">
+            <button type="button" className={iconButton} aria-label="Preferencias" aria-expanded={prefs} onClick={() => setPrefs(!prefs)}>
+              <Glyph kind="settings" />
+            </button>
+            {prefs && (
+              <div className="absolute bottom-0 left-14 w-72 rounded-2xl bg-paper px-4 py-3 shadow-2xl">
+                <p className="text-sm font-bold text-ink">Preferencias</p>
+                <Toggle label="Fijar la lista de Conversaciones" on={pinned} onChange={(on) => { setChoice(on); setOpen(null); }} />
+              </div>
+            )}
+          </div>
+        )}
         <nav aria-label={app ? "Secciones de la aplicación" : "Menú de muestra"}>
           <ul className="space-y-1 px-2.5 pt-2">
             {SECTIONS.map((section) => {
@@ -176,19 +190,17 @@ function Desktop({ mode, width, measures }: { mode: Mode; width: number; measure
                     >
                       <BlockHead name={inbox ? "Conversaciones" : section.name}>
                         {inbox && pin}
-                        {inbox && summary}
+                        {app && section.key === "sales" && summary}
                         <button type="button" className={iconButton} aria-label="Cerrar" onClick={() => back(section.key)}>
                           <Glyph kind="close" />
                         </button>
                       </BlockHead>
                       <div className="overflow-y-auto px-3">
                         {inbox ? (
-                          <>
-                            {totals}
-                            <People />
-                          </>
+                          <People />
                         ) : (
                           <ul>
+                            {app && section.key === "sales" && <li>{totals}</li>}
                             {section.parts.map((part) => (
                               <li key={part}>
                                 <button type="button" className="flex h-11 w-full items-center rounded-xl px-2 text-sm text-ink hover:bg-action/10" onClick={() => back(section.key)}>
@@ -210,9 +222,8 @@ function Desktop({ mode, width, measures }: { mode: Mode; width: number; measure
       {listed && (
         <section aria-label="Conversaciones" className="relative ml-2 mt-16 flex flex-none flex-col overflow-hidden rounded-3xl bg-paper" style={{ width: layout.side }} data-measure="left">
           {measures && <Measure>{layout.side}</Measure>}
-          <BlockHead name="Conversaciones">{pin}{summary}</BlockHead>
+          <BlockHead name="Conversaciones">{pin}</BlockHead>
           <div className="px-3">
-            {totals}
             <People />
           </div>
         </section>

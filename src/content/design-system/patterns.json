@@ -608,7 +608,7 @@
         "Inicio muestra una fila con el número.",
         "/notifications agrupa; la campana muestra los urgentes.",
         "Filas con regla fina (InboxRow), agrupadas en Ahora, Hoy y Cuando puedas.",
-        "Los avisos temporales de Castor (CastorStack) salen arriba a la derecha, bajo la barra superior; en teléfono, arriba bajo la barra. Nunca abajo.",
+        "Los avisos temporales del asistente salen arriba a la derecha, bajo la barra superior; en teléfono, arriba bajo la barra. Nunca abajo.",
         "Si varios avisos coinciden, una sola franja muestra el de mayor prioridad con su acción y «+N» despliega los demás: bloqueos, después configuración pendiente y al final notificaciones.",
         "Si varios avisos coinciden, una sola franja muestra el de mayor prioridad con su acción y «+N» despliega los demás: bloqueos, después configuración pendiente y al final notificaciones."
       ],
@@ -713,7 +713,10 @@
         "Vacío muestra micrófono; con texto, enviar.",
         "Con y sin saldo se ve igual en reposo. Sin saldo solo busca, no hay micrófono y dice cómo recargar.",
         "El destino (cliente, nota o equipo) solo aparece donde cambia a quién le llega.",
-        "Las respuestas sugeridas no van en el compositor: salen dentro de la conversación."
+        "Las respuestas sugeridas no van en el compositor: salen dentro de la conversación.",
+        "Un solo compositor con modos: responder al cliente, nota interna y pedir al asistente, con una línea de estado («Responde la IA · Tomar»).",
+        "Cada herramienta del asistente es un trabajo de la IA que devuelve una propuesta fija sobre el compositor; nada cambia hasta decidir.",
+        "Versión de sitio comercial: en reposo es una píldora noche centrada, con el ícono del asistente y una invitación corta propia de cada página; abrirla muestra el campo, las sugerencias y los accesos. El ícono es decorativo y muestra si piensa, habla, celebra o duerme; con la pestaña oculta se detiene y con movimiento reducido queda quieto."
       ],
       "states": [
         "Contraído",
@@ -723,7 +726,10 @@
         "Sin saldo",
         "Nota interna",
         "Propuesta pendiente",
-        "Fallo del asistente"
+        "Fallo del asistente",
+        "Guiado (preguntas encadenadas)",
+        "Trabajando",
+        "Sitio: plegado en reposo, abierto, oculto mientras se ve el campo grande del asesor y junto a la acción de la página."
       ],
       "desktop": "Centrado. Contraído mide 672 px como máximo; abierto comparte bordes con el contenido, hasta 896.",
       "phone": "Fijo abajo, respetando el área segura. Herramientas puede quedar solo con su ícono.",
@@ -731,7 +737,10 @@
         "Se abre con clic, Enter o empezando a escribir; recibir el foco no lo abre.",
         "Escape cierra primero el menú y después el compositor, y devuelve el foco al campo.",
         "Enter envía y Mayús más Enter baja de línea.",
-        "Cada botón tiene nombre y mide 44 px o más."
+        "Cada botón tiene nombre y mide 44 px o más.",
+        "Las herramientas forman una barra recorrible con flechas.",
+        "Publica su alto para que el contenido no quede tapado.",
+        "Sitio: la píldora es un botón con nombre y aria-expanded, mide 48 px, abre con un toque o con «/» y Ctrl+K, se pliega con Escape, y al desplazar o tocar fuera solo si no hay texto; devuelve el foco."
       ],
       "yes": "Contraído con Herramientas y + afuera; un solo + al abrirlo.",
       "no": "Dos botones + distintos, o un compositor que cambia de forma cuando no hay saldo.",
@@ -779,7 +788,10 @@
         "Las respuestas sugeridas salen pequeñas, con borde amarillo, del lado de la persona y solo cuando se le pregunta algo.",
         "En mensajes seguidos de la misma persona no se repite quién habla.",
         "Al enviar, mi mensaje sube arriba y la respuesta crece debajo; si la persona se desplaza, no se le mueve la pantalla.",
-        "La figura grande del personaje aparece solo cuando no hay chat."
+        "La figura grande del personaje aparece solo cuando no hay chat.",
+        "El resto es la lista de mensajes y sus herramientas.",
+        "El hilo es un registro (role log): tandas rotuladas con la hora (24 h por defecto), la otra persona a la izquierda, el compañero en amarillo y la IA con su cuadro verde, separadores de día, mensajes del sistema centrados, estado de entrega con «Reintentar» y notas de voz con la transcripción primero y «Escuchar».",
+        "Una sola lista de conversaciones: la gente de fuera primero; las del asistente se abren en su propio chat, sin duplicar la interfaz."
       ],
       "states": [
         "Vacío",

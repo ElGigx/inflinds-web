@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import Icon from "@/components/Icon";
 
 const GROUPS = [
-  { key: "sell", name: "Vender", items: ["Clientes", "Cotizaciones", "Correo"] },
-  { key: "publish", name: "Publicar", items: ["Certificados"] },
-  { key: "run", name: "Operar", items: ["Proyectos", "Agenda"] },
-  { key: "service", name: "Mi servicio", items: ["Mi servicio"] },
-  { key: "assist", name: "Asistencia", items: ["Asistente", "Ayuda"] },
+  { key: "sell", name: "Vender", icon: "banknote", items: ["Clientes", "Cotizaciones", "Correo"] },
+  { key: "publish", name: "Publicar", icon: "file", items: ["Certificados"] },
+  { key: "run", name: "Operar", icon: "briefcase", items: ["Proyectos", "Agenda"] },
+  { key: "service", name: "Mi servicio", icon: "receipt", items: ["Mi servicio"] },
+  { key: "assist", name: "Asistencia", icon: "sparkles", items: ["Asistente", "Ayuda"] },
 ];
 
 export default function LauncherExample() {
@@ -29,7 +30,7 @@ export default function LauncherExample() {
                 onClick={() => setOpen(folder && open !== item.key ? item.key : null)}
               >
                 <span aria-hidden="true" className={`ds-tile ds-cat-${item.key} ${folder ? "ds-tile-folder" : ""}`} data-tile={folder ? "folder" : "single"}>
-                  {label[0]}
+                  <Icon name={item.icon} />
                 </span>
                 <span className="leading-tight">{label}</span>
               </button>
