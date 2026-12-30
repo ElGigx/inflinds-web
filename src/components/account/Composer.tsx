@@ -4,8 +4,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { clock } from "@/lib/client/assistant";
 import type { Found } from "@/lib/client/panel";
 import Conversation from "./Conversation";
-import { useFrame } from "./work-shared";
-import { Icon } from "./parts";
+import { ListButton, useFrame } from "./work-shared";
+import { Icon, More } from "./parts";
 import type { Talk } from "./useAssistant";
 import { useSheet } from "./useSheet";
 
@@ -25,6 +25,7 @@ interface Props {
   onChat: (text: string) => void;
   onRecharge: () => void;
   onMode: (mode: "ask" | "search") => void;
+  onClosed?: () => void;
 }
 
 export function FoundList({ found, empty, onOpen }: { found: Found[]; empty: boolean; onOpen: (target: Found["target"]) => void }) {
@@ -61,7 +62,7 @@ export function NoBalance({ talk, onRecharge }: { talk: Talk; onRecharge: () => 
   );
 }
 
-export default function Composer({ value, found, canAsk, filtering, mode, summoned, plus, provider, talk, onChange, onOpen, onAsk, onChat, onRecharge, onMode }: Props) {
+export default function Composer({ value, found, canAsk, filtering, mode, summoned, plus, provider, talk, onChange, onOpen, onAsk, onChat, onRecharge, onMode, onClosed }: Props) {
   const [open, setOpen] = useState(summoned);
   const searching = mode === "search";
   const dictate = useRef(false);
@@ -79,6 +80,7 @@ export default function Composer({ value, found, canAsk, filtering, mode, summon
   const close = (back: boolean) => {
     restore.current = back;
     setOpen(false);
+    onClosed?.();
   };
 
   useEffect(() => {
@@ -109,7 +111,8 @@ export default function Composer({ value, found, canAsk, filtering, mode, summon
 
   useSheet(root, open);
 
-  const { setTalking } = useFrame();
+  const frame = useFrame();
+  const { setTalking } = frame;
   useEffect(() => {
     setTalking(open && talking);
     return () => setTalking(false);
@@ -203,7 +206,57 @@ export default function Composer({ value, found, canAsk, filtering, mode, summon
       <div className="veil" aria-hidden="true" onClick={() => dismiss(true)} />
       <div className="sheet">
         <div className="sheet-head">
+          {frame.desk && frame.talking && !frame.list && frame.unrailed ? <ListButton /> : null}
           <label htmlFor="find">{title}</label>
+          {text || (canAsk && !searching) ? (
+            <More label="Más de este mensaje">
+              {(done) => (
+                <ul className="choose">
+                  {text ? (
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          done();
+                          onChange("");
+                          window.requestAnimationFrame(() => field.current?.focus());
+                        }}
+                      >
+                        Borrar
+                      </button>
+                    </li>
+                  ) : null}
+                  {canAsk && !searching ? (
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          done();
+                          close(false);
+                          onChat(text);
+                        }}
+                      >
+                        Ir al chat
+                      </button>
+                    </li>
+                  ) : null}
+                  {canAsk && talking && text ? (
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          done();
+                          ask();
+                        }}
+                      >
+                        Pedirlo a {provider}
+                      </button>
+                    </li>
+                  ) : null}
+                </ul>
+              )}
+            </More>
+          ) : null}
           <button type="button" className="icon-btn" aria-label="Cerrar" onClick={() => dismiss(true)}>
             <Icon name="close" />
           </button>
@@ -232,37 +285,6 @@ export default function Composer({ value, found, canAsk, filtering, mode, summon
             onRecharge();
           }}
         />
-        <div className="opts">
-          {text ? (
-            <button
-              type="button"
-              className="link"
-              onClick={() => {
-                onChange("");
-                field.current?.focus();
-              }}
-            >
-              Borrar
-            </button>
-          ) : null}
-          {canAsk && !searching ? (
-            <button
-              type="button"
-              className="link"
-              onClick={() => {
-                close(false);
-                onChat(text);
-              }}
-            >
-              Ir al chat
-            </button>
-          ) : null}
-          {canAsk && talking && text ? (
-            <button type="button" className="link" onClick={ask}>
-              Pedirlo a {provider}
-            </button>
-          ) : null}
-        </div>
         {text ? (
           <FoundList
             found={found}
@@ -294,7 +316,7 @@ export default function Composer({ value, found, canAsk, filtering, mode, summon
               maxLength={4000}
               autoComplete="off"
               aria-label={talking ? title : undefined}
-              placeholder={talking ? title : asks && !empty ? "Busca o escribe tu pedido" : "Escribe lo que buscas"}
+              placeholder={talking ? title : asks && !empty && !searching ? "Busca o escribe tu pedido" : "Escribe lo que buscas"}
               value={value}
               onChange={(event) => onChange(event.target.value)}
               onKeyDown={(event) => {

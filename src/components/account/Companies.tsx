@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import type { Company, CompanyPage } from "@/lib/client/certificates";
 import type { ApiError } from "@/lib/client/session";
 import { Icon, Loading, type PanelAccess } from "./parts";
-import { Back, Failed, failureLine, Split, useWide } from "./work-shared";
+import { Back, RecordHead, Failed, failureLine, Split, useWide } from "./work-shared";
 
 interface Props {
   access: PanelAccess;
@@ -97,7 +97,7 @@ export default function Companies({ access, base, page: found, item, onItem, edi
     ) : (
       <>
         <Back label="Empresas" onClick={() => onItem(null)} />
-        <h2 className="record">{company.name}</h2>
+        <RecordHead title={company.name} />
         <dl className="facts">
           <div>
             <dt>NIT</dt>

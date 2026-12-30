@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { money } from "@/lib/client/rules";
 import { ApiError } from "@/lib/client/session";
 import { refusalText } from "@/lib/client/work-parts";
@@ -56,6 +56,41 @@ export function useWide(): boolean {
   return useFrame().wide;
 }
 
+interface Head {
+  named: boolean;
+  reopen: string | null;
+  claim: () => () => void;
+}
+
+const HeadContext = createContext<Head>({ named: false, reopen: null, claim: () => nothing });
+
+export function RecordHead({ title, children }: { title: string; children?: ReactNode }) {
+  const frame = useFrame();
+  const { named, reopen, claim } = useContext(HeadContext);
+  useLayoutEffect(() => claim(), [claim]);
+  return (
+    <div className="record-head">
+      {named && !frame.talking ? <ListButton /> : null}
+      <h2 className="record">{title}</h2>
+      {reopen ? (
+        <button type="button" className="soft to-right" aria-expanded={false} onClick={frame.openRight}>
+          {reopen}
+        </button>
+      ) : null}
+      {children}
+    </div>
+  );
+}
+
+export function ListButton() {
+  const frame = useFrame();
+  return (
+    <button type="button" className="soft to-list" data-part="" aria-expanded={false} aria-controls="split-list" onClick={frame.bringList}>
+      {frame.place}
+    </button>
+  );
+}
+
 export function Split({ open, list, detail, empty }: { open: boolean; list: ReactNode; detail: ReactNode; empty?: string }) {
   const frame = useFrame();
   const { setSplit } = frame;
@@ -65,17 +100,19 @@ export function Split({ open, list, detail, empty }: { open: boolean; list: Reac
   }, [open, setSplit]);
   const named = frame.desk && open && !frame.list && frame.unrailed;
   const reopen = frame.desk && open && frame.right === "off" ? (frame.talking ? "Ver ficha" : frame.aside) : null;
+  const [heads, setHeads] = useState(0);
+  const claim = useCallback(() => {
+    setHeads((value) => value + 1);
+    return () => setHeads((value) => value - 1);
+  }, []);
   return (
+    <HeadContext.Provider value={{ named, reopen, claim }}>
     <div className={open ? "split open" : "split"}>
       <div className="split-list" id="split-list">{list}</div>
       <div className="split-detail">
-        {named || reopen ? (
-          <div className="centre-head">
-            {named ? (
-              <button type="button" className="soft" data-part="" aria-expanded={false} aria-controls="split-list" onClick={frame.bringList}>
-                {frame.place}
-              </button>
-            ) : null}
+        {heads === 0 && (named || reopen) ? (
+          <div className="record-head">
+            {named ? <ListButton /> : null}
             {reopen ? (
               <button type="button" className="soft to-right" aria-expanded={false} onClick={frame.openRight}>
                 {reopen}
@@ -86,6 +123,7 @@ export function Split({ open, list, detail, empty }: { open: boolean; list: Reac
         {detail ?? (empty ? <p className="mute split-empty">{empty}</p> : null)}
       </div>
     </div>
+    </HeadContext.Provider>
   );
 }
 

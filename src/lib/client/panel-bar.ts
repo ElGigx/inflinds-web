@@ -33,7 +33,7 @@ const INSIDE_SERVICE: NavEntry[] = [
   { key: "chat", label: "Chat", icon: "chat" },
 ];
 
-const MEMBER_PARTS: PanelTab[] = ["customers", "quotes", "certificates", "companies", "chat"];
+const MEMBER_PARTS: PanelTab[] = ["customers", "quotes", "certificates", "companies", "inventory", "chat"];
 
 export function destinations(allowed: NavEntry[], member: boolean): NavEntry[] {
   const rows = allowed.filter((entry) => entry.key !== "home" && (!member || MEMBER_PARTS.includes(entry.key)));
@@ -111,7 +111,7 @@ const GROUPS: [GroupKey, string][] = [
   ["service", "Mi servicio"],
 ];
 
-const AREA_BY_PART: Partial<Record<PanelTab, GroupKey>> = { customers: "sell", quotes: "sell", certificates: "publish", companies: "publish", work: "run" };
+const AREA_BY_PART: Partial<Record<PanelTab, GroupKey>> = { customers: "sell", quotes: "sell", certificates: "publish", companies: "publish", inventory: "run", work: "run" };
 const USAGE_KEY = "inflinds.client.usage";
 const ENOUGH_USE = 5;
 const WIDE_PLACES = 6;

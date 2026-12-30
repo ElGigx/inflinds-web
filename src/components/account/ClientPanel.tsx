@@ -37,6 +37,7 @@ import InvitationCard from "./Invitation";
 import { Guest } from "./Outside";
 import { useRequestTalk } from "./NewRequest";
 import { errorText, Icon, Loading, Modal, Problem, useResource, type PanelAccess } from "./parts";
+import Inventory from "./Inventory";
 import Payments from "./Payments";
 import Quotes from "./Quotes";
 import Requests, { type RequestView } from "./Requests";
@@ -44,6 +45,7 @@ import Shell, { type MenuData } from "./Shell";
 import Thread from "./Thread";
 import { useAssistant } from "./useAssistant";
 import { useSettled } from "./work-shared";
+import { levelView, type StockPage } from "@/lib/client/inventory";
 import VerifyEmail from "./VerifyEmail";
 import Work, { useProjectList, useProjects, type WriteTarget } from "./Work";
 import Today from "./Today";
@@ -151,7 +153,7 @@ function watchSided(changed: () => void) {
   query.addEventListener("change", changed);
   return () => query.removeEventListener("change", changed);
 }
-const LISTS = ["customers", "quotes", "certificates", "companies"];
+const LISTS = ["customers", "quotes", "certificates", "companies", "inventory"];
 const windowWidth = () => document.documentElement.clientWidth;
 function watchWidth(changed: () => void) {
   window.addEventListener("resize", changed);
@@ -689,7 +691,7 @@ function Panel(props: PanelProps) {
   const entries = navEntries({ ready, ended, closed, parts: member ? (parts ?? []) : parts });
   const known = ready && !ended && !shared && (member ? granted.data !== null : view !== null);
   const holds = (key: Tab) => entries.some((entry) => entry.key === key);
-  const custom = holds("customers") || holds("quotes") || holds("certificates") || holds("companies") || holds("service");
+  const custom = holds("customers") || holds("quotes") || holds("certificates") || holds("companies") || holds("inventory") || holds("service");
   const retired = known && !section && !member && shownTab === "service";
   const first = entries[0]?.key;
   const daily = shownTab === "today" || shownTab === "home";
@@ -751,7 +753,7 @@ function Panel(props: PanelProps) {
   const recordKey = `${siteId}:${tab}:${props.item}`;
   const editing = edited === recordKey;
   const [seed, setSeed] = useState<{ site: number | null; customer: Customer } | null>(null);
-  const openRecord = (to: "customers" | "quotes" | "certificates" | "companies", item: number | "new") => {
+  const openRecord = (to: "customers" | "quotes" | "certificates" | "companies" | "inventory", item: number | "new") => {
     props.setTab(to);
     props.setItem(item);
   };
@@ -973,7 +975,7 @@ function Panel(props: PanelProps) {
 
   const openTarget = (to: AttentionTarget | Found["target"]) => {
     setSought({ site: siteId, text: "" });
-    if (to.kind === "customers" || to.kind === "quotes" || to.kind === "certificates" || to.kind === "companies") return openRecord(to.kind, to.id);
+    if (to.kind === "customers" || to.kind === "quotes" || to.kind === "certificates" || to.kind === "companies" || to.kind === "inventory") return openRecord(to.kind, to.id);
     if (to.kind === "request") return openRequest(to.id);
     if (to.kind === "work") return openWork(to.id);
     if (to.kind === "service") return showService(to.key);
@@ -1033,14 +1035,16 @@ function Panel(props: PanelProps) {
   const listedQuotes = useResource<QuotePage>(access, root && holds("quotes") && sought_ ? quotesPath(root, "", sought_, 4) : null);
   const customerRows: Found[] = (foundCustomers.data?.data ?? []).map((row) => ({ key: `customer-${row.id}`, title: customerName(row), where: "Clientes", target: { kind: "customers", id: row.id } }));
   const quoteRows: Found[] = (listedQuotes.data?.data ?? []).map((row) => ({ key: `quote-${row.id}`, title: `${quoteName(row)}${row.number ? ` · ${row.number}` : ""}`, where: "Cotizaciones", target: { kind: "quotes", id: row.id } }));
+  const foundStock = useResource<StockPage>(access, root && holds("inventory") && sought_ ? `${root}/inventory?per_page=4&search=${encodeURIComponent(sought_)}` : null);
+  const stockRows: Found[] = (foundStock.data?.data ?? []).map((row) => ({ key: `stock-${row.id}`, title: `${row.name} · ${levelView(row).text}`, where: "Inventario", target: { kind: "inventory", id: row.id } }));
   const matching = (rows: Found[]) => (soughtText.trim() ? rows : []);
   const certificateRows = matching(matchCertificates(certificates.data?.data ?? [], soughtText).map((row): Found => ({ key: `certificate-${row.id}`, title: row.recipient_name, where: "Certificados", target: { kind: "certificates", id: row.id } })));
   const companyRows = searchNames(companies.data?.data ?? [], soughtText).map((row): Found => ({ key: `company-${row.id}`, title: row.name, where: "Empresas", target: { kind: "companies", id: row.id } }));
   const oldRows = member ? [] : searchPanel(soughtText, { services: view?.services ?? [], pending: view?.pending ?? [], requests: requestRows, starts: projectRows });
-  const sources: Partial<Record<Tab, Found[]>> = { customers: customerRows, quotes: quoteRows, certificates: certificateRows, companies: companyRows };
+  const sources: Partial<Record<Tab, Found[]>> = { customers: customerRows, quotes: quoteRows, certificates: certificateRows, companies: companyRows, inventory: stockRows };
   const found = mergeFound(
     sources[tab] ?? [],
-    (["customers", "quotes", "certificates", "companies"] as const).filter((key) => key !== tab).map((key) => sources[key] ?? []).concat([oldRows]),
+    (["customers", "quotes", "certificates", "companies", "inventory"] as const).filter((key) => key !== tab).map((key) => sources[key] ?? []).concat([oldRows]),
   );
   const recording = !section && (tab === "customers" || tab === "quotes" || tab === "certificates" || tab === "companies");
   const creating = recording && holds(tab) ? (tab as "customers" | "quotes" | "certificates" | "companies") : null;
@@ -1055,7 +1059,7 @@ function Panel(props: PanelProps) {
     setItem(null);
   }, [barred, siteInAddress, setItem]);
   const writingRecord = recording && (props.item === "new" || editing) && !barred;
-  const filters: Partial<Record<Tab, string>> = { customers: "Buscar cliente", quotes: "Buscar cotización", certificates: "Buscar certificado", companies: "Buscar empresa" };
+  const filters: Partial<Record<Tab, string>> = { customers: "Buscar cliente", quotes: "Buscar cotización", certificates: "Buscar certificado", companies: "Buscar empresa", inventory: "Buscar producto" };
   const filtering = !section && props.item === null && holds(shownTab) ? (filters[shownTab] ?? "") : "";
   const listText = talk.mode === "talk" && talk.assistant !== null && mode !== "search" ? "" : soughtText;
   const pickTool = (tool: Tool) => {
@@ -1101,12 +1105,13 @@ function Panel(props: PanelProps) {
   const inner = working ? <Plus create={addable ? create : []} onCreate={onCreate} onFile={addable ? onFile : null} tools={sections} onTool={pickTool} /> : null;
   const tools = <Tools sections={sections} onPick={pickTool} />;
   const finder =
-    ((canAsk && !member) || (ready && (custom || talk.assistant !== null))) && !asking && !target && !threadPath && (!withMerez || mode === "search") && !writingRecord ? (
+    ((canAsk && !member) || (ready && (custom || talk.assistant !== null))) && !asking && !target && (!threadPath || (withMerez && mode === "search")) && (!withMerez || mode === "search") && !writingRecord ? (
       <Composer
         key={`${shownTab}-${summon}-${picked}`}
         mode={mode}
         summoned={summon > 0}
         onMode={setMode}
+        onClosed={withMerez ? () => setMode("ask") : undefined}
         plus={inner}
         provider={provider}
         talk={talk}
@@ -1336,7 +1341,7 @@ function Panel(props: PanelProps) {
         {shownTab === "today" ? (todayBody ?? <Loading />) : <HomeApps apps={apps} pair={pair} onApp={goTo} />}
       </div>
     );
-  } else if (member && root && siteId !== null && (granted.error || !first || !["customers", "quotes", "certificates", "companies"].includes(shownTab))) {
+  } else if (member && root && siteId !== null && (granted.error || !first || !LISTS.includes(shownTab))) {
     body = granted.error ? <Problem message={granted.error.message} retry={granted.reload} /> : known && !first ? <p className="mute">Todavía no tienes partes para ver en este panel. Pídeselas al dueño del negocio.</p> : <Loading />;
   } else if (root && siteId !== null && (shownTab === "certificates" || shownTab === "companies") && holds(shownTab)) {
     const shared_ = {
@@ -1359,6 +1364,12 @@ function Panel(props: PanelProps) {
         ) : (
           <Companies {...shared_} page={companies} />
         )}
+      </div>
+    );
+  } else if (root && siteId !== null && shownTab === "inventory" && holds(shownTab)) {
+    body = (
+      <div className="panel-view" id="view" key={root}>
+        <Inventory access={access} base={root} owner={!member} item={props.item} onItem={props.setItem} text={listText} onClear={() => setSought({ site: siteId, text: "" })} />
       </div>
     );
   } else if (root && siteId !== null && (shownTab === "customers" || shownTab === "quotes") && holds(shownTab)) {

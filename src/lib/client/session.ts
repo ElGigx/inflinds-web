@@ -179,8 +179,8 @@ export function createClient(env: Environment) {
     }
   }
 
-  async function send(path: string, method: string, body: unknown, token: string | null): Promise<Response | null> {
-    const headers: Record<string, string> = { Accept: "application/json" };
+  async function send(path: string, method: string, body: unknown, token: string | null, extra: Record<string, string> = {}): Promise<Response | null> {
+    const headers: Record<string, string> = { Accept: "application/json", ...extra };
     const form = typeof FormData !== "undefined" && body instanceof FormData;
     if (body !== undefined && !form) headers["Content-Type"] = "application/json";
     if (token) headers.Authorization = `Bearer ${token}`;
@@ -196,15 +196,15 @@ export function createClient(env: Environment) {
     }
   }
 
-  async function reply(path: string, method = "GET", body?: unknown, token: string | null = null): Promise<Reply> {
-    const res = await send(path, method, body, token);
+  async function reply(path: string, method = "GET", body?: unknown, token: string | null = null, extra?: Record<string, string>): Promise<Reply> {
+    const res = await send(path, method, body, token, extra);
     if (res === null) return { status: 0, data: {} };
     return { status: res.status, data: (await res.json().catch(() => ({}))) as Record<string, unknown> };
   }
 
-  async function portal<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  async function portal<T>(path: string, method = "GET", body?: unknown, extra?: Record<string, string>): Promise<T> {
     const sent = portalToken();
-    const res = await reply(`/portal-session${path}`, method, body, sent);
+    const res = await reply(`/portal-session${path}`, method, body, sent, extra);
     if (res.status === 401) dropPortal(sent);
     if (res.status < 200 || res.status >= 300) throw new ApiError(res.status, failureText(res.status, res.data), res.data);
     return res.data as T;

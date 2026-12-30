@@ -29,6 +29,7 @@ const PARTS = [
   { key: "quotes", label: "Cotizaciones", area: "sell", position: 2 },
   { key: "certificates", label: "Certificados", area: "publish", group: documents, position: 3 },
   { key: "service", label: "Mi servicio", area: null, position: 4 },
+  { key: "inventory", label: "Inventario", area: "run", position: 5 },
 ];
 const person = (id, name, attended) => ({ id, name, company: "Empresa de prueba", phone: "3000000000", email: "cliente@example.test", created_at: day(-3), stage: { id: 1, name: "Nuevo" }, attended, attended_at: attended ? day(-1) : null });
 const PEOPLE = [person(7, "Persona de prueba 1", true), person(8, "Persona de prueba 2", false)];
@@ -111,7 +112,43 @@ async function serve(theme) {
 
 let browser;
 
-async function open({ width, height, who = "owner", funds = true, search = "", clear = false, full = false, only, origin = SITE, topups }) {
+const ITEMS = [
+  { id: 1, name: "Camisa de prueba", reference: "REF-001", stock: 12, reorder_point: 3 },
+  { id: 2, name: "Gorra de prueba", reference: "REF-002", stock: 2, reorder_point: 3 },
+  { id: 3, name: "Medias de prueba", reference: null, stock: 0, reorder_point: 1 },
+  { id: 4, name: "Bolso de prueba", reference: null, stock: null, reorder_point: null },
+];
+
+function warehouse(who) {
+  const items = ITEMS.map((item) => ({ ...item }));
+  const moves = [{ id: 1, product_id: 1, type: "in", quantity: 12, who: "Ana Prueba", at: day(-2), reason: null }];
+  const level = (item) => ({ ...item, low: item.reorder_point !== null && (item.stock ?? 0) <= item.reorder_point });
+  let internal = false;
+  return (method, path, query, body) => {
+    const base = "/businesses/1/inventory";
+    if (path === base) {
+      const rows = items.filter((item) => !query.get("search") || item.name.toLowerCase().includes(query.get("search").toLowerCase())).map(level);
+      return [200, { data: rows, total: rows.length, current_page: 1, last_page: 1, low_count: items.map(level).filter((item) => item.low).length, internal_only: internal, can: { create: true, edit: true }, reason: null }];
+    }
+    if (path === `${base}/movements`) return [200, { data: moves.filter((move) => move.product_id === Number(query.get("product_id"))).reverse(), total: moves.length }];
+    if (path === `${base}/settings`) {
+      if (who !== "owner") return [403, { message: "Solo el dueño puede cambiarlo." }];
+      internal = body.internal_only;
+      return [200, { internal_only: internal }];
+    }
+    const hit = path.match(/^\/businesses\/1\/inventory\/(\d+)\/movements$/);
+    if (!hit || method !== "POST") return null;
+    const item = items.find((entry) => entry.id === Number(hit[1]));
+    const delta = body.type === "in" ? body.quantity : body.type === "out" ? -body.quantity : body.stock - (item.stock ?? 0);
+    if ((item.stock ?? 0) + delta < 0) return [422, { message: "No hay tantas unidades. Si el conteo está mal, corrígelo primero." }];
+    item.stock = (item.stock ?? 0) + delta;
+    moves.push({ id: moves.length + 1, product_id: item.id, type: body.type, quantity: delta, who: "Ana Prueba", at: day(0), reason: body.reason ?? null });
+    return [201, level(item)];
+  };
+}
+
+async function open({ width, height, who = "owner", funds = true, search = "", clear = false, full = false, only, origin = SITE, topups, reply }) {
+  const stock = warehouse(who);
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
   page.context = context;
@@ -130,6 +167,14 @@ async function open({ width, height, who = "owner", funds = true, search = "", c
       if (incoming.method() === "OPTIONS") return incoming.respond({ status: 204, headers: cors });
       const path = url.pathname.split("/portal-session")[1];
       if (incoming.method() !== "GET") page.sent.push(`${incoming.method()} ${path}`);
+      let sent = null;
+      try {
+        sent = JSON.parse(incoming.postData() ?? "null");
+      } catch {
+        sent = null;
+      }
+      const special = reply?.(incoming.method(), path, sent, incoming) ?? stock(incoming.method(), path, url.searchParams, sent);
+      if (special) return special === "done" ? undefined : json(special[0], special[1]);
       const body = answer(path, url.searchParams, who, funds, clear, full, only, topups);
       return body ? json(200, body) : json(404, {});
     }
@@ -171,7 +216,7 @@ function measure() {
     nestedBorders: boxed.filter((node) => boxed.some((other) => other !== node && other.contains(node))).length,
     sizes: new Set(texts.filter((node) => !node.closest(".main-nav,.top")).map((node) => Math.round(parseFloat(getComputedStyle(node).fontSize)))).size,
     sizeList: [...new Set(texts.filter((node) => !node.closest(".main-nav,.top")).map((node) => Math.round(parseFloat(getComputedStyle(node).fontSize))))].join(),
-    loose: controls.filter((node) => !node.closest("li,tr,.main-nav,.top")).length,
+    loose: controls.filter((node) => !node.closest("li,tr,.main-nav,.top") && !node.matches('input[type="radio"]')).length + new Set(controls.filter((node) => node.matches('input[type="radio"]') && !node.closest("li,tr")).map((node) => node.name)).size,
     textLevels: new Set(texts.map((node) => `${Math.round(parseFloat(getComputedStyle(node).fontSize))}/${getComputedStyle(node).fontWeight}`)).size,
     pageScroll: document.documentElement.scrollHeight > innerHeight,
   };
@@ -446,24 +491,24 @@ async function structure(size, search, screen) {
   await shot(page, `wide-${width}-${screen}`);
 
   if (width < 1440) {
-    await page.click(".cp .centre-head .to-right");
+    await page.click(".cp .split-detail .to-right");
     await wait(400);
     now = await boxes(page);
     expect(!now.list && Boolean(now.related) && now.centre[2] >= 640 && now.rail[2] === 64, `${tag} turn: ${JSON.stringify(now)}`);
     const cross = await edges(page, ".cp .related .aside-head button");
-    expect(Math.abs(now.related[1] - 12 - cross[1]) <= 2 && cross[3] - now.related[3] <= 20, `${tag}: right X ${cross} in ${now.related}`);
+    expect(Math.abs(now.related[1] - 8 - cross[1]) <= 2 && cross[3] - now.related[3] <= 20, `${tag}: right X ${cross} in ${now.related}`);
     await composerEdges(page, `${tag} turned`);
     await shot(page, `wide-${width}-${screen}-turn`);
     const current = await page.$('.cp .main-nav [aria-current="page"][aria-expanded="false"]');
     const byRail = await page.$(`.cp .main-nav [data-rail="${screen}"]`);
-    const named = await page.$(".cp .centre-head [data-part]");
+    const named = await page.$('.cp [data-part][aria-controls="split-list"]');
     expect(Boolean(named) || Boolean(byRail && current), `${tag}: no way back to the list`);
     await (named ?? byRail).click();
     await wait(400);
     now = await boxes(page);
     expect(Boolean(now.list) && !now.related, `${tag} back: ${JSON.stringify(now)}`);
     expect(await page.evaluate(() => Boolean(document.activeElement?.closest(".split-list"))), `${tag}: focus not on the list`);
-    await page.click(".cp .centre-head .to-right");
+    await page.click(".cp .split-detail .to-right");
     await wait(300);
     await page.click(".cp .related .aside-head button");
     await wait(300);
@@ -472,7 +517,7 @@ async function structure(size, search, screen) {
 
   await page.click(".cp .split-list .pin");
   await wait(400);
-  if (!(await page.$(".cp .related")) || !(await boxes(page)).related) await page.click(".cp .centre-head .to-right");
+  if (!(await page.$(".cp .related")) || !(await boxes(page)).related) await page.click(".cp .split-detail .to-right");
   await wait(400);
   now = await boxes(page);
   expect(Boolean(now.list && now.related), `${tag} pinned: ${JSON.stringify(now)}`);
@@ -549,7 +594,9 @@ async function desk(width) {
   await wait(500);
   const paints = await page.evaluate(() => [".cp", ".cp .split-list", ".cp .main-nav"].map((one) => getComputedStyle(document.querySelector(one)).backgroundColor));
   report[`${width} surfaces`] = { paints, contrast: ratio(paints[0], paints[1]) };
-  expect(ratio(paints[0], paints[1]) >= 1.12, `${width}: blocks barely differ ${paints}`);
+  const radius = await page.$eval(".cp .split-list", (node) => parseFloat(getComputedStyle(node).borderTopLeftRadius));
+  const apart = await boxes(page);
+  expect(lum(paints[1]) >= lum(paints[0]) && paints[1] !== paints[0] && radius >= 12 && apart.centre[0] - apart.list[1] === 8, `${width}: blocks ${paints} radius ${radius}`);
   await page.click(".cp .rail-toggle").catch(() => null);
   await wait(400);
   await page.reload({ waitUntil: "networkidle0" });
@@ -590,6 +637,202 @@ async function contract(size) {
   await bare.context.close();
 }
 
+const heads = (page) => page.evaluate(() => [".cp .split-list .view-head h2", ".cp .split-detail .record", ".cp .related h3"].map((one) => {
+  const node = document.querySelector(one);
+  if (!node || !node.getClientRects().length) return null;
+  const box = node.getBoundingClientRect();
+  return [Math.round(box.top + box.height / 2), getComputedStyle(node).fontSize];
+}));
+
+async function inventory(size, who) {
+  const tag = `${size.width}x${size.height}-${who}`;
+  const page = await open({ ...size, who, search: "?tab=inventory" });
+  await page.waitForSelector(".cp .row-link.stocked");
+  await wait(500);
+  expect((await page.$$(".cp .internal")).length === (who === "owner" ? 1 : 0), `${tag}: internal switch for ${who}`);
+  await shot(page, `${tag}-stock-list`);
+  await page.evaluate(() => [...document.querySelectorAll(".cp .row-link.stocked")][0].click());
+  await page.waitForSelector(".cp .stock-form input");
+  await wait(500);
+  await shot(page, `${tag}-stock-record`);
+  await page.type(".cp .stock-form input", "99");
+  await clickText(page, ".cp .stock-form button", "Salió");
+  expect((await page.$eval(".cp .stock-form .error", (node) => node.textContent)).includes("No hay tantas"), `${tag}: refusal not said`);
+  expect((await page.$eval(".cp .stock-form input", (node) => node.value)) === "99", `${tag}: typed text erased`);
+  await page.$eval(".cp .stock-form input", (node) => node.select());
+  await page.type(".cp .stock-form input", "2");
+  const before = page.sent.length;
+  await page.evaluate(() => {
+    const out = [...document.querySelectorAll(".cp .stock-form button")].find((node) => node.textContent === "Salió");
+    out.click();
+    out.click();
+  });
+  await wait(700);
+  expect(page.sent.length - before === 1, `${tag}: double tap sent ${page.sent.length - before}`);
+  expect((await page.$eval(".cp .on-hand b", (node) => node.textContent)) === "10", `${tag}: stock after out`);
+  await shot(page, `${tag}-stock-out`);
+  await clickText(page, ".cp .stock-form button", "Corregir");
+  await page.type(".cp .stock-form input", "8");
+  await clickText(page, ".cp .stock-form button", "Guardar corrección");
+  expect((await page.$eval(".cp .stock-form .error", (node) => node.textContent)).includes("por qué"), `${tag}: reason not required`);
+  await page.evaluate(() => document.querySelectorAll(".cp .stock-form input")[1].focus());
+  await page.keyboard.type("Conteo");
+  await shot(page, `${tag}-stock-correct`);
+  await clickText(page, ".cp .stock-form button", "Guardar corrección");
+  await wait(500);
+  expect((await page.$eval(".cp .on-hand b", (node) => node.textContent)) === "8", `${tag}: stock after correction`);
+  if (size.width >= 768) {
+    if (!(await boxes(page)).related) await page.click(".cp .split-detail .to-right");
+    await wait(400);
+    const moved = await page.$eval(".cp .related", (node) => node.textContent);
+    expect(moved.includes("Conteo") && moved.includes("Ana Prueba"), `${tag}: movements ${moved}`);
+    await shot(page, `${tag}-stock-moves`);
+  }
+  await page.context.close();
+  const none = await open({ ...size, who: "member", search: "?tab=inventory", only: ["customers"] });
+  await wait(900);
+  expect((await none.$$(".cp .stocked")).length === 0 && !(await none.evaluate(() => document.body.textContent.includes("Uso interno"))), `${tag}: member without permission sees inventory`);
+  await none.context.close();
+}
+
+async function pending(size) {
+  const tag = `${size.width}x${size.height}`;
+  const chat = await open({ ...size, search: "?tab=chat" });
+  await wait(700);
+  await chat.focus(".cp .dock textarea");
+  await wait(300);
+  await chat.select(".cp .dock select.mode", "search");
+  await wait(600);
+  expect((await chat.$eval('.cp .main-nav [aria-current="page"]', (node) => node.textContent)).includes("Chat"), `${tag}: search from Chat left Chat`);
+  expect((await chat.$$eval(".cp .finder.open textarea", (nodes) => nodes.map((node) => node.placeholder))).join() === "Escribe lo que buscas", `${tag}: search field not shown from Chat`);
+  await shot(chat, `${tag}-chat-search`);
+  await chat.context.close();
+
+  const clash = await open({ ...size, search: "?tab=payments", reply: (method, path) => (method === "POST" && path === "/businesses/1/credits/topups" ? [409, { code: "payment_in_progress", message: "Ya hay un pago en curso." }] : null) });
+  await clash.click(".cp .view-switch");
+  await wait(300);
+  await clickText(clash, "dialog[open] button", "Créditos");
+  await wait(600);
+  await shot(clash, `${tag}-credits-amounts`);
+  await clickText(clash, ".cp .form button", "Pagar con Wompi");
+  await wait(600);
+  expect((await clash.$eval(".cp .panel-view", (node) => node.textContent)).includes("Tu pago se está confirmando"), `${tag}: 409 not shown`);
+  await clash.context.close();
+
+  const keys = [];
+  const terms = { credits: 2, max_file_bytes: 5000000, required: ["document_number", "recipient_name", "achievement_name", "issued_at"] };
+  const paper = await open({
+    ...size,
+    search: "?tab=certificates&i=new",
+    reply: (method, path, body) => {
+      if (path !== "/businesses/1/certificates") return null;
+      if (method === "GET") return [200, { data: [], counts: {}, total: 0, can: { create: true, upload: false, edit: true }, issuing: terms }];
+      keys.push(body?.client_request_id);
+      return [503, { code: "charge_not_recorded", message: "No pudimos registrar el cobro. Inténtalo de nuevo." }];
+    },
+  });
+  await wait(900);
+  const fields = await paper.$$(".cp .panel-view form input:not([type=radio]):not([type=file]):not([type=date])");
+  for (const field of fields) await field.type("Dato de prueba");
+  const emit = () => paper.evaluate(() => [...document.querySelectorAll(".cp .panel-view button")].find((node) => node.textContent === "Emitir certificado")?.click() ?? null);
+  for (let step = 0; step < 2; step += 1) {
+    await paper.evaluate(() => document.querySelector(".cp .panel-view form")?.requestSubmit());
+    await wait(500);
+  }
+  const cost = await paper.evaluate(() => document.body.textContent.includes("gasta 2 créditos"));
+  for (let again = 0; again < 2; again += 1) {
+    await emit();
+    await wait(800);
+  }
+  const kept = await paper.$eval(".cp .panel-view", (node) => node.textContent.split("Dato de prueba").length - 1);
+  expect(cost, `${tag}: certificate cost not said`);
+  expect(keys.length === 2 && Boolean(keys[0]) && keys[0] === keys[1], `${tag}: request id ${keys}`);
+  expect(kept === fields.length && kept > 0, `${tag}: certificate text lost ${kept}/${fields.length}`);
+  await shot(paper, `${tag}-certificate-503`);
+  await paper.context.close();
+
+  const uploads = [];
+  const thread = await open({
+    ...size,
+    search: "?tab=chat",
+    reply: (method, path, body, incoming) => {
+      if (path === "/businesses/1/messages/attachments/3") {
+        uploads.push("opened");
+        incoming.respond({ status: 200, headers: { "access-control-allow-origin": "*" }, contentType: "application/pdf", body: "%PDF-1.4" });
+        return "done";
+      }
+      if (method === "POST" && path === "/businesses/1/messages") {
+        uploads.push(incoming.headers()["content-type"] ?? "");
+        return [201, { messages: [] }];
+      }
+      return null;
+    },
+  });
+  await wait(600);
+  await clickText(thread, ".cp .chat-with button", "Inflinds");
+  await wait(900);
+  await thread.evaluate(() => document.querySelector(".cp .thread .card-doc").click());
+  await wait(700);
+  expect(uploads.includes("opened"), `${tag}: attachment not requested`);
+  await thread.click(".cp .dock-row>.plus");
+  await wait(300);
+  await thread.keyboard.press("Escape");
+  await wait(300);
+  const input = await thread.$(".cp .dock-row>input[data-attach]");
+  const sample = join(out, "sample.txt");
+  writeFileSync(sample, "archivo de prueba");
+  await input?.uploadFile(sample);
+  await wait(500);
+  await thread.type("#msg", "Va el archivo");
+  report[`${tag} held`] = await thread.$eval(".cp .dock", (node) => node.textContent);
+  await thread.click('.cp .composer [aria-label="Enviar"]');
+  await wait(900);
+  expect(uploads.some((type) => type.startsWith("multipart/form-data")), `${tag}: file not sent ${uploads}`);
+  await thread.context.close();
+
+  for (const search of ["?tab=today", "?tab=quotes", "?tab=chat", "?tab=inventory"]) {
+    const page = await open({ ...size, search });
+    await wait(600);
+    const scroll = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    const gap = await page.evaluate(() => {
+      const first = document.querySelector(".cp .chat-with button, .cp .view-head h2, .cp .panel-view h2");
+      return first ? Math.round(first.getBoundingClientRect().top - document.querySelector(".cp .top").getBoundingClientRect().bottom) : null;
+    });
+    report[`${tag} ${search} gap`] = { gap, scroll };
+    expect(scroll <= 0, `${tag} ${search}: page scrolls ${scroll}`);
+    await page.context.close();
+  }
+}
+
+async function menuPin(size) {
+  const page = await open({ ...size, search: "" });
+  await page.click('.cp [aria-label="Abrir menú"]');
+  await clickText(page, "dialog[open] button", "Editar menú");
+  await clickText(page, "dialog[open] label", "Fijar lista de Clientes");
+  await page.keyboard.press("Escape");
+  await page.goto(`${SITE}/account/?tab=customers&i=7`, { waitUntil: "networkidle0" });
+  await page.waitForSelector(".cp .split-list .pin");
+  expect((await page.$eval(".cp .split-list .pin", (node) => node.getAttribute("aria-pressed"))) === "true", `${size.width}: menu pin not applied`);
+  await page.context.close();
+}
+
+async function aligned(size) {
+  const page = await open({ ...size, search: "?tab=customers&i=7", full: true });
+  await page.waitForSelector(".cp .split.open");
+  await wait(600);
+  await page.click(".cp .split-list .pin");
+  await wait(500);
+  if (!(await boxes(page)).related) await page.click(".cp .split-detail .to-right");
+  await wait(500);
+  const rows = (await heads(page)).filter(Boolean);
+  report[`${size.width} heads`] = rows;
+  expect(rows.length === 3 && Math.max(...rows.map((row) => row[0])) - Math.min(...rows.map((row) => row[0])) <= 3, `${size.width}: heads ${JSON.stringify(rows)}`);
+  const cut = await page.$$eval(".cp .split-list .row-link .body>b", (nodes) => nodes.slice(0, 2).map((node) => node.scrollWidth - node.clientWidth));
+  expect(cut.every((value) => value <= 0), `${size.width}: names cut ${cut}`);
+  await shot(page, `${size.width}-heads`);
+  await page.context.close();
+}
+
 const SIZES = { phone: { width: 375, height: 812 }, short: { width: 375, height: 667 }, small: { width: 320, height: 640 }, desktop: { width: 1280, height: 720 } };
 
 mkdirSync(out, { recursive: true });
@@ -613,6 +856,16 @@ try {
       await run(`desk ${width}`, () => desk(width));
       await run(`added ${width}`, () => added({ width, height: 720 }));
       await run(`chat ${width}`, () => chatting({ width, height: 720 }));
+    }
+  } else if (SET === "more") {
+    for (const width of (process.env.WIDTHS ?? "375").split(",").map(Number)) {
+      const size = { width, height: width === 375 ? 812 : width === 376 ? 667 : width === 320 ? 640 : width === 1920 ? 1000 : 720 };
+      if (width === 376) size.width = 375;
+      for (const who of ["owner", "member"]) await run(`inventory ${width} ${who}`, () => inventory(size, who));
+      if (size.width >= 768) {
+        await run(`menu pin ${width}`, () => menuPin(size));
+        await run(`aligned ${width}`, () => aligned(size));
+      } else await run(`pending ${width}`, () => pending(size));
     }
   } else if (SET === "own") {
     await run("own domain", () => themed(SIZES.phone, OWN, "own"));

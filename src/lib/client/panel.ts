@@ -3,12 +3,12 @@ import { formatDay, fromCents, money, needsPayment, needsPurchaseOrder, STEP_TEX
 
 import type { Part } from "./work-parts.ts";
 
-export type PanelTab = "today" | "home" | "work" | "payments" | "requests" | "chat" | "customers" | "quotes" | "certificates" | "companies" | "service";
+export type PanelTab = "today" | "home" | "work" | "payments" | "requests" | "chat" | "customers" | "quotes" | "certificates" | "companies" | "inventory" | "service";
 
 export interface NavEntry {
   key: PanelTab;
   label: string;
-  icon: "home" | "file" | "card" | "chat" | "people" | "money" | "work" | "sun" | "award" | "building";
+  icon: "home" | "file" | "card" | "chat" | "people" | "money" | "work" | "sun" | "award" | "building" | "box";
   area?: string;
   group?: Group | null;
 }
@@ -30,7 +30,7 @@ export const ENDED_ENTRIES: NavEntry[] = [
   { key: "requests", label: "Cotizaciones", icon: "file" },
 ];
 
-const ICONS: Record<string, NavEntry["icon"]> = { home: "home", requests: "file", payments: "card", chat: "chat", customers: "people", quotes: "money", certificates: "award", companies: "building", service: "work" };
+const ICONS: Record<string, NavEntry["icon"]> = { home: "home", requests: "file", payments: "card", chat: "chat", customers: "people", quotes: "money", certificates: "award", companies: "building", inventory: "box", service: "work" };
 
 export function navEntries(state: { ready: boolean; ended: boolean; closed: boolean; parts?: Part[] | null }): NavEntry[] {
   if (!state.ready || state.closed) return [];
@@ -106,7 +106,7 @@ export interface Found {
   key: string;
   title: string;
   where: string;
-  target: AttentionTarget | { kind: "service"; key: string } | { kind: "customers" | "quotes" | "certificates" | "companies"; id: number };
+  target: AttentionTarget | { kind: "service"; key: string } | { kind: "customers" | "quotes" | "certificates" | "companies" | "inventory"; id: number };
 }
 
 const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();

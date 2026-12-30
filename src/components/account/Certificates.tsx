@@ -26,7 +26,7 @@ import {
 import { ApiError } from "@/lib/client/session";
 import { Icon, Loading, useResource, type PanelAccess } from "./parts";
 import ViewHead from "./ViewHead";
-import { Back, Failed, failureLine, Split, useWide } from "./work-shared";
+import { Back, RecordHead, Failed, failureLine, Split, useWide } from "./work-shared";
 
 interface Props {
   access: PanelAccess;
@@ -412,7 +412,7 @@ function Detail({ access, base, id, dues, companies, courses, room, editing, onE
   return (
     <>
       {back}
-      <h2 className="record">{row.recipient_name}</h2>
+      <RecordHead title={row.recipient_name} />
       <p className={state.late ? "late" : state.strong ? "strong" : "mute"}>
         {STATES[status]} · {state.text}
       </p>

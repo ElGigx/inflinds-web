@@ -3,9 +3,9 @@
 import { useState, type FormEvent } from "react";
 import { formatDay } from "@/lib/client/rules";
 import { customerName, dayOf, quoteName, statusView, whatsappLink, type Customer, type CustomerPage, type Guard, type QuotePage } from "@/lib/client/work-parts";
-import { Icon, Loading, useResource, type PanelAccess } from "./parts";
+import { Icon, Loading, More, useResource, type PanelAccess } from "./parts";
 import ViewHead from "./ViewHead";
-import { Aside, amount, Back, Failed, failureLine, Split, useSettled, useWide } from "./work-shared";
+import { Aside, amount, Back, Failed, failureLine, RecordHead, Split, useFrame, useSettled, useWide } from "./work-shared";
 
 interface Props {
   access: PanelAccess;
@@ -126,6 +126,7 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onOpenQu
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const customer = found.data;
+  const { desk, talking } = useFrame();
   const back = <Back label="Clientes" onClick={() => onItem(null)} />;
 
   if (found.error)
@@ -181,7 +182,8 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onOpenQu
     }
   };
 
-  const movable = Boolean(customer.can?.edit) && (customer.stages?.length ?? 0) > 0;
+  const tucked = desk && talking;
+  const movable = !tucked && Boolean(customer.can?.edit) && (customer.stages?.length ?? 0) > 0;
   const chat = whatsappLink(customer.phone);
   const facts: [string, string][] = [
     ...([
@@ -198,8 +200,50 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onOpenQu
   return (
     <>
       {back}
-      <h2 className="record">{customerName(customer)}</h2>
-      {customer.phone || chat ? (
+      <RecordHead title={customerName(customer)}>
+        {tucked ? (
+          <More label="Más del cliente">
+            {(close) => (
+              <ul className="choose">
+                {customer.phone ? (
+                  <li>
+                    <a href={`tel:${customer.phone.replace(/[^+\d]/g, "")}`}>Llamar</a>
+                  </li>
+                ) : null}
+                {chat ? (
+                  <li>
+                    <a href={chat} target="_blank" rel="noopener noreferrer">
+                      WhatsApp
+                    </a>
+                  </li>
+                ) : null}
+                {[
+                  customer.can?.edit && !customer.attended ? { label: "Marcar como atendido", run: () => void attend() } : null,
+                  customer.can?.edit ? { label: "Editar", run: () => onEditing(true) } : null,
+                  onQuote ? { label: "Hacer cotización", run: () => onQuote(customer) } : null,
+                  ...(customer.can?.edit ? (customer.stages ?? []).filter((stage) => stage.id !== customer.stage?.id).map((stage) => ({ label: `Pasar a ${stage.name}`, run: () => void move(stage.id) })) : []),
+                ].map((action) =>
+                  action ? (
+                    <li key={action.label}>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => {
+                          close();
+                          action.run();
+                        }}
+                      >
+                        {action.label}
+                      </button>
+                    </li>
+                  ) : null,
+                )}
+              </ul>
+            )}
+          </More>
+        ) : null}
+      </RecordHead>
+      {!tucked && (customer.phone || chat) ? (
         <div className="links">
           {customer.phone ? (
             <a className="soft" href={`tel:${customer.phone.replace(/[^+\d]/g, "")}`}>
@@ -243,7 +287,7 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onOpenQu
           {result.text}
         </p>
       ) : null}
-      <div className="links">
+      <div className="links" hidden={tucked}>
         {customer.can?.edit && !customer.attended ? (
           <button type="button" className="act" disabled={busy} onClick={() => void attend()}>
             Marcar como atendido

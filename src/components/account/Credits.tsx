@@ -174,17 +174,41 @@ export default function Credits({ access, base, siteId, onChanged }: { access: P
       ) : null}
       {confirming || (!opened.data && !opened.error) ? null : (
       <form className="form" onSubmit={(event) => void pay(event)} noValidate>
-        <label>
-          Recargar
-          <select value={String(chosen)} onChange={(event) => setPicked(event.target.value === "other" ? "other" : Number(event.target.value))}>
-            {credits.presets.map((preset) => (
-              <option key={preset.amount} value={preset.amount}>
-                {`${money(preset.amount)} · ${count(preset.credits)} créditos`}
-              </option>
-            ))}
-            <option value="other">{`Otro valor, desde ${money(credits.minimum)}`}</option>
-          </select>
-        </label>
+        {credits.presets.length > 4 ? (
+          <label>
+            Recargar
+            <select value={String(chosen)} onChange={(event) => setPicked(event.target.value === "other" ? "other" : Number(event.target.value))}>
+              {credits.presets.map((preset) => (
+                <option key={preset.amount} value={preset.amount}>
+                  {`${money(preset.amount)} · ${count(preset.credits)} créditos`}
+                </option>
+              ))}
+              <option value="other">{`Otro valor, desde ${money(credits.minimum)}`}</option>
+            </select>
+          </label>
+        ) : (
+          <fieldset className="amounts">
+            <legend>Recargar</legend>
+            <div>
+              {credits.presets.map((preset) => (
+                <label key={preset.amount}>
+                  <input type="radio" name="amount" checked={chosen === preset.amount} onChange={() => setPicked(preset.amount)} />
+                  <span>
+                    <b>{money(preset.amount)}</b>
+                    <small>{count(preset.credits)} créditos</small>
+                  </span>
+                </label>
+              ))}
+              <label>
+                <input type="radio" name="amount" checked={chosen === "other"} onChange={() => setPicked("other")} />
+                <span>
+                  <b>Otro valor</b>
+                  <small>desde {money(credits.minimum)}</small>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+        )}
         {chosen === "other" ? (
           <label>
             Valor en pesos

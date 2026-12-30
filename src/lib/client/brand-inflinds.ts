@@ -22,6 +22,8 @@ export const INFLINDS_THEME: PanelTheme = {
     line: "#e9dfd0",
     edge: "#e6dccd",
     side: "#eee5d6",
+    block: "#fff",
+    pick: "#eee5d6",
     ring: "#ece2d4",
     tint: "#f3ece1",
     chip: "#f1eadf",

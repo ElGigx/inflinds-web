@@ -5,7 +5,7 @@ import { formatDay } from "@/lib/client/rules";
 import { customerName, dayOf, lineItems, lineProblem, linkView, quoteName, quotesPath, readPrice, showPrice, STATUS, statusView, type Customer, type CustomerPage, type Guard, type Line, type Product, type Quote, type QuoteLink, type QuotePage } from "@/lib/client/work-parts";
 import { Icon, Loading, Modal, openFile, useResource, type PanelAccess } from "./parts";
 import ViewHead from "./ViewHead";
-import { Aside, amount, Back, Failed, failureLine, Split, useSettled } from "./work-shared";
+import { Aside, amount, Back, RecordHead, Failed, failureLine, Split, useSettled } from "./work-shared";
 
 interface Props {
   access: PanelAccess;
@@ -371,7 +371,7 @@ function Detail({ access, base, id, editing, onEditing, onItem, onChanged }: { a
   return (
     <>
       {back}
-      <h2 className="record">{quoteName(quote)}</h2>
+      <RecordHead title={quoteName(quote)} />
       <p className="mute">
         {quote.number ? `${quote.number} · ` : ""}
         <span className={state.late ? "late" : undefined}>{state.label}</span>
