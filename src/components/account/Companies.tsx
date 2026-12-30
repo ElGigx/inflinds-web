@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import type { Company, CompanyPage } from "@/lib/client/certificates";
 import type { ApiError } from "@/lib/client/session";
 import { Icon, Loading, type PanelAccess } from "./parts";
+import ViewHead from "./ViewHead";
 import { Back, RecordHead, Failed, failureLine, Split, useWide } from "./work-shared";
 
 interface Props {
@@ -133,10 +134,7 @@ export default function Companies({ access, base, page: found, item, onItem, edi
         open={typeof item === "number"}
         list={
           <>
-            <div className="view-head">
-              <h2>Empresas</h2>
-              <small className="mute">{page.data.length}</small>
-            </div>
+            <ViewHead title="Empresas" count={page.data.length} />
             {wanted ? (
               <button type="button" className="chip-off" onClick={onClear}>
                 «{text.trim()}»

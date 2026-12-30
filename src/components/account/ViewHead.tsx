@@ -34,7 +34,7 @@ function Choices({ title, options, value, onPick, onClose }: { title: string; op
   );
 }
 
-export default function ViewHead({ title, views = [], view = "", onView, onBack, filters, filter = "", onFilter }: { title: string; views?: Choice[]; view?: string; onView?: (key: string) => void; onBack?: () => void; filters?: Choice[]; filter?: string; onFilter?: (key: string) => void }) {
+export default function ViewHead({ title, count, views = [], view = "", onView, onBack, filters, filter = "", onFilter }: { title: string; count?: number; views?: Choice[]; view?: string; onView?: (key: string) => void; onBack?: () => void; filters?: Choice[]; filter?: string; onFilter?: (key: string) => void }) {
   const [open, setOpen] = useState<"view" | "filter" | null>(null);
   const current = views.find((option) => option.key === view) ?? views[0];
   const { pin, peek } = useFrame();
@@ -49,6 +49,7 @@ export default function ViewHead({ title, views = [], view = "", onView, onBack,
           </button>
         ) : null}
         <h2>{title}</h2>
+        {count === undefined ? null : <small className="mute">{count}</small>}
         {current ? (
           <button type="button" className="view-switch" aria-haspopup="dialog" onClick={() => setOpen("view")}>
             {current.label}
