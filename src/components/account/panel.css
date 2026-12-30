@@ -418,3 +418,4 @@ html:has(.cp) {
 .cp .chosen{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 14px;border-radius:var(--cp-r-box);background:var(--cp-tint)}
 .cp .chosen>span{display:grid;min-height:48px;align-content:center}
 .cp .share-url{flex:1 1 100%;font-size:14px;user-select:all}
+.cp .main-nav .tip .link{flex-direction:row;width:auto;min-height:44px;margin-left:auto;padding:0;color:inherit;font-size:15px}
