@@ -27,6 +27,7 @@ export interface Customer {
   stages?: { id: number; name: string }[];
   form_data?: Record<string, unknown> | null;
   photos?: { id: number; name: string }[];
+  documents?: { id: number; name: string }[];
   custom_fields?: Record<string, unknown> | null;
 }
 
@@ -113,12 +114,15 @@ export interface Line {
 const KNOWN: PartKey[] = ["home", "customers", "quotes", "certificates", "companies", "inventory", "service", "requests", "payments", "chat"];
 const INSIDE_SERVICE = ["payments", "requests", "chat", "work"];
 
+const TRADE = ["customers", "quotes", "certificates", "companies", "inventory"];
+
 export function readParts(panel: unknown): Part[] | null {
-  const rows = (panel as { parts?: unknown } | null | undefined)?.parts;
-  if (!Array.isArray(rows)) return null;
-  return (rows as Part[])
-    .filter((row) => row && KNOWN.includes(row.key) && typeof row.label === "string")
-    .sort((one, two) => (one.position ?? 0) - (two.position ?? 0));
+  const held = panel as { parts?: unknown; available?: unknown } | null | undefined;
+  if (!Array.isArray(held?.parts)) return null;
+  const known = (rows: Part[]) => rows.filter((row) => row && KNOWN.includes(row.key) && typeof row.label === "string");
+  const menu = known(held.parts as Part[]).sort((one, two) => (one.position ?? 0) - (two.position ?? 0));
+  const beyond = known(Array.isArray(held.available) ? (held.available as Part[]) : []).filter((row) => TRADE.includes(row.key) && !menu.some((part) => part.key === row.key));
+  return [...menu, ...beyond.map((row, at) => ({ ...row, position: menu.length + at + 1 }))];
 }
 
 export function activeKey(entries: { key: string }[], tab: string): string {
@@ -224,6 +228,8 @@ function answerText(value: unknown): string {
   if (Array.isArray(value)) return value.map(answerText).filter(Boolean).join(", ");
   return "";
 }
+
+export const ATTACHED = "Archivos adjuntos";
 
 export function customerAnswers(customer: Pick<Customer, "form_data" | "custom_fields">): [string, string][] {
   const entries = Object.entries({ ...customer.form_data, ...customer.custom_fields }).filter(([key]) => !CAPTURE_HIDDEN.test(key));

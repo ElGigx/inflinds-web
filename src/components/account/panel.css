@@ -726,7 +726,7 @@ html:has(.cp) {
 .cp[data-desk][data-talk] .split.open>.split-detail{padding-inline:12px}
 .cp[data-desk]:has(.split.open) .dock{padding-inline:var(--pad)}
 }
-.cp[data-desk][data-list="off"][data-peek] .split.open>.split-list{display:grid;position:absolute;z-index:5;top:0;bottom:var(--dockh);left:0;width:var(--listw);overflow-y:auto;box-shadow:0 8px 24px var(--cp-backdrop),0 0 0 1px var(--cp-edge)}
+.cp[data-desk][data-list="off"][data-peek] .split.open>.split-list{display:grid;position:absolute;z-index:5;top:0;bottom:var(--dockh);left:0;width:var(--listw);overflow-y:auto;box-shadow:0 0 0 1px var(--cp-edge),0 4px 12px color-mix(in srgb,var(--cp-ink) 8%,transparent)}
 .cp .peek-close{display:none}
-.cp[data-peek] .peek-close{display:grid;justify-self:end;margin-bottom:-12px}
+.cp[data-peek] .peek-close{display:grid;order:-1;align-self:flex-start;margin-top:6px}.cp[data-desk][data-peek] .split.open>.split-list .view-head h2{flex-basis:calc(100% - 112px)}
 .cp .fly-panel .menu .item{min-height:44px}

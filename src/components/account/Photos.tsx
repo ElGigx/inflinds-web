@@ -91,7 +91,43 @@ function Viewer({ photos, urls, start, onClose }: { photos: Photo[]; urls: Recor
   );
 }
 
-export default function Photos({ access, base, photos }: { access: PanelAccess; base: string; photos: Photo[] }) {
+function FormDocument({ access, base, file }: { access: PanelAccess; base: string; file: Photo }) {
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const open = async () => {
+    setBusy(true);
+    setFailed(false);
+    try {
+      const response = await access.client.portalFile(`${base}/photos/${file.id}`);
+      const url = URL.createObjectURL(new Blob([await response.blob()], { type: "application/pdf" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = file.name;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <li>
+      <button type="button" className="soft" disabled={busy} onClick={() => void open()}>
+        <Icon name="file" />
+        {file.name}
+      </button>
+      {failed ? (
+        <span className="error" role="alert">
+          No se pudo abrir el archivo.
+        </span>
+      ) : null}
+    </li>
+  );
+}
+
+export default function Photos({ access, base, photos, documents, title }: { access: PanelAccess; base: string; photos: Photo[]; documents: Photo[]; title: string }) {
   const urls = usePhotoUrls(access, base, photos);
   const [open, setOpen] = useState<number | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
@@ -105,7 +141,8 @@ export default function Photos({ access, base, photos }: { access: PanelAccess; 
   };
 
   return (
-    <section className="form-photos" aria-label="Fotos del formulario">
+    <section className="form-photos" aria-label="Archivos del formulario">
+      <h3>{title}</h3>
       <ul>
         {photos.map((photo, at) => (
           <li key={photo.id}>
@@ -113,6 +150,9 @@ export default function Photos({ access, base, photos }: { access: PanelAccess; 
               <span className="thumb">{urls[photo.id] ? <img src={urls[photo.id]} alt="" /> : null}</span>
             </button>
           </li>
+        ))}
+        {documents.map((file) => (
+          <FormDocument key={file.id} access={access} base={base} file={file} />
         ))}
       </ul>
       {open !== null ? <Viewer photos={photos} urls={urls} start={open} onClose={close} /> : null}

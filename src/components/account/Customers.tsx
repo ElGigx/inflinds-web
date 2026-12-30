@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { formatDay } from "@/lib/client/rules";
-import { customerAnswers, customerName, dayOf, quoteName, statusView, whatsappLink, type Customer, type CustomerPage, type Guard, type QuotePage } from "@/lib/client/work-parts";
+import { ATTACHED, customerAnswers, customerName, dayOf, quoteName, statusView, whatsappLink, type Customer, type CustomerPage, type Guard, type QuotePage } from "@/lib/client/work-parts";
 import { Icon, Loading, Modal, More, useResource, type PanelAccess } from "./parts";
 import Photos from "./Photos";
 import ViewHead from "./ViewHead";
@@ -265,6 +265,9 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onOpenQu
   const tucked = desk && talking;
   const movable = Boolean(customer.can?.edit) && (customer.stages?.length ?? 0) > 0;
   const photos = customer.photos ?? [];
+  const documents = customer.documents ?? [];
+  const answers = customerAnswers(customer);
+  const counted = photos.length + documents.length > 0 ? answers.find(([label]) => label === ATTACHED) : undefined;
   const chat = whatsappLink(customer.phone);
   const call = customer.phone ? `tel:${customer.phone.replace(/[^+\d]/g, "")}` : null;
   const attendable = Boolean(customer.can?.edit) && !customer.attended;
@@ -277,7 +280,7 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onOpenQu
       ["Atendido", customer.attended && customer.attended_at ? formatDay(dayOf(customer.attended_at)) : null],
       ["Llegó", customer.created_at ? formatDay(customer.created_at) : null],
     ].filter((row) => row[1]) as [string, ReactNode][]),
-    ...customerAnswers(customer),
+    ...answers.filter((row) => row !== counted),
   ];
 
   return (
@@ -301,7 +304,7 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onOpenQu
                   </li>
                 ) : null}
                 {[
-                  attendable && (tucked || (!desk && onQuote)) ? { label: "Marcar como atendido", run: () => void attend() } : null,
+                  attendable && (tucked || onQuote) ? { label: "Marcar como atendido", run: () => void attend() } : null,
                   customer.can?.edit ? { label: "Editar", run: () => onEditing(true) } : null,
                 ].map((action) =>
                   action ? (
@@ -324,32 +327,28 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onOpenQu
           </More>
         ) : null}
       </RecordHead>
-      {desk && !tucked && (call || chat) ? (
-        <div className="links">
-          {call ? (
-            <a className="soft" href={call}>
-              <Icon name="phone" />
-              Llamar
-            </a>
-          ) : null}
-          {chat ? (
-            <a className="soft" href={chat} target="_blank" rel="noopener noreferrer">
-              <Icon name="chat" />
-              WhatsApp
-            </a>
-          ) : null}
-        </div>
-      ) : null}
-      {onQuote || (!desk && (call || chat)) || (!tucked && attendable) ? (
+      {onQuote || (!tucked && (call || chat || attendable)) ? (
         <div className="links">
           {onQuote ? (
             <button type="button" className={tucked ? "soft" : "act"} onClick={() => onQuote(customer)}>
               Hacer cotización
             </button>
           ) : null}
+          {desk && !tucked && call ? (
+            <a className="soft" href={call}>
+              <Icon name="phone" />
+              Llamar
+            </a>
+          ) : null}
+          {desk && !tucked && chat ? (
+            <a className="soft" href={chat} target="_blank" rel="noopener noreferrer">
+              <Icon name="chat" />
+              WhatsApp
+            </a>
+          ) : null}
           {!desk && (call || chat) ? <Contact call={call} chat={chat} /> : null}
-          {!tucked && attendable && (desk || !onQuote) ? (
-            <button type="button" className={onQuote ? "soft" : "act"} disabled={busy} onClick={() => void attend()}>
+          {!tucked && !onQuote && attendable ? (
+            <button type="button" className="act" disabled={busy} onClick={() => void attend()}>
               Marcar como atendido
             </button>
           ) : null}
@@ -370,7 +369,9 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onOpenQu
           ))}
         </dl>
       ) : null}
-      {photos.length > 0 ? <Photos access={access} base={`${base}/customers/${id}`} photos={photos} /> : null}
+      {photos.length + documents.length > 0 ? (
+        <Photos access={access} base={`${base}/customers/${id}`} photos={photos} documents={documents} title={`${ATTACHED} ${counted?.[1] ?? photos.length + documents.length}`} />
+      ) : null}
       {onOpenQuote ? <CustomerQuotes access={access} base={base} id={id} onOpen={onOpenQuote} /> : null}
     </>
   );

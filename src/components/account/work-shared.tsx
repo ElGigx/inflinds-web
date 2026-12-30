@@ -109,11 +109,6 @@ export function Split({ open, list, detail, empty }: { open: boolean; list: Reac
           if (frame.peek.on && (event.target as HTMLElement).closest(".row-link")) frame.peek.close();
         }}
       >
-        {frame.peek.on ? (
-          <button type="button" className="icon-btn peek-close" aria-label="Cerrar lista" onClick={frame.peek.close}>
-            <Icon name="close" />
-          </button>
-        ) : null}
         {list}
       </div>
       <div className="split-detail">

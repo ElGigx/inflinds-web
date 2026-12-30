@@ -93,3 +93,11 @@ test("a missing record is said in plain words", () => {
   assert.equal(refusalText(404, "No query results for model [Quote] 9"), "No encontramos este registro. Puede que ya no exista.");
   assert.equal(refusalText(403, "Tu perfil en este negocio no incluye esta parte."), "Tu perfil en este negocio no incluye esta parte.");
 });
+
+test("the owner of a business reaches its trade parts although the server menu only carries the base", () => {
+  const row = (key, label) => ({ key, label, area: null, group: null });
+  const base = [row("home", "Inicio"), row("requests", "Solicitudes"), row("payments", "Pagos"), row("chat", "Chat")];
+  const panel = { parts: base.map((part, at) => ({ ...part, position: at + 1 })), available: [...base, row("customers", "Clientes"), row("inventory", "Inventario"), row("service", "Mi servicio")] };
+  assert.deepEqual(readParts(panel).map((part) => part.key), ["home", "requests", "payments", "chat", "customers", "inventory"]);
+  assert.deepEqual(readParts({ parts: panel.parts, available: [...base, row("service", "Mi servicio")] }).map((part) => part.key), ["home", "requests", "payments", "chat"]);
+});

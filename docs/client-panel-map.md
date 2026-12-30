@@ -190,7 +190,7 @@ From 768 to 1023 see the next section.
 | Stage in the overflow (computer), selector (phone) | The stage fact itself, tapped to change | `panel-screens.mjs` client |
 | "Llamar", "WhatsApp" (phone) | One "Contactar" button that opens both; computer keeps the two buttons | `panel-screens.mjs` client |
 | "Marcar como atendido" (phone) | Record overflow when the business quotes; filled button when it does not | `panel-screens.mjs` client |
-| "Herramientas" outside the composer on a phone record | Inside the plus of the open composer. Differs from the resting composer rule | `panel-screens.mjs` client |
+| "Herramientas" on a phone record | Outside the resting composer, as everywhere | Real server, local |
 | "Editar" | Record overflow on every size | `panel-screens.mjs` client |
 | "Marcar como atendido" filled | Computer: soft button next to "Hacer cotización"; in the overflow while talking and on a phone | Screenshots |
 | Form photos: only a count | Thumbnails on the record, large viewer with arrows and Escape. Server: `GET customers/{lead}/photos/{file}`, same permission as the record, images only | Server tests; panel against a mock |
@@ -199,3 +199,14 @@ From 768 to 1023 see the next section.
 | Stowed list reachable only with the X | Pointing at or focusing the current access brings it over the content without moving the centre; Escape, its X or leaving closes it | `panel-screens.mjs` client |
 
 Photos sent as PDF or other files are counted in "Archivos adjuntos" but not listed. All panel checks are against mocks: no real server, no real phone.
+
+## Against the real Merez server, local (2026-12-30)
+
+Real server with a local MySQL 8 database, simulated mail, payment and AI. Entry through a portal access link; the Inflinds account sign in was not exercised.
+
+| What did not fit | Now |
+|---|---|
+| Owner saw only the base menu: the server keeps the trade parts in `available` | `readParts` adds them after the menu |
+| Form PDFs counted and not listed | Listed with the photos under "Archivos adjuntos", same permission |
+| Desktop customer record with two button rows | One row; "Marcar como atendido" in the overflow when the business quotes |
+| Pointed list with the X on its own line | One header: name, pin, X, with the soft shadow of the second rail |

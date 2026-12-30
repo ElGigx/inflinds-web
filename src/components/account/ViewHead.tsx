@@ -37,7 +37,7 @@ function Choices({ title, options, value, onPick, onClose }: { title: string; op
 export default function ViewHead({ title, views = [], view = "", onView, onBack, filters, filter = "", onFilter }: { title: string; views?: Choice[]; view?: string; onView?: (key: string) => void; onBack?: () => void; filters?: Choice[]; filter?: string; onFilter?: (key: string) => void }) {
   const [open, setOpen] = useState<"view" | "filter" | null>(null);
   const current = views.find((option) => option.key === view) ?? views[0];
-  const { pin } = useFrame();
+  const { pin, peek } = useFrame();
   const narrowed = filters?.find((option) => option.key === filter && option.key !== "");
 
   return (
@@ -64,6 +64,11 @@ export default function ViewHead({ title, views = [], view = "", onView, onBack,
         {pin ? (
           <button type="button" className="icon-btn pin" aria-pressed={pin.on} aria-label="Fijar lista" title={pin.on ? "Soltar lista" : "Fijar lista"} onClick={pin.toggle}>
             <Icon name="pin" />
+          </button>
+        ) : null}
+        {peek.on ? (
+          <button type="button" className="icon-btn peek-close" aria-label="Cerrar lista" onClick={peek.close}>
+            <Icon name="close" />
           </button>
         ) : null}
       </div>

@@ -1197,7 +1197,7 @@ function Panel(props: PanelProps) {
   const dock =
     main || plus ? (
       <div className="dock-row">
-        {split && !desk ? null : tools}
+        {tools}
         <div className="dock-main">{main}</div>
         {plus}
       </div>
