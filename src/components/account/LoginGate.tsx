@@ -6,6 +6,7 @@ import { MEREZ_API, PORTAL_PARTNER } from "@/lib/merez";
 import { captured, classifyLogin, type LoginRoute } from "@/lib/client/entry";
 import { createClient, type Client, type Invitation, type Outcome } from "@/lib/client/session";
 import InvitationCard from "./Invitation";
+import { INFLINDS_THEME } from "@/lib/client/brand-inflinds";
 import Shell from "./Shell";
 import "./panel.css";
 
@@ -74,8 +75,9 @@ export default function LoginGate() {
 
   if (invited) {
     return (
-      <Shell menu={null}>
+      <Shell theme={INFLINDS_THEME} menu={null}>
         <InvitationCard
+          provider={INFLINDS_THEME.provider}
           key={invited.invitation.ticket}
           client={invited.client}
           invitation={invited.invitation}

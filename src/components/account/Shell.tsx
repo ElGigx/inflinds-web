@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import type { PanelTheme } from "@/lib/client/brand";
 import type { AccountSection } from "@/lib/client/entry";
 import { initials, type Product, type Service } from "@/lib/client/rules";
 import { Icon } from "./parts";
@@ -98,16 +99,18 @@ function Menu({ id, data, done }: { id: string; data: MenuData; done: () => void
   );
 }
 
-function Brand() {
+function Brand({ theme }: { theme: PanelTheme }) {
+  const [broken, setBroken] = useState("");
+  const logo = theme.logo === broken ? null : theme.logo;
   return (
     <span className="brand">
-      <img src="/brand/bolt.svg" alt="" />
-      Inflinds
+      {logo ? <img className={theme.wordmark ? undefined : "logo"} src={logo} alt={theme.wordmark ? "" : theme.name} onError={() => setBroken(logo)} /> : null}
+      {theme.wordmark || !logo ? theme.name : null}
     </span>
   );
 }
 
-export default function Shell({ menu, dock, children }: { menu: MenuData | null; dock?: ReactNode; children: ReactNode }) {
+export default function Shell({ theme, menu, dock, children }: { theme: PanelTheme; menu: MenuData | null; dock?: ReactNode; children: ReactNode }) {
   const [side, setSide] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -141,14 +144,14 @@ export default function Shell({ menu, dock, children }: { menu: MenuData | null;
   const open = side || drawer;
 
   return (
-    <div className={side ? "cp side-open" : "cp"}>
+    <div className={side ? "cp side-open" : "cp"} style={theme.vars as CSSProperties}>
       <header className="top">
         {menu ? (
           <button ref={burger} type="button" className="icon-btn" aria-label={open ? "Cerrar menú" : "Abrir menú"} aria-expanded={open} onClick={toggle}>
             <Icon name="menu" />
           </button>
         ) : null}
-        <Brand />
+        <Brand theme={theme} />
       </header>
       {menu ? (
         <>
@@ -168,7 +171,7 @@ export default function Shell({ menu, dock, children }: { menu: MenuData | null;
             }}
           >
             <div className="drawer-head">
-              <Brand />
+              <Brand theme={theme} />
               <button type="button" className="icon-btn" aria-label="Cerrar menú" autoFocus onClick={() => dialog.current?.close()}>
                 <Icon name="close" />
               </button>

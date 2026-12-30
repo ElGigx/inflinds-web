@@ -248,6 +248,10 @@ export function featureAbsent(status: number): boolean {
   return status === 404 || status === 403;
 }
 
+export function troubled(failure: { status: number } | null): boolean {
+  return failure !== null && !featureAbsent(failure.status);
+}
+
 export const STEP_TEXT: Record<string, string> = {
   pending: "Estamos preparando tu arranque",
   credit_review: "Estamos revisando el crédito",

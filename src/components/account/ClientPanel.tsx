@@ -3,10 +3,12 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { MEREZ_API, PORTAL_PARTNER } from "@/lib/merez";
 import { accountSection, captured, classifyAccount, withoutEntryParams, type AccountSection } from "@/lib/client/entry";
+import type { PanelTheme } from "@/lib/client/brand";
+import { INFLINDS_THEME } from "@/lib/client/brand-inflinds";
 import { changesProblem, CHANGES_MAX } from "@/lib/client/projects";
 import { fileLink } from "@/lib/client/request-types";
 import { joinWorks } from "@/lib/client/works";
-import { chooseSite, featureAbsent, products, readIncluded, returnedPayment, type LinkedService, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
+import { chooseSite, products, readIncluded, returnedPayment, troubled, type LinkedService, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
 import { ApiError, createClient, type Client, type Outcome, type PendingLink } from "@/lib/client/session";
 import AccountArea from "./AccountArea";
 import Home from "./Home";
@@ -32,7 +34,6 @@ const TABS: [Tab, string][] = [
   ["chat", "Chat"],
 ];
 
-const PROVIDER = "Inflinds";
 const PAY_POLL_MS = 4000;
 const PAY_POLL_TRIES = 15;
 
@@ -118,7 +119,7 @@ function Confirming({ access, base, payKey, onDone }: { access: PanelAccess; bas
   );
 }
 
-export default function ClientPanel() {
+export default function ClientPanel({ theme = INFLINDS_THEME }: { theme?: PanelTheme }) {
   const [client, setClient] = useState<Client | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [round, setRound] = useState(0);
@@ -249,7 +250,7 @@ export default function ClientPanel() {
 
   if (!client) {
     return (
-      <Shell menu={null}>
+      <Shell theme={theme} menu={null}>
         <Loading />
       </Shell>
     );
@@ -280,6 +281,7 @@ export default function ClientPanel() {
   return (
     <Panel
       key={portalUser?.email ?? ""}
+      theme={theme}
       access={access}
       signer={portalUser?.name ?? ""}
       target={target}
@@ -350,6 +352,7 @@ export default function ClientPanel() {
 }
 
 interface PanelProps {
+  theme: PanelTheme;
   access: PanelAccess;
   signer: string;
   target: WriteTarget | null;
@@ -441,7 +444,8 @@ function Consent({ access, pending, resolve, logout }: { access: PanelAccess; pe
 }
 
 function Panel(props: PanelProps) {
-  const { access, outcome, person, businesses, siteId, tab, section, requestView } = props;
+  const { access, outcome, person, businesses, siteId, tab, section, requestView, theme } = props;
+  const provider = theme.provider;
   const [confirmed, setConfirmed] = useState(0);
   const currentSite = useRef(siteId);
   useEffect(() => {
@@ -492,7 +496,7 @@ function Panel(props: PanelProps) {
 
   const view = overview.data?.overview ?? null;
   const requestRows = requests.data?.requests ?? [];
-  const startsFailed = starts.error !== null && !featureAbsent(starts.error.status);
+  const worksFailed = troubled(starts.error) || works.failed;
 
   const focusTarget = props.focusTarget;
   const setFocusTarget = props.setFocusTarget;
@@ -717,7 +721,7 @@ function Panel(props: PanelProps) {
     );
   } else if (!outcome) body = <Loading />;
   else if (outcome.kind === "link") body = <Consent access={access} pending={outcome.pending} resolve={props.resolve} logout={props.logout} />;
-  else if (outcome.kind === "invitation") body = <InvitationCard key={outcome.ticket} client={access.client} invitation={outcome} email={person?.email ?? ""} resolve={props.resolve} logout={props.logout} />;
+  else if (outcome.kind === "invitation") body = <InvitationCard key={outcome.ticket} provider={provider} client={access.client} invitation={outcome} email={person?.email ?? ""} resolve={props.resolve} logout={props.logout} />;
   else if (outcome.kind === "down") body = <Problem message={outcome.message} retry={props.retry} />;
   else if (outcome.kind === "verify") body = verify;
   else if (outcome.kind === "unavailable") {
@@ -821,7 +825,7 @@ function Panel(props: PanelProps) {
             <div className="list">
               <section>
                 <h2>Conversación</h2>
-                <Thread key={base} access={access} path={`${base}/messages`} provider={PROVIDER} version={props.chatVersion} />
+                <Thread key={base} access={access} path={`${base}/messages`} provider={provider} version={props.chatVersion} />
               </section>
             </div>
           ) : tab === "requests" ? (
@@ -835,7 +839,7 @@ function Panel(props: PanelProps) {
               onChat={toChat}
               onKeep={props.setDraft}
               requests={{ data: requests.data?.requests ?? null, error: requests.error?.message ?? "", reload: requests.reload }}
-              provider={PROVIDER}
+              provider={provider}
               version={props.chatVersion}
               onView={props.setRequestView}
               onChange={refresh}
@@ -844,8 +848,8 @@ function Panel(props: PanelProps) {
             starts.loading || works.loading || workLoading ? (
               <Loading />
             ) : projectRows.length === 0 ? (
-              startsFailed ? (
-                <Problem message="No pudimos cargar tu trabajo." retry={starts.reload} />
+              worksFailed ? (
+                <Problem message="No pudimos cargar tu trabajo." retry={refresh} />
               ) : (
                 <p className="mute">No tienes trabajos abiertos.</p>
               )
@@ -863,7 +867,7 @@ function Panel(props: PanelProps) {
                 base={base}
                 starts={projectRows}
                 projects={projects}
-                provider={PROVIDER}
+                provider={provider}
                 signer={props.signer}
                 open={props.openWork}
                 onOpen={props.setOpenWork}
@@ -886,7 +890,7 @@ function Panel(props: PanelProps) {
               <Loading />
             )
           ) : tab === "payments" ? (
-            <Payments access={access} base={base} siteId={siteId} overview={view} provider={PROVIDER} onChange={refresh} />
+            <Payments access={access} base={base} siteId={siteId} overview={view} provider={provider} onChange={refresh} />
           ) : requests.loading || starts.loading || works.loading || projects.loading ? (
             <Loading />
           ) : (
@@ -898,7 +902,7 @@ function Panel(props: PanelProps) {
                 requests={requestRows}
                 starts={projectRows}
                 projects={projects}
-                provider={PROVIDER}
+                provider={provider}
                 onPayments={() => props.setTab("payments")}
                 onRequest={openRequest}
                 onNew={() => newRequest()}
@@ -909,7 +913,7 @@ function Panel(props: PanelProps) {
                 }}
               />
               {requests.error ? <Problem message={requests.error.message} retry={requests.reload} /> : null}
-              {startsFailed || Object.values(projects.rows).some((row) => row.failed) ? <Problem message="No pudimos actualizar tu trabajo." retry={refresh} /> : null}
+              {worksFailed || Object.values(projects.rows).some((row) => row.failed) ? <Problem message="No pudimos actualizar tu trabajo." retry={refresh} /> : null}
             </>
           )}
         </div>
@@ -920,7 +924,7 @@ function Panel(props: PanelProps) {
   }
 
   return (
-    <Shell menu={menu} dock={composer}>
+    <Shell theme={theme} menu={menu} dock={composer}>
       {body}
     </Shell>
   );

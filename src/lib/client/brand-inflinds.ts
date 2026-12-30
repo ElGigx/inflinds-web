@@ -1,0 +1,75 @@
+import { brandTheme, themeVars, type PanelTheme } from "./brand.ts";
+
+export const INFLINDS_THEME: PanelTheme = {
+  name: "Inflinds",
+  provider: "Inflinds",
+  logo: "/brand/bolt.svg",
+  wordmark: true,
+  vars: themeVars({
+    bg: "#faf6f0",
+    surface: "#fff",
+    ink: "#1b1430",
+    muted: "#655f73",
+    line: "#e9dfd0",
+    edge: "#e6dccd",
+    ring: "#ece2d4",
+    tint: "#f3ece1",
+    chip: "#f1eadf",
+    "field-line": "#85818f",
+    "write-line": "#dccfbd",
+    "brand-text": "#751cb4",
+    focus: "#7a2fb8",
+    action: "linear-gradient(100deg,#D40385,#C2410C)",
+    "on-action": "#fff",
+    "action-edge": "transparent",
+    "avatar-bg": "#eadff8",
+    "avatar-ink": "#5a1f8f",
+    mine: "#ece3f8",
+    night: "#171130",
+    "night-ink": "#fff",
+    "night-muted": "#cfc8de",
+    "night-hi": "#ffd80a",
+    "tile-bg": "#dbe4fd",
+    "tile-ink": "#2f49b8",
+    error: "#a02b12",
+    ok: "#0f6b46",
+    "ok-bg": "#dcf3e7",
+    "ok-ink": "#0b5136",
+    human: "#fff3b8",
+    "human-line": "#e0ab00",
+    state: "#51647f",
+    "on-state": "#fff",
+    "state-bg": "#e3e9f1",
+    "state-ink": "#3d4f69",
+    "state-line": "#cfd6e1",
+    "state-ring": "#a9b5c6",
+    backdrop: "rgb(14 10 27/.55)",
+    "glow-a": "#f8049c",
+    "glow-b": "#ff8e00",
+    "glow-c": "#8aa0bf",
+    display: "var(--font-display)",
+    body: "var(--font-sans)",
+    "display-weight": "800",
+    "body-weight": "400",
+    "brand-style": "italic",
+    avatar: "50%",
+    "r-card": "22px",
+    "r-lg": "18px",
+    "r-btn": "16px",
+    "r-box": "14px",
+    "r-tile": "13px",
+    "r-field": "12px",
+    "r-write": "20px",
+    "r-sm": "10px",
+    "r-xs": "8px",
+  }),
+};
+
+export function panelTheme(source: string | undefined): PanelTheme {
+  if (!source) return INFLINDS_THEME;
+  try {
+    return brandTheme(JSON.parse(source));
+  } catch {
+    return brandTheme(null);
+  }
+}
