@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { formatDay } from "@/lib/client/rules";
-import { customerName, lineItems, quoteName, STATUS, statusView, sumOf, type Customer, type CustomerPage, type Guard, type Line, type Product, type Quote, type QuotePage } from "@/lib/client/work-parts";
+import { customerName, dayOf, lineItems, lineProblem, quoteName, STATUS, statusView, sumOf, type Customer, type CustomerPage, type Guard, type Line, type Product, type Quote, type QuotePage } from "@/lib/client/work-parts";
 import { Icon, Loading, Modal, openFile, useResource, type PanelAccess } from "./parts";
 import ViewHead from "./ViewHead";
 import { amount, Back, Failed, failureLine, Split, useSettled } from "./work-shared";
@@ -97,15 +97,31 @@ function Catalog({ access, base, onAdd }: { access: PanelAccess; base: string; o
   );
 }
 
-function CustomerSelect({ access, base, seed, onPick }: { access: PanelAccess; base: string; seed: Customer | null; onPick: (customer: Customer | null) => void }) {
-  const found = useResource<CustomerPage>(access, `${base}/customers?per_page=${PAGE}`);
+function CustomerSelect({ access, base, chosen, onPick }: { access: PanelAccess; base: string; chosen: Customer | null; onPick: (customer: Customer | null) => void }) {
+  const [text, setText] = useState("");
+  const wanted = useSettled(text.trim());
+  const query = new URLSearchParams({ per_page: String(PAGE), ...(wanted ? { q: wanted } : {}) });
+  const found = useResource<CustomerPage>(access, `${base}/customers?${query}`);
   const rows = found.data?.data ?? [];
-  const options = seed && !rows.some((row) => row.id === seed.id) ? [seed, ...rows] : rows;
+  const options = chosen && !rows.some((row) => row.id === chosen.id) ? [chosen, ...rows] : rows;
 
   return (
+    <>
+    <label>
+      Buscar cliente guardado
+      <input
+        type="search"
+        autoComplete="off"
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") event.preventDefault();
+        }}
+      />
+    </label>
     <label>
       Cliente guardado
-      <select defaultValue={seed?.id ?? ""} key={options.length} onChange={(event) => onPick(options.find((row) => row.id === Number(event.target.value)) ?? null)}>
+      <select value={chosen?.id ?? ""} onChange={(event) => onPick(options.find((row) => row.id === Number(event.target.value)) ?? null)}>
         <option value="">Escribir los datos</option>
         {options.map((row) => (
           <option key={row.id} value={row.id}>
@@ -114,6 +130,7 @@ function CustomerSelect({ access, base, seed, onPick }: { access: PanelAccess; b
         ))}
       </select>
     </label>
+    </>
   );
 }
 
@@ -143,8 +160,8 @@ function QuoteForm({ access, base, quote, seed, pickCustomer, onSaved, onCancel 
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (saved && lines.length === 0) return setError("Agrega al menos un producto o servicio.");
-    if (lines.some((line) => !(Number(line.quantity) > 0))) return setError("Revisa las cantidades.");
+    const problem = saved ? lineProblem(lines) : null;
+    if (problem) return setError(problem);
     setBusy(true);
     setError("");
     const body = {
@@ -168,7 +185,7 @@ function QuoteForm({ access, base, quote, seed, pickCustomer, onSaved, onCancel 
         <CustomerSelect
           access={access}
           base={base}
-          seed={seed}
+          chosen={lead}
           onPick={(customer) => {
             setLead(customer);
             setFields({ ...fields, customer_name: customer?.name ?? "", customer_company: customer?.company ?? "", customer_phone: customer?.phone ?? "", customer_email: customer?.email ?? "" });
@@ -299,7 +316,7 @@ function Detail({ access, base, id, editing, onEditing, onItem, onChanged }: { a
       <p className="mute">
         {quote.number ? `${quote.number} · ` : ""}
         <span className={state.late ? "late" : undefined}>{state.label}</span>
-        {quote.expires_at && (quote.status === "confirmed" || quote.status === "sent") ? ` · Vence el ${formatDay(quote.expires_at)}` : ""}
+        {quote.expires_at && (quote.status === "confirmed" || quote.status === "sent") ? ` · Vence el ${formatDay(dayOf(quote.expires_at))}` : ""}
       </p>
       {(quote.items ?? []).length === 0 ? (
         <p className="mute">Sin productos todavía.</p>
@@ -419,7 +436,7 @@ export default function Quotes({ access, base, item, view, onView, onItem, editi
     ...Object.entries(STATUS).map(([key, label]) => ({ key, label, count: page.counts[key] ?? 0 })),
   ];
   const rows = shown.data?.data ?? null;
-  const total = rows && rows.length > 0 ? sumOf(rows, shown.data?.total ?? rows.length) : null;
+  const total = view && rows && rows.length > 0 ? sumOf(rows, shown.data?.total ?? rows.length) : null;
 
   return (
     <>

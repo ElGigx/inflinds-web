@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BASE_ENTRIES, navEntries } from "../src/lib/client/panel.ts";
 import { readPlace, writePlace } from "../src/lib/client/place.ts";
-import { activeKey, lineItems, readParts, refusalText, statusView, sumOf, tabAllowed, whatsappLink } from "../src/lib/client/work-parts.ts";
+import { activeKey, dayOf, lineItems, lineProblem, readParts, refusalText, statusView, sumOf, tabAllowed, whatsappLink } from "../src/lib/client/work-parts.ts";
 
 const part = (key, label, position) => ({ key, label, area: null, position });
 const fusion = [part("quotes", "Cotizaciones", 3), part("home", "Inicio", 1), part("customers", "Clientes", 2), part("service", "Mi servicio", 4)];
@@ -45,6 +45,7 @@ test("sections and records of the work parts have their own address", () => {
 test("a WhatsApp link needs a number that can be read without guessing", () => {
   assert.equal(whatsappLink("300 000 0000"), "https://wa.me/573000000000");
   assert.equal(whatsappLink("+57 (300) 000-0000"), "https://wa.me/573000000000");
+  assert.equal(whatsappLink("57 300 000 0000"), "https://wa.me/573000000000");
   assert.equal(whatsappLink("604 000 0000"), null);
   assert.equal(whatsappLink(null), null);
 });
@@ -56,6 +57,24 @@ test("the price is only sent when the person changed it", () => {
 
 test("a saved line keeps its price, description and tax", () => {
   assert.deepEqual(lineItems([{ product_id: 4, name: "A", price: 900, quantity: "1", unit: "900", saved: { description: "A medida", vat_rate: 19, lead_item_id: null } }]), [{ product_id: 4, quantity: 1, unit_price: 900, description: "A medida", vat_rate: 19 }]);
+});
+
+test("an empty price or quantity stops the save instead of sending zero", () => {
+  const line = { product_id: 4, name: "A", price: 900, quantity: "1", unit: "900", saved: { description: "A", vat_rate: 19, lead_item_id: null } };
+  assert.equal(lineProblem([line]), null);
+  assert.equal(lineProblem([{ ...line, unit: "" }]), "Escribe el precio.");
+  assert.equal(lineProblem([{ ...line, quantity: "0" }]), "Revisa las cantidades.");
+  assert.equal(lineProblem([]), "Agrega al menos un producto o servicio.");
+});
+
+test("the expiry day is the one printed on the document, also at night in Colombia", () => {
+  const before = process.env.TZ;
+  process.env.TZ = "America/Bogota";
+  const quote = { status: "sent", expires_at: "2026-12-30T00:00:00.000000Z" };
+  assert.equal(dayOf(quote.expires_at), "2026-12-30");
+  assert.equal(statusView(quote, new Date("2026-12-31T01:00:00Z")).late, false);
+  assert.equal(statusView(quote, new Date("2026-12-31T13:00:00Z")).late, true);
+  process.env.TZ = before;
 });
 
 test("a total is shown only when every record of the view is loaded", () => {

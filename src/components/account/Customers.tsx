@@ -37,7 +37,7 @@ function CustomerForm({ access, base, customer, onSaved, onCancel }: { access: P
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const body = Object.fromEntries(["name", "company", "phone", "email"].map((key) => [key, String(data.get(key) ?? "").trim() || null]));
-    if (!body.name && !body.company) return setError("Escribe el nombre o la empresa.");
+    if (!body.name) return setError("Escribe el nombre.");
     setBusy(true);
     setError("");
     try {
@@ -87,7 +87,7 @@ function CustomerForm({ access, base, customer, onSaved, onCancel }: { access: P
 
 function answers(customer: Customer): [string, string][] {
   return Object.entries({ ...customer.form_data, ...customer.custom_fields })
-    .filter(([, value]) => typeof value === "string" || typeof value === "number")
+    .filter(([key, value]) => !/^(utm_|gclid|fbclid|consent|autoriza)/i.test(key) && (typeof value === "string" || typeof value === "number"))
     .map(([key, value]): [string, string] => [key.replace(/_/g, " ").replace(/^./, (first) => first.toUpperCase()), String(value)])
     .filter(([, value]) => value !== "");
 }
@@ -187,7 +187,7 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onChange
       <div className="links">
         {customer.can?.edit && !result?.ok ? (
           <button type="button" className="act" disabled={busy} onClick={() => void attend()}>
-            Atendido
+            Marcar como atendido
           </button>
         ) : null}
         {customer.can?.edit ? (

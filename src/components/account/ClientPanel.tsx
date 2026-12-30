@@ -877,7 +877,6 @@ function Panel(props: PanelProps) {
   const unchecked = checked ? null : shared ? "Ahora no podemos revisar tus pagos." : "Todavía no pudimos revisar todo.";
   const talk = useAssistant(access, live, view?.assistant, refresh);
   const soughtText = sought.site === siteId ? sought.text : "";
-  const writingRecord = !section && (tab === "customers" || tab === "quotes") && (props.item === "new" || editing);
   const sought_ = useSettled(soughtText.trim());
   const foundCustomers = useResource<CustomerPage>(access, root && holds("customers") && sought_ ? `${root}/customers?per_page=4&q=${encodeURIComponent(sought_)}` : null);
   const listedQuotes = useResource<QuotePage>(access, root && holds("quotes") && sought_ ? `${root}/quotes?per_page=100` : null);
@@ -889,6 +888,15 @@ function Panel(props: PanelProps) {
   const oldRows = member ? [] : searchPanel(soughtText, { services: view?.services ?? [], pending: view?.pending ?? [], requests: requestRows, starts: projectRows });
   const creating = !section && (tab === "customers" || tab === "quotes") && holds(tab) ? tab : null;
   const canCreate = useResource<{ can?: { create: boolean } }>(access, root && creating ? `${root}/${creating}?per_page=1` : null);
+  const barred = props.item === "new" && canCreate.data?.can?.create === false ? creating : null;
+  const setItem = props.setItem;
+  useEffect(() => {
+    if (!barred) return;
+    const next = writePlace(window.location.search, { tab: barred, section: null, request: null, work: null, site: siteInAddress });
+    window.history.replaceState(null, "", `${window.location.pathname}${next}`);
+    setItem(null);
+  }, [barred, siteInAddress, setItem]);
+  const writingRecord = !section && (tab === "customers" || tab === "quotes") && (props.item === "new" || editing) && !barred;
   const create =
     creating && canCreate.data?.can?.create
       ? {

@@ -105,6 +105,7 @@ export function whatsappLink(phone: string | null | undefined): string | null {
   if (!phone) return null;
   const digits = phone.replace(/\D/g, "");
   if (phone.trim().startsWith("+")) return digits.length >= 10 ? `https://wa.me/${digits}` : null;
+  if (digits.length === 12 && digits.startsWith("573")) return `https://wa.me/${digits}`;
   return digits.length === 10 && digits.startsWith("3") ? `https://wa.me/57${digits}` : null;
 }
 
@@ -127,8 +128,22 @@ export const STATUS: Record<string, string> = { draft: "Borrador", confirmed: "C
 
 export function statusView(quote: { status: string; expires_at?: string | null }, today = new Date()): { label: string; late: boolean } {
   const open = quote.status === "confirmed" || quote.status === "sent";
-  if (open && quote.expires_at && quote.expires_at.slice(0, 10) < today.toISOString().slice(0, 10)) return { label: "Venció", late: true };
+  if (open && quote.expires_at && dayOf(quote.expires_at) < localDay(today)) return { label: "Venció", late: true };
   return { label: STATUS[quote.status] ?? quote.status, late: false };
+}
+
+export function dayOf(value: string): string {
+  return value.slice(0, 10);
+}
+
+function localDay(date: Date): string {
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
+}
+
+export function lineProblem(lines: Line[]): string | null {
+  if (lines.length === 0) return "Agrega al menos un producto o servicio.";
+  if (lines.some((line) => !(Number(line.quantity) > 0))) return "Revisa las cantidades.";
+  return lines.some((line) => line.unit.trim() === "" || !(Number(line.unit) >= 0)) ? "Escribe el precio." : null;
 }
 
 export function refusalText(status: number, message: string): string {

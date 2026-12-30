@@ -352,8 +352,8 @@ html:has(.cp) {
 .cp button.find{padding-inline:12px}
 }
 .cp .today{font-size:28px;margin:6px 0 12px}
-.cp .section-head h2{display:flex;align-items:center;gap:10px}
-.cp .section-head h2 small{font:400 15px var(--cp-body);color:var(--cp-muted)}
+.cp .today~section .section-head h2{display:flex;align-items:center;gap:10px}
+.cp .today~section .section-head h2 small{font:400 15px var(--cp-body);color:var(--cp-muted)}
 .cp .service-links{margin-top:28px}
 .cp .split{display:grid;grid-template-columns:minmax(0,1fr)}
 .cp .split-list,.cp .split-detail{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start}
@@ -364,8 +364,7 @@ html:has(.cp) {
 .cp .record{font-size:24px;margin:0}
 .cp .split-detail>.back{justify-self:start;margin:0}
 .cp .split-detail>p{margin:0}
-.cp a.soft{gap:8px}
-.cp button.soft{gap:8px}
+.cp .split-detail .soft{gap:8px}
 .cp li.row-link{cursor:default}
 .cp .row-link[aria-current]{background:var(--cp-tint)}
 .cp .total-line{display:flex;justify-content:space-between;gap:12px;padding:0 14px;margin:0;font-variant-numeric:tabular-nums}
