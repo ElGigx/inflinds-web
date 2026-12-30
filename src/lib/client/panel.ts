@@ -106,7 +106,7 @@ export interface Found {
   key: string;
   title: string;
   where: string;
-  target: AttentionTarget | { kind: "service"; key: string } | { kind: "customers" | "quotes" | "certificates"; id: number };
+  target: AttentionTarget | { kind: "service"; key: string } | { kind: "customers" | "quotes" | "certificates" | "companies"; id: number };
 }
 
 const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -125,4 +125,9 @@ export function searchPanel(text: string, data: { services: Service[]; pending: 
 
 export function partnerText(message: string, provider: string): string {
   return provider === "tu proveedor" ? message : message.replace(/tu proveedor/gi, () => provider);
+}
+
+export function searchNames<Row extends { name: string }>(rows: Row[], text: string): Row[] {
+  const wanted = plain(text.trim());
+  return wanted ? rows.filter((row) => plain(row.name).includes(wanted)) : [];
 }

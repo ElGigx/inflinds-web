@@ -1,25 +1,11 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import { clock } from "@/lib/client/assistant";
+import { startsGroup } from "@/lib/client/composer";
 import Bubble from "./Bubble";
 import { Icon } from "./parts";
 import type { Talk } from "./useAssistant";
-
-function Said({ entry, name, children }: { entry: Talk["said"][number]; name: string; children: ReactNode }) {
-  if (entry.mine)
-    return (
-      <Bubble id={-entry.key} className="bubble mine" note="Tú">
-        {children}
-      </Bubble>
-    );
-  return (
-    <li className="bubble">
-      {children}
-      <span>{name}</span>
-    </li>
-  );
-}
 
 export default function Conversation({ talk }: { talk: Talk }) {
   const end = useRef<HTMLLIElement>(null);
@@ -31,53 +17,76 @@ export default function Conversation({ talk }: { talk: Talk }) {
   if (talk.said.length === 0 && !talk.busy) return null;
 
   const several = talk.said.flatMap((entry) => entry.turn?.proposals ?? []).filter((proposal) => proposal.status === "pending").length > 1;
+  const name = talk.assistant?.name ?? "Merez";
+  const sides = talk.said.map((entry) => entry.mine);
 
   return (
-    <ul className="talk" aria-live="polite" aria-label={`Conversación con ${talk.assistant?.name ?? "Merez"}`}>
-      {talk.said.map((entry) => (
-        <Said key={entry.key} entry={entry} name={talk.assistant?.name ?? "Merez"}>
-          {entry.seconds !== null ? (
-            <span className="spoken">
-              <Icon name="mic" />
-              <span className="sr">Nota de voz</span>
-              {clock(entry.seconds)}
-            </span>
-          ) : null}
-          {entry.text ? <div>{entry.text}</div> : null}
-          {entry.turn?.documents.map((document) => (
-            <button type="button" className="card-doc" key={document.id} onClick={() => talk.open(document.id)}>
-              <Icon name="file" />
-              <b>{document.title}</b>
-              <span>Ver documento</span>
-            </button>
-          ))}
-          {entry.turn?.proposals.map((proposal) => (
-            <div className="proposal" key={proposal.id} role="group" aria-label={proposal.title}>
-              <b>{proposal.title}</b>
-              {proposal.summary ? <p>{proposal.summary}</p> : null}
-              {proposal.status === "pending" ? (
-                <div className="acts">
-                  <button type="button" className="link" disabled={talk.busy} onClick={() => talk.decide(proposal, false)}>
-                    Descartar
-                  </button>
-                  <button type="button" className={several ? "soft" : "act"} disabled={talk.busy} onClick={() => talk.decide(proposal, true)}>
-                    Confirmar
-                  </button>
-                </div>
-              ) : proposal.status === "unconfirmed" ? (
-                <div className="acts">
-                  <span>Por confirmar.</span>
-                  <button type="button" className="link" disabled={talk.busy} onClick={talk.check}>
-                    Comprobar
-                  </button>
-                </div>
-              ) : (
-                <p className="strong">{proposal.status === "applied" ? "Hecho." : "No se hizo."}</p>
-              )}
-            </div>
-          ))}
-        </Said>
-      ))}
+    <ul className="talk" aria-live="polite" aria-label={`Conversación con ${name}`}>
+      {talk.said.map((entry, at) => {
+        const starts = startsGroup(sides, at);
+        const who = (first: boolean) => <span className={first ? undefined : "sr"}>{entry.mine ? "Tú" : name}</span>;
+        const documents = entry.turn?.documents ?? [];
+        const said = entry.seconds !== null || Boolean(entry.text) || documents.length > 0;
+        const body = (
+          <>
+            {entry.seconds !== null ? (
+              <span className="spoken">
+                <Icon name="mic" />
+                <span className="sr">Nota de voz</span>
+                {clock(entry.seconds)}
+              </span>
+            ) : null}
+            {entry.text ? <div>{entry.text}</div> : null}
+            {documents.map((document) => (
+              <button type="button" className="card-doc" key={document.id} onClick={() => talk.open(document.id)}>
+                <Icon name="file" />
+                <b>{document.title}</b>
+                <span>Ver documento</span>
+              </button>
+            ))}
+          </>
+        );
+        return (
+          <Fragment key={entry.key}>
+            {entry.mine ? (
+              <Bubble id={-entry.key} className="bubble mine" note={who(starts)}>
+                {body}
+              </Bubble>
+            ) : said ? (
+              <li className="bubble">
+                {body}
+                {who(starts)}
+              </li>
+            ) : null}
+            {entry.turn?.proposals.map((proposal, order) => (
+              <li className="bubble proposal" key={proposal.id} aria-label={proposal.title}>
+                <b>{proposal.title}</b>
+                {proposal.summary ? <p>{proposal.summary}</p> : null}
+                {proposal.status === "pending" ? (
+                  <div className="acts">
+                    <button type="button" className="link" disabled={talk.busy} onClick={() => talk.decide(proposal, false)}>
+                      Descartar
+                    </button>
+                    <button type="button" className={several ? "soft" : "act"} disabled={talk.busy} onClick={() => talk.decide(proposal, true)}>
+                      Confirmar
+                    </button>
+                  </div>
+                ) : proposal.status === "unconfirmed" ? (
+                  <div className="acts">
+                    <span>Por confirmar.</span>
+                    <button type="button" className="link" disabled={talk.busy} onClick={talk.check}>
+                      Comprobar
+                    </button>
+                  </div>
+                ) : (
+                  <p className="strong">{proposal.status === "applied" ? "Hecho." : "No se hizo."}</p>
+                )}
+                {who(starts && !said && order === 0)}
+              </li>
+            ))}
+          </Fragment>
+        );
+      })}
       {talk.mode === "talk" && !talk.busy && talk.said.at(-1)?.turn?.options.length ? (
         <li className="suggested">
           {talk.said.at(-1)?.turn?.options.map((option) => (

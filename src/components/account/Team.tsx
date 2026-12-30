@@ -2,13 +2,15 @@
 
 import { useState, type FormEvent } from "react";
 import { invitationText, readTeam, type Member } from "@/lib/client/team";
-import { actionError, Loading, Modal, useResource, type PanelAccess } from "./parts";
+import { actionError, Icon, Loading, Modal, useResource, type PanelAccess } from "./parts";
+import ViewHead from "./ViewHead";
 import { Failed } from "./work-shared";
 
-export default function Team({ access, base }: { access: PanelAccess; base: string }) {
+export default function Team({ access, base, onBack }: { access: PanelAccess; base: string; onBack?: () => void }) {
   const found = useResource<unknown>(access, `${base}/team`);
   const [inviting, setInviting] = useState(false);
   const [leaving, setLeaving] = useState<Member | null>(null);
+  const [chosen, setChosen] = useState<Member | null>(null);
   const [profile, setProfile] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
@@ -49,7 +51,7 @@ export default function Team({ access, base }: { access: PanelAccess; base: stri
   return (
     <div className="list team">
       <section>
-        <h2>Equipo</h2>
+        <ViewHead title="Equipo" onBack={onBack} />
         {team.limit !== null ? (
           <p className="mute small">
             {team.used} de {team.limit} puestos
@@ -65,22 +67,27 @@ export default function Team({ access, base }: { access: PanelAccess; base: stri
         ) : (
           <ul className="cards">
             {team.members.map((member) => (
-              <li className="row stack" key={member.id}>
+              <li className="row" key={member.id}>
                 <div className="body">
-                  <b>{member.name}</b>
-                  {member.invitation ? <span className="small strong"> · {invitationText(member.invitation)}</span> : null}
-                  <div className="mute small">{[member.role, member.email].filter(Boolean).join(" · ")}</div>
+                  <div className="clip">
+                    <b>{member.name}</b>
+                    {member.invitation ? <span className="small strong"> · {invitationText(member.invitation)}</span> : null}
+                  </div>
+                  <div className="mute small clip">{[member.role, member.email].filter(Boolean).join(" · ")}</div>
                 </div>
-                <div className="acts">
-                  {member.invitation ? (
-                    <button type="button" className="link" disabled={busy} onClick={() => void run(() => access.client.portal(`${base}/team/${member.id}/invitation`, "POST"), `Invitación reenviada a ${member.email}.`)}>
-                      Reenviar
-                    </button>
-                  ) : null}
-                  <button type="button" className="link" disabled={busy} onClick={() => setLeaving(member)}>
-                    Quitar
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label={`Opciones de ${member.name}`}
+                  aria-haspopup="dialog"
+                  disabled={busy}
+                  onClick={(event) => {
+                    event.currentTarget.focus();
+                    setChosen(member);
+                  }}
+                >
+                  <Icon name="dots" />
+                </button>
               </li>
             ))}
           </ul>
@@ -120,6 +127,37 @@ export default function Team({ access, base }: { access: PanelAccess; base: stri
           </form>
         ) : null}
       </section>
+      {chosen ? (
+        <Modal title={chosen.name} anchored onClose={() => setChosen(null)}>
+          <ul className="choose">
+            {chosen.invitation ? (
+              <li>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const member = chosen;
+                    setChosen(null);
+                    void run(() => access.client.portal(`${base}/team/${member.id}/invitation`, "POST"), `Invitación reenviada a ${member.email}.`);
+                  }}
+                >
+                  <span>Reenviar invitación</span>
+                </button>
+              </li>
+            ) : null}
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  setLeaving(chosen);
+                  setChosen(null);
+                }}
+              >
+                <span>Quitar del equipo</span>
+              </button>
+            </li>
+          </ul>
+        </Modal>
+      ) : null}
       {leaving ? (
         <Modal title="Quitar del equipo" onClose={() => setLeaving(null)}>
           <p>{leaving.name} dejará de entrar a este negocio.</p>

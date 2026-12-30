@@ -2,10 +2,12 @@
 
 import { useState, type FormEvent } from "react";
 import { clock } from "@/lib/client/assistant";
+import type { Found } from "@/lib/client/panel";
+import { FoundList } from "./Composer";
 import { Icon } from "./parts";
 import type { Talk } from "./useAssistant";
 
-export default function MerezDock({ talk, value, onChange }: { talk: Talk; value: string; onChange: (value: string) => void }) {
+export default function MerezDock({ talk, value, found, onOpen, onChange }: { talk: Talk; value: string; found: Found[]; onOpen: (target: Found["target"]) => void; onChange: (value: string) => void }) {
   const [sending, setSending] = useState(false);
   const name = talk.assistant?.name ?? "Merez";
   const text = value.trim();
@@ -21,6 +23,7 @@ export default function MerezDock({ talk, value, onChange }: { talk: Talk; value
 
   return (
     <div className="composer">
+      {text ? <FoundList found={found} empty={false} onOpen={onOpen} /> : null}
       {talk.error ? (
         <p className="error" role="alert">
           {talk.error}

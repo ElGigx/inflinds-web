@@ -12,7 +12,7 @@ import { changesProblem, CHANGES_MAX, waitOf } from "@/lib/client/projects";
 import { fileLink } from "@/lib/client/request-types";
 import { joinWorks } from "@/lib/client/works";
 import { keepPlace, readPlace, resumePlace, writePlace, type Place } from "@/lib/client/place";
-import { attention, navEntries, partnerText, searchPanel, type AttentionTarget, type Found, type NavEntry, type PanelTab } from "@/lib/client/panel";
+import { attention, navEntries, partnerText, searchNames, searchPanel, type AttentionTarget, type Found, type NavEntry, type PanelTab } from "@/lib/client/panel";
 import { areaOf, barEntries, countOpening, createOptions, dailyRank, destinations, homeGroups, menuItems, readPrefs, writePrefs, type HomeEntry, type Prefs, type Store } from "@/lib/client/panel-bar";
 import { activeKey, customerName, quoteName, quotesPath, readParts, tabAllowed, type Customer, type CustomerPage, type QuotePage } from "@/lib/client/work-parts";
 import { capitalized, chooseSite, endedText, linkEnded, products, readIncluded, returnedPayment, troubled, type Link, type LinkedService, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
@@ -22,6 +22,8 @@ import Bell from "./Bell";
 import Certificates from "./Certificates";
 import Companies from "./Companies";
 import Composer, { NoBalance } from "./Composer";
+import Tools from "./Tools";
+import { mergeFound, toolSections, type Tool } from "@/lib/client/composer";
 import Conversation from "./Conversation";
 import Customers from "./Customers";
 import Home from "./Home";
@@ -927,7 +929,7 @@ function Panel(props: PanelProps) {
 
   const openTarget = (to: AttentionTarget | Found["target"]) => {
     setSought({ site: siteId, text: "" });
-    if (to.kind === "customers" || to.kind === "quotes" || to.kind === "certificates") return openRecord(to.kind, to.id);
+    if (to.kind === "customers" || to.kind === "quotes" || to.kind === "certificates" || to.kind === "companies") return openRecord(to.kind, to.id);
     if (to.kind === "request") return openRequest(to.id);
     if (to.kind === "work") return openWork(to.id);
     if (to.kind === "service") return showService(to.key);
@@ -973,15 +975,22 @@ function Panel(props: PanelProps) {
   const overdue = general.some((notice) => notice.late) || (dues.data?.expired.length ?? 0) > 0;
   const checked = ended ? view !== null : view !== null && requests.data !== null && !requests.error && !starts.loading && !works.loading && !projects.loading && !worksFailed;
   const unchecked = checked ? null : shared ? "Ahora no podemos revisar tus pagos." : "Todavía no pudimos revisar todo.";
-  const soughtText = sought.site === siteId ? sought.text : "";
+  const soughtText = withMerez ? asked : sought.site === siteId ? sought.text : "";
+  const [searchIn, setSearchIn] = useState<Tab | null>(null);
   const sought_ = useSettled(soughtText.trim());
   const foundCustomers = useResource<CustomerPage>(access, root && holds("customers") && sought_ ? `${root}/customers?per_page=4&q=${encodeURIComponent(sought_)}` : null);
   const listedQuotes = useResource<QuotePage>(access, root && holds("quotes") && sought_ ? quotesPath(root, "", sought_, 4) : null);
   const customerRows: Found[] = (foundCustomers.data?.data ?? []).map((row) => ({ key: `customer-${row.id}`, title: customerName(row), where: "Clientes", target: { kind: "customers", id: row.id } }));
   const quoteRows: Found[] = (listedQuotes.data?.data ?? []).map((row) => ({ key: `quote-${row.id}`, title: `${quoteName(row)}${row.number ? ` · ${row.number}` : ""}`, where: "Cotizaciones", target: { kind: "quotes", id: row.id } }));
-  const certificateRows: Found[] = soughtText.trim() ? matchCertificates(certificates.data?.data ?? [], soughtText).slice(0, 4).map((row) => ({ key: `certificate-${row.id}`, title: row.recipient_name, where: "Certificados", target: { kind: "certificates", id: row.id } })) : [];
-  const workRows = tab === "quotes" ? [...quoteRows, ...customerRows] : [...customerRows, ...quoteRows];
+  const matching = (rows: Found[]) => (soughtText.trim() ? rows : []);
+  const certificateRows = matching(matchCertificates(certificates.data?.data ?? [], soughtText).map((row): Found => ({ key: `certificate-${row.id}`, title: row.recipient_name, where: "Certificados", target: { kind: "certificates", id: row.id } })));
+  const companyRows = searchNames(companies.data?.data ?? [], soughtText).map((row): Found => ({ key: `company-${row.id}`, title: row.name, where: "Empresas", target: { kind: "companies", id: row.id } }));
   const oldRows = member ? [] : searchPanel(soughtText, { services: view?.services ?? [], pending: view?.pending ?? [], requests: requestRows, starts: projectRows });
+  const sources: Partial<Record<Tab, Found[]>> = { customers: customerRows, quotes: quoteRows, certificates: certificateRows, companies: companyRows };
+  const found = mergeFound(
+    sources[tab] ?? [],
+    (["customers", "quotes", "certificates", "companies"] as const).filter((key) => key !== tab).map((key) => sources[key] ?? []).concat([oldRows]),
+  );
   const recording = !section && (tab === "customers" || tab === "quotes" || tab === "certificates" || tab === "companies");
   const creating = recording && holds(tab) ? (tab as "customers" | "quotes" | "certificates" | "companies") : null;
   const addCertificate = certificates.data?.can ? Boolean(certificates.data.can.create || certificates.data.can.upload) : undefined;
@@ -997,10 +1006,17 @@ function Panel(props: PanelProps) {
   const writingRecord = recording && (props.item === "new" || editing) && !barred;
   const filters: Partial<Record<Tab, string>> = { customers: "Buscar cliente", quotes: "Buscar cotización", certificates: "Buscar certificado", companies: "Buscar empresa" };
   const filtering = !section && props.item === null && holds(shownTab) ? (filters[shownTab] ?? "") : "";
+  const searching = searchIn === shownTab && Boolean(filtering);
+  const listText = talk.mode === "talk" && talk.assistant !== null && !searching ? "" : soughtText;
   const finder =
     ((canAsk && !member) || (ready && (custom || talk.assistant !== null))) && !asking && !target && !threadPath && !withMerez && !writingRecord ? (
       <Composer
-        key={shownTab}
+        key={`${shownTab}-${searching}`}
+        searching={searching}
+        onStopSearching={() => {
+          setSearchIn(null);
+          setSought({ site: siteId, text: "" });
+        }}
         provider={provider}
         talk={talk}
         filtering={filtering}
@@ -1011,7 +1027,7 @@ function Panel(props: PanelProps) {
           goTo("chat");
         }}
         value={soughtText}
-        found={tab === "customers" || tab === "quotes" ? [...workRows, ...oldRows].slice(0, 4) : [...certificateRows, ...oldRows, ...workRows].slice(0, 4)}
+        found={found}
         canAsk={canAsk && !member}
         onChange={(text) => setSought({ site: siteId, text })}
         onOpen={openTarget}
@@ -1052,10 +1068,32 @@ function Panel(props: PanelProps) {
         }
       />
     ) : null;
-  const main = withMerez ? talk.mode === "empty" ? <NoBalance talk={talk} onRecharge={recharge} /> : <MerezDock talk={talk} value={asked} onChange={setAsked} /> : (composer ?? finder);
+  const main = withMerez ? talk.mode === "empty" ? <NoBalance talk={talk} onRecharge={recharge} /> : <MerezDock
+        talk={talk}
+        value={asked}
+        found={found}
+        onOpen={(to) => {
+          setAsked("");
+          openTarget(to);
+        }}
+        onChange={setAsked}
+      /> : (composer ?? finder);
+  const pickTool = (tool: Tool) => {
+    setSought({ site: siteId, text: "" });
+    if (tool.kind === "search") return setSearchIn(shownTab);
+    setSearchIn(null);
+    goTo(tool.part);
+    if (tool.part === "payments") setPayScope(tool.view || "due");
+    else if (tool.part === "customers" || tool.part === "quotes" || tool.part === "certificates") setLens(tool.part, tool.view);
+  };
+  const tools =
+    ready && !closed && !ended && !section ? (
+      <Tools sections={toolSections({ current: shownTab, search: filtering, groups: homeGroups(reachable), credits: teamRoot !== null })} onPick={pickTool} />
+    ) : null;
   const dock =
     main || plus ? (
       <div className="dock-row">
+        {tools}
         <div className="dock-main">{main}</div>
         {plus}
       </div>
@@ -1125,12 +1163,14 @@ function Panel(props: PanelProps) {
   if (section && (props.signedIn || ready)) {
     body = (
       <>
-        <button type="button" className="back" onClick={goHome}>
-          <Icon name="back" />
-          Inicio
-        </button>
+        {section === "team" ? null : (
+          <button type="button" className="back" onClick={goHome}>
+            <Icon name="back" />
+            Inicio
+          </button>
+        )}
         {props.signedIn && person?.unverified ? verify : null}
-        <AccountArea key={confirmed} access={access} section={section} signedIn={props.signedIn} email={person?.email ?? ""} central={props.central} team={teamRoot} />
+        <AccountArea key={confirmed} access={access} section={section} signedIn={props.signedIn} email={person?.email ?? ""} central={props.central} team={teamRoot} onBack={goHome} />
       </>
     );
   } else if (props.bootError) {
@@ -1236,7 +1276,7 @@ function Panel(props: PanelProps) {
       },
       editing,
       onEditing: (value: boolean) => setEdited(value ? recordKey : null),
-      text: soughtText,
+      text: listText,
       onClear: () => setSought({ site: siteId, text: "" }),
     };
     body = (
@@ -1266,7 +1306,7 @@ function Panel(props: PanelProps) {
             editing={editing}
             onEditing={(value) => setEdited(value ? recordKey : null)}
             onQuote={holds("quotes") && canQuote ? quoteFor : null}
-            text={soughtText}
+            text={listText}
             onClear={() => setSought({ site: siteId, text: "" })}
           />
         ) : (
@@ -1285,7 +1325,7 @@ function Panel(props: PanelProps) {
             onEditing={(value) => setEdited(value ? recordKey : null)}
             seed={seed?.site === siteId ? seed.customer : null}
             pickCustomer={holds("customers")}
-            text={soughtText}
+            text={listText}
             onClear={() => setSought({ site: siteId, text: "" })}
           />
         )}
@@ -1319,7 +1359,7 @@ function Panel(props: PanelProps) {
               </button>
             </div>
           ) : null}
-          {holds("service") && shownTab !== third && (shownTab === "requests" || shownTab === "payments" || shownTab === "chat") ? (
+          {holds("service") && shownTab !== third && (shownTab === "requests" || shownTab === "chat") ? (
             <button type="button" className="back" onClick={goHome}>
               <Icon name="back" />
               Inicio
@@ -1422,7 +1462,7 @@ function Panel(props: PanelProps) {
               <Loading />
             )
           ) : shownTab === "payments" ? (
-            <Payments access={access} base={base} siteId={siteId} overview={view} provider={provider} onChange={refresh} scope={payScope} onScope={setPayScope} credits={teamRoot !== null} />
+            <Payments access={access} base={base} siteId={siteId} overview={view} provider={provider} onChange={refresh} scope={payScope} onScope={setPayScope} credits={teamRoot !== null} onBack={holds("service") && shownTab !== third ? goHome : undefined} />
           ) : requests.loading || starts.loading || works.loading || projects.loading ? (
             <Loading />
           ) : (

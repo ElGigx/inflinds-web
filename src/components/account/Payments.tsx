@@ -123,7 +123,7 @@ interface Receipt {
   file: Response;
 }
 
-export default function Payments({ access, base, siteId, overview, provider, onChange, scope: wanted, onScope, credits }: { access: PanelAccess; base: string; siteId: number; overview: Overview; provider: string; onChange: () => void; scope: string; onScope: (scope: string) => void; credits: boolean }) {
+export default function Payments({ access, base, siteId, overview, provider, onChange, scope: wanted, onScope, credits, onBack }: { access: PanelAccess; base: string; siteId: number; overview: Overview; provider: string; onChange: () => void; scope: string; onScope: (scope: string) => void; credits: boolean; onBack?: () => void }) {
   const history = useResource<{ payments: PaymentRow[] }>(access, `${base}/payments`);
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [error, setError] = useState("");
@@ -156,6 +156,7 @@ export default function Payments({ access, base, siteId, overview, provider, onC
   return (
     <div className="list">
       <ViewHead
+        onBack={onBack}
         title="Pagos"
         views={[
           { key: "due", label: "Por pagar", count: overview.pending.length },

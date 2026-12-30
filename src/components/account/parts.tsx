@@ -41,6 +41,8 @@ const PATHS = {
   money: <path d="M2 7h20v11H2zM12 15a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M5.5 12.5h.01M18.5 12.5h.01" />,
   phone: <path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2" />,
   plus: <path d="M12 5v14M5 12h14" />,
+  sliders: <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M16 4v4M10 10v4M18 16v4" />,
+  dots: <path d="M5 12h.01M12 12h.01M19 12h.01" />,
   mic: <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5 11v1a7 7 0 0 0 14 0v-1M12 19v3" />,
   stop: <path d="M7 7h10v10H7z" />,
   work: (

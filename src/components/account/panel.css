@@ -333,7 +333,7 @@ html:has(.cp) {
 .cp .card-doc{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 10px;width:100%;min-height:56px;margin-top:8px;padding:8px 12px;border-radius:var(--cp-r-field);background:var(--cp-surface);box-shadow:inset 0 0 0 1px var(--cp-edge);text-align:left;white-space:normal}
 .cp .card-doc svg.i{grid-row:span 2}
 .cp .card-doc span{margin:0;text-decoration:underline;text-underline-offset:3px}
-.cp .proposal{display:grid;gap:6px;margin-top:8px;padding:12px;border-radius:var(--cp-r-field);background:var(--cp-ok-bg);color:var(--cp-ok-ink);white-space:normal}
+.cp .bubble.proposal{display:grid;gap:6px;background:var(--cp-ok-bg);color:var(--cp-ok-ink);box-shadow:none;white-space:normal}
 .cp .proposal .act,.cp .proposal .soft{min-height:44px;color:var(--cp-surface);background:var(--cp-ink);box-shadow:none}
 .cp .proposal .soft,.cp:has(.panel-view .act:not([hidden] .act)) .proposal .act{background:var(--cp-surface);color:var(--cp-ink);box-shadow:inset 0 0 0 1.5px var(--cp-ink)}
 .cp .finder.open .write{flex:none}
@@ -493,3 +493,7 @@ html:has(.cp) {
 .cp .view-head .view-switch small{font-size:15px}
 .cp .team section>.act,.cp .team section>.form{margin-top:16px}
 .cp .topup.strip{flex-wrap:wrap;padding-block:6px}
+.cp .tools{display:grid;place-items:center;width:52px;height:52px;margin:0 0 3px;border-radius:999px;background:var(--cp-surface);box-shadow:inset 0 0 0 1px var(--cp-write-line);flex:none}
+.cp .dock:has(.finder.open) .tools{display:none}
+.cp .composer>.found{max-height:30dvh;margin:0 0 8px}
+.cp .view-head .back-to{margin-left:-10px;flex:none}

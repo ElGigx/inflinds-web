@@ -13,6 +13,7 @@ interface Props {
   found: Found[];
   canAsk: boolean;
   filtering: string;
+  searching: boolean;
   provider: string;
   talk: Talk;
   onChange: (value: string) => void;
@@ -20,6 +21,24 @@ interface Props {
   onAsk: (text: string) => void;
   onChat: (text: string) => void;
   onRecharge: () => void;
+  onStopSearching: () => void;
+}
+
+export function FoundList({ found, empty, onOpen }: { found: Found[]; empty: boolean; onOpen: (target: Found["target"]) => void }) {
+  if (found.length === 0 && !empty) return null;
+  return (
+    <ul className="found" aria-label="Resultados">
+      {found.map((row) => (
+        <li key={row.key}>
+          <button type="button" onClick={() => onOpen(row.target)}>
+            <b>{row.title}</b>
+            <span className="mute small">{row.where}</span>
+          </button>
+        </li>
+      ))}
+      {found.length === 0 ? <li className="mute small none">Sin resultados.</li> : null}
+    </ul>
+  );
 }
 
 export function NoBalance({ talk, onRecharge }: { talk: Talk; onRecharge: () => void }) {
@@ -39,17 +58,18 @@ export function NoBalance({ talk, onRecharge }: { talk: Talk; onRecharge: () => 
   );
 }
 
-export default function Composer({ value, found, canAsk, filtering, provider, talk, onChange, onOpen, onAsk, onChat, onRecharge }: Props) {
-  const [open, setOpen] = useState(false);
+export default function Composer({ value, found, canAsk, filtering, searching, provider, talk, onChange, onOpen, onAsk, onChat, onRecharge, onStopSearching }: Props) {
+  const [open, setOpen] = useState(searching);
   const root = useRef<HTMLElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const restore = useRef(false);
   const text = value.trim();
-  const talking = talk.mode === "talk" && talk.assistant !== null;
-  const asks = canAsk && !filtering;
+  const talking = talk.mode === "talk" && talk.assistant !== null && !searching;
+  const narrowing = Boolean(filtering) && !talking;
+  const asks = canAsk && !narrowing;
   const empty = talk.mode === "empty" && talk.assistant !== null;
-  const title = talking ? `Pedirle algo a ${talk.assistant?.name}` : filtering ? filtering : asks && !empty ? "Buscar o pedir algo" : "Buscar";
+  const title = talking ? `Pedirle algo a ${talk.assistant?.name}` : narrowing ? filtering : asks && !empty ? "Buscar o pedir algo" : "Buscar";
 
   const close = (back: boolean) => {
     restore.current = back;
@@ -119,6 +139,14 @@ export default function Composer({ value, found, canAsk, filtering, provider, ta
     return (
       <search className="finder">
         <NoBalance talk={talk} onRecharge={onRecharge} />
+        {searching ? (
+          <p className="topup strip">
+            <span>Buscando en esta pantalla</span>
+            <button type="button" className="link" onClick={onStopSearching}>
+              Salir
+            </button>
+          </p>
+        ) : null}
         <div className="seek">
           <button ref={trigger} id="find-open" type="button" className="find" aria-expanded={false} onClick={() => setOpen(true)}>
             <Icon name={talking ? "chat" : "search"} />
@@ -159,26 +187,7 @@ export default function Composer({ value, found, canAsk, filtering, provider, ta
             <Icon name="close" />
           </button>
         </div>
-        {text && !(talking && talk.said.length > 0) && !filtering && (found.length > 0 || (!talking && !value.includes("\n"))) ? (
-          <ul className="found" aria-label="Resultados">
-            {found.map((row) => (
-              <li key={row.key}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    close(false);
-                    onOpen(row.target);
-                  }}
-                >
-                  <b>{row.title}</b>
-                  <span className="mute small">{row.where}</span>
-                </button>
-              </li>
-            ))}
-            {found.length === 0 ? <li className="mute small none">Sin resultados.</li> : null}
-          </ul>
-        ) : null}
-        {talk.mode !== "off" ? <Conversation talk={talk} /> : null}
+        {talk.mode !== "off" && !searching ? <Conversation talk={talk} /> : null}
         {talk.error && talk.mode !== "off" ? (
           <p className="error" role="alert">
             {talk.error}
@@ -203,6 +212,11 @@ export default function Composer({ value, found, canAsk, filtering, provider, ta
           }}
         />
         <div className="opts">
+          {searching ? (
+            <button type="button" className="link" onClick={onStopSearching}>
+              Salir de la búsqueda
+            </button>
+          ) : null}
           {text ? (
             <button
               type="button"
@@ -215,7 +229,7 @@ export default function Composer({ value, found, canAsk, filtering, provider, ta
               Borrar
             </button>
           ) : null}
-          {canAsk ? (
+          {canAsk && !searching ? (
             <button
               type="button"
               className="link"
@@ -233,6 +247,16 @@ export default function Composer({ value, found, canAsk, filtering, provider, ta
             </button>
           ) : null}
         </div>
+        {text ? (
+          <FoundList
+            found={found}
+            empty={!talking && !value.includes("\n")}
+            onOpen={(target) => {
+              close(false);
+              onOpen(target);
+            }}
+          />
+        ) : null}
         {talk.recording && talking ? (
           <div className="write recording">
             <button type="button" className="icon-btn" aria-label="Cancelar audio" onClick={talk.cancel}>
@@ -263,7 +287,7 @@ export default function Composer({ value, found, canAsk, filtering, provider, ta
                   event.preventDefault();
                   return void say();
                 }
-                if (filtering) {
+                if (narrowing) {
                   event.preventDefault();
                   return close(true);
                 }

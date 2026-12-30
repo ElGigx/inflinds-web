@@ -123,8 +123,8 @@ function PortalPassword({ access }: { access: PanelAccess }) {
   );
 }
 
-export default function AccountArea({ access, section, signedIn, email, central, team }: { access: PanelAccess; section: AccountSection; signedIn: boolean; email: string; central: string | null; team: string | null }) {
-  if (section === "team") return team ? <Team access={access} base={team} /> : <Loading />;
+export default function AccountArea({ access, section, signedIn, email, central, team, onBack }: { access: PanelAccess; section: AccountSection; signedIn: boolean; email: string; central: string | null; team: string | null; onBack?: () => void }) {
+  if (section === "team") return team ? <Team onBack={onBack} access={access} base={team} /> : <Loading />;
   if (signedIn) return <Embedded section={section} />;
 
   if (central) {

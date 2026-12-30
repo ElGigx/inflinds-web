@@ -54,6 +54,17 @@ export default function Today({ access, base, overview, requests, starts, projec
     </section>
   );
 
+  const done = (
+    <section className="first done">
+      <span className="tile area-none">
+        <Icon name="tick" />
+      </span>
+      <div>
+        <h2>Todo al día</h2>
+        <div className="mute">Nada pendiente de tu parte</div>
+      </div>
+    </section>
+  );
   let first: ReactNode = null;
   if (overview) {
     const action = nextAction(overview, requests, starts, waits);
@@ -96,15 +107,7 @@ export default function Today({ access, base, overview, requests, starts, projec
                             </div>
                           </section>
                         ) : customers || quotes || expiring.length > 0 ? null : (
-                          <section className="first done">
-                            <span className="tile area-none">
-                              <Icon name="tick" />
-                            </span>
-                            <div>
-                              <h2>Todo al día</h2>
-                              <div className="mute">Nada pendiente de tu parte</div>
-                            </div>
-                          </section>
+                          done
                         );
   }
   const rest = attention(overview, requests, starts, waits).filter((row) => !shown.includes(row.key));
@@ -140,12 +143,11 @@ export default function Today({ access, base, overview, requests, starts, projec
           area={certificatesArea}
           count={expiring.length}
           rows={expiring.slice(0, 2).map(({ row, late }) => ({ id: row.id, title: row.recipient_name, detail: `${late ? "Venció" : "Vence"} ${shortDay(row.expires_at)} · ${row.achievement_name}`, late }))}
-          empty="Ningún certificado por vencer."
           onOpen={(id) => onTarget({ kind: "certificates", id })}
           onAll={() => onCertificates(dues.expired.length > 0 ? "expired" : "expiring")}
         />
       ) : null}
-      {customers || quotes ? <WorkHome access={access} base={base} customers={customers} quotes={quotes} onOpen={onRecord} onView={onView} /> : null}
+      {customers || quotes ? <WorkHome access={access} base={base} customers={customers} quotes={quotes} clear={overview && first === null && rest.length === 0 && expiring.length === 0 ? done : !overview && expiring.length === 0 ? done : null} onOpen={onRecord} onView={onView} /> : null}
     </div>
   );
 }
