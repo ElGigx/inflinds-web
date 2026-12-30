@@ -33,7 +33,7 @@ export interface NavData {
   current: PanelTab | null;
   onPick: (key: PanelTab) => void;
   third?: { key: PanelTab; onHold: () => void; tip: boolean; onSeen: () => void };
-  rail?: { open: boolean; fits: boolean; listed: boolean | null; onSave: (open: boolean) => void; extras: { key: string; label: string; icon: Parameters<typeof Icon>[0]["name"]; current: boolean; run: () => void }[] };
+  rail?: { open: boolean; listed: boolean | null; onSave: (open: boolean) => void; extras: { key: string; label: string; icon: Parameters<typeof Icon>[0]["name"]; current: boolean; run: () => void }[] };
   groups?: RailGroup[];
   counts?: Partial<Record<PanelTab, { value: number; label: string; late: boolean }>>;
 }
@@ -214,7 +214,7 @@ function Bar({ nav, open, onToggle, theme, menu }: { nav: NavData; open: boolean
           </button>
         </div>
       ) : null}
-      {nav.rail ? <RailHead theme={theme} open={open} fits={nav.rail.fits} onToggle={onToggle} /> : null}
+      {nav.rail ? <RailHead theme={theme} open={open} onToggle={onToggle} /> : null}
       <span id="third-hint" hidden>
         {gesture}
       </span>
@@ -293,7 +293,7 @@ function Bar({ nav, open, onToggle, theme, menu }: { nav: NavData; open: boolean
       {menu ? (
         <div className="rail-more">
           {(nav.groups ?? []).map((group) => (
-            <Fly key={group.key} id={group.key} label={group.label} icon={<Icon name={group.icon} />}>
+            <Fly key={group.key} id={group.key} label={group.label} icon={<Icon name={group.icon} />} current={!menu.section && !(nav.rail?.extras ?? []).some((extra) => extra.current) && group.items.some((item) => item.current)}>
               {(close) => (
                 <ul className="choose">
                   {group.items.map((item) => (
@@ -320,6 +320,7 @@ function Bar({ nav, open, onToggle, theme, menu }: { nav: NavData; open: boolean
             <Fly
               id="account"
               label="Mi cuenta"
+              current={menu.section !== null}
               icon={
                 <span className="avatar" aria-hidden="true">
                   {initials(menu.name)}

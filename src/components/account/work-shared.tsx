@@ -57,20 +57,18 @@ export function useWide(): boolean {
 }
 
 interface Head {
-  named: boolean;
   reopen: string | null;
   claim: () => () => void;
 }
 
-const HeadContext = createContext<Head>({ named: false, reopen: null, claim: () => nothing });
+const HeadContext = createContext<Head>({ reopen: null, claim: () => nothing });
 
 export function RecordHead({ title, children }: { title: string; children?: ReactNode }) {
   const frame = useFrame();
-  const { named, reopen, claim } = useContext(HeadContext);
+  const { reopen, claim } = useContext(HeadContext);
   useLayoutEffect(() => claim(), [claim]);
   return (
     <div className="record-head">
-      {named && !frame.talking ? <ListButton /> : null}
       <h2 className="record">{title}</h2>
       {reopen ? (
         <button type="button" className="soft to-right" aria-expanded={false} onClick={frame.openRight}>
@@ -98,7 +96,6 @@ export function Split({ open, list, detail, empty }: { open: boolean; list: Reac
     setSplit(open);
     return () => setSplit(false);
   }, [open, setSplit]);
-  const named = frame.desk && open && !frame.list && frame.unrailed;
   const reopen = frame.desk && open && frame.right === "off" ? (frame.talking ? "Ver ficha" : frame.aside) : null;
   const [heads, setHeads] = useState(0);
   const claim = useCallback(() => {
@@ -106,18 +103,15 @@ export function Split({ open, list, detail, empty }: { open: boolean; list: Reac
     return () => setHeads((value) => value - 1);
   }, []);
   return (
-    <HeadContext.Provider value={{ named, reopen, claim }}>
+    <HeadContext.Provider value={{ reopen, claim }}>
     <div className={open ? "split open" : "split"}>
       <div className="split-list" id="split-list">{list}</div>
       <div className="split-detail">
-        {heads === 0 && (named || reopen) ? (
+        {heads === 0 && reopen ? (
           <div className="record-head">
-            {named ? <ListButton /> : null}
-            {reopen ? (
-              <button type="button" className="soft to-right" aria-expanded={false} onClick={frame.openRight}>
-                {reopen}
-              </button>
-            ) : null}
+            <button type="button" className="soft to-right" aria-expanded={false} onClick={frame.openRight}>
+              {reopen}
+            </button>
           </div>
         ) : null}
         {detail ?? (empty ? <p className="mute split-empty">{empty}</p> : null)}
@@ -152,7 +146,7 @@ export function Aside({ title, children }: { title: string; children: ReactNode 
 export function Back({ label, onClick }: { label: string; onClick: () => void }) {
   const frame = useFrame();
   return (
-    <button type="button" className="back split-back" onClick={frame.desk && frame.talking ? frame.closeRight : onClick}>
+    <button type="button" className="back split-back" onClick={frame.desk && frame.talking ? frame.closeRight : frame.desk && !frame.list ? frame.bringList : onClick}>
       <Icon name="back" className="to-back" />
       <Icon name="close" className="to-close" />
       <span>{label}</span>

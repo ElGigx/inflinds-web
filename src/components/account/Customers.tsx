@@ -183,7 +183,7 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onOpenQu
   };
 
   const tucked = desk && talking;
-  const movable = !tucked && Boolean(customer.can?.edit) && (customer.stages?.length ?? 0) > 0;
+  const movable = !desk && Boolean(customer.can?.edit) && (customer.stages?.length ?? 0) > 0;
   const chat = whatsappLink(customer.phone);
   const facts: [string, string][] = [
     ...([
@@ -201,16 +201,16 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onOpenQu
     <>
       {back}
       <RecordHead title={customerName(customer)}>
-        {tucked ? (
+        {desk && (tucked || customer.can?.edit || onQuote) ? (
           <More label="Más del cliente">
             {(close) => (
               <ul className="choose">
-                {customer.phone ? (
+                {tucked && customer.phone ? (
                   <li>
                     <a href={`tel:${customer.phone.replace(/[^+\d]/g, "")}`}>Llamar</a>
                   </li>
                 ) : null}
-                {chat ? (
+                {tucked && chat ? (
                   <li>
                     <a href={chat} target="_blank" rel="noopener noreferrer">
                       WhatsApp
@@ -218,7 +218,7 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onOpenQu
                   </li>
                 ) : null}
                 {[
-                  customer.can?.edit && !customer.attended ? { label: "Marcar como atendido", run: () => void attend() } : null,
+                  tucked && customer.can?.edit && !customer.attended ? { label: "Marcar como atendido", run: () => void attend() } : null,
                   customer.can?.edit ? { label: "Editar", run: () => onEditing(true) } : null,
                   onQuote ? { label: "Hacer cotización", run: () => onQuote(customer) } : null,
                   ...(customer.can?.edit ? (customer.stages ?? []).filter((stage) => stage.id !== customer.stage?.id).map((stage) => ({ label: `Pasar a ${stage.name}`, run: () => void move(stage.id) })) : []),
@@ -293,12 +293,12 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onOpenQu
             Marcar como atendido
           </button>
         ) : null}
-        {customer.can?.edit ? (
+        {!desk && customer.can?.edit ? (
           <button type="button" className="soft" onClick={() => onEditing(true)}>
             Editar
           </button>
         ) : null}
-        {onQuote ? (
+        {!desk && onQuote ? (
           <button type="button" className="link" onClick={() => onQuote(customer)}>
             Hacer cotización
           </button>

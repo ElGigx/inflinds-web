@@ -65,15 +65,20 @@ function cramped(found: Columns, room: number): boolean {
   return !found.list || centreOf(found, room) < CENTRE_BESIDE_LIST;
 }
 
+function stowed(narrow: Columns, room: number): Columns {
+  if (narrow.right === "off") return { ...narrow, list: false };
+  return { ...narrow, list: false, right: narrow.right === "column" && room - narrow.rightWidth - GAP >= CENTRE_BESIDE_LIST ? "column" : "overlay" };
+}
+
 export function layout(input: LayoutInput): Layout {
-  let railOpen = input.railOpen;
-  const space = () => input.width - (railOpen ? RAIL_OPEN : RAIL_CLOSED) - EDGE;
-  let found = columns(input, space());
-  if (railOpen && cramped(found, space())) {
-    railOpen = false;
-    found = columns(input, space());
+  const { railOpen } = input;
+  const spaceFor = (open: boolean) => input.width - (open ? RAIL_OPEN : RAIL_CLOSED) - EDGE;
+  const room = spaceFor(railOpen);
+  let found = columns(input, room);
+  if (railOpen && input.asked !== "list") {
+    const narrow = columns(input, spaceFor(false));
+    if (cramped(found, room) || (narrow.right !== "off" && found.right === "off")) found = stowed(narrow, room);
   }
-  const room = space();
   const centre = centreOf(found, room);
   const air = centre >= CENTRE_MIN + AIR ? AIR : AIR_LEAST;
   const pad = Math.max(air, Math.ceil((centre - TEXT_MAX) / 2));

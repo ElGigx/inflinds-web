@@ -13,7 +13,7 @@ export interface RailGroup {
 
 const GRACE = 180;
 
-export function RailHead({ theme, open, fits, onToggle }: { theme: PanelTheme; open: boolean; fits: boolean; onToggle: () => void }) {
+export function RailHead({ theme, open, onToggle }: { theme: PanelTheme; open: boolean; onToggle: () => void }) {
   const label = open ? "Contraer menú" : "Expandir menú";
   return (
     <div className="rail-head">
@@ -23,7 +23,7 @@ export function RailHead({ theme, open, fits, onToggle }: { theme: PanelTheme; o
           {theme.wordmark || !theme.logo ? <span className="clip">{theme.name}</span> : null}
         </span>
       ) : null}
-      <button type="button" className="rail-toggle" disabled={!open && !fits} aria-expanded={open} aria-label={label} title={label} onClick={onToggle}>
+      <button type="button" className="rail-toggle" aria-expanded={open} aria-label={label} title={label} onClick={onToggle}>
         {open ? null : <span className="rail-mark">{theme.wordmark && theme.logo ? <img src={theme.logo} alt="" /> : theme.name.trim().charAt(0).toUpperCase()}</span>}
         <span className="rail-panel">
           <Icon name="panel" />
@@ -33,7 +33,7 @@ export function RailHead({ theme, open, fits, onToggle }: { theme: PanelTheme; o
   );
 }
 
-export function Fly({ id, label, icon, children }: { id: string; label: string; icon: ReactNode; children: (close: () => void) => ReactNode }) {
+export function Fly({ id, label, icon, current, children }: { id: string; label: string; icon: ReactNode; current?: boolean; children: (close: () => void) => ReactNode }) {
   const [open, setOpen] = useState(false);
   const timer = useRef(0);
   const root = useRef<HTMLDivElement>(null);
@@ -78,6 +78,7 @@ export function Fly({ id, label, icon, children }: { id: string; label: string; 
         ref={trigger}
         type="button"
         data-group={id}
+        aria-current={current ? "true" : undefined}
         aria-expanded={open}
         onFocus={() => {
           if (!skip.current) show();

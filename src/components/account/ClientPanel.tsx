@@ -146,13 +146,6 @@ function Confirming({ access, base, payKey, onDone }: { access: PanelAccess; bas
   );
 }
 
-const SIDED = "(min-width: 768px)";
-const isSided = () => window.matchMedia(SIDED).matches;
-function watchSided(changed: () => void) {
-  const query = window.matchMedia(SIDED);
-  query.addEventListener("change", changed);
-  return () => query.removeEventListener("change", changed);
-}
 const LISTS = ["customers", "quotes", "certificates", "companies", "inventory"];
 const windowWidth = () => document.documentElement.clientWidth;
 function watchWidth(changed: () => void) {
@@ -1164,7 +1157,6 @@ function Panel(props: PanelProps) {
     ask("list");
     window.requestAnimationFrame(() => (document.querySelector<HTMLElement>(".cp .split-list [aria-current]") ?? document.querySelector<HTMLElement>(".cp .split-list .row-link"))?.focus());
   };
-  const sided = useSyncExternalStore(watchSided, isSided, () => false);
   const pick = (key: Tab) => (frame && !frame.list && key === shownTab && !section ? toList() : goTo(key));
   const extras = [
     ...railExtras(reachable, bar.map((entry) => entry.key), own.added).map((entry) => ({ key: entry.key as string, label: entry.label, icon: entry.icon, current: shownTab === entry.key && !section, run: () => pick(entry.key) })),
@@ -1179,7 +1171,7 @@ function Panel(props: PanelProps) {
     icon: GROUP_ICONS[group.key],
     items: group.items.map((item) => {
       const service = items.services.find((one) => one.key === String(item.key));
-      return { key: String(item.key), label: item.label, icon: item.icon, current: !section && shownTab === item.key, run: () => (service ? showService(service.key) : goTo(item.key)) };
+      return { key: String(item.key), label: item.label, icon: item.icon, current: !section && shownTab === item.key, run: () => (service ? showService(service.key) : pick(item.key as Tab)) };
     }),
   }));
   const dock =
@@ -1625,9 +1617,9 @@ function Panel(props: PanelProps) {
       place={(businesses?.length ?? 0) > 1 ? (business?.name ?? `Negocio ${siteId}`) : ""}
       nav={{
         entries: bar,
-        current: section ? null : ended ? (activeKey(entries, shownTab) as Tab) : bar.some((entry) => entry.key === shownTab) ? shownTab : sided && extras.some((extra) => extra.current) ? null : "home",
+        current: section ? null : ended ? (activeKey(entries, shownTab) as Tab) : bar.some((entry) => entry.key === shownTab) ? shownTab : null,
         onPick: pick,
-        rail: { open: own.rail, fits: !frame || layout({ ...inputs, railOpen: true }).railOpen, listed: frame ? frame.list : null, onSave: (open) => prefer({ rail: open }), extras: ended || closed ? [] : extras },
+        rail: { open: own.rail, listed: frame ? frame.list : null, onSave: (open) => prefer({ rail: open }), extras: ended || closed ? [] : extras },
         groups: ended || closed || !ready ? [] : railGroups,
         counts: ended ? undefined : { today: { value: waiting, label: "pendientes", late: overdue }, chat: { value: unread.data?.total ?? 0, label: "sin leer", late: false } },
         third:

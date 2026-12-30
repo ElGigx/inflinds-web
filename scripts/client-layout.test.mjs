@@ -52,10 +52,22 @@ test("talking takes the right side by itself", () => {
   assert.deepEqual([found.list, found.right], [false, "column"]);
 });
 
-test("an open rail is kept while it fits and gives way otherwise", () => {
-  assert.equal(at(1920, { railOpen: true }).railOpen, true);
-  assert.equal(at(1280, { railOpen: true, pinned: true, asked: "right" }).railOpen, false);
-  assert.equal(at(1024, { railOpen: true, asked: "right" }).railOpen, false);
+test("the menu opens at every width the person asks for", () => {
+  for (const width of WIDTHS) {
+    for (const over of [{}, { asked: "right" }, { pinned: true, asked: "right" }, { talking: true }]) assert.equal(at(width, { ...over, railOpen: true }).railOpen, true, `${width}`);
+  }
+});
+
+test("opening the menu puts a pinned list away, keeps the right side and gives the list back on closing", () => {
+  const pinned = { pinned: true, asked: "right" };
+  const closed = at(1280, pinned);
+  const opened = at(1280, { ...pinned, railOpen: true });
+  assert.deepEqual([closed.list, closed.right], [true, "column"]);
+  assert.deepEqual([opened.list, opened.right], [false, "column"]);
+  assert.ok(opened.centre >= 600);
+  assert.equal(at(1024, { ...pinned, railOpen: true }).right, "overlay");
+  assert.equal(at(1280, pinned).list, true);
+  assert.deepEqual([at(1280, { pinned: true, railOpen: true }).list, at(1280, { pinned: true, railOpen: true }).right], [false, "column"]);
 });
 
 test("the text keeps its air, never passes 896 and the insets add up to the window", () => {
