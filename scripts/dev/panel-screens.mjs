@@ -1,0 +1,330 @@
+import { spawn } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const [out, puppeteerPath] = process.argv.slice(2);
+if (!out || !puppeteerPath) throw new Error("usage: node scripts/dev/panel-screens.mjs <out-dir> <puppeteer-core-dir>");
+
+const puppeteer = createRequire(import.meta.url)(puppeteerPath);
+const CHROME = process.env.CHROME_PATH ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const PORT = Number(process.env.SAMPLE_PORT ?? 3395);
+const SITE = `http://localhost:${PORT}`;
+const OWN = `http://panel.negocio.localhost:${PORT}`;
+const SET = process.env.SET ?? "screens";
+const DARK = { name: "Marca oscura", colors: { brand: "#8ab4ff", ink: "#eef0f4", paper: "#101418", accent: "#ffd80a" } };
+const OWN_BRAND = { name: "Negocio de ejemplo", colors: { brand: "#7a1f5c", ink: "#22141f", paper: "#fff8fc" } };
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+const day = (offset) => new Date(Date.now() + offset * 86400000).toISOString();
+const failures = [];
+const report = {};
+const expect = (ok, what) => {
+  if (!ok) failures.push(what);
+};
+
+const documents = { key: "documents", label: "Documentos" };
+const PARTS = [
+  { key: "customers", label: "Clientes", area: "sell", position: 1 },
+  { key: "quotes", label: "Cotizaciones", area: "sell", position: 2 },
+  { key: "certificates", label: "Certificados", area: "publish", group: documents, position: 3 },
+  { key: "service", label: "Mi servicio", area: null, position: 4 },
+];
+const person = (id, name, attended) => ({ id, name, company: "Empresa de prueba", phone: "3000000000", email: "cliente@example.test", created_at: day(-3), stage: { id: 1, name: "Nuevo" }, attended, attended_at: attended ? day(-1) : null });
+const PEOPLE = [person(7, "Persona de prueba 1", true), person(8, "Persona de prueba 2", false)];
+const can = { create: true, edit: true, share: true };
+const quote = (id, status, total, name) => ({ id, number: `COT-00${id}`, status, total, subtotal: total, vat_amount: 0, customer_name: name, customer_company: null, customer_email: "cliente@example.test", customer_phone: null, items: [{ product_id: 1, description: "Servicio de prueba", quantity: 1, unit_price: total, subtotal: total }], can: { share: true } });
+const QUOTES = [quote(1, "sent", 850000, "Persona de prueba 1"), quote(2, "draft", 320000, "Persona de prueba 2")];
+const PROPOSAL = { id: 41, title: "Crear cliente", summary: "Nombre: Persona de prueba · Teléfono: 300 000 0000", status: "pending" };
+const HISTORY = {
+  conversation_id: "c1",
+  messages: [
+    { role: "user", text: "Anota a Persona de prueba con su teléfono.", at: day(0) },
+    { role: "assistant", text: "Dejé el cliente listo para que lo confirmes.", at: day(0) },
+  ],
+  proposals: [PROPOSAL],
+};
+
+function answer(path, query, who, funds, clear) {
+  const owner = who === "owner";
+  const assistant = { available: true, name: "Merez", voice: true, balance: funds ? 1240 : 0, has_balance: funds, recharge_in_panel: owner };
+  const people = clear ? [] : PEOPLE;
+  const quotes = clear ? [] : QUOTES;
+  const count = (rows) => Object.fromEntries(rows.map((row) => [row.status, rows.filter((other) => other.status === row.status).length]));
+  const match = (text) => !query.get("q") || text.toLowerCase().includes(query.get("q").toLowerCase());
+  if (path === "/businesses/1/customers") {
+    const rows = people.filter((row) => (query.get("attention") !== "unattended" || !row.attended) && match(row.name));
+    return { data: rows, total: rows.length, stages: [{ id: 1, name: "Nuevo", count: people.length }], unattended: people.filter((row) => !row.attended).length, can };
+  }
+  if (path === "/businesses/1/quotes") {
+    const rows = quotes.filter((row) => (!query.get("status") || row.status === query.get("status")) && match(row.customer_name));
+    return { data: rows, total: rows.length, counts: count(quotes), totals: Object.fromEntries(quotes.map((row) => [row.status, row.total])), can };
+  }
+  return {
+    "/me": { user: { name: "Ana Prueba", email: "ana@example.test" }, partner: { name: "Inflinds" }, businesses: [{ site_id: 1, name: "Negocio de ejemplo", role: who }] },
+    "/businesses/1": { overview: { services: [{ key: "subscription:1", kind: "site", area: "publish", name: "Sitio web", amount_cop: 120000, interval: "monthly", status: "active", next_on: "2027-01-15" }], pending: [], payments: [{ rail: "wompi", kind: "online" }], can_pay_online: true, assistant, panel: { parts: PARTS, available: PARTS } } },
+    "/businesses/1/panel": { panel: { parts: PARTS.slice(0, 3), available: PARTS.slice(0, 3) }, assistant },
+    "/businesses/1/today": clear ? { items: [], total: 0, up_to_date: true } : { items: [{ key: "customers_unattended", part: "customers", count: 1 }], total: 1, up_to_date: false },
+    "/businesses/1/requests": { requests: [] },
+    "/businesses/1/project-starts": { data: [] },
+    "/businesses/1/payments": { payments: [] },
+    "/businesses/1/messages": { messages: [] },
+    "/businesses/1/assistant/conversation": HISTORY,
+    "/businesses/1/assistant/chat": { reply: "Listo.", conversation_id: "c1", balance: assistant.balance, has_balance: funds, documents: [], proposals: [], options: [] },
+    "/businesses/1/credits": { balance: assistant.balance, credit_cop: 20, topup_min: 20000, presets: [20000, 50000, 100000, 200000].map((amount) => ({ amount_cop: amount, credits: amount / 20 })), auto_recharge: null },
+    "/businesses/1/credits/entries": { current_page: 1, last_page: 1, data: [{ id: 1, type: "topup", credits: 1000, description: "Recarga de saldo", created_at: day(-4) }] },
+    "/businesses/1/team": { members: [{ id: 3, name: "Persona Uno", email: "uno@example.test", profile: "seller", profile_label: "Ventas", invitation: "pending" }, { id: 4, name: "Persona Dos con un nombre bastante más largo", email: "correo.muy.largo.de.prueba@example.test", profile: "operator", profile_label: "Operación", invitation: null }], profiles: [{ key: "seller", label: "Ventas" }], limit: 5, used: 3, can: { invite: true }, reason: null },
+    "/businesses/1/certificates": { data: [], counts: {}, total: 0, can: { create: true, upload: true, edit: true } },
+    "/businesses/1/certificates/expirations": { expired: [], expiring_soon: [] },
+    "/businesses/1/companies": { data: [], can: { create: true, edit: true } },
+    "/businesses/1/loyalty": { active: false, balance: 0, coupons: [], rewards: [] },
+  }[path];
+}
+
+async function serve(theme) {
+  const hook = join(out, "brand-hook.mjs");
+  writeFileSync(hook, `const real = globalThis.fetch;\nglobalThis.fetch = (input, init) => String(input?.url ?? input).includes("/portal/address/brand") ? Promise.resolve(Response.json({ data: ${JSON.stringify(OWN_BRAND)} })) : real(input, init);\n`);
+  const env = { ...process.env, PANEL_BRAND: theme ? JSON.stringify(theme) : "" };
+  const child = spawn(process.execPath, ["--import", pathToFileURL(hook).href, "node_modules/next/dist/bin/next", "start", "-p", String(PORT)], { env, stdio: "ignore" });
+  for (let tries = 0; tries < 100; tries += 1) {
+    await wait(200);
+    if (child.exitCode !== null) throw new Error("server exited");
+    try {
+      if ((await fetch(`${SITE}/account/`, { signal: AbortSignal.timeout(5000) })).ok) return child;
+    } catch {
+      continue;
+    }
+  }
+  child.kill();
+  throw new Error("server did not start");
+}
+
+let browser;
+
+async function open({ width, height, who = "owner", funds = true, search = "", clear = false, origin = SITE }) {
+  const context = await browser.createBrowserContext();
+  const page = await context.newPage();
+  page.context = context;
+  page.sent = [];
+  page.errors = [];
+  page.on("pageerror", (error) => page.errors.push(error.message));
+  page.setDefaultTimeout(8000);
+  await page.setViewport({ width, height, deviceScaleFactor: 1 });
+  await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+  await page.setRequestInterception(true);
+  page.on("request", (incoming) => {
+    const url = new URL(incoming.url());
+    const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
+    const json = (status, body) => incoming.respond({ status, headers: cors, contentType: "application/json", body: JSON.stringify(body) });
+    if (url.pathname.includes("/portal-session")) {
+      if (incoming.method() === "OPTIONS") return incoming.respond({ status: 204, headers: cors });
+      const path = url.pathname.split("/portal-session")[1];
+      if (incoming.method() !== "GET") page.sent.push(`${incoming.method()} ${path}`);
+      const body = answer(path, url.searchParams, who, funds, clear);
+      return body ? json(200, body) : json(404, {});
+    }
+    if (url.pathname.includes("/identity/")) return json(incoming.method() === "OPTIONS" ? 204 : 401, {});
+    if (url.origin === origin || url.protocol === "data:") return incoming.continue();
+    return incoming.abort();
+  });
+  await page.evaluateOnNewDocument(() => sessionStorage.setItem("merez.portal.inflinds", "sample"));
+  await page.goto(`${origin}/account/${search}`, { waitUntil: "networkidle0" });
+  await page.waitForSelector(".cp .panel-view, .cp .account-root, .cp .team");
+  await page.evaluate(() => document.fonts.ready);
+  await wait(250);
+  return page;
+}
+
+function measure() {
+  const root = document.querySelector(".cp");
+  const scope = document.querySelector("dialog[open]") ?? root;
+  const seen = (node) => {
+    const box = node.getBoundingClientRect();
+    return box.width > 1 && box.height > 1 && getComputedStyle(node).visibility !== "hidden" && !node.closest(".sr,[hidden]");
+  };
+  const name = (node) => (node.textContent.trim() || node.getAttribute("aria-label") || node.tagName).slice(0, 24);
+  const controls = [...scope.querySelectorAll("button,a[href],select,textarea,input:not([type=hidden])")].filter(seen);
+  const texts = [...scope.querySelectorAll("*")].filter((node) => seen(node) && [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent.trim().length > 1));
+  const boxed = [...root.querySelectorAll("*")].filter((node) => {
+    const style = getComputedStyle(node);
+    const box = node.getBoundingClientRect();
+    return seen(node) && box.width > 160 && box.height > 56 && !node.matches("button,input,select,textarea,a") && parseFloat(style.borderTopWidth) > 0 && parseFloat(style.borderLeftWidth) > 0;
+  });
+  return {
+    overflow: document.documentElement.scrollWidth - innerWidth,
+    small: controls.filter((node) => Math.min(node.getBoundingClientRect().width, node.getBoundingClientRect().height) < 43.5).map(name),
+    filled: [...scope.querySelectorAll(".act")].filter(seen).length,
+    tabs: scope.querySelectorAll("[role=tab]").length,
+    columns: scope.querySelectorAll("thead th").length,
+    controlsOutsideRows: controls.filter((node) => !node.closest("li,tr")).length,
+    borderedContainers: boxed.length,
+    nestedBorders: boxed.filter((node) => boxed.some((other) => other !== node && other.contains(node))).length,
+    textLevels: new Set(texts.map((node) => `${Math.round(parseFloat(getComputedStyle(node).fontSize))}/${getComputedStyle(node).fontWeight}`)).size,
+    pageScroll: document.documentElement.scrollHeight > innerHeight,
+  };
+}
+
+const shot = async (page, name) => {
+  await page.screenshot({ path: join(out, `${name}.png`) });
+  const data = await page.evaluate(measure);
+  report[name] = data;
+  expect(data.overflow <= 0, `${name}: horizontal overflow ${data.overflow}`);
+  expect(data.small.length === 0, `${name}: small targets ${data.small.join(", ")}`);
+  expect(data.filled <= 1, `${name}: ${data.filled} filled buttons`);
+  expect(page.errors.length === 0, `${name}: ${page.errors.join(" ")}`);
+};
+const clickText = async (page, selector, text) => {
+  const done = await page.evaluate((css, wanted) => {
+    const node = [...document.querySelectorAll(css)].find((entry) => entry.textContent.trim().startsWith(wanted));
+    node?.focus();
+    node?.click();
+    return Boolean(node);
+  }, selector, text);
+  expect(done, `missing ${selector} «${text}»`);
+  await wait(350);
+};
+const found = (page) => page.$$eval(".cp .found b", (nodes) => nodes.map((node) => node.textContent));
+const asked = (page) => page.sent.filter((line) => line.includes("/assistant/chat")).length;
+const sections = (page) => page.$$eval(".cp .zones section", (nodes) => nodes.map((node) => [node.querySelector("h2").textContent, Number(node.querySelector("h2 small").textContent), node.querySelectorAll("li").length]));
+
+async function today(size, who, funds) {
+  const tag = `${size.width}x${size.height}-${who}-${funds ? "saldo" : "sin"}`;
+  const page = await open({ ...size, who, funds, search: "?tab=today" });
+  await page.waitForSelector(".cp .zones li");
+  const rows = await sections(page);
+  expect(rows.length === 3 && rows.every(([, count, shown]) => count > 0 && count === shown), `${tag} today: ${JSON.stringify(rows)}`);
+  await shot(page, `${tag}-today`);
+  await page.click("#find-open");
+  await page.type("#find", "Persona de prueba 2");
+  await wait(900);
+  expect((await found(page)).length > 0, `${tag}: no matches while typing`);
+  expect(asked(page) === 0, `${tag}: typing reached the assistant`);
+  expect(Boolean(await page.$('.cp .finder [aria-label="Enviar"]')) === funds, `${tag}: send button with funds=${funds}`);
+  await shot(page, `${tag}-typing`);
+  if (funds) {
+    const names = await page.$$eval(".cp .talk .bubble>span:last-child", (nodes) => nodes.map((node) => `${node.textContent}:${node.className || "shown"}`));
+    report[`${tag} names`] = names;
+    expect((await page.$$(".cp .bubble .proposal")).length === 0, `${tag}: proposal still nested`);
+    await page.click('.cp .finder [aria-label="Enviar"]');
+    await wait(600);
+    expect(asked(page) === 1, `${tag}: send did not reach the assistant`);
+  }
+  await page.context.close();
+}
+
+async function tools(size, who, funds) {
+  const tag = `${size.width}x${size.height}-${who}-${funds ? "saldo" : "sin"}`;
+  const page = await open({ ...size, who, funds, search: "?tab=quotes" });
+  const order = await page.$$eval(".cp .dock-row>*", (nodes) => nodes.map((node) => node.className));
+  expect(order[0] === "tools" && order[2] === "plus", `${tag} dock order: ${order.join("|")}`);
+  await page.click(".cp .tools");
+  await wait(300);
+  await shot(page, `${tag}-tools`);
+  await clickText(page, "dialog[open] button", "Buscar en esta pantalla");
+  await page.type("#find", "prueba 1");
+  await page.keyboard.press("Enter");
+  await wait(900);
+  expect(asked(page) === 0, `${tag}: search mode reached the assistant`);
+  expect((await page.$$eval(".cp .panel-view .row-link", (nodes) => nodes.length)) === 1, `${tag}: search mode did not filter the list`);
+  await shot(page, `${tag}-search`);
+  await page.click(".cp .tools");
+  await wait(300);
+  await clickText(page, "dialog[open] button", "Ver borradores");
+  await wait(600);
+  expect(await page.evaluate(() => /320\.000/.test(document.querySelector(".cp .panel-view").textContent)), `${tag}: drafts total missing`);
+  await page.context.close();
+}
+
+async function credits(size, funds) {
+  const tag = `${size.width}x${size.height}-owner-${funds ? "saldo" : "sin"}`;
+  const page = await open({ ...size, funds, search: "?tab=payments" });
+  await page.click(".cp .view-switch");
+  await wait(300);
+  await clickText(page, "dialog[open] button", "Créditos");
+  await wait(600);
+  const head = await page.evaluate(() => ({ back: document.querySelectorAll(".cp .panel-view .back").length, height: document.querySelector(".cp .view-head").getBoundingClientRect().height, text: document.querySelector(".cp .panel-view").textContent }));
+  expect(head.back === 0 && head.height <= 52, `${tag} credits head: ${head.back} ${head.height}`);
+  expect(head.text.includes("Recarga de saldo"), `${tag} credits: movements missing`);
+  await shot(page, `${tag}-credits`);
+  await page.context.close();
+}
+
+async function team(size, funds) {
+  const tag = `${size.width}x${size.height}-owner-${funds ? "saldo" : "sin"}`;
+  const page = await open({ ...size, funds, search: "?account=team" });
+  await page.waitForSelector(".cp .team li");
+  const rows = await page.$$eval(".cp .team li", (nodes) => nodes.map((node) => ({ height: node.getBoundingClientRect().height, buttons: node.querySelectorAll("button").length })));
+  expect(rows.every((row) => row.height <= 76 && row.buttons === 1), `${tag} team rows: ${JSON.stringify(rows)}`);
+  expect((await page.$$(".cp .account-root .back, .cp .team .back")).length === 0, `${tag} team: second back row`);
+  await shot(page, `${tag}-team`);
+  await page.click(".cp .team li button");
+  await wait(300);
+  await clickText(page, "dialog[open] button", "Quitar del equipo");
+  await page.keyboard.press("Escape");
+  await wait(300);
+  expect(await page.evaluate(() => document.activeElement?.getAttribute("aria-label")?.startsWith("Opciones de")), `${tag} team: focus not returned`);
+  expect(page.sent.length === 0, `${tag} team: ${page.sent.join(" ")}`);
+  await page.context.close();
+}
+
+async function allClear(size) {
+  const page = await open({ ...size, search: "?tab=today", clear: true });
+  await wait(500);
+  const view = await page.$eval(".cp .panel-view", (node) => node.textContent);
+  expect(view.includes("Todo al día") && !view.includes("Sin atender"), `${size.width} clear day: ${view}`);
+  await page.context.close();
+}
+
+async function themed(size, origin, label) {
+  for (const [screen, search] of [["today", "?tab=today"], ["team", "?account=team"], ["credits", "?tab=payments"], ["quotes", "?tab=quotes"]]) {
+    const page = await open({ ...size, origin, search });
+    if (screen === "credits") {
+      await page.click(".cp .view-switch");
+      await wait(300);
+      await clickText(page, "dialog[open] button", "Créditos");
+    }
+    await wait(500);
+    report[`${label}-${screen} colours`] = await page.evaluate(() => ({ back: getComputedStyle(document.querySelector(".cp")).backgroundColor, ink: getComputedStyle(document.querySelector(".cp")).color }));
+    await shot(page, `${label}-${size.width}-${screen}`);
+    await page.context.close();
+  }
+}
+
+const SIZES = { phone: { width: 375, height: 812 }, short: { width: 375, height: 667 }, small: { width: 320, height: 640 }, desktop: { width: 1280, height: 720 } };
+
+mkdirSync(out, { recursive: true });
+let server;
+try {
+  server = await serve(SET === "dark" ? DARK : null);
+  browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--font-render-hinting=none"] });
+  const run = async (name, job) => {
+    try {
+      await job();
+    } catch (failure) {
+      failures.push(`${name}: ${String(failure).slice(0, 200)}`);
+    }
+  };
+  if (SET === "dark") {
+    await run("dark phone", () => themed(SIZES.phone, SITE, "dark"));
+    await run("dark desktop", () => themed(SIZES.desktop, SITE, "dark"));
+  } else if (SET === "own") {
+    await run("own domain", () => themed(SIZES.phone, OWN, "own"));
+  } else {
+    const size = SIZES[process.env.SIZE ?? "phone"];
+    for (const [who, funds] of [["owner", true], ["owner", false], ["member", true], ["member", false]]) {
+      await run(`today ${who} ${funds}`, () => today(size, who, funds));
+      await run(`tools ${who} ${funds}`, () => tools(size, who, funds));
+    }
+    for (const funds of [true, false]) {
+      await run(`credits ${funds}`, () => credits(size, funds));
+      await run(`team ${funds}`, () => team(size, funds));
+    }
+    await run("clear day", () => allClear(size));
+  }
+} finally {
+  await browser?.close();
+  server?.kill();
+}
+writeFileSync(join(out, `report-${SET}-${process.env.SIZE ?? "phone"}.json`), JSON.stringify(report, null, 1));
+console.log(failures.length ? failures.join("\n") : "all screens passed");
+process.exit(failures.length ? 1 : 0);
