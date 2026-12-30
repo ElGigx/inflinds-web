@@ -94,6 +94,8 @@ All checked against local mocks with the server's shapes, not a real server or a
 | Talking about a record | From 1280: list, conversation over the composer, record on the right | 1280, 1440, 1920 |
 | Side menu (from 768) | 64 px by default, 216 open, remembered per person and business on the device; narrows while a record uses three columns; carries what was added with "Editar menú" and the drawer does not repeat it | Width and memory checked; added entries by unit test only |
 
+With 40 rows each column scrolls on its own and the record stays in view. A member with only certificates and nothing due reads "Todo al día".
+
 Screen checks: `node scripts/dev/panel-screens.mjs <out> <puppeteer-core>` after `npm run build`, with `SIZE=phone|short|small|desktop`, or `SET=dark`, `SET=own` (own domain with a local brand), `SET=desk WIDTHS=1024,1280`.
 
 Not built: internal inventory part (server contract in `0ef72eb5`), chat unread counts and files, certificate cost.

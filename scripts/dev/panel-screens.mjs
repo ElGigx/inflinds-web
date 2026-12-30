@@ -45,11 +45,14 @@ const HISTORY = {
   proposals: [PROPOSAL],
 };
 
-function answer(path, query, who, funds, clear) {
+const MANY = Array.from({ length: 40 }, (_, at) => at + 1);
+
+function answer(path, query, who, funds, clear, full, only) {
+  const parts = only ? PARTS.filter((part) => only.includes(part.key)) : PARTS;
   const owner = who === "owner";
   const assistant = { available: true, name: "Merez", voice: true, balance: funds ? 1240 : 0, has_balance: funds, recharge_in_panel: owner };
-  const people = clear ? [] : PEOPLE;
-  const quotes = clear ? [] : QUOTES;
+  const people = clear ? [] : full ? PEOPLE.concat(MANY.map((id) => person(100 + id, `Persona de prueba ${100 + id} con un nombre bastante largo`, true))) : PEOPLE;
+  const quotes = clear ? [] : full ? QUOTES.concat(MANY.map((id) => quote(100 + id, "confirmed", 1000 * id, `Persona de prueba ${100 + id} con un nombre bastante largo`))) : QUOTES;
   const count = (rows) => Object.fromEntries(rows.map((row) => [row.status, rows.filter((other) => other.status === row.status).length]));
   const match = (text) => !query.get("q") || text.toLowerCase().includes(query.get("q").toLowerCase());
   if (path === "/businesses/1/customers") {
@@ -62,9 +65,9 @@ function answer(path, query, who, funds, clear) {
   }
   return {
     "/me": { user: { name: "Ana Prueba", email: "ana@example.test" }, partner: { name: "Inflinds" }, businesses: [{ site_id: 1, name: "Negocio de ejemplo", role: who }] },
-    "/businesses/1": { overview: { services: [{ key: "subscription:1", kind: "site", area: "publish", name: "Sitio web", amount_cop: 120000, interval: "monthly", status: "active", next_on: "2027-01-15" }], pending: [], payments: [{ rail: "wompi", kind: "online" }], can_pay_online: true, assistant, panel: { parts: PARTS, available: PARTS } } },
-    "/businesses/1/panel": { panel: { parts: PARTS.slice(0, 3), available: PARTS.slice(0, 3) }, assistant },
-    "/businesses/1/today": clear ? { items: [], total: 0, up_to_date: true } : { items: [{ key: "customers_unattended", part: "customers", count: 1 }], total: 1, up_to_date: false },
+    "/businesses/1": { overview: { services: [{ key: "subscription:1", kind: "site", area: "publish", name: "Sitio web", amount_cop: 120000, interval: "monthly", status: "active", next_on: "2027-01-15" }], pending: [], payments: [{ rail: "wompi", kind: "online" }], can_pay_online: true, assistant, panel: { parts, available: parts } } },
+    "/businesses/1/panel": { panel: { parts: parts.filter((part) => part.key !== "service"), available: parts.filter((part) => part.key !== "service") }, assistant },
+    "/businesses/1/today": clear ? { items: [], total: 0, up_to_date: true } : { items: [{ key: "customers_unattended", part: "customers", count: 1 }, { key: "quotes_draft", part: "quotes", count: 1 }, { key: "quotes_sent", part: "quotes", count: 1 }], total: 3, up_to_date: false },
     "/businesses/1/customers/7": { ...PEOPLE[0], stages: [{ id: 1, name: "Nuevo" }, { id: 2, name: "En conversación" }], can },
     "/businesses/1/customers/7/quotes": { data: [QUOTES[0]], total: 1, counts: { sent: 1 }, totals: { sent: 850000 }, can },
     "/businesses/1/quotes/1": { ...QUOTES[0], can },
@@ -105,7 +108,7 @@ async function serve(theme) {
 
 let browser;
 
-async function open({ width, height, who = "owner", funds = true, search = "", clear = false, origin = SITE }) {
+async function open({ width, height, who = "owner", funds = true, search = "", clear = false, full = false, only, origin = SITE }) {
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
   page.context = context;
@@ -124,7 +127,7 @@ async function open({ width, height, who = "owner", funds = true, search = "", c
       if (incoming.method() === "OPTIONS") return incoming.respond({ status: 204, headers: cors });
       const path = url.pathname.split("/portal-session")[1];
       if (incoming.method() !== "GET") page.sent.push(`${incoming.method()} ${path}`);
-      const body = answer(path, url.searchParams, who, funds, clear);
+      const body = answer(path, url.searchParams, who, funds, clear, full, only);
       return body ? json(200, body) : json(404, {});
     }
     if (url.pathname.includes("/identity/")) return json(incoming.method() === "OPTIONS" ? 204 : 401, {});
@@ -283,6 +286,54 @@ async function allClear(size) {
   const view = await page.$eval(".cp .panel-view", (node) => node.textContent);
   expect(view.includes("Todo al día") && !view.includes("Sin atender"), `${size.width} clear day: ${view}`);
   await page.context.close();
+  const alone = await open({ ...size, who: "member", search: "?tab=today", clear: true, only: ["certificates"] });
+  await wait(600);
+  expect((await alone.$eval(".cp .panel-view", (node) => node.textContent)).includes("Todo al día"), `${size.width} member with certificates only: blank day`);
+  await alone.context.close();
+}
+
+async function crowded(size) {
+  const { width } = size;
+  const page = await open({ ...size, search: "?tab=customers&i=7", full: true });
+  await page.waitForSelector(".cp .related");
+  await wait(400);
+  await page.$eval(".cp .split-list", (node) => node.scrollTo(0, node.scrollHeight));
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await wait(400);
+  const title = await edges(page, ".cp .split-detail h2, .cp .split-detail h3");
+  const field = await edges(page, ".cp .dock");
+  expect(title[3] >= 60 && title[4] <= field[3], `${width}: the record scrolls away ${title} ${field}`);
+  const tall = await page.$$eval(".cp .split-list .row-link", (nodes) => Math.max(...nodes.map((node) => node.getBoundingClientRect().height)));
+  expect(tall <= 76, `${width}: list rows ${tall} px`);
+  await shot(page, `wide-${width}-full`);
+  await page.click(".cp .rail-toggle");
+  await wait(400);
+  expect((await edges(page, ".cp .main-nav"))[2] === 216, `${width}: menu does not open over a record`);
+  await page.context.close();
+}
+
+async function added(size) {
+  const page = await open({ ...size, search: "" });
+  await page.click('.cp [aria-label="Abrir menú"]');
+  await clickText(page, "dialog[open] button", "Editar menú");
+  await clickText(page, "dialog[open] label", "Cotizaciones");
+  await clickText(page, "dialog[open] label", "Cotizaciones");
+  await page.keyboard.press("Escape");
+  await wait(300);
+  expect(Boolean(await page.$('.cp [data-rail="quotes"]')), `${size.width}: added part not in the side menu`);
+  await page.click('.cp [data-rail="quotes"]');
+  await wait(600);
+  const current = await page.$$eval(".cp .main-nav [aria-current]", (nodes) => nodes.map((node) => node.textContent));
+  expect(current.length === 1, `${size.width}: current entries ${current}`);
+  expect((await page.$eval('.cp .drawer [data-part="quotes"]', (node) => node.className)).includes("in-rail"), `${size.width}: drawer repeats the added part`);
+  await page.focus('.cp [data-rail="quotes"]');
+  await page.keyboard.down("Shift");
+  await page.keyboard.press("Tab");
+  await page.keyboard.up("Shift");
+  await page.keyboard.press("Tab");
+  expect((await page.$eval('.cp [data-rail="quotes"] .nav-label', (node) => node.getBoundingClientRect().width)) > 40, `${size.width}: no name on focus`);
+  await shot(page, `wide-${size.width}-added`);
+  await page.context.close();
 }
 
 async function themed(size, origin, label) {
@@ -321,8 +372,9 @@ async function desk(width) {
     if (screen !== "team" && (await page.$("#find-open"))) {
       await page.click("#find-open");
       await wait(300);
-      const opened = await edges(page, ".cp .dock-row");
+      const opened = await edges(page, ".cp .finder.open");
       expect(near(opened, wrap), `${width} ${screen}: open composer ${opened} vs content ${wrap}`);
+      await shot(page, `wide-${width}-${screen}-open`);
     }
     await page.context.close();
   }
@@ -383,7 +435,11 @@ try {
     await run("dark phone", () => themed(SIZES.phone, SITE, "dark"));
     await run("dark desktop", () => themed(SIZES.desktop, SITE, "dark"));
   } else if (SET === "desk") {
-    for (const width of (process.env.WIDTHS ?? "1024,1280").split(",").map(Number)) await run(`desk ${width}`, () => desk(width));
+    for (const width of (process.env.WIDTHS ?? "1024,1280").split(",").map(Number)) {
+      await run(`desk ${width}`, () => desk(width));
+      await run(`crowded ${width}`, () => crowded({ width, height: 720 }));
+      await run(`added ${width}`, () => added({ width, height: 720 }));
+    }
   } else if (SET === "own") {
     await run("own domain", () => themed(SIZES.phone, OWN, "own"));
   } else {

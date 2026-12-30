@@ -220,7 +220,6 @@ function Bar({ nav, open, onToggle }: { nav: NavData; open: boolean; onToggle: (
               <button
                 type="button"
                 data-tab={entry.key}
-                title={open ? undefined : entry.label}
                 data-hold={own || undefined}
                 aria-current={nav.current === entry.key ? "page" : undefined}
                 aria-describedby={own ? "third-hint" : undefined}
@@ -274,7 +273,7 @@ function Bar({ nav, open, onToggle }: { nav: NavData; open: boolean; onToggle: (
         })}
         {(nav.rail?.extras ?? []).map((extra) => (
           <li className="rail-extra" key={extra.key}>
-            <button type="button" data-rail={extra.key} title={open ? undefined : extra.label} aria-current={extra.current ? "page" : undefined} onClick={extra.run}>
+            <button type="button" data-rail={extra.key} aria-current={extra.current ? "page" : undefined} onClick={extra.run}>
               <span className="nav-icon">
                 <Icon name={extra.icon} />
               </span>

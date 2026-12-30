@@ -142,7 +142,14 @@ function Confirming({ access, base, payKey, onDone }: { access: PanelAccess; bas
   );
 }
 
-const WIDE = "(min-width: 1280px)";
+const WIDE = "(min-width: 1024px)";
+const SIDED = "(min-width: 768px)";
+const isSided = () => window.matchMedia(SIDED).matches;
+function watchSided(changed: () => void) {
+  const query = window.matchMedia(SIDED);
+  query.addEventListener("change", changed);
+  return () => query.removeEventListener("change", changed);
+}
 const isWide = () => window.matchMedia(WIDE).matches;
 function watchWide(changed: () => void) {
   const query = window.matchMedia(WIDE);
@@ -1104,6 +1111,7 @@ function Panel(props: PanelProps) {
       <Tools sections={toolSections({ current: section ? "today" : shownTab, search: filtering, groups: homeGroups(reachable), credits: teamRoot !== null })} onPick={pickTool} />
     ) : null;
   const wide = useSyncExternalStore(watchWide, isWide, () => false);
+  const sided = useSyncExternalStore(watchSided, isSided, () => false);
   const recordOpen = !section && props.item !== null && (shownTab === "customers" || shownTab === "quotes" || shownTab === "certificates" || shownTab === "companies");
   const extras = [
     ...railExtras(reachable, bar.map((entry) => entry.key), own.added).map((entry) => ({ key: entry.key as string, label: entry.label, icon: entry.icon, current: shownTab === entry.key && !section, run: () => goTo(entry.key) })),
@@ -1525,7 +1533,7 @@ function Panel(props: PanelProps) {
       place={(businesses?.length ?? 0) > 1 ? (business?.name ?? `Negocio ${siteId}`) : ""}
       nav={{
         entries: bar,
-        current: section ? null : ended ? (activeKey(entries, shownTab) as Tab) : bar.some((entry) => entry.key === shownTab) ? shownTab : "home",
+        current: section ? null : ended ? (activeKey(entries, shownTab) as Tab) : bar.some((entry) => entry.key === shownTab) ? shownTab : sided && extras.some((extra) => extra.current) ? null : "home",
         onPick: goTo,
         rail: { open: own.rail, compress: recordOpen && wide, onSave: (open) => prefer({ rail: open }), extras: ended || closed ? [] : extras },
         counts: ended ? undefined : { today: { value: waiting, label: "pendientes", late: overdue } },

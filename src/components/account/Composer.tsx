@@ -90,7 +90,7 @@ export default function Composer({ value, found, canAsk, filtering, searching, p
   useEffect(() => {
     if (!open) return;
     const outside = (event: PointerEvent) => {
-      if (window.matchMedia("(min-width: 1280px)").matches && root.current?.closest(".cp")?.querySelector(".split.open")) return;
+      if (talking && window.matchMedia("(min-width: 1280px)").matches && root.current?.closest(".cp")?.querySelector(".split.open")) return;
       if (!root.current?.contains(event.target as Node)) setOpen(false);
     };
     const back = () => setOpen(false);
@@ -100,7 +100,7 @@ export default function Composer({ value, found, canAsk, filtering, searching, p
       document.removeEventListener("pointerdown", outside);
       window.removeEventListener("popstate", back);
     };
-  }, [open]);
+  }, [open, talking]);
 
   useSheet(root, open);
 

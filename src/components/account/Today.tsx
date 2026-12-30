@@ -147,6 +147,7 @@ export default function Today({ access, base, overview, requests, starts, projec
           onAll={() => onCertificates(dues.expired.length > 0 ? "expired" : "expiring")}
         />
       ) : null}
+      {!customers && !quotes && !overview && dues && expiring.length === 0 ? done : null}
       {customers || quotes ? <WorkHome access={access} base={base} customers={customers} quotes={quotes} clear={overview && first === null && rest.length === 0 && expiring.length === 0 ? done : !overview && expiring.length === 0 ? done : null} onOpen={onRecord} onView={onView} /> : null}
     </div>
   );
