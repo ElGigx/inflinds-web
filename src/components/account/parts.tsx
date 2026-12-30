@@ -15,13 +15,17 @@ const PATHS = {
   back: <path d="M15 6l-6 6 6 6" />,
   send: <path d="M12 19V5M6 11l6-6 6 6" />,
   tick: <polyline points="20 6 9 17 4 12" />,
-  home: (
-    <>
-      <polygon points="12 2 2 7 12 12 22 7 12 2" />
-      <polyline points="2 17 12 22 22 17" />
-      <polyline points="2 12 12 17 22 12" />
-    </>
-  ),
+  home: <path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5" />,
+  file: <path d="M6 2h8l5 5v15H6zM14 2v5h5M9 13h6M9 17h6" />,
+  card: <path d="M3 5h18v14H3zM3 10h18M7 15h3" />,
+  chat: <path d="M3 4h12v9H8l-5 4zM18 9h3v11l-4-3h-7v-1" />,
+  bell: <path d="M18 9a6 6 0 0 0-12 0c0 6-2 8-2 8h16s-2-2-2-8M10 21h4" />,
+  search: <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5" />,
+  filter: <path d="M3 4h18l-7 8v7l-4 2v-9z" />,
+  next: <path d="M9 6l6 6-6 6" />,
+  globe: <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />,
+  mail: <path d="M3 5h18v14H3zM3 7l9 7 9-7" />,
+  shield: <path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5" />,
   service: (
     <>
       <rect x="3" y="3" width="18" height="18" rx="2" />
@@ -108,7 +112,7 @@ export function Problem({ message, retry }: { message: string; retry?: () => voi
   );
 }
 
-export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function Modal({ title, onClose, anchored = false, children }: { title: string; onClose: () => void; anchored?: boolean; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -116,17 +120,23 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
     const node = dialog.current;
     const opener = document.activeElement as HTMLElement | null;
     if (node && !node.open) node.showModal();
+    if (node && anchored && opener && window.matchMedia("(min-width: 768px)").matches) {
+      const box = opener.getBoundingClientRect();
+      node.style.margin = "0";
+      node.style.top = `${Math.max(8, Math.min(box.bottom + 8, window.innerHeight - node.offsetHeight - 8))}px`;
+      node.style.left = `${Math.max(8, Math.min(box.left, window.innerWidth - node.offsetWidth - 8))}px`;
+    }
     heading.current?.focus();
     return () => {
       node?.close();
       opener?.focus();
     };
-  }, []);
+  }, [anchored]);
 
   return (
     <dialog
       ref={dialog}
-      className="modal"
+      className={anchored ? "modal pop" : "modal"}
       aria-label={title}
       onCancel={(event) => {
         event.preventDefault();

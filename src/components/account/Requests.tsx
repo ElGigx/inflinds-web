@@ -7,6 +7,8 @@ import { ApiError } from "@/lib/client/session";
 import { actionError, errorText, Icon, Loading, Modal, openFile, Problem, type PanelAccess } from "./parts";
 import NewRequest, { type RequestTalk } from "./NewRequest";
 import Thread from "./Thread";
+import ViewHead from "./ViewHead";
+import { inScope, type RequestScope } from "@/lib/client/panel";
 
 export type RequestView = { kind: "list" } | { kind: "open"; id: number } | { kind: "new" };
 
@@ -256,7 +258,9 @@ function Accepted({ access, base, rows, error, reload }: { access: PanelAccess; 
   );
 }
 
-export default function Requests({ access, base, view, flow, included, requests, provider, version, ended = false, closedToNew = false, onView, onNew, onChat, onKeep, onChange }: { ended?: boolean; closedToNew?: boolean; access: PanelAccess; base: string; view: RequestView; flow: RequestTalk; included: Included | null; onNew: () => void; onChat: (text: string) => void; onKeep: (text: string) => void; requests: { data: RequestRow[] | null; error: string; reload: () => void }; provider: string; version: number; onView: (view: RequestView) => void; onChange: () => void }) {
+export default function Requests({ access, base, view, flow, included, requests, provider, version, ended = false, closedToNew = false, onView, onChat, onKeep, onChange }: { ended?: boolean; closedToNew?: boolean; access: PanelAccess; base: string; view: RequestView; flow: RequestTalk; included: Included | null; onChat: (text: string) => void; onKeep: (text: string) => void; requests: { data: RequestRow[] | null; error: string; reload: () => void }; provider: string; version: number; onView: (view: RequestView) => void; onChange: () => void }) {
+  const [scope, setScope] = useState<RequestScope>("open");
+  const [type, setType] = useState("");
   if (ended) return <Accepted access={access} base={base} rows={requests.data?.filter(acceptedQuote) ?? null} error={requests.error} reload={requests.reload} />;
   if (view.kind === "new" && !closedToNew) {
     return (
@@ -276,41 +280,46 @@ export default function Requests({ access, base, view, flow, included, requests,
   if (view.kind === "open") return <Detail key={view.id} access={access} base={base} id={view.id} provider={provider} version={version} onBack={() => onView({ kind: "list" })} onChange={onChange} />;
 
   const rows = requests.data;
-  const firstQuoted = rows?.find((row) => row.status === "quoted")?.id;
+  const types = [...new Map((rows ?? []).flatMap((row) => (row.type ? [[row.type.key, row.type.name] as const] : []))).entries()];
+  const filters = types.length > 1 ? [{ key: "", label: "Todos los tipos" }, ...types.map(([key, label]) => ({ key, label }))] : [];
+  const count = (wanted: RequestScope) => (rows ? rows.filter((row) => inScope(row, wanted)).length : undefined);
+  const shown = (rows ?? []).filter((row) => inScope(row, scope) && (type === "" || row.type?.key === type));
 
   return (
     <div className="list">
-      {included ? <Plan included={included} /> : null}
-      <section>
-        <div className="section-head">
-          <h2>Tus solicitudes</h2>
-          {closedToNew ? null : (
-            <button type="button" className={firstQuoted ? "link" : "act"} onClick={onNew}>
-              {flow.started ? "Seguir mi solicitud" : "Nueva solicitud"}
-            </button>
-          )}
-        </div>
-        {rows === null ? requests.error ? <Problem message={requests.error} retry={requests.reload} /> : <Loading /> : null}
-        {rows?.length === 0 ? <p className="mute">Pídele a {provider} lo que necesites: un cambio, una función nueva, una campaña.</p> : null}
-        <ul>
-          {(rows ?? []).map((row) => (
-            <li className={row.status === "quoted" ? "row stack" : "row"} key={row.id}>
-              <button type="button" className="body open" onClick={() => onView({ kind: "open", id: row.id })}>
-                <b>{row.title}</b>
-                <span className="mute small">{standing(row)}</span>
+      <ViewHead
+        title="Solicitudes"
+        views={[
+          { key: "open", label: "Abiertas", count: count("open") },
+          { key: "done", label: "Terminadas", count: count("done") },
+          { key: "all", label: "Todas", count: count("all") },
+        ]}
+        view={scope}
+        onView={(key) => setScope(key as RequestScope)}
+        filters={filters}
+        filter={type}
+        onFilter={setType}
+      />
+      {rows === null ? requests.error ? <Problem message={requests.error} retry={requests.reload} /> : <Loading /> : null}
+      {rows?.length === 0 ? <p className="mute">Pídele a {provider} lo que necesites: un cambio, una función nueva, una campaña.</p> : null}
+      {rows && rows.length > 0 && shown.length === 0 ? <p className="mute">No hay solicitudes en esta vista.</p> : null}
+      {shown.length > 0 ? (
+        <ul className="cards">
+          {shown.map((row) => (
+            <li key={row.id}>
+              <button type="button" className="row-link" onClick={() => onView({ kind: "open", id: row.id })}>
+                <span className="body">
+                  <b>{row.title}</b>
+                  <span className={row.status === "quoted" ? "small strong" : "mute small"}>{row.status === "quoted" ? "Cotizada, por aprobar" : standing(row)}</span>
+                </span>
+                {row.quoted_price_cop != null ? <span className="value">{money(row.quoted_price_cop)}</span> : null}
+                <Icon name="next" />
               </button>
-              <div className="value">{row.quoted_price_cop != null ? money(row.quoted_price_cop) : row.status === "requested" && row.attention?.handling !== "included" ? <span className="mute small">Sin precio aún</span> : null}</div>
-              {row.status === "quoted" ? (
-                <div className="acts">
-                  <button type="button" className={row.id === firstQuoted ? "act" : "soft"} onClick={() => onView({ kind: "open", id: row.id })}>
-                    Ver propuesta
-                  </button>
-                </div>
-              ) : null}
             </li>
           ))}
         </ul>
-      </section>
+      ) : null}
+      {included ? <Plan included={included} /> : null}
     </div>
   );
 }

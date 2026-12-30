@@ -139,6 +139,17 @@ function textOn(ground: string, preferred: string): string {
   return contrast("#ffffff", ground) >= contrast("#000000", ground) ? "#ffffff" : "#000000";
 }
 
+export const SYSTEM_VARS: Record<string, string> = {
+  "area-publish-bg": "#dee5fa",
+  "area-publish-ink": "#2b459f",
+  "area-sell-bg": "#fbd9ec",
+  "area-sell-ink": "#b8036f",
+  "area-run-bg": "#e6d6f3",
+  "area-run-ink": "#6a1ba3",
+  "area-none-bg": "#e3e9f1",
+  "area-none-ink": "#3d4f69",
+};
+
 export function themeVars(vars: Record<string, string>): Record<string, string> {
   return Object.fromEntries(Object.entries(vars).map(([key, value]) => [`--cp-${key}`, value]));
 }
@@ -171,6 +182,7 @@ export function brandTheme(payload: unknown, provider = "tu proveedor", served: 
   const onAction = textOn(action, ink);
 
   const brandText = readable(main, grounds, 4.5);
+  const selected = contrast(main, surface) >= 4.5 ? main : ink;
   const vars: Record<string, string> = {
     bg,
     surface,
@@ -204,8 +216,9 @@ export function brandTheme(payload: unknown, provider = "tu proveedor", served: 
     "night-ink": nightInk,
     "night-muted": readable(mix(nightInk, night, 0.2), [night], 4.5),
     "night-hi": [accent, main].find((color) => contrast(color, night) >= 4.5) ?? readable(accent, [night], 4.5),
-    "tile-bg": mine,
-    "tile-ink": readable(main, [mine], 3),
+    ...SYSTEM_VARS,
+    selected,
+    "on-selected": textOn(selected, surface),
     error: readable("#a02b12", grounds, 4.5),
     ok: readable("#0f6b46", [...grounds, okBg], 4.5),
     "ok-bg": okBg,

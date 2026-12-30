@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { checkoutTarget } from "@/lib/client/entry";
 import { formatDay, howToPay, money, paymentState, railLabel, takesTransfer, type Overview, type PaymentRow, type Pending } from "@/lib/client/rules";
 import { actionError, Loading, Modal, openFile, Problem, useResource, type PanelAccess } from "./parts";
+import ViewHead from "./ViewHead";
 
 function PendingRow({ access, base, siteId, item, online, transfer, primary, provider, onChange }: { access: PanelAccess; base: string; siteId: number; item: Pending; online: boolean; transfer: boolean; primary: boolean; provider: string; onChange: () => void }) {
   const [telling, setTelling] = useState(false);
@@ -126,6 +127,11 @@ export default function Payments({ access, base, siteId, overview, provider, onC
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [error, setError] = useState("");
   const firstPayable = overview.pending.find((item) => !item.review)?.key;
+  const [scope, setScope] = useState("due");
+  const [rail, setRail] = useState("");
+  const paid = history.data?.payments ?? [];
+  const rails = [...new Set(paid.map((row) => railLabel(row.rail)).filter(Boolean))];
+  const filters = scope === "paid" && rails.length > 1 ? [{ key: "", label: "Todos los medios" }, ...rails.map((label) => ({ key: label, label }))] : [];
 
   async function show(row: PaymentRow) {
     setError("");
@@ -148,13 +154,24 @@ export default function Payments({ access, base, siteId, overview, provider, onC
 
   return (
     <div className="list">
-      <section>
-        <h2>Por pagar</h2>
+      <ViewHead
+        title="Pagos"
+        views={[
+          { key: "due", label: "Por pagar", count: overview.pending.length },
+          { key: "paid", label: "Pagados", count: history.data?.payments.length },
+        ]}
+        view={scope}
+        onView={setScope}
+        filters={filters}
+        filter={rail}
+        onFilter={setRail}
+      />
+      <div hidden={scope !== "due"}>
         {overview.pending.length === 0 ? (
           <p className="mute">No tienes pagos pendientes.</p>
         ) : (
           <>
-            <ul>
+            <ul className="cards">
               {overview.pending.map((item) => (
                 <PendingRow key={item.key} access={access} base={base} siteId={siteId} item={item} online={overview.can_pay_online === true} transfer={takesTransfer(overview)} primary={item.key === firstPayable} provider={provider} onChange={onChange} />
               ))}
@@ -162,14 +179,13 @@ export default function Payments({ access, base, siteId, overview, provider, onC
             {howToPay(overview, provider) ? <p className="note">{howToPay(overview, provider)}</p> : null}
           </>
         )}
-      </section>
-      <section>
-        <h2>Pagados</h2>
+      </div>
+      <div hidden={scope !== "paid"}>
         {history.loading ? <Loading /> : null}
         {history.error ? <Problem message={history.error.message} retry={history.reload} /> : null}
         {history.data && history.data.payments.length === 0 ? <p className="mute">Cuando pagues un cobro, aquí queda con su comprobante.</p> : null}
-        <ul>
-          {(history.data?.payments ?? []).map((row) => (
+        <ul className={paid.length ? "cards" : undefined}>
+          {paid.filter((row) => !rail || railLabel(row.rail) === rail).map((row) => (
             <li className="row" key={`${row.key}-${row.receipt_id ?? row.paid_at}`}>
               <div className="body">
                 <b>{row.concept}</b>
@@ -191,7 +207,7 @@ export default function Payments({ access, base, siteId, overview, provider, onC
             {error}
           </p>
         ) : null}
-      </section>
+      </div>
       {receipt ? (
         <Modal title={receipt.title} onClose={() => setReceipt(null)}>
           <dl className="facts">

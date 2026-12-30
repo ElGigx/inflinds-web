@@ -1,4 +1,4 @@
-import { brandTheme, themeVars, type PanelTheme } from "./brand.ts";
+import { brandTheme, SYSTEM_VARS, themeVars, type PanelTheme } from "./brand.ts";
 
 export const INFLINDS_THEME: PanelTheme = {
   name: "Inflinds",
@@ -38,8 +38,9 @@ export const INFLINDS_THEME: PanelTheme = {
     "night-ink": "#fff",
     "night-muted": "#cfc8de",
     "night-hi": "#ffd80a",
-    "tile-bg": "#dbe4fd",
-    "tile-ink": "#2f49b8",
+    ...SYSTEM_VARS,
+    selected: "#171130",
+    "on-selected": "#fff",
     error: "#a02b12",
     ok: "#0f6b46",
     "ok-bg": "#dcf3e7",
@@ -85,6 +86,10 @@ export function panelTheme(source: string | undefined, served: Record<string, st
   } catch {
     return brandTheme(null);
   }
+}
+
+export function foreignHost(home: string): boolean {
+  return typeof window !== "undefined" && !ownHost(window.location.host, home);
 }
 
 export function ownHost(host: string, home: string): boolean {

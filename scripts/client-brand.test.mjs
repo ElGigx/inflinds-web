@@ -34,7 +34,11 @@ const CONTROLS = [
   ["human-line", ["bg", "surface"]],
   ["state", ["bg", "surface"]],
   ["on-state", ["state"]],
-  ["tile-ink", ["tile-bg"]],
+  ["area-publish-ink", ["area-publish-bg"]],
+  ["area-sell-ink", ["area-sell-bg"]],
+  ["area-run-ink", ["area-run-bg"]],
+  ["area-none-ink", ["area-none-bg"]],
+  ["on-selected", ["selected"]],
 ];
 
 const HARD = [

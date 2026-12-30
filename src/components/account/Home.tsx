@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { answerBy, currentStage, dueText, inProgress, nowText, progressText, resumable, waitOf } from "@/lib/client/projects";
 import { formatDay, fromCents, money, nextAction, nextCharge, renewal, STEP_TEXT, sumPending, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
+import { serviceLook } from "@/lib/client/panel";
 import { actionError, Icon, useResource, type PanelAccess } from "./parts";
 import { rowText, type Projects } from "./Work";
 
@@ -146,7 +147,7 @@ export default function Home({ access, base, overview, requests, starts, project
                     </section>
                   ) : (
                     <section className="first done">
-                      <span className="tile ok-tile">
+                      <span className="tile area-none">
                         <Icon name="tick" />
                       </span>
                       <div>
@@ -171,13 +172,14 @@ export default function Home({ access, base, overview, requests, starts, project
         {overview.services.length > 0 ? (
           <section>
             <h3>Tus servicios</h3>
-            <ul>
+            <ul className="cards">
               {overview.services.map((service) => {
                 const due = renewal(service);
+                const look = serviceLook(service);
                 return (
                   <li className="row" key={service.key} id={`service-${service.key}`} tabIndex={-1}>
-                    <span className="tile blue">
-                      <Icon name="service" />
+                    <span className={`tile area-${look.area}`}>
+                      <Icon name={look.icon} />
                     </span>
                     <div className="body">
                       <b>{service.name}</b>

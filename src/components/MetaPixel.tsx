@@ -1,5 +1,7 @@
 "use client";
 
+import { foreignHost } from "@/lib/client/brand-inflinds";
+import { ACCOUNT_HOME } from "@/lib/merez";
 import Script from "next/script";
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
@@ -30,7 +32,7 @@ export default function MetaPixel() {
     }
   }, [pathname, granted]);
 
-  if (!PIXEL_ID || !granted || isPrivatePath(pathname) || pathname.startsWith("/design-system/examples/")) {
+  if (!PIXEL_ID || !granted || foreignHost(ACCOUNT_HOME) || isPrivatePath(pathname) || pathname.startsWith("/design-system/examples/")) {
     return null;
   }
 

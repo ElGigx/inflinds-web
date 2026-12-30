@@ -1,5 +1,7 @@
 "use client";
 
+import { foreignHost } from "@/lib/client/brand-inflinds";
+import { ACCOUNT_HOME } from "@/lib/merez";
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useConsentGranted } from "@/lib/consent";
@@ -19,6 +21,7 @@ export default function GoogleAnalytics() {
 
   if (
     !granted ||
+    foreignHost(ACCOUNT_HOME) ||
     !SAFE_ID.test(GA4_ID) ||
     pathname.startsWith("/design-system/examples/") ||
     pathname.startsWith("/login") ||

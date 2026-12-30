@@ -8,6 +8,8 @@ export interface Service {
   interval: string;
   status: string;
   next_on: string | null;
+  kind?: string | null;
+  area?: string | null;
 }
 
 export interface Pending {

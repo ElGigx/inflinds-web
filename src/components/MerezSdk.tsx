@@ -1,5 +1,7 @@
 "use client";
 
+import { foreignHost } from "@/lib/client/brand-inflinds";
+import { ACCOUNT_HOME } from "@/lib/merez";
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { MEREZ_API, MEREZ_INGEST_KEY, MEREZ_SDK_URL, PORTAL_PARTNER } from "@/lib/merez";
@@ -11,7 +13,7 @@ export default function MerezSdk() {
   const granted = useConsentGranted();
   const pathname = usePathname();
 
-  if (!MEREZ_INGEST_KEY || !granted || pathname.startsWith("/design-system/examples/") || isPrivatePath(pathname)) return null;
+  if (!MEREZ_INGEST_KEY || !granted || foreignHost(ACCOUNT_HOME) || pathname.startsWith("/design-system/examples/") || isPrivatePath(pathname)) return null;
 
   return (
     <Script

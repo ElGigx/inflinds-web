@@ -5,7 +5,7 @@ import { checkoutTarget, webLink } from "@/lib/client/entry";
 import { answerBy, approvalLines, canReview, chargeOf, chargesOnApproval, codeProblem, codeStep, codeWait, currentStage, decisionBody, dueText, fingerprint, firstCharge, isApproved, nowText, progressText, readProject, resumable, roundsLeft, roundText, secureLink, sendingText, serviceText, settled, STATEMENT, stageText, takesMaterials, waitOf, whatChanged, type Decision, type Delivery, type Project, type Proof, type Stage } from "@/lib/client/projects";
 import { fitFile, fittedText, openPicture, refusalText } from "@/lib/client/images";
 import { FILE_ACCEPT } from "@/lib/client/request-types";
-import { clockText, featureAbsent, formatDay, fromCents, needsPayment, needsPurchaseOrder, railLabel, STEP_TEXT, type ProjectStart, type StartPayment } from "@/lib/client/rules";
+import { clockText, featureAbsent, formatDay, parseDay, fromCents, needsPayment, needsPurchaseOrder, railLabel, STEP_TEXT, type ProjectStart, type StartPayment } from "@/lib/client/rules";
 import { ApiError } from "@/lib/client/session";
 import { mergePage, readProjectPage, summaryText, type ProjectSummary } from "@/lib/client/works";
 import { actionError, errorText, Icon, Modal, openFile, Problem, type PanelAccess } from "./parts";
@@ -916,7 +916,7 @@ function Detail({ start, back, ...props }: WorkProps & { start: ProjectStart; ba
                 {start.next_step && start.next_step.amount_cents > 0 ? <div className="value">{fromCents(start.next_step.amount_cents)}</div> : null}
               </div>
               {needsPayment(start) && start.next_step?.payment ? <ChargeHelp payment={start.next_step.payment} provider={provider} onLeave={access.client.forgetPayment} /> : null}
-              {start.next_step?.reason ? <p className="late small">{start.next_step.reason}</p> : null}
+              {start.next_step?.reason ? <p className={start.next_step.state === "purchase_order_rejected" || (parseDay(start.next_step.due_on)?.getTime() ?? Infinity) < new Date().setHours(0, 0, 0, 0) ? "late small" : "small strong"}>{start.next_step.reason}</p> : null}
               {needsPurchaseOrder(start) ? <FileUpload access={access} path={`${base}/project-starts/${start.id}/purchase-order`} label="Orden de compra" action="Subir la orden" onDone={props.onDone} /> : null}
             </section>
           ) : null}

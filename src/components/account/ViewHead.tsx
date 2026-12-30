@@ -1,0 +1,67 @@
+"use client";
+
+import { useState } from "react";
+import { Icon, Modal } from "./parts";
+
+export interface Choice {
+  key: string;
+  label: string;
+  count?: number;
+}
+
+function Choices({ title, options, value, onPick, onClose }: { title: string; options: Choice[]; value: string; onPick: (key: string) => void; onClose: () => void }) {
+  return (
+    <Modal title={title} anchored onClose={onClose}>
+      <ul className="choose">
+        {options.map((option) => (
+          <li key={option.key}>
+            <button
+              type="button"
+              aria-pressed={option.key === value}
+              onClick={() => {
+                onPick(option.key);
+                onClose();
+              }}
+            >
+              <span>{option.label}</span>
+              {option.count === undefined ? null : <small>{option.count}</small>}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Modal>
+  );
+}
+
+export default function ViewHead({ title, views, view, onView, filters, filter = "", onFilter }: { title: string; views: Choice[]; view: string; onView: (key: string) => void; filters?: Choice[]; filter?: string; onFilter?: (key: string) => void }) {
+  const [open, setOpen] = useState<"view" | "filter" | null>(null);
+  const current = views.find((option) => option.key === view) ?? views[0];
+  const narrowed = filters?.find((option) => option.key === filter && option.key !== "");
+
+  return (
+    <>
+      <div className="view-head">
+        <h2>{title}</h2>
+        <button type="button" className="view-switch" aria-haspopup="dialog" onClick={() => setOpen("view")}>
+          {current.label}
+          {current.count === undefined ? null : <small>{current.count}</small>}
+          <Icon name="chevron" />
+        </button>
+        {filters && filters.length > 0 && onFilter ? (
+          <button type="button" className="icon-btn filter" aria-haspopup="dialog" aria-label="Filtrar" onClick={() => setOpen("filter")}>
+            <Icon name="filter" />
+          </button>
+        ) : null}
+      </div>
+      {narrowed && onFilter ? (
+        <button type="button" className="chip-off" onClick={() => onFilter("")}>
+          {narrowed.label}
+          <Icon name="close" />
+          <span className="sr">Quitar filtro</span>
+        </button>
+      ) : null}
+      {open === "view" ? <Choices title="Vista" options={views} value={view} onPick={onView} onClose={() => setOpen(null)} /> : null}
+      {open === "filter" && filters && onFilter ? <Choices title="Filtrar" options={filters} value={filter} onPick={onFilter} onClose={() => setOpen(null)} /> : null}
+    </>
+  );
+}

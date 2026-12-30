@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { PanelTheme } from "@/lib/client/brand";
 import type { AccountSection } from "@/lib/client/entry";
+import { serviceLook, type NavEntry, type PanelTab } from "@/lib/client/panel";
 import { initials, type Product, type Service } from "@/lib/client/rules";
 import { Icon } from "./parts";
 
@@ -10,89 +11,115 @@ export interface MenuData {
   name: string;
   products: Product[];
   services: Service[];
-  home: boolean;
   section: AccountSection | null;
   accountSections: [AccountSection, string][];
-  onHome: () => void;
+  businesses: { id: number; name: string }[];
+  siteId: number | null;
+  onBusiness: (id: number) => void;
+  onAsk: (() => void) | null;
+  onPayments: (() => void) | null;
+  onWork: (() => void) | null;
   onService: (key: string) => void;
   onAccount: (section: AccountSection) => void;
   onLogout: () => void;
 }
 
-const WIDE = "(min-width: 900px)";
+export interface NavData {
+  entries: NavEntry[];
+  current: PanelTab | null;
+  onPick: (key: PanelTab) => void;
+}
 
-function Menu({ id, data, done }: { id: string; data: MenuData; done: () => void }) {
-  const [open, setOpen] = useState(false);
+function Menu({ data, done }: { data: MenuData; done: () => void }) {
+  const [open, setOpen] = useState(data.section !== null);
   const run = (action: () => void) => () => {
     done();
     action();
   };
+  const merez = data.products.find((entry) => entry.key === "merez");
+  const others = data.products.filter((entry) => entry.key !== "merez");
+  const product = (entry: Product, label: string) => (
+    <a className="item" key={entry.key} href={entry.href}>
+      <span className="mark">
+        <img src={entry.logo} alt="" />
+      </span>
+      {label}
+    </a>
+  );
+  const row = (label: string, icon: "plus" | "card" | "work", action: () => void) => (
+    <button type="button" className="item" onClick={run(action)}>
+      <span className="mark">
+        <Icon name={icon} />
+      </span>
+      {label}
+    </button>
+  );
 
   return (
     <nav className="menu" aria-label="Accesos">
-      <button type="button" className="item" aria-current={data.home ? "page" : undefined} onClick={run(data.onHome)}>
-        <span className="mark">
-          <Icon name="home" />
+      {data.businesses.length > 1 ? (
+        <label className="business">
+          <span>Negocio</span>
+          <select
+            value={data.siteId ?? undefined}
+            onChange={(event) => {
+              done();
+              data.onBusiness(Number(event.target.value));
+            }}
+          >
+            {data.businesses.map((business) => (
+              <option key={business.id} value={business.id}>
+                {business.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
+      {data.onAsk ? row("Pedir algo", "plus", data.onAsk) : null}
+      {data.onPayments ? row("Pagos", "card", data.onPayments) : null}
+      {merez ? product(merez, "Abrir Merez") : null}
+      {data.onWork ? row("Trabajo", "work", data.onWork) : null}
+      <button type="button" className="item" aria-expanded={open} aria-controls="account-links" onClick={() => setOpen((value) => !value)}>
+        <span className="avatar" aria-hidden="true">
+          {initials(data.name)}
         </span>
-        Inicio
+        <span className="clip">{data.name ? `Mi cuenta · ${data.name}` : "Mi cuenta"}</span>
+        <Icon name="chevron" className="chev" />
       </button>
-      {data.products.length > 0 ? (
+      <ul id="account-links" className="sub" hidden={!open}>
+        {data.accountSections.map(([key, label]) => (
+          <li key={key}>
+            <button type="button" className="item" aria-current={data.section === key ? "page" : undefined} onClick={run(() => data.onAccount(key))}>
+              {label}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {others.length > 0 ? (
         <>
           <h2>Tus productos</h2>
-          {data.products.map((product) => (
-            <a className="item" key={product.key} href={product.href}>
-              <span className="mark">
-                <img src={product.logo} alt="" />
-              </span>
-              {product.name}
-            </a>
-          ))}
+          {others.map((entry) => product(entry, entry.name))}
         </>
       ) : null}
       {data.services.length > 0 ? (
         <>
           <h2>Tus servicios</h2>
-          {data.services.map((service) => (
-            <button type="button" className="item" key={service.key} onClick={run(() => data.onService(service.key))}>
-              <span className="mark blue">
-                <Icon name="service" />
-              </span>
-              <span className="clip">{service.name}</span>
-            </button>
-          ))}
+          {data.services.map((service) => {
+            const look = serviceLook(service);
+            return (
+              <button type="button" className="item" key={service.key} onClick={run(() => data.onService(service.key))}>
+                <span className={`mark area-${look.area}`}>
+                  <Icon name={look.icon} />
+                </span>
+                <span className="clip">{service.name}</span>
+              </button>
+            );
+          })}
         </>
       ) : null}
       <div className="account">
-        <ul id={`${id}-account`} hidden={!open}>
-          {data.accountSections.map(([key, label]) => (
-            <li key={key}>
-              <button type="button" className="item" aria-current={data.section === key ? "page" : undefined} onClick={run(() => data.onAccount(key))}>
-                {label}
-              </button>
-            </li>
-          ))}
-          <li>
-            <button type="button" className="item" onClick={run(data.onLogout)}>
-              Cerrar sesión
-            </button>
-          </li>
-        </ul>
-        <button
-          type="button"
-          className="item"
-          aria-expanded={open}
-          aria-controls={`${id}-account`}
-          onClick={(event) => {
-            const button = event.currentTarget;
-            setOpen((value) => !value);
-            requestAnimationFrame(() => button.scrollIntoView({ block: "nearest" }));
-          }}
-        >
-          <span className="avatar" aria-hidden="true">
-            {initials(data.name)}
-          </span>
-          <span className="clip">{data.name || "Tu cuenta"}</span>
-          <Icon name="chevron" className="chev" />
+        <button type="button" className="item" onClick={run(data.onLogout)}>
+          Cerrar sesión
         </button>
       </div>
     </nav>
@@ -110,80 +137,98 @@ function Brand({ theme }: { theme: PanelTheme }) {
   );
 }
 
-export default function Shell({ theme, menu, dock, children }: { theme: PanelTheme; menu: MenuData | null; dock?: ReactNode; children: ReactNode }) {
-  const [side, setSide] = useState(false);
+export default function Shell({ theme, menu, nav, bell, dock, children }: { theme: PanelTheme; menu: MenuData | null; nav?: NavData; bell?: ReactNode; dock?: ReactNode; children: ReactNode }) {
   const [drawer, setDrawer] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const foot = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const burger = useRef<HTMLButtonElement>(null);
+  const docked = Boolean(dock);
+  const entries = nav?.entries ?? [];
 
   useEffect(() => {
-    const wide = window.matchMedia(WIDE);
-    const reset = () => {
-      dialog.current?.close();
-      setSide(false);
+    const node = foot.current;
+    const page = root.current;
+    if (!node || !page) return;
+    const measure = () => {
+      page.style.setProperty("--dockh", `${node.offsetHeight}px`);
+      document.documentElement.style.scrollPaddingBottom = `${window.innerHeight - node.getBoundingClientRect().top + 8}px`;
     };
-    const escape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || !wide.matches || !document.querySelector(".cp.side-open")) return;
-      setSide(false);
-      burger.current?.focus();
-    };
-    wide.addEventListener("change", reset);
-    document.addEventListener("keydown", escape);
+    const watch = new ResizeObserver(measure);
+    watch.observe(node);
     return () => {
-      wide.removeEventListener("change", reset);
-      document.removeEventListener("keydown", escape);
+      watch.disconnect();
+      page.style.removeProperty("--dockh");
+      document.documentElement.style.scrollPaddingBottom = "";
     };
-  }, []);
-
-  function toggle() {
-    if (window.matchMedia(WIDE).matches) return setSide((value) => !value);
-    dialog.current?.showModal();
-    setDrawer(true);
-  }
-
-  const open = side || drawer;
+  }, [docked]);
 
   return (
-    <div className={side ? "cp side-open" : "cp"} style={theme.vars as CSSProperties}>
+    <div ref={root} className={entries.length ? "cp with-nav" : "cp"} style={theme.vars as CSSProperties}>
       <header className="top">
         {menu ? (
-          <button ref={burger} type="button" className="icon-btn" aria-label={open ? "Cerrar menú" : "Abrir menú"} aria-expanded={open} onClick={toggle}>
+          <button
+            ref={burger}
+            type="button"
+            className="icon-btn"
+            aria-label="Abrir menú"
+            aria-haspopup="dialog"
+            aria-expanded={drawer}
+            onClick={() => {
+              dialog.current?.showModal();
+              setDrawer(true);
+            }}
+          >
             <Icon name="menu" />
           </button>
         ) : null}
         <Brand theme={theme} />
+        {bell ? <span className="top-end">{bell}</span> : null}
       </header>
       {menu ? (
-        <>
-          <aside className="side" aria-label="Menú" inert={!side}>
-            <Menu id="side" data={menu} done={() => {}} />
-          </aside>
-          <dialog
-            ref={dialog}
-            className="drawer"
-            aria-label="Menú"
-            onClose={() => {
-              setDrawer(false);
-              burger.current?.focus();
-            }}
-            onClick={(event) => {
-              if (event.target === dialog.current || (event.target as HTMLElement).closest("a")) dialog.current?.close();
-            }}
-          >
-            <div className="drawer-head">
-              <Brand theme={theme} />
-              <button type="button" className="icon-btn" aria-label="Cerrar menú" autoFocus onClick={() => dialog.current?.close()}>
-                <Icon name="close" />
-              </button>
-            </div>
-            <Menu id="drawer" data={menu} done={() => dialog.current?.close()} />
-          </dialog>
-        </>
+        <dialog
+          ref={dialog}
+          className="drawer"
+          aria-label="Menú"
+          onClose={() => {
+            setDrawer(false);
+            burger.current?.focus();
+          }}
+          onClick={(event) => {
+            if (event.target === dialog.current || (event.target as HTMLElement).closest("a")) dialog.current?.close();
+          }}
+        >
+          <div className="drawer-head">
+            <Brand theme={theme} />
+            <button type="button" className="icon-btn" aria-label="Cerrar menú" autoFocus onClick={() => dialog.current?.close()}>
+              <Icon name="close" />
+            </button>
+          </div>
+          <Menu data={menu} done={() => dialog.current?.close()} />
+        </dialog>
       ) : null}
       <div className="page">
-        <div className={dock ? "wrap docked" : "wrap"}>{children}</div>
+        <div className="wrap">{children}</div>
       </div>
-      {dock ? <div className="dock">{dock}</div> : null}
+      {dock ? (
+        <div ref={foot} className="dock">
+          {dock}
+        </div>
+      ) : null}
+      {nav && entries.length ? (
+        <nav className="main-nav" aria-label="Secciones">
+          <ul>
+            {entries.map((entry) => (
+              <li key={entry.key}>
+                <button type="button" data-tab={entry.key} aria-current={nav.current === entry.key ? "page" : undefined} onClick={() => nav.onPick(entry.key)}>
+                  <Icon name={entry.icon} />
+                  <span>{entry.label}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
     </div>
   );
 }
