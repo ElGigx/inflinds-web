@@ -86,3 +86,5 @@ foreach (['Nuevo', 'En conversación', 'Ganado'] as $position => $name) {
         $site->pipelineStages()->forceCreate(['site_id' => $site->id, 'name' => $name, 'position' => $position + 1]);
     }
 }
+Modules\Certifications\Models\Issuer::forceCreate(['site_id' => $b->id, 'name' => 'Escuela de muestra', 'nit' => '900000000']);
+app(CreditLedger::class)->topUp($b->fresh(), 500);
