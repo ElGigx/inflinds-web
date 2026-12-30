@@ -244,7 +244,10 @@ html:has(.cp) {
 .cp .main-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:53px;border-radius:var(--cp-r-field);font:700 13px/1.2 var(--cp-body);color:var(--cp-muted);white-space:nowrap}
 .cp .main-nav button[aria-current]{background:var(--cp-selected);color:var(--cp-on-selected)}
 .cp .main-nav button:focus-visible{outline-offset:-3px}
-.cp .seek{display:flex;align-items:center;gap:8px}
+.cp .seek{display:flex;align-items:center;gap:4px;padding:4px;border-radius:999px;background:var(--cp-surface);box-shadow:inset 0 0 0 1px var(--cp-write-line)}
+.cp .seek .find{box-shadow:none;background:none}
+.cp .seek .find:focus-visible{outline-offset:-3px}
+.cp .seek button.ask-new{min-height:46px}
 .cp .find{display:flex;flex:1;align-items:center;gap:8px;min-width:0;min-height:50px;padding:0 6px 0 14px;border-radius:999px;background:var(--cp-surface);box-shadow:inset 0 0 0 1px var(--cp-write-line);font-weight:400;color:var(--cp-muted)}
 .cp .find:focus-within{box-shadow:inset 0 0 0 2px var(--cp-focus)}
 .cp .find input:not([type=checkbox]):not([type=radio]){flex:1;width:0;border:0;outline:0;padding:0;background:none}
@@ -309,13 +312,21 @@ html:has(.cp) {
 .cp .opts{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 16px}
 .cp .finder.open .write{padding-right:16px}
 .cp .finder.open .write textarea{width:100%;max-height:min(264px,30dvh)}
+.cp .finder.open .write button.ask-new{align-self:flex-end;min-height:44px;flex:none}
+.cp .finder.open .sheet{display:flex;flex-direction:column;gap:8px}
+.cp .veil{display:none}
 .cp .finder.open .found{max-height:30dvh;margin:0}
 .cp .top .where{font-size:14px;font-weight:700;color:var(--cp-muted)}
 .cp .top .brand{flex:none}
 @media(min-width:768px){.cp .modal.pop::backdrop{background:transparent}.cp .modal.pop{box-shadow:0 0 0 1px var(--cp-edge),0 8px 24px color-mix(in srgb,var(--cp-ink) 18%,transparent)}}
 @media(max-width:767px){
-.cp:has(.finder.open) :is(.top,.page,.main-nav){visibility:hidden}
-.cp .dock:has(.finder.open){top:0;bottom:0;z-index:10;align-items:flex-start;border:0;overflow-y:auto}
+.cp:has(.finder.open) :is(.top,.main-nav){visibility:hidden}
+.cp .dock:has(.finder.open){top:var(--kb-top,0px);bottom:var(--kb,0px);z-index:10;padding:0;border:0;background:none}
+.cp .finder.open{width:100%;height:100%;gap:0}
+.cp .veil{display:block;flex:1 0 24px;background:var(--cp-backdrop);touch-action:none}
+.cp .finder.open .sheet{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 16px calc(10px + env(safe-area-inset-bottom));background:var(--cp-bg);border-radius:var(--cp-r-card) var(--cp-r-card) 0 0}
+.cp .finder.open .sheet>*{flex:none}
+.cp .finder.open .found{flex:0 1 auto;min-height:96px;max-height:none}
 .cp:has(.finder.open) .finder.open button.ask-new{background:var(--cp-action);color:var(--cp-on-action);box-shadow:none}
 }
 @media(max-width:350px){

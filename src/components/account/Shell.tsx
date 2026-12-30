@@ -157,6 +157,7 @@ export default function Shell({ theme, menu, nav, bell, dock, place, children }:
     const page = root.current;
     if (!node || !page) return;
     const measure = () => {
+      if (node.querySelector(".finder.open") && window.matchMedia("(max-width: 767px)").matches) return;
       page.style.setProperty("--dockh", `${node.offsetHeight}px`);
       document.documentElement.style.scrollPaddingBottom = `${window.innerHeight - node.getBoundingClientRect().top + 8}px`;
     };

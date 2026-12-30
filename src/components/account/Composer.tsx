@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Found } from "@/lib/client/panel";
 import { Icon } from "./parts";
+import { useSheet } from "./useSheet";
 
 interface Props {
   value: string;
@@ -54,6 +55,8 @@ export default function Composer({ value, found, askLabel, provider, onChange, o
     };
   }, [open]);
 
+  useSheet(root, open);
+
   const ask = () => {
     close(false);
     onAsk(text);
@@ -97,87 +100,92 @@ export default function Composer({ value, found, askLabel, provider, onChange, o
         close(true);
       }}
     >
-      <div className="sheet-head">
-        <label htmlFor="find">{title}</label>
-        <button type="button" className="icon-btn" aria-label="Cerrar" onClick={() => close(true)}>
-          <Icon name="close" />
-        </button>
-      </div>
-      {text && (found.length > 0 || !value.includes("\n")) ? (
-        <ul className="found" aria-label="Resultados">
-          {found.map((row) => (
-            <li key={row.key}>
-              <button
-                type="button"
-                onClick={() => {
-                  close(false);
-                  onOpen(row.target);
-                }}
-              >
-                <b>{row.title}</b>
-                <span className="mute small">{row.where}</span>
-              </button>
-            </li>
-          ))}
-          {found.length === 0 ? <li className="mute small none">Sin resultados.</li> : null}
-        </ul>
-      ) : null}
-      <div className="opts">
-        {text ? (
-          <button
-            type="button"
-            className="link"
-            onClick={() => {
-              onChange("");
-              field.current?.focus();
-            }}
-          >
-            Borrar
+      <div className="veil" aria-hidden="true" onClick={() => close(true)} />
+      <div className="sheet">
+        <div className="sheet-head">
+          <label htmlFor="find">{title}</label>
+          <button type="button" className="icon-btn" aria-label="Cerrar" onClick={() => close(true)}>
+            <Icon name="close" />
           </button>
+        </div>
+        {text && (found.length > 0 || !value.includes("\n")) ? (
+          <ul className="found" aria-label="Resultados">
+            {found.map((row) => (
+              <li key={row.key}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    close(false);
+                    onOpen(row.target);
+                  }}
+                >
+                  <b>{row.title}</b>
+                  <span className="mute small">{row.where}</span>
+                </button>
+              </li>
+            ))}
+            {found.length === 0 ? <li className="mute small none">Sin resultados.</li> : null}
+          </ul>
         ) : null}
-        {askLabel ? (
-          <>
+        <div className="opts">
+          {text ? (
             <button
               type="button"
               className="link"
               onClick={() => {
-                close(false);
-                onChat(text);
+                onChange("");
+                field.current?.focus();
               }}
             >
-              Ir al chat
+              Borrar
             </button>
+          ) : null}
+          {askLabel ? (
+            <>
+              <button
+                type="button"
+                className="link"
+                onClick={() => {
+                  close(false);
+                  onChat(text);
+                }}
+              >
+                Ir al chat
+              </button>
+            </>
+          ) : null}
+        </div>
+        <div className="write">
+          <textarea
+            ref={field}
+            id="find"
+            rows={2}
+            maxLength={4000}
+            autoComplete="off"
+            aria-describedby={askLabel ? "find-to" : undefined}
+            placeholder={askLabel ? "Escribe tu pedido" : "Escribe lo que buscas"}
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing || event.keyCode === 229) return;
+              if (!text || found.length > 0 || !askLabel || value.includes("\n")) return;
+              event.preventDefault();
+              ask();
+            }}
+          />
+          {askLabel ? (
             <button type="button" className="ask-new" onClick={ask}>
               <Icon name="plus" />
               {askLabel}
             </button>
-          </>
+          ) : null}
+        </div>
+        {askLabel ? (
+          <p id="find-to" className="to mute small">
+            Lo que pidas le llega a {provider}.
+          </p>
         ) : null}
       </div>
-      <div className="write">
-        <textarea
-          ref={field}
-          id="find"
-          rows={2}
-          maxLength={4000}
-          autoComplete="off"
-          aria-describedby={askLabel ? "find-to" : undefined}
-          placeholder={askLabel ? "Escribe tu pedido" : "Escribe lo que buscas"}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing || event.keyCode === 229) return;
-            if (!text || found.length > 0 || !askLabel || value.includes("\n")) return;
-            event.preventDefault();
-            ask();
-          }}
-        />
-      </div>
-      {askLabel ? (
-        <p id="find-to" className="to mute small">
-          Lo que pidas le llega a {provider}.
-        </p>
-      ) : null}
     </search>
   );
 }

@@ -191,7 +191,7 @@ function measure() {
   const limit = bar ? bar.getBoundingClientRect().top : innerHeight;
   const last = [...root.querySelectorAll(".page .wrap *")].filter(seen).reduce((low, node) => Math.max(low, node.getBoundingClientRect().bottom), 0);
   window.scrollTo(0, 0);
-  const filled = [...root.querySelectorAll(".page .act,.dock button.ask-new,.dock .send.go")].filter(seen).filter((node) => {
+  const filled = [...root.querySelectorAll(".page .act,.dock button.ask-new,.dock .send.go")].filter(seen).filter((node) => !node.closest("[inert]")).filter((node) => {
     const style = getComputedStyle(node);
     return node.matches(".act") || style.backgroundImage !== "none" || style.color === "rgb(255, 255, 255)";
   });
