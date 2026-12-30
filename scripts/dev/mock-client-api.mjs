@@ -133,7 +133,7 @@ function fresh(name) {
     paying: null,
     polls: 0,
     invitationTries: 0,
-    businesses: name === "two" ? [business(11, "Panadería La Espiga"), business(12, "Café del Parque")] : [business(11, "Panadería La Espiga")],
+    businesses: name === "ended" ? [{ ...business(11, "Panadería La Espiga"), link: { status: "ended", ended_at: day(-20) } }] : name === "two" ? [business(11, "Panadería La Espiga"), business(12, "Café del Parque")] : [business(11, "Panadería La Espiga")],
     services: empty
       ? []
       : [
@@ -148,7 +148,9 @@ function fresh(name) {
           ? [{ key: "c1", concept: "Cuidado del sitio web", amount_cop: 180000, due_on: day(5) }]
           : [],
     paid: empty ? [] : [{ key: "p1", concept: "Cuidado del sitio web", amount_cop: 180000, paid_at: day(-21), rail: "bre-b", receipt_id: 301, receipt_number: "A-0042" }],
-    rows: empty
+    rows: name === "ended"
+      ? [{ id: 3, title: "Rediseño de la página de inicio", kind: "work", status: "accepted", quoted_price_cop: 640800, quote_detail: null, has_quote_document: true, updated_at: day(-60) }]
+      : empty
       ? []
       : [
           ...(name.startsWith("plan")
@@ -344,6 +346,7 @@ function portal(method, path, url, body, token, res) {
   const match = path.match(/^\/businesses\/(\d+)(\/.*)?$/);
   if (!match || !state.businesses.some((business) => business.site_id === Number(match[1]))) return send(res, 403, { message: "No tienes acceso a ese negocio." });
   const rest = match[2] ?? "";
+  if (state.name === "shared" && ["", "/payments", "/project-starts"].includes(rest)) return send(res, 403, { message: "Tu proveedor tiene este negocio junto con otro en la misma ficha. Mientras los separa, aquí solo puedes ver tus mensajes y solicitudes. Escríbele para que lo resuelva.", error: "shared_record" });
   const messages = (list) => list.filter((message) => message.id > Number(url.searchParams.get("after") ?? 0));
   const say = (list, text) => {
     const message = { id: (state.nextId += 1), mine: true, system: false, body: text, created_at: day(0) };
@@ -590,6 +593,7 @@ createServer(async (req, res) => {
   const body = method === "GET" ? {} : await fields(req).catch(() => ({}));
   const token = (req.headers.authorization ?? "").replace(/^Bearer /, "") || null;
   const path = url.pathname.replace(/^\/api/, "");
+  if (path === "/portal/address/brand") return (url.searchParams.get("host") ?? "").startsWith("panaderia.") ? send(res, 200, { data: { name: "Panadería La Espiga", colors: { brand: "#8a3b12", ink: "#1c130d", paper: "#fbf6ef", accent: "#7a4a00" } } }) : send(res, 404, {});
   if (path === "/leads") return send(res, 201, { ok: true });
   if (path.startsWith("/identity/")) return identity(method, path.slice(9), body, token, res);
   if (path.startsWith("/portal-session/")) return portal(method, path.slice(15), url, body, token, res);

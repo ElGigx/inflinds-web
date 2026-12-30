@@ -29,7 +29,7 @@ export function classifyAccount(search: string): AccountRoute {
 export function accountSection(search: string): AccountSection | null {
   const query = new URLSearchParams(search);
   if (query.has("google") || query.has("pending") || query.has("google_error")) return "security";
-  const tab = query.get("tab");
+  const tab = query.get("account") ?? query.get("tab");
   return tab === "profile" || tab === "security" || tab === "services" ? tab : null;
 }
 

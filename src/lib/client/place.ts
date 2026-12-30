@@ -11,7 +11,7 @@ export interface Place {
 
 const TABS: PanelTab[] = ["home", "work", "payments", "requests", "chat"];
 const SECTIONS: AccountSection[] = ["profile", "security", "services"];
-const KEYS = ["tab", "r", "w", "b"];
+const KEYS = ["tab", "account", "r", "w", "b"];
 
 function number(value: string | null): number | null {
   return value && /^[1-9]\d{0,14}$/.test(value) ? Number(value) : null;
@@ -20,7 +20,7 @@ function number(value: string | null): number | null {
 export function readPlace(search: string): Place {
   const query = new URLSearchParams(search);
   const wanted = query.get("tab");
-  const section = SECTIONS.find((key) => key === wanted) ?? null;
+  const section = SECTIONS.find((key) => key === (query.get("account") ?? wanted)) ?? null;
   const tab = TABS.find((key) => key === wanted) ?? "home";
   return {
     tab,
@@ -34,11 +34,27 @@ export function readPlace(search: string): Place {
 export function writePlace(search: string, place: Place): string {
   const query = new URLSearchParams(search);
   for (const key of KEYS) query.delete(key);
-  const tab = place.section ?? (place.tab === "home" ? null : place.tab);
-  if (tab) query.set("tab", tab);
+  if (place.section) query.set("account", place.section);
+  else if (place.tab !== "home") query.set("tab", place.tab);
   if (!place.section && place.tab === "requests" && place.request !== null) query.set("r", String(place.request));
   if (!place.section && place.tab === "work" && place.work !== null) query.set("w", String(place.work));
   if (place.site !== null) query.set("b", String(place.site));
   const rest = query.toString();
   return rest === "" ? "" : `?${rest}`;
+}
+
+export function keepPlace(search: string, who: string | null): string | null {
+  const kept = writePlace("", readPlace(search));
+  return kept === "" ? null : JSON.stringify({ who, search: kept });
+}
+
+export function resumePlace(saved: string | null, who: string): Place | null {
+  if (!saved) return null;
+  try {
+    const data = JSON.parse(saved) as { who?: unknown; search?: unknown };
+    if (typeof data.search !== "string" || !data.search.startsWith("?") || (data.who !== null && data.who !== who)) return null;
+    return readPlace(data.search);
+  } catch {
+    return null;
+  }
 }

@@ -200,7 +200,7 @@ export default function Shell({ theme, menu, nav, bell, dock, place, children }:
           aria-label="Menú"
           onClose={() => {
             setDrawer(false);
-            burger.current?.focus();
+            if (document.activeElement === document.body) burger.current?.focus();
           }}
           onClick={(event) => {
             if (event.target === dialog.current || (event.target as HTMLElement).closest("a")) dialog.current?.close();

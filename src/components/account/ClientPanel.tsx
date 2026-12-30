@@ -8,7 +8,7 @@ import { INFLINDS_THEME } from "@/lib/client/brand-inflinds";
 import { changesProblem, CHANGES_MAX, waitOf } from "@/lib/client/projects";
 import { fileLink } from "@/lib/client/request-types";
 import { joinWorks } from "@/lib/client/works";
-import { readPlace, writePlace } from "@/lib/client/place";
+import { keepPlace, readPlace, resumePlace, writePlace, type Place } from "@/lib/client/place";
 import { attention, navEntries, partnerText, searchPanel, type AttentionTarget, type Found, type PanelTab } from "@/lib/client/panel";
 import { chooseSite, endedText, linkEnded, products, readIncluded, returnedPayment, troubled, type Link, type LinkedService, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
 import { ApiError, createClient, type Client, type Outcome, type PendingLink } from "@/lib/client/session";
@@ -32,6 +32,7 @@ type Tab = PanelTab;
 
 const PAY_POLL_MS = 4000;
 const PAY_POLL_TRIES = 15;
+const PLACE_KEY = "inflinds.client.place";
 
 interface Person {
   name: string;
@@ -145,6 +146,19 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
   const holder = useRef<string | null>(null);
   const who = useRef<string | null>(null);
 
+  const goPlace = useCallback((place: Place) => {
+    setSection(place.section);
+    setTab(place.tab);
+    setRequestView(place.request === "new" ? { kind: "new" } : place.request ? { kind: "open", id: place.request } : { kind: "list" });
+    setOpenWork(place.work);
+  }, []);
+
+  const leave = useCallback((url: string) => {
+    const saved = keepPlace(window.location.search, who.current);
+    if (saved) window.sessionStorage.setItem(PLACE_KEY, saved);
+    window.location.replace(url);
+  }, []);
+
   const authLost = useCallback(() => {
     holder.current = null;
     setOutcome(null);
@@ -173,6 +187,7 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
     const clean = withoutEntryParams(search);
     if (clean !== search) window.history.replaceState(window.history.state, "", `${window.location.pathname}${clean}`);
     const place = readPlace(window.location.search);
+    if (place.section) window.history.replaceState(window.history.state, "", `${window.location.pathname}${writePlace(window.location.search, place)}`);
     wantedSite.current = place.site;
     queueMicrotask(() => {
       setSection(wanted ?? place.section);
@@ -201,8 +216,8 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
     void (async () => {
       const result = await once(client);
       if (!alive) return;
-      if (result.kind === "signin") return window.location.replace(address && entered.current ? "/login/?closed=1" : "/login/");
-      if (address && result.kind === "down" && result.status === 0 && entered.current) return window.location.replace("/login/?closed=1");
+      if (result.kind === "signin") return leave(address && entered.current ? "/login/?closed=1" : "/login/");
+      if (address && result.kind === "down" && result.status === 0 && entered.current) return leave("/login/?closed=1");
       if (result.kind === "ready") {
         try {
           const me = await client.portal<{ user: { name: string; email: string }; partner?: { name?: unknown }; businesses: Business[] }>("/me");
@@ -216,6 +231,12 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
             setRequestView({ kind: "list" });
           }
           who.current = me.user.email;
+          const resumed = resumePlace(window.sessionStorage.getItem(PLACE_KEY), me.user.email);
+          window.sessionStorage.removeItem(PLACE_KEY);
+          if (resumed && writePlace("", { ...readPlace(window.location.search), site: null }) === "") {
+            wantedSite.current = resumed.site;
+            goPlace(resumed);
+          }
           setPortalUser(me.user);
           setPartner(typeof me.partner?.name === "string" ? me.partner.name.trim() : "");
           setBusinesses(me.businesses);
@@ -233,7 +254,7 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
     return () => {
       alive = false;
     };
-  }, [client, round, address]);
+  }, [client, round, address, leave, goPlace]);
 
   useEffect(() => {
     if (!client) return;
@@ -283,10 +304,7 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
   useEffect(() => {
     const back = () => {
       const place = readPlace(window.location.search);
-      setSection(place.section);
-      setTab(place.tab);
-      setRequestView(place.request === "new" ? { kind: "new" } : place.request ? { kind: "open", id: place.request } : { kind: "list" });
-      setOpenWork(place.work);
+      goPlace(place);
       setTarget(null);
       setSendError("");
       if (place.site !== null && place.site !== siteId && businesses?.some((entry) => entry.site_id === place.site)) {
@@ -297,16 +315,18 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
     };
     window.addEventListener("popstate", back);
     return () => window.removeEventListener("popstate", back);
-  }, [siteId, businesses]);
+  }, [siteId, businesses, goPlace]);
 
   useEffect(() => {
     if (!settled || !section) return;
-    const timer = window.setInterval(() => {
-      if (readPlace(window.location.search).section === section) return;
+    const navigation = (window as unknown as { navigation?: EventTarget }).navigation;
+    const restore = (event: Event) => {
+      if ((event as Event & { navigationType?: string }).navigationType !== "replace" || readPlace(window.location.search).section) return;
       const next = writePlace(window.location.search, { tab: "home", section, request: null, work: null, site: many ? siteId : null });
       window.history.replaceState(null, "", `${window.location.pathname}${next}`);
-    }, 400);
-    return () => window.clearInterval(timer);
+    };
+    navigation?.addEventListener("currententrychange", restore);
+    return () => navigation?.removeEventListener("currententrychange", restore);
   }, [settled, section, many, siteId]);
 
   const retry = useCallback(() => {
@@ -326,6 +346,7 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
   const access: PanelAccess = { client, authLost };
 
   async function logout() {
+    window.sessionStorage.removeItem(PLACE_KEY);
     await client?.signOut();
     window.location.replace("/login/");
   }
@@ -406,7 +427,7 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
       resolve={(next) => {
         setOutcome(null);
         if (next.kind === "ready") return setRound((value) => value + 1);
-        if (next.kind === "signin") return window.location.replace("/login/");
+        if (next.kind === "signin") return leave("/login/");
         setOutcome(next);
       }}
     />
@@ -993,7 +1014,7 @@ function Panel(props: PanelProps) {
                 onListen={listen}
                 onSending={props.setSending}
                 onSendError={props.setSendError}
-                onSpare={(text) => setSought((current) => ({ site: siteId, text: [current.site === siteId ? current.text : "", text].filter(Boolean).join("\n") }))}
+                onSpare={(text) => props.setDraft([props.draft, text].filter(Boolean).join("\n"))}
                 onClear={(stage) => props.setAim(`code-${stage.id}`, "")}
                 access={access}
                 base={base}
