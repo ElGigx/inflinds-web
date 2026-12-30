@@ -18,16 +18,16 @@ export default function CustomQuote({ slug }: { slug: string }) {
     };
   }, [slug]);
 
-  if (!range) return <>A la medida: se cotiza</>;
+  if (!range) return <>Con más alcance: se cotiza</>;
   const [from, to] = range;
 
   return to > from ? (
     <>
-      A la medida: <PriceTag value={from} /> a <PriceTag value={to} />
+      Con más alcance: <PriceTag value={from} /> a <PriceTag value={to} />
     </>
   ) : (
     <>
-      A la medida: desde <PriceTag value={from} />
+      Con más alcance: desde <PriceTag value={from} />
     </>
   );
 }

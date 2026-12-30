@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { MEREZ_AGENTS, PRODUCT_SYSTEMS, RELATION, productLines } from "../src/lib/ds/products.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const content = join(root, "src", "content", "design-system");
@@ -26,4 +27,22 @@ test("the published content carries no private words or paths", () => {
 test("llms.txt links the full text before anything else", () => {
   const route = readFileSync(join(root, "src", "app", "design-system", "llms.txt", "route.ts"), "utf8");
   assert.ok(route.indexOf("llms-full.txt") < route.indexOf("tokens.json"));
+});
+
+test("the relation with each product system is one sentence and links the agents of Merez", () => {
+  assert.equal(RELATION, "Lo común vive en Inflinds; lo único de cada negocio, en su propio sistema.");
+  assert.equal(MEREZ_AGENTS.href, "https://www.merez.co/design-system/agents/");
+  assert.deepEqual(PRODUCT_SYSTEMS.find((system) => system.key === "merez").links, [MEREZ_AGENTS]);
+  assert.ok(productLines().some((line) => line.includes(MEREZ_AGENTS.href)));
+});
+
+test("products, isotypes, identity and both texts for assistants use that relation", () => {
+  const source = (...path) => readFileSync(join(root, "src", ...path), "utf8");
+  for (const name of ["isotypes.ts", "identity.ts"]) assert.match(source("lib", "ds", name), /type: "links", items: \[MEREZ_AGENTS\]/, name);
+  for (const path of [["lib", "ds", "llms.ts"], ["app", "design-system", "llms.txt", "route.ts"]]) assert.match(source(...path), /RELATION,\s+\.\.\.productLines\(\)/, path.join("/"));
+  assert.match(source("app", "design-system", "(app)", "products", "page.tsx"), /\{RELATION\}/);
+});
+
+test("the projects isotype is named Proyectos and keeps its key", () => {
+  assert.equal(read("isotypes.json").apps.find((app) => app.key === "projects").name, "Proyectos");
 });

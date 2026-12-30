@@ -564,7 +564,7 @@ export default function Home() {
                     <CatalogPrice slug="landing-page" before="Landing page por " missing="Landing page: se cotiza" />
                   </p>
                   <p className="mt-1 text-sm leading-relaxed text-slate">
-                    Lista en 5 días hábiles desde tu pago y tus materiales. Dominio, hosting y correo incluidos.
+                    Entrega en 5 días hábiles desde el pago y tus materiales completos. Dominio, hosting y correo incluidos.
                   </p>
                   <Link
                     href="/pricing/"

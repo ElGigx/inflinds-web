@@ -7,6 +7,7 @@ import source from "@/content/design-system/source.json";
 import method from "@/content/design-system/method.json";
 import { COMPONENT_SPECS, FOUNDATION_SPECS, SITE_PATTERN_SPECS } from "@/lib/ds/spec";
 import { isotypePage, type IsotypePart } from "@/lib/ds/isotypes";
+import { PRODUCT_SYSTEMS, type SystemLink } from "@/lib/ds/products";
 import { IDENTITY, identityPage, type IdentityPart } from "@/lib/ds/identity";
 
 export type SectionKey = "start" | "identity" | "method" | "foundations" | "components" | "panel-patterns" | "site-patterns" | "products" | "resources";
@@ -29,6 +30,7 @@ export type Block =
   | { type: "table"; head: string[]; rows: string[][] }
   | { type: "example"; id: string; title: string; height?: number }
   | { type: "code"; text: string }
+  | { type: "links"; items: SystemLink[] }
   | { type: "tokens"; group: "meaning" | "roles" | "status" | "category" | "anchors" }
   | { type: "rules"; ids: string[] }
   | { type: "ruleList"; scope: "foundation" | "antiPatterns" | "all" }
@@ -70,12 +72,6 @@ export const SECTIONS: SectionDef[] = [
   { key: "site-patterns", label: "Patrones de sitio", href: "/design-system/site-patterns/", blurb: "Navegación, portada, producto y captación de los sitios de venta." },
   { key: "products", label: "Productos", href: "/design-system/products/", blurb: "Lo específico de cada producto, sin duplicar la base." },
   { key: "resources", label: "Recursos", href: "/design-system/resources/", blurb: "Tokens y patrones en JSON, llms.txt y logos." },
-];
-
-export const PRODUCT_SYSTEMS = [
-  { key: "merez", name: "Merez", href: "https://www.merez.co/design-system/", only: "Módulos y Marketplace." },
-  { key: "learn", name: "Learn", href: "https://learn.inflinds.com/", only: "Chat en vivo y voz, de los que es la referencia." },
-  { key: "llevalo", name: "Llévalo", href: "https://llevalo.shop/", only: "Compra: carrito y checkout con la señal de pago." },
 ];
 
 const rulesById = new Map(rulesFile.rules.map((rule) => [rule.id, rule.text]));
@@ -236,6 +232,9 @@ export function searchIndex(): SearchEntry[] {
     entries.push({ title: section.label, kind: "Sección", url: section.href, text: section.blurb });
   }
   entries.push({ title: "Novedades", kind: "Sección", url: "/design-system/news/", text: "Decisiones fechadas de la base" });
+  for (const system of PRODUCT_SYSTEMS) {
+    for (const link of system.links ?? []) entries.push({ title: link.label, kind: system.name, url: link.href, text: link.text });
+  }
   for (const page of PAGES) {
     const label = SECTIONS.find((section) => section.key === page.section)?.label ?? "";
     entries.push({ title: page.title, kind: label, url: pageHref(page), text: page.summary });

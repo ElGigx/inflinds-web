@@ -171,6 +171,9 @@ export type Plan = {
   cta: string;
   popular?: boolean;
   badge?: string;
+  priceNote?: string;
+  startNote?: string;
+  selfServe?: { question: string; detail: string; label: string; href: string };
 };
 
 export const plans: Plan[] = [
@@ -188,7 +191,7 @@ export const plans: Plan[] = [
       "Formulario y botón de chat que llegan a alguien de verdad",
       "Medición instalada: sabes de dónde llegan tus visitas y cuáles te escriben",
       "Soporte durante los 12 meses siguientes",
-      "Entrega en 5 días hábiles desde tu pago y tus textos y fotos completos",
+      "Entrega en 5 días hábiles desde el pago y tus textos y fotos completos",
     ],
     cta: "Comenzar ahora",
   },
@@ -213,23 +216,33 @@ export const plans: Plan[] = [
   },
   {
     slug: "ecommerce",
-    name: "E-commerce",
-    desc: "Para vender en línea con catálogo, pedidos y pagos.",
+    name: "Tienda en línea",
+    desc: "Para vender tus productos en línea: catálogo, carrito, pagos y pedidos.",
+    priceNote: "Te cotizamos según tu catálogo",
     featuresIntro: "Todo lo de Sitio informativo, más:",
     features: [
       "Tienda sobre Merez, con pago por transferencia, tarjeta y débito bancario",
       "Catálogo con fichas de producto que sí se leen",
+      "Carrito de compras",
       "Gestión de pedidos y del inventario en el mismo lugar",
       "SEO técnico y rendimiento",
-      "Integraciones según tu operación",
-      "Entrega en 15 días hábiles desde tu pago y tus materiales completos",
+      "Conexión de la tienda con lo que ya usas, según tu operación",
+      "Entrega en 15 días hábiles desde el pago y tus materiales completos",
     ],
-    cta: "Comenzar ahora",
+    startNote: "Nos cuentas qué vendes y te enviamos la propuesta con alcance y valor.",
+    cta: "Cotizar mi tienda",
+    selfServe: {
+      question: "¿Prefieres montarla tú?",
+      detail: "En Merez, el sitio con páginas y los pagos en línea vienen desde el plan Plus. El dominio y el buzón de correo van aparte.",
+      label: "Empezar con Merez",
+      href: "https://www.merez.co/pricing/",
+    },
   },
   {
     slug: "personalizado",
-    name: "Personalizado",
-    desc: "Soluciones a la medida para grandes desafíos.",
+    name: "A la medida",
+    desc: "Para lo que no cabe en una página, un sitio o una tienda: sistemas e integraciones.",
+    priceNote: "Se cotiza según el alcance",
     featuresIntro: "Según tu proyecto:",
     features: [
       "Sistemas y plataformas a medida",

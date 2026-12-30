@@ -282,7 +282,7 @@
     },
     {
       "key": "projects",
-      "name": "Obras",
+      "name": "Proyectos",
       "type": "app",
       "family": "run",
       "object": "Un muro en construcción",

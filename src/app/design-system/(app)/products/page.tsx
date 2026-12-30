@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { PageHead } from "../PageHead";
-import { PRODUCT_SYSTEMS } from "@/lib/ds/model";
+import { PRODUCT_SYSTEMS, RELATION } from "@/lib/ds/products";
 import { PRODUCTS } from "@/lib/routes";
 
 export const metadata: Metadata = {
@@ -18,6 +18,7 @@ export default function ProductsSystemPage() {
         title="Productos"
         summary="Cada producto documenta solo lo muy suyo y enlaza a esta base sin duplicarla."
       />
+      <p className="mb-6 max-w-2xl text-lg text-ink">{RELATION}</p>
       <ul className="grid gap-4 sm:grid-cols-2">
         {PRODUCT_SYSTEMS.map((system) => {
           const product = PRODUCTS.find((item) => item.key === system.key);
@@ -31,9 +32,16 @@ export default function ProductsSystemPage() {
                 </div>
               </div>
               <p className="mt-3 text-sm leading-relaxed text-ink">{system.only}</p>
-              <a href={system.href} className="link-sales mt-4 text-sm">
-                Ver lo específico <span aria-hidden="true">↗</span>
-              </a>
+              <p className="mt-2 flex flex-wrap gap-x-6">
+                <a href={system.href} aria-label={`Ver lo específico de ${system.name}`} className="link-sales min-h-11 text-sm">
+                  Ver lo específico <span aria-hidden="true">↗</span>
+                </a>
+                {system.links?.map((link) => (
+                  <a key={link.href} href={link.href} className="link-sales min-h-11 text-sm">
+                    {link.label} <span aria-hidden="true">↗</span>
+                  </a>
+                ))}
+              </p>
             </li>
           );
         })}

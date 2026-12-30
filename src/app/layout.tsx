@@ -7,6 +7,7 @@ import MerezSdk from "@/components/MerezSdk";
 import MetaPixel from "@/components/MetaPixel";
 import ComposerDock from "@/components/ComposerDock";
 import ConsentSlot from "@/components/ConsentSlot";
+import GoogleAnalytics from "@/components/GoogleAnalytics";
 import SectionNav from "@/components/SectionNav";
 
 export const metadata: Metadata = {
@@ -94,6 +95,7 @@ export default function RootLayout({
         <MerezSdk />
         <MerezAnalytics />
         <MetaPixel />
+        <GoogleAnalytics />
         <div data-site-chrome data-site-frame className="contents">
           <Header />
           <SectionNav />
