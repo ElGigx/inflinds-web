@@ -42,7 +42,11 @@ export default async function PricingPage() {
 
       <section className="py-12 sm:py-16 short-desktop:pt-4">
         <Container>
-          <p className="max-w-2xl text-lg leading-relaxed text-slate">
+          <Eyebrow>Elige tu plan</Eyebrow>
+          <h2 className="mt-2 font-display text-xl font-extrabold leading-tight text-ink">
+            Planes diseñados para cada etapa de tu negocio
+          </h2>
+          <p className="mt-3 max-w-2xl text-lg leading-relaxed text-slate">
             Precios en pesos colombianos. Los dos primeros son de precio fijo. La tienda en línea se cotiza según tu
             catálogo; los sistemas e integraciones, según su alcance.
           </p>

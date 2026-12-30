@@ -34,6 +34,7 @@ export type EngineContext = {
 
 export type ComposerEngine = {
   warm(): void;
+  cancel(): void;
   search(query: string, focus?: boolean): void;
   show(view: "prices" | "builder", preset?: Partial<Selection>): void;
 };
@@ -519,6 +520,9 @@ export function createEngine(context: EngineContext): ComposerEngine {
   });
 
   return {
+    cancel() {
+      request += 1;
+    },
     warm() {
       void loadIndex().catch(() => undefined);
     },

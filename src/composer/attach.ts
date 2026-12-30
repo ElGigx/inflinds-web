@@ -357,16 +357,23 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
 
   const leaveSearch = () => {
     const from = opener;
+    opener = null;
     win.clearTimeout(typing);
+    engine?.then(
+      (ready) => ready.cancel(),
+      () => undefined,
+    );
     input.blur();
     root.removeAttribute("data-open");
+    if (!viewOpen && input.value.trim().length < 2) {
+      input.value = "";
+      root.removeAttribute("data-typed");
+    }
     closeView();
     fold();
-    for (const target of [from, pill]) {
-      if (!target?.isConnected || target === doc.body || target === input) continue;
-      target.focus({ preventScroll: true });
-      if (doc.activeElement === target) return;
-    }
+    const usable = from?.isConnected && from !== doc.body && from !== input;
+    if (usable) from.focus({ preventScroll: true });
+    if (doc.activeElement === doc.body) pill?.focus({ preventScroll: true });
   };
 
   listen(root, "focusout", (event) => {
@@ -427,6 +434,7 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
     if (mzbConsent) {
       config.consent.set(mzbConsent as "accepted" | "rejected");
     } else if (mzbView) {
+      opener = null;
       hidePopovers();
       root.removeAttribute("data-open");
       input.blur();
@@ -657,6 +665,7 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
       watchFields();
     },
     build(preset) {
+      opener = null;
       if (config.chat?.builds) openTalk("", true, { preset });
       else run((ready) => ready.show("builder", preset));
     },

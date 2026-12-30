@@ -9,6 +9,7 @@ type Seed = [url: string, title: string, summary: string, keys: string];
 const PAGES: Seed[] = [
   ["/", "Inicio", "Qué es Inflinds y para quién.", "inflinds estudio"],
   ["/pricing/", "Precios", "Planes en pesos y qué incluye cada uno.", "precio plan costo mensualidad cotizacion sitio tienda renovacion dominio alojamiento buzon correo"],
+  ["/pricing/hosting/", "Alojamiento, dominios y buzones", "Tarifas de renovación anual.", "tarifa renovacion dominio com co alojamiento hosting buzon buzones correo"],
   ["/services/", "Servicios", "Lo que construimos a tu medida.", "diseno desarrollo automatizacion ia sitio web tienda"],
   ["/products/", "Productos", "Merez, Learn y Llévalo.", "plataformas tienda academia marketplace"],
   ["/tools/", "Herramientas", "Calculadoras y apps gratis.", "calculadora iva nomina gratis"],
