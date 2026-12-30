@@ -422,7 +422,7 @@ async function composerEdges(page, tag) {
   const now = await boxes(page);
   const left = now.list ? now.list[1] + 8 : null;
   const right = now.centre ? now.centre[0] - 8 : null;
-  expect((left === null || Math.abs(opened[0] - left) <= 1) && (right === null || opened[2] === 896 || Math.abs(opened[1] - right) <= 1), `${tag}: open composer ${opened} between list ${now.list} and record ${now.centre}`);
+  expect((now.centre && near(opened, now.centre)) || ((left === null || Math.abs(opened[0] - left) <= 1) && (right === null || opened[2] === 896 || Math.abs(opened[1] - right) <= 1)), `${tag}: open composer ${opened} between list ${now.list} and record ${now.centre}`);
   await page.keyboard.press("Escape");
   await wait(400);
 }
@@ -530,6 +530,17 @@ async function desk(width) {
   }
   for (const [screen, search] of [["customers", "?tab=customers&i=7"], ["quotes", "?tab=quotes&i=1"]]) await structure(size, search, screen);
   await talking(size);
+  for (const [who, funds] of [["owner", false], ["member", true], ["member", false]]) {
+    const tag = `${width} ${who} ${funds}`;
+    const other = await open({ ...size, who, funds, search: "?tab=customers&i=7" });
+    await other.waitForSelector(".cp .split.open");
+    await wait(700);
+    const seen = await boxes(other);
+    expect(seen.rail && seen.rail[2] === 64 && Boolean(seen.list) && seen.centre[2] >= 600, `${tag}: ${JSON.stringify(seen)}`);
+    await composerEdges(other, tag);
+    await shot(other, `wide-${width}-${who}-${funds ? "saldo" : "sin"}`);
+    await other.context.close();
+  }
   const page = await open({ ...size, search: "?tab=customers&i=7" });
   await page.waitForSelector(".cp .related, .cp .split.open");
   await wait(500);

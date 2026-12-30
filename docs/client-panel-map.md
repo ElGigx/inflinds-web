@@ -100,10 +100,33 @@ Screen checks: `node scripts/dev/panel-screens.mjs <out> <puppeteer-core>` after
 
 Not built: internal inventory part (server contract in `0ef72eb5`), chat unread counts and files, certificate cost.
 
-## Composer at rest and open, three surfaces (2026-12-30, replaces the layout above where they differ)
+## One desktop structure (2026-12-30, replaces the desktop layout described above)
 
-At rest, everywhere including Chat: tools button, field with microphone, plus. Open: both outer buttons go away, the single plus sits inside and tools is one of its options. When the person has a balance, a mode selector (assistant or search) shows under the text; without balance only search. Search mode replaces the old "leave search" strip.
+The composer is at rest everywhere, including Chat: tools button, field with microphone, plus. Open, both outer buttons go away, the single plus sits inside and tools is one of its options; with a balance a mode selector (assistant or search) shows under the text.
 
-With a record open from 1280 the list takes the menu's place: list, centre (widest, composer edges), related. Blocks differ by surface colour, 8 px apart, no dividing lines. On desktop the record closes with an X; "back" is phone only.
+The desktop rules live in `src/lib/client/layout.ts` (from 768 px). Phone keeps its screens.
 
-Not connected yet: server contract `db86f1cd` (per message proposals, pending top-ups, `charge_not_recorded`).
+| What there was | Where it is now | Checked |
+|---|---|---|
+| Side menu hidden while a record used three columns | Rail always there, 64 px; opened by hand it stays only if it fits | `panel-screens.mjs` desk, 1024 to 1920, mock server |
+| Three columns from 1280 | List to change, centre to do, right to work. When both sides do not fit with 640 in the centre they take turns; the rail or the part name brings the list back | Same run, focus and typed text included |
+| No pin | Pin per list in the list header and in "Editar menú"; off by default, `SUGGESTED_PINS` declares suggestions and never overrides a choice. Pinned at 1280: list 240, right 300; if it does not fit the right side opens over the centre | Unit test for the choice; browser for widths and memory. "Editar menú" checkbox not exercised in the browser |
+| Close buttons in different places | Top right of the block it closes. The centre has none while the list is put away | Screenshots |
+| Related list with no way to close | X on the right side, button in the centre header to open it again | `panel-screens.mjs` |
+| "Tú" and assistant name under bubbles | Screen readers only | Screenshots |
+| "Buscar" from Chat went to Home | Searches in Chat | Code; not exercised in the browser |
+| "Buscar" without balance showed the old conversation | Shows results; the conversation stays in Chat | `panel-screens.mjs` phone |
+| Gap over the Chat tabs on phone | Removed | Screenshot |
+| Credit amounts as five buttons | One selector with the same amounts and "Otro valor" | Screenshot |
+| Third access notice over the accesses on desktop | Small card by the rail | Screenshot |
+
+### Server contract `db86f1cd`
+
+| Capability | Where | Checked |
+|---|---|---|
+| Proposals, documents and options per message; root proposals for old messages | Conversation | Unit test |
+| Pending top-up: continue, or "Tu pago se está confirmando" (also on 409) | Créditos | Browser against the mock for both pending states; 409 and checkout by code only |
+| Certificate `issuing`, `client_request_id`, 503 `charge_not_recorded`, cost before saving | New certificate | Unit test for cost, cap and needed fields; the form was not exercised in the browser |
+| Provider chat: unread count, mark read, open and send one file | Chat, request thread, bar | Browser for count, mark read and attachment shown; sending and opening a file not exercised |
+
+All against mocks. Not built: internal inventory, more than one file per message.
