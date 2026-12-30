@@ -699,12 +699,11 @@ html:has(.cp) {
 @media(min-width:768px) and (max-width:1023px){.cp[data-desk][data-talk] .split.open>.split-detail{display:none}.cp[data-desk][data-talk]:has(.split.open) .dock{padding-inline:24px}}
 .cp .facts .stage-fact{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:-10px -8px -8px 0;padding:0 8px;border-radius:var(--cp-r-field);background:var(--cp-tint);color:var(--cp-ink);font-weight:700}
 .cp .facts .stage-fact svg{width:18px;height:18px}
-.cp .choose button[aria-pressed="true"]{font-weight:700;background:var(--cp-pick)}
 .cp .form-photos ul{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
 .cp .form-photos li button{display:block;border-radius:var(--cp-r-field);min-width:72px;min-height:72px}
 .cp .thumb{display:block;width:72px;height:72px;overflow:hidden;border-radius:var(--cp-r-field);background:var(--cp-tint)}
 .cp .thumb img{width:100%;height:100%;object-fit:cover}
-.cp .viewer{box-sizing:border-box;width:min(960px,100% - 24px);max-width:none;max-height:calc(100dvh - 24px);padding:12px;border:0;border-radius:var(--cp-r-card);background:var(--cp-surface);color:var(--cp-ink)}
+.cp .viewer{box-sizing:border-box;width:min(960px,100% - 24px);max-width:none;max-height:calc(100dvh - 24px);margin:auto;padding:12px;border:0;border-radius:var(--cp-r-card);background:var(--cp-surface);color:var(--cp-ink)}
 .cp .viewer::backdrop{background:var(--cp-backdrop)}
 .cp .viewer[open]{display:grid;gap:8px}
 .cp .viewer p{margin:0}

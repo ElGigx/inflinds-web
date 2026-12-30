@@ -853,7 +853,10 @@ async function entries(size) {
     await wait(500);
   };
   const first = await start();
-  await pickFrom(first, "Más del cliente", "Pasar a");
+  await first.click(".cp .stage-fact");
+  await wait(300);
+  await clickText(first, "dialog[open] button", "En conversación");
+  await wait(500);
   expect(first.sent.includes("PATCH /businesses/1/customers/7"), `${tag}: stage not sent ${first.sent}`);
   await first.type("#find", "algo");
   await pickFrom(first, "Más de este mensaje", "Borrar");
@@ -877,7 +880,7 @@ async function entries(size) {
 }
 
 async function editMenu(page, size) {
-  if (size.width >= 1024) {
+  if (size.width >= 768) {
     await page.click('.cp [data-group="edit"]');
     await wait(200);
     return ".cp .fly-panel";
