@@ -166,6 +166,9 @@ function measure() {
     controlsOutsideRows: controls.filter((node) => !node.closest("li,tr")).length,
     borderedContainers: boxed.length,
     nestedBorders: boxed.filter((node) => boxed.some((other) => other !== node && other.contains(node))).length,
+    sizes: new Set(texts.filter((node) => !node.closest(".main-nav,.top")).map((node) => Math.round(parseFloat(getComputedStyle(node).fontSize)))).size,
+    sizeList: [...new Set(texts.filter((node) => !node.closest(".main-nav,.top")).map((node) => Math.round(parseFloat(getComputedStyle(node).fontSize))))].join(),
+    loose: controls.filter((node) => !node.closest("li,tr,.main-nav,.top")).length,
     textLevels: new Set(texts.map((node) => `${Math.round(parseFloat(getComputedStyle(node).fontSize))}/${getComputedStyle(node).fontWeight}`)).size,
     pageScroll: document.documentElement.scrollHeight > innerHeight,
   };

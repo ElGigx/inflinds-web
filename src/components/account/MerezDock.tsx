@@ -79,7 +79,7 @@ export default function MerezDock({ talk, value, found, plus, onSearch, onOpen, 
             rows={1}
             maxLength={4000}
             aria-label={`Habla con ${name}`}
-            placeholder={`Habla con ${name}`}
+            placeholder={`Pedirle a ${name}`}
             value={value}
             onChange={(event) => onChange(event.target.value)}
             onKeyDown={(event) => {
@@ -97,7 +97,7 @@ export default function MerezDock({ talk, value, found, plus, onSearch, onOpen, 
               </select>
             ) : null}
             <span className="space" />
-            {talk.assistant?.voice && !sending ? (
+            {talk.assistant?.voice && !sending && !(open && text) ? (
               <button type="button" className="icon-btn" aria-label="Grabar nota de voz" disabled={talk.busy} onClick={talk.record}>
                 <Icon name="mic" />
               </button>

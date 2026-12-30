@@ -143,19 +143,17 @@ export default function Credits({ access, base, siteId, onChanged }: { access: P
         <span className="mute">créditos disponibles</span>
       </p>
       <form className="form" onSubmit={(event) => void pay(event)} noValidate>
-        <fieldset className="amounts">
-          <legend>Recargar</legend>
-          {credits.presets.map((preset) => (
-            <button type="button" key={preset.amount} aria-pressed={chosen === preset.amount} onClick={() => setPicked(preset.amount)}>
-              <b>{money(preset.amount)}</b>
-              <small>{count(preset.credits)} créditos</small>
-            </button>
-          ))}
-          <button type="button" aria-pressed={chosen === "other"} onClick={() => setPicked("other")}>
-            <b>Otro valor</b>
-            <small>Desde {money(credits.minimum)}</small>
-          </button>
-        </fieldset>
+        <label>
+          Recargar
+          <select value={String(chosen)} onChange={(event) => setPicked(event.target.value === "other" ? "other" : Number(event.target.value))}>
+            {credits.presets.map((preset) => (
+              <option key={preset.amount} value={preset.amount}>
+                {`${money(preset.amount)} · ${count(preset.credits)} créditos`}
+              </option>
+            ))}
+            <option value="other">{`Otro valor, desde ${money(credits.minimum)}`}</option>
+          </select>
+        </label>
         {chosen === "other" ? (
           <label>
             Valor en pesos

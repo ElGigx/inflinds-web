@@ -1082,7 +1082,7 @@ function Panel(props: PanelProps) {
   const inner = working ? <Plus create={addable ? create : []} onCreate={onCreate} onFile={addable ? onFile : null} tools={sections} onTool={pickTool} /> : null;
   const tools = <Tools sections={sections} onPick={pickTool} />;
   const finder =
-    ((canAsk && !member) || (ready && (custom || talk.assistant !== null))) && !asking && !target && !threadPath && !withMerez && !writingRecord ? (
+    ((canAsk && !member) || (ready && (custom || talk.assistant !== null))) && !asking && !target && !threadPath && (!withMerez || mode === "search") && !writingRecord ? (
       <Composer
         key={`${shownTab}-${summon}-${picked}`}
         mode={mode}
@@ -1110,13 +1110,14 @@ function Panel(props: PanelProps) {
       />
     ) : undefined;
 
-  const main = withMerez ? talk.mode === "empty" ? <NoBalance talk={talk} onRecharge={recharge} /> : <MerezDock
+  const main = withMerez && !(mode === "search" && finder) ? talk.mode === "empty" ? <NoBalance talk={talk} onRecharge={recharge} /> : <MerezDock
         talk={talk}
         value={asked}
         found={found}
         plus={inner}
         onSearch={() => {
-          goTo("home");
+          setSought({ site: siteId, text: asked });
+          setAsked("");
           setMode("search");
           setSummon((value) => value + 1);
         }}

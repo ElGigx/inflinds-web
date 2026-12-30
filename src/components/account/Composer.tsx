@@ -74,7 +74,7 @@ export default function Composer({ value, found, canAsk, filtering, mode, summon
   const narrowing = Boolean(filtering) && !talking;
   const asks = canAsk && !narrowing;
   const empty = talk.mode === "empty" && talk.assistant !== null;
-  const title = talking ? `Pedirle algo a ${talk.assistant?.name}` : narrowing ? filtering : asks && !empty ? "Buscar o pedir algo" : "Buscar";
+  const title = talking ? `Pedirle a ${talk.assistant?.name}` : narrowing ? filtering : asks && !empty ? "Buscar o pedir algo" : "Buscar";
 
   const close = (back: boolean) => {
     restore.current = back;
@@ -166,13 +166,8 @@ export default function Composer({ value, found, canAsk, filtering, mode, summon
               <span className="clip draft">{text}</span>
             ) : talking ? (
               <span className="clip">{title}</span>
-            ) : asks && !empty && !searching ? (
-              <span className="clip">
-                <span className="wide">{title}</span>
-                <span className="narrow">Buscar o pedir</span>
-              </span>
             ) : (
-              <span className="clip">{searching && !filtering ? "Buscar" : title}</span>
+              <span className="clip">{filtering && narrowing ? title : "Buscar"}</span>
             )}
           </button>
           {voiced ? (
@@ -213,8 +208,8 @@ export default function Composer({ value, found, canAsk, filtering, mode, summon
             <Icon name="close" />
           </button>
         </div>
-        {talk.mode !== "off" && !searching ? <Conversation talk={talk} /> : null}
-        {talk.error && talk.mode !== "off" ? (
+        {talking ? <Conversation talk={talk} /> : null}
+        {talk.error && talking ? (
           <p className="error" role="alert">
             {talk.error}
           </p>
@@ -329,7 +324,7 @@ export default function Composer({ value, found, canAsk, filtering, mode, summon
                 <span className="mode still">Buscar</span>
               )}
               <span className="space" />
-              {voiced ? (
+              {voiced && !text ? (
                 <button type="button" className="icon-btn" aria-label="Grabar nota de voz" disabled={talk.busy} onClick={talk.record}>
                   <Icon name="mic" />
                 </button>
