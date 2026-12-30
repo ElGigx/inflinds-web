@@ -64,14 +64,14 @@ All checked against local mocks with the server's shapes, not a real server or a
 
 | Capability | Where now | Checked |
 |---|---|---|
-| Ask Merez, voice note, confirm and dismiss | Composer sheet and Chat, owner and member | Chrome; a real microphone was not used |
+| Ask Merez, voice note, confirm and dismiss | Composer sheet and Chat, owner and member | Chrome: ask, apply, dismiss, lost reply. Voice and a real microphone not used |
 | Conversation on return, dictation mark, suggested replies | Chat and composer sheet | Chrome |
 | Without balance: search and ask the provider as before | Strip "Sin saldo para Merez" with "Recargar" (owner) or "Pídele la recarga al dueño" | Chrome |
 | Balance, top up with Wompi, return state, movements, turn auto recharge off | Payments, view "Créditos" (owner) | Chrome up to the checkout address and back |
-| Invite, resend, remove | Menu, account, "Equipo" (owner) | Chrome for the screen; unit tests for reading |
-| Stage, attended date, customer quotes | Customer record | Chrome |
-| Quote search and totals by status | Composer field on Cotizaciones | Chrome |
-| Quote links and revoke | Quote record | Chrome |
+| Invite, resend, remove | Menu, account, "Equipo" (owner) | Chrome, requests sent to mocks |
+| Stage, attended date, customer quotes | Customer record | Chrome: stage change sent; date and quotes seen |
+| Quote search and totals by status | Composer field on Cotizaciones when it searches, that is without balance | Chrome for search; totals by status by code only |
+| Quote links and revoke | Quote record | Chrome, request sent to mocks |
 | Hoy number | From `/today` | Chrome |
 | Folder name from the Merez app | Home, "Documentos" | Unit test and Chrome |
 | Customers isotype | Merez `app-customers` | Chrome |

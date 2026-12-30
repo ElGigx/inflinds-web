@@ -68,8 +68,8 @@ export default function Team({ access, base }: { access: PanelAccess; base: stri
               <li className="row stack" key={member.id}>
                 <div className="body">
                   <b>{member.name}</b>
+                  {member.invitation ? <span className="small strong"> · {invitationText(member.invitation)}</span> : null}
                   <div className="mute small">{[member.role, member.email].filter(Boolean).join(" · ")}</div>
-                  {member.invitation ? <div className="small strong">{invitationText(member.invitation)}</div> : null}
                 </div>
                 <div className="acts">
                   {member.invitation ? (

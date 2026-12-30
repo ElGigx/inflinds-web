@@ -58,7 +58,7 @@ export default function Conversation({ talk }: { talk: Talk }) {
               {proposal.status === "pending" ? (
                 <div className="acts">
                   <button type="button" className="link" disabled={talk.busy} onClick={() => talk.decide(proposal, false)}>
-                    Cancelar
+                    Descartar
                   </button>
                   <button type="button" className={several ? "soft" : "act"} disabled={talk.busy} onClick={() => talk.decide(proposal, true)}>
                     Confirmar
