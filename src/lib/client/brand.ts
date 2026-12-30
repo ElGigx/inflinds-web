@@ -161,11 +161,21 @@ export function brandTheme(payload: unknown, provider = "tu proveedor"): PanelTh
   const radii = RADII[brand.shape ?? "soft"];
   const onAction = contrast(ink, main) >= 4.5 ? ink : contrast("#ffffff", main) >= contrast("#000000", main) ? "#ffffff" : "#000000";
 
+  const brandText = readable(main, grounds, 4.5);
   const vars: Record<string, string> = {
     bg,
     surface,
     ink,
     muted,
+    caption: muted,
+    "on-brand": readable("#ffffff", [brandText], 4.5),
+    highlight: brandText,
+    warm: readable("#a85f00", grounds, 4.5),
+    "account-ok": readable("#1b7443", grounds, 4.5),
+    "account-bad": readable("#b4213f", grounds, 4.5),
+    rule: line,
+    "rule-strong": control,
+    wash: mix(surface, main, 0.08),
     line,
     edge: line,
     ring: line,
@@ -173,7 +183,7 @@ export function brandTheme(payload: unknown, provider = "tu proveedor"): PanelTh
     chip,
     "field-line": control,
     "write-line": control,
-    "brand-text": readable(main, grounds, 4.5),
+    "brand-text": brandText,
     focus: readable(main, grounds, 3),
     action: main,
     "on-action": onAction,
@@ -188,7 +198,7 @@ export function brandTheme(payload: unknown, provider = "tu proveedor"): PanelTh
     "tile-bg": mine,
     "tile-ink": readable(main, [mine], 3),
     error: readable("#a02b12", grounds, 4.5),
-    ok: readable("#0f6b46", grounds, 4.5),
+    ok: readable("#0f6b46", [...grounds, okBg], 4.5),
     "ok-bg": okBg,
     "ok-ink": readable("#0b5136", [okBg], 4.5),
     human,

@@ -2,12 +2,12 @@
   "inflinds": null,
   "fusion": {
     "file": "C:/Inflinds3/code/fusion_pipe_tools/assets/img/logo.png",
-    "fonts": "family=Anton&family=Hanken+Grotesk:wght@400;500;700",
+    "fonts": "family=Hanken+Grotesk:wght@400;500;700",
     "brand": {
       "name": "Fusion",
       "color": "#D8B602",
       "colors": { "brand": "#D8B602", "ink": "#1A1815", "paper": "#FAF7F2", "accent": "#705D00" },
-      "typography": { "display": "Anton", "display_weight": 400, "body": "Hanken Grotesk", "body_weight": 400 },
+      "typography": { "display": "Hanken Grotesk", "display_weight": 700, "body": "Hanken Grotesk", "body_weight": 400 },
       "shape": "soft",
       "tone": "technical",
       "logo": { "url": "/__sample-logo.png", "on_dark_url": null }

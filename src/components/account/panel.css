@@ -67,7 +67,7 @@
 .cp .done{display:flex;align-items:center;gap:14px;padding:6px 0 4px}
 .cp .done h2{font-size:24px;line-height:1.1;margin:0}
 .cp .tile{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--cp-r-tile);flex:none}
-.cp .ok-tile{background:var(--cp-ok-bg);color:var(--cp-ok-ink)}
+.cp .ok-tile{background:var(--cp-ok-bg);color:var(--cp-ok)}
 .cp .home{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 .cp .services{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;align-content:start}
 .cp .night{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;border-radius:var(--cp-r-card);padding:14px 20px;background:var(--cp-night);color:var(--cp-night-ink)}
@@ -124,7 +124,7 @@
 .cp input::file-selector-button{min-height:28px;margin-right:10px;border:0;border-radius:var(--cp-r-xs);padding:0 10px;background:var(--cp-chip);font:700 14px var(--cp-body);color:var(--cp-ink);cursor:pointer}
 .cp fieldset{border:0;padding:0;margin:0}
 .cp .answers{margin:0;display:grid;gap:10px}
-.cp .answers dt{font-size:14px;color:var(--cp-muted)}
+.cp .answers dt{font-size:14px;color:var(--cp-caption)}
 .cp .answers dd{margin:2px 0 0;overflow-wrap:anywhere}
 .cp .answers a{display:inline-flex;align-items:center;min-height:44px}
 .cp legend{font-weight:700;font-size:16px;margin-bottom:8px}

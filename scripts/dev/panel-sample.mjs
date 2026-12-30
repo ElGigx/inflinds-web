@@ -153,6 +153,34 @@ function measure() {
   };
 }
 
+function load() {
+  const root = document.querySelector(".cp .page");
+  const vis = (e) => {
+    const r = e.getBoundingClientRect();
+    const s = getComputedStyle(e);
+    return r.width > 0 && r.height > 0 && r.top < innerHeight && r.bottom > 0 && s.visibility !== "hidden" && s.display !== "none";
+  };
+  const all = [...root.querySelectorAll("*")].filter(vis);
+  const ctl = all.filter((e) => e.matches("button,a[href],[role=button],[role=tab],[role=switch],[role=radio],input:not([type=hidden]),select,textarea,summary"));
+  const bordered = all.filter((e) => {
+    const s = getComputedStyle(e);
+    const r = e.getBoundingClientRect();
+    const edged = (parseFloat(s.borderTopWidth) > 0 && parseFloat(s.borderLeftWidth) > 0) || /0px 0px 0px 1px/.test(s.boxShadow);
+    return edged && r.width > 160 && r.height > 56 && !e.matches("button,input,select,textarea,a");
+  });
+  const levels = new Set(all.filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim().length > 1)).map((e) => `${Math.round(parseFloat(getComputedStyle(e).fontSize))}/${getComputedStyle(e).fontWeight}`));
+  return {
+    tabs: ctl.filter((e) => e.matches("[role=tab]")).length,
+    controlsOutsideRows: ctl.filter((e) => !e.closest("tr,li,[role=row],[data-row]")).length,
+    borderedContainers: bordered.length,
+    nestedBorders: bordered.filter((e) => bordered.some((p) => p !== e && p.contains(e))).length,
+    filledButtons: [...root.querySelectorAll(".act")].filter(vis).length,
+    textLevels: levels.size,
+    horizontalOverflow: document.documentElement.scrollWidth > innerWidth,
+    pageScroll: document.documentElement.scrollHeight > innerHeight,
+  };
+}
+
 async function focusRing(page) {
   const rings = [];
   for (let step = 0; step < 6; step += 1) {
@@ -258,6 +286,22 @@ try {
         report[`${name} 500 on ${failing}`] = await page.evaluate(() => [...document.querySelectorAll(".cp [role=alert] p")].map((node) => node.textContent));
         await page.close();
       }
+    }
+    for (const status of [404, 500]) {
+      const { page } = await open(browser, entry, 375, 812, status === 500 ? "/businesses/1/request-types" : undefined);
+      await show(page, "requests");
+      await page.evaluate(() => [...document.querySelectorAll(".cp .section-head button")].at(-1).click());
+      await wait(1200);
+      report[`${name} new request with request-types ${status}`] = await page.evaluate(() => ({ alerts: [...document.querySelectorAll(".cp [role=alert]")].map((node) => node.textContent.trim()), screen: document.querySelector(".cp .panel-view").innerText.replace(/\s+/g, " ").slice(0, 200), composer: document.querySelector("#msg")?.placeholder }));
+      await page.close();
+    }
+    for (const [width, height] of [[1280, 800], [375, 812]]) {
+      const { page } = await open(browser, entry, width, height);
+      for (const tab of ["home", "payments", "requests"]) {
+        await show(page, tab);
+        report[`load ${name} ${width}x${height} ${tab}`] = await page.evaluate(load);
+      }
+      await page.close();
     }
     await sheet(browser, name, shots);
     server.kill();

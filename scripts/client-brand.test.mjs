@@ -13,7 +13,11 @@ const TEXT = [
   ["muted", ["bg", "surface", "tint", "chip", "mine"]],
   ["brand-text", ["bg", "surface", "tint", "chip"]],
   ["error", ["bg", "surface", "tint", "chip"]],
-  ["ok", ["bg", "surface", "tint", "chip"]],
+  ["ok", ["bg", "surface", "tint", "chip", "ok-bg"]],
+  ["account-ok", ["bg", "surface"]],
+  ["account-bad", ["bg", "surface"]],
+  ["warm", ["bg", "surface"]],
+  ["on-brand", ["brand-text"]],
   ["ok-ink", ["ok-bg"]],
   ["avatar-ink", ["avatar-bg"]],
   ["night-ink", ["night"]],
@@ -106,6 +110,10 @@ test("Inflinds keeps its own look and every theme sets every variable the panel 
   const read = new Set([...css.matchAll(/var\((--cp-[a-z0-9-]+)/g)].map((match) => match[1]));
   for (const theme of [INFLINDS_THEME, brandTheme(null)]) assert.deepEqual([...read].filter((name) => !(name in theme.vars)), []);
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|rgb\(|--font-/i);
+  const account = readFileSync(new URL("../src/components/account/AccountArea.tsx", import.meta.url), "utf8");
+  const embed = account.slice(account.indexOf("const EMBED"), account.indexOf("interface AccountPageApi"));
+  assert.doesNotMatch(embed, /#[0-9a-f]{3,8}\b|rgba?\(/i);
+  for (const theme of [INFLINDS_THEME, brandTheme(null)]) assert.deepEqual([...embed.matchAll(/var\((--cp-[a-z0-9-]+)/g)].map((match) => match[1]).filter((name) => !(name in theme.vars)), []);
 });
 
 const failing = (status) => async () => {
