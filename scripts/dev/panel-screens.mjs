@@ -401,6 +401,8 @@ async function desk(width) {
       const side = await edges(page, ".cp .split-detail>:not(.related):not(.back)");
       const still = await edges(page, ".cp .dock-row");
       expect(talk[1] <= side[0] + 1, `${width} ${screen}: conversation covers the record ${talk} ${side}`);
+      const shown = await page.$$eval(".cp .split-list, .cp .split-detail", (nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().height)));
+      expect(shown.every((height) => height > 150), `${width} ${screen}: list or record collapsed while talking ${shown}`);
       expect(Math.abs(centre(still) - centre(wrap)) <= 1, `${width} ${screen}: composer jumps ${still}`);
       await page.click(".cp .split-detail>:not(.related):not(.back)").catch(() => null);
       expect(Boolean(await page.$(".cp .finder.open")), `${width} ${screen}: conversation closed by the record`);
