@@ -24,6 +24,15 @@ export function emptyRates(): ServiceRates {
   return { hosting: null, mailbox: null, mailboxVolume: null, com: null, co: null };
 }
 
+export type Period = "once" | "recurring" | "yearly";
+
+const PERIODS: Record<string, Period> = { annual: "yearly", yearly: "yearly", monthly: "recurring", one_off: "once" };
+
+export function periodFrom(products: { reference?: string | null; custom_fields?: unknown }[], key: RateKey): Period {
+  const fields = products.find((item) => item.reference === RATE_SKUS[key])?.custom_fields as Record<string, unknown> | undefined;
+  return PERIODS[String(fields?.billing_period ?? "").trim()] ?? "yearly";
+}
+
 export function ratesFrom(products: { reference?: string | null; price?: string | number | null }[]): ServiceRates {
   const rates = emptyRates();
   for (const key of Object.keys(RATE_SKUS) as RateKey[]) {

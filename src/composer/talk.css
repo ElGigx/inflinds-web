@@ -1301,7 +1301,7 @@ html[data-mzb-talking] {
   border-top: 1px solid var(--mzb-edge);
   background:
     linear-gradient(var(--mzb-night), var(--mzb-night)) bottom / 100% 20px no-repeat local,
-    linear-gradient(to top, hsl(var(--paper-0) / 0.28), hsl(var(--paper-0) / 0)) bottom / 100% 20px no-repeat scroll;
+    linear-gradient(to top, var(--mzb-night-high), transparent) bottom / 100% 20px no-repeat scroll;
   scrollbar-color: hsl(var(--paper-0) / 0.6) transparent;
   scrollbar-width: thin;
 }
@@ -1369,6 +1369,14 @@ html[data-mzb-talking] {
   font-variant-numeric: lining-nums;
   line-height: 1.25;
   white-space: nowrap;
+}
+
+.mzb-plan-foot dl:has([data-total] ~ [data-total] ~ [data-total]) [data-total] dd {
+  font-size: 20px;
+}
+
+.mzb-planbar button:has(b ~ b ~ b) b {
+  font-size: 15px;
 }
 
 .mzb-planbar b span {

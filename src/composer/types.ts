@@ -60,7 +60,7 @@ export type ComposerExtra = {
   tiers?: { from: number; price: number | null }[];
   included?: Record<string, string>;
   includedIn?: string[];
-  billing?: "recurring" | "once";
+  billing?: "recurring" | "once" | "yearly";
   suffix?: string;
   note?: string;
   hidden?: boolean;
@@ -87,6 +87,7 @@ export type ComposerProposal = {
   title: string;
   empty: string;
   once: string;
+  yearly?: string;
   quoted: string;
   request: string;
   action: string;

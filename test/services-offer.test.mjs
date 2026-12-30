@@ -51,8 +51,9 @@ test("one-time and monthly never become a single figure", () => {
   assert.deepEqual(
     parts.map((part) => [part.label, clean(part.total)]),
     [
-      ["De una vez", "$ 780.000"],
+      ["De una vez", "$ 700.000"],
       ["Al mes", "$ 421.200"],
+      ["Al año", "$ 80.000"],
     ],
   );
 });
@@ -115,4 +116,12 @@ test("the mailbox rate follows the quantity", () => {
 test("a missing mailbox tier is quoted and never borrowed from the other one", () => {
   assert.deepEqual([4, 5].map((quantity) => mailbox([single], quantity)), [4000, null]);
   assert.deepEqual([4, 5].map((quantity) => mailbox([volume], quantity)), [null, 3500]);
+});
+
+test("a renewal takes its period from the catalog and is yearly when the catalog says nothing", () => {
+  const period = (custom_fields) => {
+    const data = buildServices(rows, [{ reference: "INF-REN-COM", price: "1000.00", custom_fields }, ...rows], links);
+    return data.extras.find((item) => item.id === "renewal:INF-REN-COM").billing;
+  };
+  assert.deepEqual([{ billing_period: "annual" }, { billing_period: "one_off" }, {}].map(period), ["yearly", "once", "yearly"]);
 });

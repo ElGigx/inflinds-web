@@ -8,7 +8,7 @@ export type Selection = {
   quantities: Record<string, number>;
 };
 
-export type SolutionLine = { id: string; label: string; quantity: number; amount: number | null; once: boolean; note: string | null; quote?: string };
+export type SolutionLine = { id: string; label: string; quantity: number; amount: number | null; once: boolean; yearly?: boolean; note: string | null; quote?: string };
 
 export type Solution = {
   plan: ComposerPlan;
@@ -18,6 +18,7 @@ export type Solution = {
   lines: SolutionLine[];
   total: number;
   once: number;
+  yearly: number;
   quoted: number;
   action: "pay" | "quote" | "signup" | "none";
 };
@@ -89,25 +90,27 @@ export function buildSolution(catalog: ComposerCatalog, selection: Selection): S
     const quantity = quantityOf(plan, selection, extra.id);
     if (quantity <= 0 || extra.link || extra.includedIn?.includes(plan.key)) continue;
     const once = extra.billing === "once";
+    const period = extra.billing === "yearly" ? { yearly: true } : {};
     const note = extra.note ?? null;
     const quote = extra.quote ? { quote: extra.quote } : {};
     const price = priceOf(extra, quantity);
     if (price == null && extra.scale) continue;
     const starting = priceOf(extra, plan.starting?.[extra.id] ?? 0) ?? 0;
-    const amount = price == null ? null : (price - starting) * (once ? 1 : factor);
+    const amount = price == null ? null : (price - starting) * (once || period.yearly ? 1 : factor);
     if (extra.scale) {
-      lines.push({ id: extra.id, label: `${extra.label}: ${quantity} ${extra.scale.unit}`, quantity: 1, amount, once, note, ...quote });
+      lines.push({ id: extra.id, label: `${extra.label}: ${quantity} ${extra.scale.unit}`, quantity: 1, amount, once, note, ...period, ...quote });
     } else {
-      lines.push({ id: extra.id, label: extra.label, quantity, amount, once, note, ...quote });
+      lines.push({ id: extra.id, label: extra.label, quantity, amount, once, note, ...period, ...quote });
     }
   }
-  const sum = (once: boolean) => lines.filter((line) => line.once === once).reduce((value, line) => value + (line.amount ?? 0), 0);
-  const total = base + sum(false);
-  const once = sum(true);
+  const sum = (rows: SolutionLine[]) => rows.reduce((value, line) => value + (line.amount ?? 0), 0);
+  const total = base + sum(lines.filter((line) => !line.once && !line.yearly));
+  const once = sum(lines.filter((line) => line.once));
+  const yearly = sum(lines.filter((line) => line.yearly));
   const quoted = lines.filter((line) => line.amount == null).length;
   const idle = plan.custom ? (lines.length ? "quote" : "none") : plan.free ? "signup" : "none";
-  const action = quoted > 0 ? "quote" : total + once > 0 ? "pay" : idle;
-  return { plan, term: current.key, terms, current, lines, total, once, quoted, action };
+  const action = quoted > 0 ? "quote" : total + once + yearly > 0 ? "pay" : idle;
+  return { plan, term: current.key, terms, current, lines, total, once, yearly, quoted, action };
 }
 
 export function pickExtra(catalog: ComposerCatalog | null, quantities: Record<string, number>, id: string): void {
@@ -124,9 +127,12 @@ export function planTitle(plan: ComposerPlan): string {
 }
 
 export function totalText(solution: Solution): string {
+  const merged = solution.term === "annual" && solution.total > 0;
+  const total = solution.total + (merged ? solution.yearly : 0);
   const parts = [
-    solution.total > 0 ? `${formatPesos(solution.total)}${solution.current.suffix ?? ""}` : "",
-    solution.once > 0 ? `${solution.total > 0 ? "+ " : ""}${formatPesos(solution.once)}` : "",
+    total > 0 ? `${formatPesos(total)}${solution.current.suffix ?? ""}` : "",
+    solution.once > 0 ? `${total > 0 ? "+ " : ""}${formatPesos(solution.once)}` : "",
+    !merged && solution.yearly > 0 ? `${total > 0 || solution.once > 0 ? "+ " : ""}${formatPesos(solution.yearly)} al año` : "",
   ].filter(Boolean);
   if (parts.length) return parts.join(" ");
   if (solution.quoted > 0) return "Se cotiza";
@@ -138,7 +144,7 @@ export function describeSolution(solution: Solution): string {
   const title = planTitle(solution.plan);
   const phrase = solution.current.phrase ?? `por ${solution.current.label}`;
   const head = solution.plan.free || solution.plan.custom ? title : `${title} ${phrase}`;
-  const rest = solution.lines.map((line) => (line.quantity > 1 ? `${line.label} × ${line.quantity}` : line.label));
+  const rest = solution.lines.map((line) => `${line.label}${line.quantity > 1 ? ` × ${line.quantity}` : ""}${line.yearly ? " (al año)" : ""}`);
   return [head, ...rest].join("\n");
 }
 
@@ -150,14 +156,20 @@ export const pickedCount = (solution: Solution) => pickedLines(solution).length 
 
 export function solutionParts(solution: Solution, proposal: ComposerProposal): SolutionPart[] {
   const name = (line: SolutionLine) => (line.quantity > 1 ? `${line.label} × ${line.quantity}` : line.label);
-  const priced = (once: boolean) => solution.lines.filter((line) => line.once === once && line.amount != null).map((line): [string, string] => [name(line), line.amount ? formatPesos(line.amount) : once ? "Gratis" : "Incluido"]);
-  const recurring = priced(false);
+  const priced = (lines: SolutionLine[], free: string) =>
+    lines.filter((line) => line.amount != null).map((line): [string, string] => [name(line), line.amount ? formatPesos(line.amount) : free]);
+  const recurring = priced(solution.lines.filter((line) => !line.once && !line.yearly), "Incluido");
   if (!solution.plan.custom && !solution.plan.free) recurring.unshift([planTitle(solution.plan), formatPesos(solution.plan.totals[solution.term])]);
-  const once = priced(true);
+  const once = priced(solution.lines.filter((line) => line.once), "Gratis");
+  const yearly = priced(solution.lines.filter((line) => line.yearly), "Incluido");
   const quoted = solution.lines.filter((line) => line.amount == null).map((line): [string, string] => [name(line), line.quote ?? "Se cotiza"]);
+  const merged = solution.term === "annual" && recurring.length > 0;
+  const rows = merged ? [...recurring, ...yearly] : recurring;
+  const apart = merged ? [] : yearly;
   return [
     ...(once.length ? [{ label: proposal.once, rows: once, total: solution.once ? formatPesos(solution.once) : "Gratis" }] : []),
-    ...(recurring.length ? [{ label: solution.current.total ?? solution.current.label, rows: recurring, total: formatPesos(solution.total) }] : []),
+    ...(rows.length ? [{ label: solution.current.total ?? solution.current.label, rows, total: formatPesos(solution.total + (merged ? solution.yearly : 0)) }] : []),
+    ...(apart.length ? [{ label: proposal.yearly ?? "Al año", rows: apart, total: formatPesos(solution.yearly) }] : []),
     ...(quoted.length ? [{ label: proposal.quoted, rows: quoted, total: null }] : []),
   ];
 }

@@ -42,7 +42,13 @@ export default function HostingRatesPage() {
               <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate">
                 <li>Buzones con más de 15 GB: se cotiza.</li>
                 <li>Páginas nuevas para tu sitio: se suman aparte.</li>
-                <li>Mantenimiento del sitio: cada plan se cotiza aparte.</li>
+                <li>
+                  Mantenimiento del sitio: tiene su propio plan, en{" "}
+                  <Link href="/pricing/" className="font-bold text-ink underline underline-offset-4">
+                    Precios
+                  </Link>
+                  .
+                </li>
               </ul>
               <Link href="/pricing/" className="link-text mt-2">
                 Ver planes y precios

@@ -317,7 +317,8 @@ export function createEngine(context: EngineContext): ComposerEngine {
       ? `<p class="mzb-grand"><span>Total</span><strong>${totalText(solution)}</strong></p>`
       : `${solution.total ? `<p class="mzb-grand"><span>Total</span><strong>${formatPesos(solution.total)}${solution.current.suffix ?? ""}</strong></p>` : ""}
         <ul>${single.map(row).join("")}</ul>
-        <p class="mzb-grand"><span>${esc(copy.once)}</span><strong>${solution.once ? formatPesos(solution.once) : "Gratis"}</strong></p>`;
+        <p class="mzb-grand"><span>${esc(copy.once)}</span><strong>${solution.once ? formatPesos(solution.once) : "Gratis"}</strong></p>
+        ${solution.yearly ? `<ul>${solution.lines.filter((line) => line.yearly).map(row).join("")}</ul><p class="mzb-grand"><span>Al año</span><strong>${formatPesos(solution.yearly)}</strong></p>` : ""}`;
     const heading = context.embedded ? "" : `<p class="mzb-kicker">Constructor</p><h2 tabindex="-1">${esc(copy.title)}</h2>`;
     return `${heading}
       ${variants}
@@ -329,7 +330,7 @@ export function createEngine(context: EngineContext): ComposerEngine {
       ${context.embedded ? "" : `<section class="mzb-summary" aria-label="Resumen">
         <ul>
           ${base}
-          ${solution.lines.filter((line) => !single.includes(line)).map(row).join("")}
+          ${solution.lines.filter((line) => !single.includes(line) && !(single.length && line.yearly)).map(row).join("")}
         </ul>
         ${grand}
         ${solution.quoted ? `<p>Y ${plural(solution.quoted, "cosa por cotizar", "cosas por cotizar")}. Te llega con su precio antes de que pagues nada.</p>` : ""}

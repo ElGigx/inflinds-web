@@ -2,7 +2,7 @@ import type { ComposerCatalog, ComposerExtra } from "../composer/types";
 import { buildOffer, CUSTOM_PLAN, type CatalogProduct, type ProductLink } from "./offer";
 import { priceRange } from "./price-range";
 import { deliveryNote, promises } from "./promises";
-import { ratesFrom, RATE_SKUS, VOLUME_MAILBOXES, type RateKey } from "./service-rates";
+import { periodFrom, ratesFrom, RATE_SKUS, VOLUME_MAILBOXES, type RateKey } from "./service-rates";
 import { extraPages, plans } from "./site";
 
 const SITE_NAMES: Record<string, string> = {
@@ -15,6 +15,8 @@ const RENEWAL_ITEMS: [RateKey, string][] = [
   ["co", "Dominio .co"],
   ["hosting", "Alojamiento web"],
 ];
+
+const SUFFIX = { once: undefined, recurring: "al mes", yearly: "al año" };
 
 const pesos = (value: number) => `$\u00a0${String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ".")}`;
 
@@ -50,18 +52,19 @@ export function buildServices(offer: CatalogProduct[], all: CatalogProduct[], li
   const domain: ComposerExtra[] = [
     { id: "domain:new", label: "Dominio o buzones nuevos", price: null, billing: "once", group: "domain", note: "Si no los traes con tu página o tu sitio." },
     ...RENEWAL_ITEMS.map(
-      ([key, label]): ComposerExtra => ({ id: `renewal:${RATE_SKUS[key]}`, label: `${label}, renovación anual`, price: rates[key], stepper: true, billing: "once", group: "domain" }),
+      ([key, label]): ComposerExtra => ({ id: `renewal:${RATE_SKUS[key]}`, label, price: rates[key], stepper: true, billing: periodFrom(all, key), suffix: SUFFIX[periodFrom(all, key)], group: "domain" }),
     ),
     {
       id: `renewal:${RATE_SKUS.mailbox}`,
-      label: "Buzón de 15 GB, renovación anual",
+      label: "Buzón de 15 GB",
       price: rates.mailbox,
       tiers: [
         { from: 1, price: rates.mailbox },
         { from: VOLUME_MAILBOXES, price: rates.mailboxVolume },
       ],
       stepper: true,
-      billing: "once",
+      billing: periodFrom(all, "mailbox"),
+      suffix: SUFFIX[periodFrom(all, "mailbox")],
       group: "domain",
       note: `Desde ${VOLUME_MAILBOXES} buzones cambia el valor de todos.`,
     },
@@ -87,6 +90,7 @@ export function buildServices(offer: CatalogProduct[], all: CatalogProduct[], li
       title: "Por armar",
       empty: "Marca lo que necesitas. Aquí ves por separado lo de una vez y lo de cada mes.",
       once: "De una vez",
+      yearly: "Al año",
       quoted: "Se cotiza",
       request: "Quiero que una persona del equipo me envíe una propuesta con esto:",
       action: "Pedir mi propuesta",
