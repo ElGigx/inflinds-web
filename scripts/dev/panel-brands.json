@@ -19,6 +19,7 @@
     "brand": {
       "name": "Acertar",
       "color": "#1000DF",
+      "action_color": "#FF700E",
       "colors": { "brand": "#1000DF", "ink": "#1A1B25", "paper": "#FCF8FF", "accent": "#FF700E" },
       "typography": { "display": "Hanken Grotesk", "display_weight": 800, "body": "Hanken Grotesk", "body_weight": 400 },
       "shape": "subtle",
