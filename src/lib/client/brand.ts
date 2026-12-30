@@ -227,6 +227,10 @@ export function brandTheme(payload: unknown, provider = "tu proveedor", served: 
     "display-weight": String(brand.typography.display_weight ?? 700),
     "body-weight": String(brand.typography.body_weight ?? 400),
     "brand-style": "normal",
+    "account-display": stack(brand.typography.display, served),
+    "account-body": stack(brand.typography.body, served),
+    "account-card": `${radii[0]}px`,
+    "account-control": `${radii[5]}px`,
     avatar: brand.shape === "sharp" ? "0px" : "50%",
     ...Object.fromEntries(RADIUS_NAMES.map((name, at) => [`r-${name}`, `${radii[at]}px`])),
   };
