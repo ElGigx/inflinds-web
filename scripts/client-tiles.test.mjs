@@ -12,8 +12,11 @@ const MEREZ = {
   "area-run-ink": [274.853, 71.579, 37.255],
   "area-publish-bg": [225, 73.684, 92.549],
   "area-publish-ink": [226.552, 57.426, 39.608],
-  "area-none-full": [212, 12, 45],
-  "area-none-mark": [212, 12, 40],
+  "area-assist-full": [109.286, 50, 21.961],
+  "area-assist-bg": [109.286, 53.846, 89.804],
+  "area-assist-ink": [109.286, 50, 21.961],
+  "area-service-full": [212, 12, 45],
+  "area-service-ink": [212, 12, 40],
   "tile-glyph": [40, 50, 100],
   "tile-count": [50.449, 100, 51.961],
   "tile-count-ink": [226, 40, 5],
@@ -48,4 +51,11 @@ test("the drawings match the Merez sprite", { skip: !existsSync(SPRITE) }, () =>
     const found = sprite.match(new RegExp(`<symbol id="${name}" viewBox="0 0 512 512">([\\s\\S]*?)</symbol>`));
     assert.equal(body, found?.[1].trim().replace(/>\s+</g, "><"), name);
   }
+});
+
+test("the service colour names what the provider lends and never a button, a notice or a state", () => {
+  const css = readFileSync(new URL("../src/components/account/panel.css", import.meta.url), "utf8");
+  const users = css.split("\n").filter((line) => line.includes("area-service"));
+  assert.ok(users.length > 0);
+  for (const line of users) assert.match(line, /^\.cp \.apps button\[data-category="service"\]/);
 });

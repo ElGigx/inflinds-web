@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { PanelTab } from "@/lib/client/panel";
 import { FOLDER_MARKS, ISOTYPES, PART_ISOTYPES, type Isotype } from "@/lib/client/isotypes";
-import { areaOf, homeLayout, sixFit, type HomeEntry, type HomeGroup } from "@/lib/client/panel-bar";
+import { areaOf, fitRow, homeLayout, sixFit, tileSize, type HomeEntry, type HomeGroup } from "@/lib/client/panel-bar";
 
 function Mark({ name }: { name: Isotype }) {
   return <svg viewBox="66 62 384 384" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ISOTYPES[name] }} />;
@@ -88,25 +88,45 @@ function Bubble({ group, anchor, onClose, onPick }: { group: HomeGroup; anchor: 
   );
 }
 
+function widestWord(list: HTMLElement): number {
+  const label = list.querySelector<HTMLElement>(".app-name");
+  const pen = document.createElement("canvas").getContext("2d");
+  if (!label || !pen) return 0;
+  const style = window.getComputedStyle(label);
+  pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  const words = [...list.querySelectorAll(".app-name")].flatMap((node) => (node.textContent ?? "").split(" "));
+  return Math.ceil(Math.max(0, ...words.map((word) => pen.measureText(word).width))) + 1;
+}
+
 export default function HomeApps({ apps, pair, onApp }: { apps: HomeEntry[]; pair: string[]; onApp: (key: PanelTab) => void }) {
   const [open, setOpen] = useState<{ key: string; anchor: HTMLElement } | null>(null);
-  const [wide, setWide] = useState(false);
+  const [box, setBox] = useState({ width: 0, word: 0, screen: 0 });
   const watch = useRef<ResizeObserver | null>(null);
   const after = useRef<(() => void) | null>(null);
   const measure = useCallback((node: HTMLUListElement | null) => {
     watch.current?.disconnect();
     if (!node) return;
-    watch.current = new ResizeObserver(() => setWide(sixFit(node.parentElement?.clientWidth ?? 0)));
+    const read = () => {
+      const next = { width: node.parentElement?.clientWidth ?? 0, word: widestWord(node), screen: window.innerWidth };
+      setBox((now) => (now.width === next.width && now.word === next.word && now.screen === next.screen ? now : next));
+    };
+    watch.current = new ResizeObserver(read);
+    watch.current.observe(node);
     watch.current.observe(node.parentElement ?? node);
+    void document.fonts.ready.then(read);
   }, []);
+  const wide = sixFit(box.width);
   const slots = homeLayout(apps, wide, pair);
+  const tile = tileSize(slots.length, box.screen);
+  const fit = !wide && box.width ? fitRow(slots.length, box.width + (slots.length > 4 ? 16 : 0), box.word, tile) : null;
+  const lined = fit && (fit.scroll || slots.length > 4 || fit.column > (box.width - 12) / 4 + 0.5) ? fit : null;
   const group = slots.find((slot) => slot.group && slot.group.key === open?.key)?.group;
 
   useEffect(() => {
     if (!open) return;
     const back = () => {
       setOpen(null);
-      open.anchor.focus();
+      window.setTimeout(() => open.anchor.focus(), 0);
       const next = after.current;
       after.current = null;
       if (next) window.setTimeout(next, 0);
@@ -119,7 +139,12 @@ export default function HomeApps({ apps, pair, onApp }: { apps: HomeEntry[]; pai
 
   return (
     <>
-      <ul ref={measure} className={wide ? "apps row-places six" : "apps row-places"} aria-label="Accesos">
+      <ul
+        ref={measure}
+        className={["apps row-places", wide ? "six" : "", lined ? "lined" : "", lined?.scroll ? "scroll" : ""].filter(Boolean).join(" ")}
+        style={lined ? ({ gridAutoColumns: `${lined.column}px`, columnGap: lined.gap, "--mark": `${tile}px` } as CSSProperties) : undefined}
+        aria-label="Accesos"
+      >
         {slots.map((slot) =>
           slot.entry ? (
             <li key={slot.entry.key}>

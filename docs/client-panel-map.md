@@ -34,3 +34,26 @@ Where every capability of the previous panel (3c2d752) lives now.
 | Price with thousands separator | New quote | Unit test and Chrome: typing, decimals, caret in the middle |
 | Share a quote | Quote detail, when `can.share` | Chrome against a mock: nothing sent before confirming, then `deliver: email` |
 | Counts never shift the bar | Today, Home, third access | Chrome: 0, 2, 99+ at 320, 375, 1280. Chat has no unread data yet, its number was injected for the test |
+
+## Lote D: certificates, companies and grouped accesses (2026-12-30)
+
+| Capability | Where now | Checked |
+|---|---|---|
+| Certificates: views, search, record, upload, generate, edit, renew | Part `certificates`; Home access, drawer, third access, Plus | Chrome against a mock; no real server |
+| Issuing companies: list, create, edit | Part `companies` | Chrome against a mock |
+| Due certificates | Today (two rows and "Ver todos N"), bell, Today count | Chrome against a mock |
+| My service screen | Retired: its parts sit in the Mi servicio group on Home. `?tab=service` goes to Home | Chrome |
+| Home accesses | Always one line. Under six places of 88 px: grouped by type, up to five groups (the fifth is `assist`, not sent by the server today); five fit at 375 px and up, otherwise the row scrolls. Six or more places of width: all loose up to six; beyond that the most used loose (daily) and folders. Badges count only what waits on the person | Unit tests and Chrome at 1280, 375, 360, 320, 430 and 200 % labels |
+| Third access, "Editar menú", Plus, search | Still offer each part on its own | Chrome for Plus |
+
+### Area colours
+
+| Token | Meaning | Where it may appear |
+|---|---|---|
+| `area-sell`, `area-publish`, `area-run`, `area-assist` | Sell, publish, run, assist; Merez `category-*` | Tiles, folders, list marks |
+| `area-service` | What whoever serves you lends: what was hired, what you pay, the help you ask for. Equivalent of Merez `category-service`, client panels only | Tile and folder. Never buttons, notices, state dots or text |
+| `area-none` | Fallback for something without a type | Service rows with unknown kind |
+
+State colours stay as small shapes. All area colours are the same for every client.
+
+Not checked: real server (multipart edit with `_method=PATCH`, limits, credit cost), a real phone, `?account=`, a specific `w`, the client own domain, purchase order, materials and review on Today. `scripts/dev/panel-sample.mjs` still samples the old tabs.

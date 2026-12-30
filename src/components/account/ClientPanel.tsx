@@ -11,7 +11,7 @@ import { fileLink } from "@/lib/client/request-types";
 import { joinWorks } from "@/lib/client/works";
 import { keepPlace, readPlace, resumePlace, writePlace, type Place } from "@/lib/client/place";
 import { attention, inScope, navEntries, partnerText, searchPanel, type AttentionTarget, type Found, type NavEntry, type PanelTab } from "@/lib/client/panel";
-import { barEntries, countOpening, createOptions, dailyPair, destinations, homeGroups, menuItems, readPrefs, writePrefs, type HomeEntry, type Prefs, type Store } from "@/lib/client/panel-bar";
+import { barEntries, countOpening, createOptions, dailyRank, destinations, homeGroups, menuItems, readPrefs, writePrefs, type HomeEntry, type Prefs, type Store } from "@/lib/client/panel-bar";
 import { activeKey, customerName, matchQuotes, quoteName, readParts, tabAllowed, type Customer, type CustomerPage, type QuotePage } from "@/lib/client/work-parts";
 import { capitalized, chooseSite, endedText, linkEnded, products, readIncluded, returnedPayment, troubled, type Link, type LinkedService, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
 import { ApiError, createClient, type Client, type Outcome, type PendingLink } from "@/lib/client/session";
@@ -1059,15 +1059,14 @@ function Panel(props: PanelProps) {
     />
   );
 
-  const openQuotes = quoted.data ? Object.values(quoted.data.counts).reduce((sum, count) => sum + count, 0) : 0;
+  const awaiting = (kind: string) => general.filter((row) => row.target?.kind === kind).length;
   const tally: Partial<Record<PanelTab, number>> = {
-    customers: counted.data?.total,
-    quotes: openQuotes,
-    requests: requestRows.filter((row) => inScope(row, "open")).length,
+    customers: counted.data?.unattended,
+    quotes: quoted.data?.counts.draft,
+    requests: awaiting("request"),
     payments: view?.pending.length,
-    work: projectRows.length,
-    certificates: certificates.data?.data.length,
-    companies: companies.data?.data.length,
+    work: awaiting("work"),
+    certificates: (dues.data?.expired.length ?? 0) + (dues.data?.expiring_soon.length ?? 0),
   };
   const lateParts: Partial<Record<PanelTab, boolean>> = { payments: view?.pending.some((row) => row.overdue === true && !row.review), certificates: (dues.data?.expired.length ?? 0) > 0 };
   const apps: HomeEntry[] = reachable.filter((entry) => member || entry.key !== third).map((entry) => ({ ...entry, count: tally[entry.key], late: lateParts[entry.key] }));
@@ -1077,7 +1076,7 @@ function Panel(props: PanelProps) {
   const appList = appKeys.join();
   useEffect(() => {
     if (!pairDue) return;
-    const pair = dailyPair(PREFS_STORE, person?.email ?? "", siteId, new Date().toLocaleDateString("sv"), appList.split(","));
+    const pair = dailyRank(PREFS_STORE, person?.email ?? "", siteId, new Date().toLocaleDateString("sv"), appList.split(","));
     queueMicrotask(() => setPaired({ owner, pair }));
   }, [pairDue, appList, owner, person?.email, siteId]);
   const pair = paired?.owner === owner ? paired.pair : [];

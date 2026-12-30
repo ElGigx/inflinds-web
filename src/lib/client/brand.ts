@@ -148,11 +148,15 @@ export const SYSTEM_VARS: Record<string, string> = {
   "area-run-ink": "#6a1ba3",
   "area-none-bg": "#e3e9f1",
   "area-none-ink": "#3d4f69",
-  "area-none-full": "#657281",
-  "area-none-mark": "#5a6672",
+  "area-service-full": "#657281",
+  "area-service-soft": "#e3e9f1",
+  "area-service-ink": "#5a6672",
   "tile-glyph": "#ffffff",
   "tile-count": "#ffd80a",
-  "tile-count-ink": "#08090e",
+  "tile-count-ink": "#080a12",
+  "area-assist-full": "#26541c",
+  "area-assist-bg": "#dcf3d7",
+  "area-assist-ink": "#26541c",
 };
 
 export function themeVars(vars: Record<string, string>): Record<string, string> {
