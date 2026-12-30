@@ -8,7 +8,8 @@ import { ActionSample, BuildSample, ChoiceSample, SwipeSample, TimelineSample, W
 import { AREAS, PRODUCTS } from "@/lib/routes";
 import GridsExample from "./structure/GridsExample";
 import ShellExample from "./structure/ShellExample";
-import AuthorsExample, { QuickViewsExample } from "./structure/AuthorsExample";
+import AuthorsExample from "./structure/AuthorsExample";
+import { ListHeaderExample, QuickViewsExample } from "./structure/HeaderExamples";
 import patternsFile from "@/content/design-system/patterns.json";
 
 function Sketch({ id }: { id: string }) {
@@ -136,6 +137,7 @@ const registry: Record<string, () => ReactNode> = {
   "shell-app": () => <ShellExample mode="app" />,
   "chat-authors": () => <AuthorsExample />,
   "quick-views": () => <QuickViewsExample />,
+  "list-header": () => <ListHeaderExample />,
   "sketch-build-and-summarize": () => <BuildSample />,
   "sketch-value-choice": () => <ChoiceSample />,
   "sketch-term-timeline": () => <TimelineSample />,

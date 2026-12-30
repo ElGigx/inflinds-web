@@ -12,11 +12,11 @@ export default function ExampleFrame({ id, title, height = 240 }: { id: string; 
     function onMessage(event: MessageEvent) {
       if (event.source !== frame.current?.contentWindow) return;
       const data = event.data as { ds?: string; height?: number };
-      if (data && data.ds === id && typeof data.height === "number") setSize(Math.min(Math.max(data.height, 80), 1600));
+      if (data && data.ds === id && typeof data.height === "number") setSize(Math.min(Math.max(data.height, 80), height >= 900 ? 1600 : 900));
     }
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [id]);
+  }, [id, height]);
 
   const button = (active: boolean) =>
     `min-h-9 rounded-lg px-3 text-xs font-bold ${active ? "bg-action text-on-action" : "text-slate hover:text-ink hover:underline"}`;

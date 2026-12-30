@@ -54,6 +54,7 @@ export const PATTERN_LEADS: Record<string, Block[]> = {
   "work-blocks": [{ type: "example", id: "shell-app", title: "Cambiar, hacer y trabajar", height: 780 }, FORMULA, MEASURES, WINDOWS],
   "internal-app": [{ type: "example", id: "shell-app", title: "Aplicación interna", height: 780 }, MEASURES],
   "quick-views": [{ type: "example", id: "quick-views", title: "Hoy, Inicio y Chat", height: 110 }],
+  "view-switcher": [{ type: "example", id: "list-header", title: "Cabecera de una línea", height: 290 }],
   "human-vs-ai": [{ type: "example", id: "chat-authors", title: "Quién habla en una conversación", height: 420 }, AUTHORS_TABLE],
 };
 

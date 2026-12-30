@@ -13,7 +13,7 @@ export const FOUNDATION_SPECS: Spec[] = [
         { type: "list", items: [
           "Tinta = acciones.",
           "Amarillo = lo humano del equipo y las acciones humanas. Relleno en #FFD80A; sobre claro, la línea y el texto usan human-line y human-ink.",
-          "En una conversación, azul suave es lo que escribo yo y neutro lo que escribe la otra persona. Ese azul no va en botones, estados ni accesos.",
+          "En una conversación, azul suave es lo que escribo yo y neutro lo que escribe la otra persona. Ese azul no va en botones, estados ni accesos. El azul está aprobado y en construcción.",
           "Verde hoja = lo que hace la IA.",
           "Azul gris = estado. Se lee por la forma y nunca es color de marca.",
           "Rojo óxido = lo roto.",

@@ -18,11 +18,11 @@
     },
     {
       "id": "tabs-are-views",
-      "text": "Las pestañas son vistas, no filtros. Los filtros van en el control Filtros."
+      "text": "Las pestañas cambian a otra información de la misma pantalla. La vista de una lista va en el selector de la cabecera y los filtros en el control Filtros."
     },
     {
       "id": "one-view-switcher",
-      "text": "Excepción única a «pestañas son vistas»: una pantalla puede tener un solo selector rápido de vista (texto con chevron y menú corto al apuntar, tocar o con teclado). Cualquier otra faceta va en Filtros. Esta excepción gana sobre las reglas anteriores de pestañas y de píldoras."
+      "text": "La vista de una lista va en un solo selector por pantalla (texto con chevron y menú corto al apuntar, tocar o con teclado), nunca en pestañas ni píldoras. Cualquier otra faceta va en Filtros."
     },
     {
       "id": "option-row-slides",

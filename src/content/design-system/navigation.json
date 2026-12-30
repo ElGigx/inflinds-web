@@ -6,7 +6,7 @@
       "name": "Área",
       "what": "Inicio, Operación y Presencia. Tres y con esos nombres.",
       "component": "AreaSwitcher",
-      "desktop": "Navegación superior centrada sobre el contenido; la activa en tinta.",
+      "desktop": "Operación y Presencia agrupan las secciones dentro del menú lateral. Arriba, centrados, van Hoy · Inicio · Chat.",
       "phone": "Encabezados dentro del cajón; las tres áreas a la vez."
     },
     {
@@ -51,17 +51,17 @@
     }
   ],
   "rules": [
-    "El logo lleva a Inicio, en escritorio y en teléfono.",
+    "En teléfono el logo lleva a Inicio. En computador la marca expande el menú y a Inicio se llega con «Inicio», en la barra de arriba.",
     "☰ existe solo en teléfono. En computador la marca es el botón que expande y contrae el menú, y el segundo riel sale encima al apuntar, enfocar o tocar un acceso.",
     "Una pantalla tiene una sola barra de pestañas. Nunca pestañas dentro de pestañas, ni un segundo tablist dentro de un panel.",
-    "Las pestañas son vistas, no filtros. «Lista | Tablero» son pestañas con subrayado. Los filtros van en el control «Filtros». Los filtros de estado dejan de ir en TabBar.",
+    "Las pestañas cambian a otra información de la misma pantalla. La vista de una lista («Todos», «Lista», «Tablero») va en el selector desplegable de la cabecera, y lo demás en «Filtros». Los estados no van en pestañas.",
     "El último nivel se abre como diálogo en escritorio y como hoja inferior en teléfono. No existe otra forma de capa.",
     "Una capa nunca abre otra. Si hace falta un segundo paso, la capa cambia su contenido o se cierra antes de abrir la siguiente.",
     "Aplicación interna. Usa el mismo riel, siempre contraído, con una X en el lugar de la marca; su lista es el segundo riel y el pin la deja fija. La X regresa al punto exacto de donde se entró. No es una capa: tiene su propia dirección. En teléfono ocupa la pantalla y arriba va Volver.",
     "Cerrar y volver. En computador un bloque, un panel o una aplicación interna se cierran con X; «Volver» es del teléfono. Una ficha abierta desde su lista vuelve con flecha (44 px). En una capa, Escape, tocar el velo o el «atrás» del teléfono. El «atrás» del navegador siempre hace lo mismo que el botón visible.",
     "Nada flota al pie de una pantalla de escritorio salvo el compositor. Lo fijo al pie usa .above-composer.",
     "Ajustes sigue como capa (ventana) encima del panel, para que la persona pueda volver a su trabajo sin interrumpirlo para configurar algo. Las pantallas de adentro se aplanan: las confirmaciones van en línea, sin capa sobre capa. La toma de interfaz queda descartada para Ajustes.",
-    "Bloque Cuenta Inflinds y selector de productos. Al pie del menú, el rayo con el correo de la cuenta (recortado). La lista de productos (Merez, Learn y Llévalo, con «Ver todos») vive en el menú de cuenta bajo «Tus productos» y en un menú que se abre al apuntar al logo, sin cambiar que el logo lleva a Inicio. La marca del negocio es el selector de marcas; su subtítulo es la organización.",
+    "Bloque Cuenta Inflinds y selector de productos. Al pie del menú, el rayo con el correo de la cuenta (recortado). La lista de productos (Merez, Learn y Llévalo, con «Ver todos») vive en el menú de cuenta bajo «Tus productos». La marca del negocio es el selector de marcas; su subtítulo es la organización.",
     "Selector de marca. El bloque de marca del menú muestra el nombre de la marca y la organización debajo; al abrirlo es un modal centrado con búsqueda en escritorio y una hoja con búsqueda en teléfono, agrupado por organización.",
     "AnnouncementSlot. El espacio libre de la barra superior en teléfono es el hueco reservado para los anuncios de Merez (novedades, promociones, avisos de plataforma), alimentado por los avisos guardados del sitio de tipo announcement; sin anuncios no muestra nada. El logo se queda y enlaza a Inicio.",
     "Las herramientas de pantalla de la zona 4 se distinguen por significado: verde hoja, las que hace Castor; neutras, las manuales. Lo temporal sale arriba a la derecha, bajo la barra superior.",
@@ -74,7 +74,7 @@
     "El foco se mueve entre zonas (menú lateral, barra superior, contenido, panel de Castor) con F6 y Mayús F6, y con «]» y «[». Las flechas, Inicio y Fin recorren menús, el menú lateral y los resultados.",
     "Volver conserva el lugar: al volver a una lista desde una ficha, con la flecha o con «atrás», se conservan desplazamiento del área interna, página, orden, filtros y búsqueda, y la fila abierta se resalta un momento. Entrar desde el menú, la búsqueda o el lanzador empieza arriba.",
     "Una sola clave para abrir un registro, `?open=`, y una para la vista, `?tab=`. Los nombres antiguos (proposal, piece, idea, item, report, lead, app, product) se leen como alias para siempre. `?lead=` en Suscripciones, Clientes y Conversaciones es un filtro, no abre un registro.",
-    "De 768 a 1023 px el menú es un riel de íconos de 72 px, con capas de escritorio y el cambio de área arriba. Solo por debajo de 768 px hay cajón de teléfono.",
+    "De 768 a 1023 px el menú es un riel de íconos de 72 px, con capas de escritorio y Hoy · Inicio · Chat arriba. Solo por debajo de 768 px hay cajón de teléfono.",
     "El encabezado de la página se va al bajar; con un pequeño desplazamiento hacia arriba vuelve compacto con título, acción principal y las vistas. Las vistas del compacto son enlaces con aria-current, no un segundo tablist.",
     "La entrada a los avisos está en el riel (escritorio y tableta), arriba a la izquierda junto al menú en teléfono, y en Inicio como fila de notificaciones.",
     "«Saltar al contenido» es el primer elemento enfocable de cada producto, visible solo al enfocarlo, y lleva el foco al contenido.",

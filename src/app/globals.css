@@ -775,11 +775,11 @@ body:has([data-ds-example]) main {
 }
 
 .ds-say-me {
-  background: #d6e4fb;
+  background: hsl(218 88.235% 93.333%);
 }
 
 .ds-say-team {
-  background: #fff0a8;
+  background: hsl(50.847 100% 88.431%);
 }
 
 .ds-say-note {
@@ -787,7 +787,7 @@ body:has([data-ds-example]) main {
 }
 
 .ds-say-ai {
-  background: #dcf3d7;
+  background: #DCF3D7;
 }
 
 .ds-app[data-theme="dark"] .ds-stage {
@@ -799,13 +799,13 @@ body:has([data-ds-example]) main {
 }
 
 .ds-app[data-theme="dark"] .ds-say-me {
-  background: #1e3a66;
+  background: hsl(219.574 46.535% 19.804%);
 }
 
 .ds-app[data-theme="dark"] .ds-say-team {
-  background: #4a3d00;
+  background: hsl(46.531 77.778% 12.353%);
 }
 
 .ds-app[data-theme="dark"] .ds-say-ai {
-  background: #192c14;
+  background: #192C14;
 }

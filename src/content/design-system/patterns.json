@@ -10,7 +10,7 @@
       ],
       "anatomy": [
         "Cabecera con título, ⓘ y acción principal.",
-        "Pestañas de vista («Lista | Tablero»).",
+        "La vista actual va en el selector desplegable, junto al título.",
         "Buscar y «Filtros» en la cabecera de la página, a la derecha de la fila del título; chips de filtros activos justo debajo de la cabecera; ⋯ en la cabecera.",
         "Filas compactas que empiezan por la identidad: [ ranura de completitud 12 px ] quién o qué es · contexto · [ estado ] [ › ]; el bloque de identidad es el disparador del DetailPeek.",
         "Tres columnas visibles como máximo por defecto; el resto, por el selector de columnas.",
@@ -58,9 +58,9 @@
         "two-visible-actions",
         "phone-primary-bottom"
       ],
-      "updatedOn": "2026-12-24",
+      "updatedOn": "2026-12-30",
       "status": "live",
-      "statusNote": "La lista está en producción. La acción siguiente en cada fila está aprobada y todavía no la usan todas las listas.",
+      "statusNote": "La lista está en producción. La acción siguiente en cada fila está aprobada y todavía no la usan todas las listas. La vista en el desplegable está aprobada y en construcción.",
       "area": "panel"
     },
     {
@@ -383,9 +383,9 @@
     {
       "id": "tabs",
       "name": "Pestañas",
-      "summary": "Las vistas de una pantalla (N4), con subrayado corto en tinta.",
+      "summary": "Cambian a otra información dentro de la misma pantalla (N4), con subrayado corto en tinta.",
       "whenToUse": [
-        "Las vistas de una pantalla (N4): secciones de una ficha, «Lista | Tablero», categorías de ajustes."
+        "Cambiar a otra información dentro de la misma pantalla (N4): secciones de una ficha o categorías de ajustes. La vista de una lista no va aquí."
       ],
       "anatomy": [
         "Fila propia bajo el título, de ancho completo, con la línea base.",
@@ -421,9 +421,9 @@
         "underline-for-content",
         "no-bordered-ovals"
       ],
-      "updatedOn": "2026-12-24",
+      "updatedOn": "2026-12-30",
       "status": "live",
-      "statusNote": "En producción en el panel y en merez.co. En los demás sitios, aprobado y en construcción.",
+      "statusNote": "En producción en el panel y en merez.co. En los demás sitios, aprobado y en construcción. Sacar de las pestañas la vista de una lista está aprobado y en construcción.",
       "area": "panel"
     },
     {
@@ -775,7 +775,7 @@
         "Decisión pendiente (fija hasta decidir)",
         "Respuesta larga resumida con «Ver completa»"
       ],
-      "desktop": "Panel de 320 px en la barra de Castor, o página propia.",
+      "desktop": "En el centro de la pantalla o en el bloque de la derecha, de 256 a 380 px, que se cierra con X.",
       "phone": "Ocupa la pantalla; no es modal porque su compositor vive fuera del panel.",
       "accessibility": [
         "Lista con aria-live para lo nuevo.",
@@ -797,7 +797,7 @@
       ],
       "updatedOn": "2026-12-30",
       "status": "live",
-      "statusNote": null,
+      "statusNote": "El chat está en producción, con un panel de 320 px. Los colores por autor, el bloque de la derecha y el cierre con X están aprobados y en construcción.",
       "area": "panel"
     },
     {
@@ -885,7 +885,7 @@
       ],
       "updatedOn": "2026-12-30",
       "status": "live",
-      "statusNote": null,
+      "statusNote": "Amarillo para lo humano y verde para la IA están en producción. El azul de lo que escribo yo está aprobado y en construcción.",
       "area": "panel"
     },
     {

@@ -20,17 +20,3 @@ export default function AuthorsExample() {
     </ol>
   );
 }
-
-export function QuickViewsExample() {
-  return (
-    <ul className="ds-stage flex justify-center gap-5 rounded-2xl p-4">
-      {["Hoy", "Inicio", "Chat"].map((view) => (
-        <li key={view}>
-          <span aria-current={view === "Inicio" ? "page" : undefined} className={`flex min-h-11 items-center rounded-xl px-4 text-sm font-bold ${view === "Inicio" ? "bg-action px-6 text-on-action" : "text-ink"}`}>
-            {view}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}

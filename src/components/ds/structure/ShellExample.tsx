@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Icon from "@/components/Icon";
-import { Measure, Segment, Stage, Toggle, blockLayout, useWidth } from "./stage";
+import { Measure, Segment, Stage, Toggle, blockLayout, showsList, useWidth } from "./stage";
 
 type Mode = "menu" | "app";
 
@@ -110,7 +110,8 @@ function Desktop({ mode, width, measures }: { mode: Mode; width: number; measure
   const app = mode === "app";
   const pinned = app && (choice ?? true);
   const rail = !app && expanded ? 264 : 64;
-  const layout = blockLayout(width, pinned, record);
+  const listed = app && showsList(width, pinned, record);
+  const layout = blockLayout(width, listed, record);
 
   const keep = () => {
     if (timer.current) window.clearTimeout(timer.current);
@@ -140,12 +141,17 @@ function Desktop({ mode, width, measures }: { mode: Mode; width: number; measure
       trigger.focus();
     }
   };
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === "Escape" && open) {
+  useEffect(() => {
+    if (!open) return;
+    const escape = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== "Escape") return;
       event.preventDefault();
-      back(open);
-    }
-  };
+      if (root.current?.contains(document.activeElement)) back(open);
+      else setOpen(null);
+    };
+    document.addEventListener("keydown", escape);
+    return () => document.removeEventListener("keydown", escape);
+  });
 
   const pin = (
     <button
@@ -157,7 +163,7 @@ function Desktop({ mode, width, measures }: { mode: Mode; width: number; measure
       onClick={() => {
         refocus.current = "pin";
         setChoice(!pinned);
-        setOpen(pinned ? "chat" : null);
+        setOpen(pinned && !showsList(width, false, record) ? "chat" : null);
       }}
     >
       <Glyph kind="pin" />
@@ -175,7 +181,7 @@ function Desktop({ mode, width, measures }: { mode: Mode; width: number; measure
   }
 
   return (
-    <div ref={root} className="relative flex h-full pb-3" onKeyDown={onKeyDown}>
+    <div ref={root} className="relative flex h-full pb-3">
       <div className="relative flex-none" style={{ width: rail }} data-measure="rail">
         {measures && <Measure place="rail">{rail}</Measure>}
         <div className="flex h-16 items-center gap-2 px-2.5 pt-2">
@@ -210,7 +216,7 @@ function Desktop({ mode, width, measures }: { mode: Mode; width: number; measure
                     type="button"
                     data-access={section.key}
                     aria-label={section.name}
-                    aria-expanded={open === section.key}
+                    aria-expanded={open === section.key && !(listed && inbox)}
                     className={`flex h-11 w-full items-center gap-3 rounded-xl px-2.5 text-sm font-bold text-ink hover:bg-action/10 ${open === section.key || inbox ? "bg-action/10" : ""}`}
                     onPointerEnter={(event) => event.pointerType === "mouse" && show(section.key)}
                     onPointerLeave={(event) => event.pointerType === "mouse" && leave()}
@@ -230,7 +236,7 @@ function Desktop({ mode, width, measures }: { mode: Mode; width: number; measure
                     </span>
                     {rail > 64 && <span aria-hidden="true">{section.name}</span>}
                   </button>
-                  {open === section.key && !(pinned && inbox) && (
+                  {open === section.key && !(listed && inbox) && (
                     <div
                       className="absolute bottom-0 top-16 z-20 flex w-64 flex-col overflow-hidden rounded-3xl bg-paper shadow-2xl"
                       style={{ left: rail }}
@@ -271,7 +277,7 @@ function Desktop({ mode, width, measures }: { mode: Mode; width: number; measure
           </ul>
         </nav>
       </div>
-      {pinned && (
+      {listed && (
         <section aria-label="Bandeja" className="relative ml-2 mt-16 flex flex-none flex-col overflow-hidden rounded-3xl bg-paper" style={{ width: layout.side }} data-measure="left">
           {measures && <Measure>{layout.side}</Measure>}
           <BlockHead name="Bandeja">{pin}</BlockHead>
