@@ -74,11 +74,22 @@ export const INFLINDS_THEME: PanelTheme = {
   }),
 };
 
-export function panelTheme(source: string | undefined): PanelTheme {
+export function panelTheme(source: string | undefined, served: Record<string, string> = {}): PanelTheme {
   if (!source) return INFLINDS_THEME;
   try {
-    return brandTheme(JSON.parse(source));
+    return brandTheme(JSON.parse(source), undefined, served);
   } catch {
     return brandTheme(null);
   }
+}
+
+export function ownHost(host: string, home: string): boolean {
+  const name = host.toLowerCase().replace(/:\d+$/, "");
+  let base = "inflinds.com";
+  try {
+    base = new URL(home).hostname.replace(/^www\./, "");
+  } catch {
+    base = "inflinds.com";
+  }
+  return ["", base, `www.${base}`, "inflinds.com", "www.inflinds.com", "localhost", "127.0.0.1", "[::1]"].includes(name) || name.endsWith(".vercel.app");
 }

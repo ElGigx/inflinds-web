@@ -8,6 +8,7 @@ export interface Brand {
   shape: BrandShape | null;
   tone: string | null;
   logo: { url: string | null; on_dark_url: string | null };
+  action_color: string | null;
 }
 
 export interface PanelTheme {
@@ -76,8 +77,9 @@ export function readBrand(payload: unknown): Brand {
     shape: typeof row.shape === "string" && Object.hasOwn(RADII, row.shape) ? (row.shape as BrandShape) : null,
     tone: typeof row.tone === "string" ? row.tone.slice(0, 20) : null,
     logo: { url: logoUrl(logo.url), on_dark_url: logoUrl(logo.on_dark_url) },
+    action_color: hex(row.action_color),
   };
-  return unbranded(brand) ? { ...readBrand({}), name: brand.name } : brand;
+  return unbranded(brand) ? { ...readBrand({}), name: brand.name, action_color: brand.action_color } : brand;
 }
 
 function unbranded(brand: Brand): boolean {
@@ -127,15 +129,21 @@ function page(paper: string): string {
   return mix(paper, level > 0.2 ? "#ffffff" : "#000000", 0.85);
 }
 
-function stack(name: string | null): string {
-  return name ? `"${name}", ${SYSTEM}` : SYSTEM;
+function stack(name: string | null, served: Record<string, string>): string {
+  if (!name) return SYSTEM;
+  return `${Object.hasOwn(served, name) ? served[name] : `"${name}"`}, ${SYSTEM}`;
+}
+
+function textOn(ground: string, preferred: string): string {
+  if (contrast(preferred, ground) >= 4.5) return preferred;
+  return contrast("#ffffff", ground) >= contrast("#000000", ground) ? "#ffffff" : "#000000";
 }
 
 export function themeVars(vars: Record<string, string>): Record<string, string> {
   return Object.fromEntries(Object.entries(vars).map(([key, value]) => [`--cp-${key}`, value]));
 }
 
-export function brandTheme(payload: unknown, provider = "tu proveedor"): PanelTheme {
+export function brandTheme(payload: unknown, provider = "tu proveedor", served: Record<string, string> = {}): PanelTheme {
   const brand = readBrand(payload);
   const bg = page(brand.colors.paper ?? "#ffffff");
   const dark = luminance(bg) < 0.2;
@@ -159,7 +167,8 @@ export function brandTheme(payload: unknown, provider = "tu proveedor"): PanelTh
   const state = readable("#51647f", grounds, 3);
   const logo = dark ? (brand.logo.on_dark_url ?? brand.logo.url) : brand.logo.url;
   const radii = RADII[brand.shape ?? "soft"];
-  const onAction = contrast(ink, main) >= 4.5 ? ink : contrast("#ffffff", main) >= contrast("#000000", main) ? "#ffffff" : "#000000";
+  const action = brand.action_color ?? main;
+  const onAction = textOn(action, ink);
 
   const brandText = readable(main, grounds, 4.5);
   const vars: Record<string, string> = {
@@ -185,9 +194,9 @@ export function brandTheme(payload: unknown, provider = "tu proveedor"): PanelTh
     "write-line": control,
     "brand-text": brandText,
     focus: readable(main, grounds, 3),
-    action: main,
+    action,
     "on-action": onAction,
-    "action-edge": readable(main, grounds, 3),
+    "action-edge": readable(action, grounds, 3),
     "avatar-bg": mine,
     "avatar-ink": readable(main, [mine], 4.5),
     mine,
@@ -213,8 +222,8 @@ export function brandTheme(payload: unknown, provider = "tu proveedor"): PanelTh
     "glow-a": main,
     "glow-b": accent,
     "glow-c": state,
-    display: stack(brand.typography.display),
-    body: stack(brand.typography.body),
+    display: stack(brand.typography.display, served),
+    body: stack(brand.typography.body, served),
     "display-weight": String(brand.typography.display_weight ?? 700),
     "body-weight": String(brand.typography.body_weight ?? 400),
     "brand-style": "normal",

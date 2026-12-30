@@ -137,6 +137,10 @@
 .cp .choice input:focus-visible+span{outline:3px solid var(--cp-focus);outline-offset:2px}
 .cp label.check{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:400}
 .cp .check input{width:22px;height:22px;flex:none;accent-color:var(--cp-brand-text)}
+.cp .entry{display:grid;gap:14px;justify-items:start;max-width:420px;margin:min(12vh,96px) auto 0}
+.cp .entry h1{font-size:30px;line-height:1.1;margin:0}
+.cp .entry .act{width:100%}
+.cp .entry .band{margin:0}
 .cp .business{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .cp .business select{max-width:320px;flex:1}
 .cp .modal{width:min(480px,100% - 32px);max-height:min(720px,100dvh - 32px);margin:auto;border:0;padding:0;border-radius:var(--cp-r-card);background:var(--cp-surface);color:var(--cp-ink);overflow:auto;overscroll-behavior:contain}

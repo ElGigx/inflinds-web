@@ -8,7 +8,7 @@ import { INFLINDS_THEME } from "@/lib/client/brand-inflinds";
 import { changesProblem, CHANGES_MAX } from "@/lib/client/projects";
 import { fileLink } from "@/lib/client/request-types";
 import { joinWorks } from "@/lib/client/works";
-import { chooseSite, products, readIncluded, returnedPayment, troubled, type LinkedService, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
+import { chooseSite, endedText, linkEnded, products, readIncluded, returnedPayment, troubled, type Link, type LinkedService, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
 import { ApiError, createClient, type Client, type Outcome, type PendingLink } from "@/lib/client/session";
 import AccountArea from "./AccountArea";
 import Home from "./Home";
@@ -47,6 +47,7 @@ interface Person {
 interface Business {
   site_id: number;
   name: string | null;
+  link?: Link | null;
 }
 
 let opening: Promise<Outcome> | null = null;
@@ -119,7 +120,9 @@ function Confirming({ access, base, payKey, onDone }: { access: PanelAccess; bas
   );
 }
 
-export default function ClientPanel({ theme = INFLINDS_THEME }: { theme?: PanelTheme }) {
+export default function ClientPanel({ theme = INFLINDS_THEME, address = false, accountHome = "" }: { theme?: PanelTheme; address?: boolean; accountHome?: string }) {
+  const [partner, setPartner] = useState("");
+  const entered = useRef(false);
   const [client, setClient] = useState<Client | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [round, setRound] = useState(0);
@@ -191,13 +194,15 @@ export default function ClientPanel({ theme = INFLINDS_THEME }: { theme?: PanelT
   useEffect(() => {
     if (!client) return;
     let alive = true;
+    if (client.portalToken()) entered.current = true;
     void (async () => {
       const result = await once(client);
       if (!alive) return;
-      if (result.kind === "signin") return window.location.replace("/login/");
+      if (result.kind === "signin") return window.location.replace(address && entered.current ? "/login/?closed=1" : "/login/");
+      if (address && result.kind === "down" && result.status === 0 && entered.current) return window.location.replace("/login/?closed=1");
       if (result.kind === "ready") {
         try {
-          const me = await client.portal<{ user: { name: string; email: string }; businesses: Business[] }>("/me");
+          const me = await client.portal<{ user: { name: string; email: string }; partner?: { name?: unknown }; businesses: Business[] }>("/me");
           if (!alive) return;
           const paying = client.returningPayment();
           if (who.current !== null && who.current !== me.user.email) {
@@ -209,6 +214,7 @@ export default function ClientPanel({ theme = INFLINDS_THEME }: { theme?: PanelT
           }
           who.current = me.user.email;
           setPortalUser(me.user);
+          setPartner(typeof me.partner?.name === "string" ? me.partner.name.trim() : "");
           setBusinesses(me.businesses);
           setSiteId((current) => chooseSite(me.businesses, current, paying?.siteId ?? null));
           setReturning(paying);
@@ -224,7 +230,7 @@ export default function ClientPanel({ theme = INFLINDS_THEME }: { theme?: PanelT
     return () => {
       alive = false;
     };
-  }, [client, round]);
+  }, [client, round, address]);
 
   useEffect(() => {
     if (!client) return;
@@ -281,7 +287,8 @@ export default function ClientPanel({ theme = INFLINDS_THEME }: { theme?: PanelT
   return (
     <Panel
       key={portalUser?.email ?? ""}
-      theme={theme}
+      theme={partner ? { ...theme, provider: partner } : theme}
+      central={address ? accountHome : null}
       access={access}
       signer={portalUser?.name ?? ""}
       target={target}
@@ -353,6 +360,7 @@ export default function ClientPanel({ theme = INFLINDS_THEME }: { theme?: PanelT
 
 interface PanelProps {
   theme: PanelTheme;
+  central: string | null;
   access: PanelAccess;
   signer: string;
   target: WriteTarget | null;
@@ -453,17 +461,21 @@ function Panel(props: PanelProps) {
   }, [siteId]);
   const ready = outcome?.kind === "ready" && businesses !== null && siteId !== null;
   const base = ready ? `/businesses/${siteId}` : null;
+  const business = businesses?.find((entry) => entry.site_id === siteId);
   const overview = useResource<{ overview: Overview }>(access, base);
   const requests = useResource<{ requests: RequestRow[] }>(access, base ? `${base}/requests` : null);
-  const starts = useResource<{ data: ProjectStart[] }>(access, base ? `${base}/project-starts` : null);
+  const ended = linkEnded(business?.link);
+  const shared = overview.error?.data.error === "shared_record" ? overview.error.message : "";
+  const live = ended || shared ? null : base;
+  const starts = useResource<{ data: ProjectStart[] }>(access, live ? `${live}/project-starts` : null);
 
-  const offered = useResource<unknown>(access, base && tab === "requests" && !section ? `${base}/request-types` : null);
+  const offered = useResource<unknown>(access, live && tab === "requests" && !section ? `${live}/request-types` : null);
   const included = readIncluded(offered.data);
-  const works = useProjectList(access, base);
+  const works = useProjectList(access, live);
   const projectRows = joinWorks(starts.data?.data ?? [], works.rows);
   const firstRunning = projectRows.find((work) => work.summary && ["active", "paused"].includes(work.summary.status));
   const projectIds = projectRows.flatMap((work) => (work.project && (!work.summary || work.summary.waiting_for_you || work === firstRunning || work.id === props.openWork || projectRows.length === 1) ? [work.project.id] : []));
-  const projects = useProjects(access, base, projectIds);
+  const projects = useProjects(access, live, projectIds);
   const openRow = projectRows.length === 1 ? projectRows[0] : projectRows.find((work) => work.id === props.openWork);
   const workLoading = works.rows === null && !openRow ? projects.loading : Boolean(openRow?.project && !projects.rows[openRow.project.id]);
   const [changes, setChanges] = useState<string | null>(null);
@@ -493,6 +505,12 @@ function Panel(props: PanelProps) {
     setRequestView({ kind: "open", id });
     window.scrollTo(0, 0);
   });
+
+  const lost = !ended && [overview.error, requests.error, starts.error].some((failure) => failure?.data.error === "link_ended");
+  const reread = props.retry;
+  useEffect(() => {
+    if (lost) reread();
+  }, [lost, reread]);
 
   const view = overview.data?.overview ?? null;
   const requestRows = requests.data?.requests ?? [];
@@ -623,7 +641,9 @@ function Panel(props: PanelProps) {
     newRequest(text);
   }
 
-  const composing = ready && !section;
+  const shownTab: Tab = ended && tab !== "payments" && tab !== "requests" ? "payments" : tab;
+  const closed = Boolean(shared) && props.central !== null;
+  const composing = ready && !section && !ended && !closed && (!shared || tab === "chat" || (tab === "requests" && requestView.kind === "open"));
 
   const hint = asking ? flow.hint : target?.kind === "changes" ? "Un cambio por línea" : target?.kind === "code" ? "Código de 6 números" : target ? (target.format === "text" ? "Escribe la información" : "https://") : threadPath ? "Escribe tu mensaje" : "Escríbenos qué necesitas";
   const limit = asking ? flow.limit : target?.kind === "changes" || (target?.kind === "material" && target.format !== "text") ? CHANGES_MAX : target?.kind === "code" ? 12 : target ? 5000 : 4000;
@@ -676,10 +696,15 @@ function Panel(props: PanelProps) {
     </div>
   ) : undefined;
 
-  const tabs = TABS.filter(([key]) => key !== "work" || projectRows.length > 0 || tab === "work");
+  const tabs: [Tab, string][] = ended
+    ? [
+        ["payments", "Pagos"],
+        ["requests", "Cotizaciones"],
+      ]
+    : TABS.filter(([key]) => key !== "work" || (!shared && (projectRows.length > 0 || tab === "work")));
 
   function arrows(event: KeyboardEvent<HTMLDivElement>) {
-    const at = tabs.findIndex(([key]) => key === tab);
+    const at = tabs.findIndex(([key]) => key === shownTab);
     const to = { ArrowRight: (at + 1) % tabs.length, ArrowLeft: (at + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 }[event.key];
     if (to === undefined) return;
     event.preventDefault();
@@ -707,7 +732,7 @@ function Panel(props: PanelProps) {
           Inicio
         </button>
         {props.signedIn && person?.unverified ? verify : null}
-        <AccountArea key={confirmed} access={access} section={section} signedIn={props.signedIn} email={person?.email ?? ""} />
+        <AccountArea key={confirmed} access={access} section={section} signedIn={props.signedIn} email={person?.email ?? ""} central={props.central} />
       </>
     );
   } else if (props.bootError) {
@@ -772,6 +797,17 @@ function Panel(props: PanelProps) {
         }}
       />
     );
+  } else if (base && siteId !== null && closed) {
+    body = (
+      <>
+        <p className="band" role="status">
+          <span>{shared}</span>
+        </p>
+        <button type="button" className="link" onClick={props.logout}>
+          Cerrar sesión
+        </button>
+      </>
+    );
   } else if (base && siteId !== null) {
     body = (
       <>
@@ -795,8 +831,8 @@ function Panel(props: PanelProps) {
               role="tab"
               id={`tab-${key}`}
               aria-controls="view"
-              aria-selected={tab === key}
-              tabIndex={tab === key ? 0 : -1}
+              aria-selected={shownTab === key}
+              tabIndex={shownTab === key ? 0 : -1}
               onClick={() => {
                 props.setTab(key);
                 if (key === "requests") props.setRequestView({ kind: "list" });
@@ -808,8 +844,21 @@ function Panel(props: PanelProps) {
             </button>
           ))}
         </div>
-        <div className="panel-view" role="tabpanel" id="view" aria-labelledby={`tab-${tab}`} key={base}>
-          {props.welcome ? (
+        <div className="panel-view" role="tabpanel" id="view" aria-labelledby={`tab-${shownTab}`} key={base}>
+          {ended ? (
+            <p className="band">
+              <span>{endedText(provider, business?.link?.ended_at ?? null)}</span>
+            </p>
+          ) : null}
+          {shared && shownTab !== "chat" && shownTab !== "requests" ? (
+            <div className="band" role="status">
+              <span>{shared}</span>
+              <button type="button" className="link" onClick={() => props.setTab("chat")}>
+                Ir al chat
+              </button>
+            </div>
+          ) : null}
+          {props.welcome && !ended ? (
             <div className="band">
               <span>¡Bienvenido! Si quieres entrar con contraseña, créala en Seguridad.</span>
               <button type="button" className="link" onClick={() => props.openAccount("security")}>
@@ -821,15 +870,17 @@ function Panel(props: PanelProps) {
             </div>
           ) : null}
           {props.returning && (props.returning.siteId === null || props.returning.siteId === siteId) ? <Confirming access={access} base={base} payKey={props.returning.key} onDone={refresh} /> : null}
-          {tab === "chat" ? (
+          {shared && shownTab !== "chat" && shownTab !== "requests" ? null : shownTab === "chat" ? (
             <div className="list">
               <section>
                 <h2>Conversación</h2>
                 <Thread key={base} access={access} path={`${base}/messages`} provider={provider} version={props.chatVersion} />
               </section>
             </div>
-          ) : tab === "requests" ? (
+          ) : shownTab === "requests" ? (
             <Requests
+              ended={ended}
+              closedToNew={Boolean(shared)}
               access={access}
               base={base}
               view={requestView}
@@ -844,7 +895,7 @@ function Panel(props: PanelProps) {
               onView={props.setRequestView}
               onChange={refresh}
             />
-          ) : tab === "work" ? (
+          ) : shownTab === "work" ? (
             starts.loading || works.loading || workLoading ? (
               <Loading />
             ) : projectRows.length === 0 ? (
@@ -889,7 +940,7 @@ function Panel(props: PanelProps) {
             ) : (
               <Loading />
             )
-          ) : tab === "payments" ? (
+          ) : shownTab === "payments" ? (
             <Payments access={access} base={base} siteId={siteId} overview={view} provider={provider} onChange={refresh} />
           ) : requests.loading || starts.loading || works.loading || projects.loading ? (
             <Loading />

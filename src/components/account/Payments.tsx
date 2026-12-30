@@ -159,7 +159,7 @@ export default function Payments({ access, base, siteId, overview, provider, onC
                 <PendingRow key={item.key} access={access} base={base} siteId={siteId} item={item} online={overview.can_pay_online === true} transfer={takesTransfer(overview)} primary={item.key === firstPayable} provider={provider} onChange={onChange} />
               ))}
             </ul>
-            <p className="note">{howToPay(overview, provider)}</p>
+            {howToPay(overview, provider) ? <p className="note">{howToPay(overview, provider)}</p> : null}
           </>
         )}
       </section>

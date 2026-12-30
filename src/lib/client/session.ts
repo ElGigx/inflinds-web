@@ -5,6 +5,7 @@ export const PAY_KEY = "merez.portal.paying";
 export const DECLINED_KEY = "inflinds.client.declined";
 export const PKCE_PREFIX = "merez.account.pkce.";
 const PAY_TTL_MS = 2 * 60 * 60 * 1000;
+const ENTRY_TTL_MS = 10 * 60 * 1000;
 
 export interface Environment {
   api: string;
@@ -386,6 +387,15 @@ export function createClient(env: Environment) {
     }
   }
 
+  async function entryUrl(accountHome: string): Promise<string> {
+    const verifier = randomToken(48);
+    const state = randomToken(24);
+    const challenge = await challengeFor(verifier);
+    write(env.local, PKCE_PREFIX + state, JSON.stringify({ service: "portal", verifier, redirectUri, expiresAt: Date.now() + ENTRY_TTL_MS }));
+    const query = new URLSearchParams({ service: "portal", redirect_uri: redirectUri, state, code_challenge: challenge, code_challenge_method: "S256" });
+    return `${accountHome.replace(/\/$/, "")}/login/?${query}`;
+  }
+
   function keepEntry(claim: string | null, access: string | null): void {
     if (claim) {
       write(env.session, CLAIM_KEY, claim);
@@ -414,7 +424,7 @@ export function createClient(env: Environment) {
     drop(env.local, PAY_KEY);
   }
 
-  return { accountToken, portalToken, reply, portal, portalFile, open, authorize, decline, askAgain, openedByAccess, holder, keepAccount, acceptInvitation, finishReturn, signOut, keepEntry, rememberPayment, returningPayment, forgetPayment };
+  return { accountToken, portalToken, reply, portal, portalFile, open, authorize, decline, askAgain, openedByAccess, holder, keepAccount, acceptInvitation, finishReturn, signOut, keepEntry, entryUrl, rememberPayment, returningPayment, forgetPayment };
 }
 
 export type Client = ReturnType<typeof createClient>;

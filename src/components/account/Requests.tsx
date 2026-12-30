@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { includedText, money, quoteChanged, REQUEST_STATUS, respondText, termLines, type Included, type RequestRow, type StartTerms } from "@/lib/client/rules";
+import { acceptedQuote, includedText, money, quoteChanged, REQUEST_STATUS, respondText, termLines, type Included, type RequestRow, type StartTerms } from "@/lib/client/rules";
 import { webLink } from "@/lib/client/entry";
 import { ApiError } from "@/lib/client/session";
 import { actionError, errorText, Icon, Loading, Modal, openFile, Problem, type PanelAccess } from "./parts";
@@ -211,8 +211,54 @@ function Detail({ access, base, id, provider, version, onBack, onChange }: { acc
   );
 }
 
-export default function Requests({ access, base, view, flow, included, requests, provider, version, onView, onNew, onChat, onKeep, onChange }: { access: PanelAccess; base: string; view: RequestView; flow: RequestTalk; included: Included | null; onNew: () => void; onChat: (text: string) => void; onKeep: (text: string) => void; requests: { data: RequestRow[] | null; error: string; reload: () => void }; provider: string; version: number; onView: (view: RequestView) => void; onChange: () => void }) {
-  if (view.kind === "new") {
+function Accepted({ access, base, rows, error, reload }: { access: PanelAccess; base: string; rows: RequestRow[] | null; error: string; reload: () => void }) {
+  const [failed, setFailed] = useState("");
+
+  async function pdf(id: number) {
+    setFailed("");
+    try {
+      await openFile(await access.client.portalFile(`${base}/requests/${id}/quote-pdf`), "cotizacion.pdf");
+    } catch (failure) {
+      setFailed(actionError(access, failure));
+    }
+  }
+
+  return (
+    <div className="list">
+      <section>
+        <h2>Cotizaciones aceptadas</h2>
+        {rows === null ? error ? <Problem message={error} retry={reload} /> : <Loading /> : null}
+        {rows?.length === 0 ? <p className="mute">No hay cotizaciones aceptadas.</p> : null}
+        <ul>
+          {(rows ?? []).map((row) => (
+            <li className="row stack" key={row.id}>
+              <div className="body">
+                <b>{row.title}</b>
+              </div>
+              <div className="value">{row.quoted_price_cop != null ? money(row.quoted_price_cop) : null}</div>
+              {row.has_quote_document ? (
+                <div className="acts">
+                  <button type="button" className="link" onClick={() => void pdf(row.id)} aria-label={`Ver la cotización de ${row.title}`}>
+                    Ver la cotización (PDF)
+                  </button>
+                </div>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+        {failed ? (
+          <p className="error" role="alert">
+            {failed}
+          </p>
+        ) : null}
+      </section>
+    </div>
+  );
+}
+
+export default function Requests({ access, base, view, flow, included, requests, provider, version, ended = false, closedToNew = false, onView, onNew, onChat, onKeep, onChange }: { ended?: boolean; closedToNew?: boolean; access: PanelAccess; base: string; view: RequestView; flow: RequestTalk; included: Included | null; onNew: () => void; onChat: (text: string) => void; onKeep: (text: string) => void; requests: { data: RequestRow[] | null; error: string; reload: () => void }; provider: string; version: number; onView: (view: RequestView) => void; onChange: () => void }) {
+  if (ended) return <Accepted access={access} base={base} rows={requests.data?.filter(acceptedQuote) ?? null} error={requests.error} reload={requests.reload} />;
+  if (view.kind === "new" && !closedToNew) {
     return (
       <NewRequest
         flow={flow}
@@ -238,9 +284,11 @@ export default function Requests({ access, base, view, flow, included, requests,
       <section>
         <div className="section-head">
           <h2>Tus solicitudes</h2>
-          <button type="button" className={firstQuoted ? "link" : "act"} onClick={onNew}>
-            {flow.started ? "Seguir mi solicitud" : "Nueva solicitud"}
-          </button>
+          {closedToNew ? null : (
+            <button type="button" className={firstQuoted ? "link" : "act"} onClick={onNew}>
+              {flow.started ? "Seguir mi solicitud" : "Nueva solicitud"}
+            </button>
+          )}
         </div>
         {rows === null ? requests.error ? <Problem message={requests.error} retry={requests.reload} /> : <Loading /> : null}
         {rows?.length === 0 ? <p className="mute">Pídele a {provider} lo que necesites: un cambio, una función nueva, una campaña.</p> : null}

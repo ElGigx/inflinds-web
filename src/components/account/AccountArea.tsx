@@ -122,8 +122,22 @@ function PortalPassword({ access }: { access: PanelAccess }) {
   );
 }
 
-export default function AccountArea({ access, section, signedIn, email }: { access: PanelAccess; section: AccountSection; signedIn: boolean; email: string }) {
+export default function AccountArea({ access, section, signedIn, email, central }: { access: PanelAccess; section: AccountSection; signedIn: boolean; email: string; central: string | null }) {
   if (signedIn) return <Embedded section={section} />;
+
+  if (central) {
+    return (
+      <div className="list">
+        <section>
+          <h2>Tu cuenta</h2>
+          <p className="mute">Aquí solo ves tu negocio. Tu perfil, contraseña y sesiones se cambian en la Cuenta Inflinds.</p>
+          <a className="link" href={`${central.replace(/\/$/, "")}/account/?tab=security`}>
+            Ir a mi Cuenta Inflinds
+          </a>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="list">

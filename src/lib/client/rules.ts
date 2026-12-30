@@ -362,14 +362,31 @@ export function howToPay(overview: Overview, provider: string): string {
   const lines: string[] = [];
   if (overview.payments) {
     for (const rail of overview.payments) {
-      if (rail.rail === "wompi" && overview.can_pay_online) lines.push("Para pagar en línea, toca «Pagar».");
       if (rail.rail === "bre-b" && rail.key) lines.push(`Por transferencia: Bre-B a la llave ${rail.key}${rail.instructions ? ` · ${rail.instructions}` : ""}. Después toca «Ya pagué» y ${provider} lo confirma.`);
     }
   } else if (overview.payment?.key) {
     lines.push(`Transfiere por Bre-B a la llave ${overview.payment.key}${overview.payment.instructions ? ` · ${overview.payment.instructions}` : ""}. Después toca «Ya pagué» y ${provider} lo confirma.`);
   }
-  if (lines.length === 0 && overview.can_pay_online) return "Para pagar en línea, toca «Pagar».";
+  if (lines.length === 0 && overview.can_pay_online) return "";
   return lines.length > 0 ? lines.join(" ") : `Paga con el medio que acordaste con ${provider} y toca «Ya pagué»: le llega el aviso y lo confirma.`;
+}
+
+export interface Link {
+  status: string;
+  ended_at: string | null;
+}
+
+export function linkEnded(link: Link | null | undefined): boolean {
+  return link?.status === "ended";
+}
+
+export function endedText(provider: string, endedAt: string | null): string {
+  const when = endedAt && !Number.isNaN(Date.parse(endedAt)) ? ` el ${formatDay(endedAt)}` : "";
+  return `Tu vínculo con ${provider} terminó${when}: aquí ves tus recibos y cotizaciones aceptadas, y pagas lo pendiente.`;
+}
+
+export function acceptedQuote(row: { status: string }): boolean {
+  return row.status === "accepted" || row.status === "done";
 }
 
 export function capitalized(text: string): string {
