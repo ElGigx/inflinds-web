@@ -23,7 +23,7 @@ export default function DocumentsExample() {
   const beside = !phone && room(256) >= 600;
   const list = narrowed ? 256 : full;
   const state = approved ? "Aprobado" : "Borrador";
-  const talk = size - 100 - list - (open && beside ? sheet + 8 : 0);
+  const talk = size - 92 - list - (open && beside ? sheet + 8 : 0);
   const labels = [
     { x: 72 + list / 2, text: `Lista ${list}` },
     { x: 80 + list + talk / 2, text: `Conversación ${talk}` },
