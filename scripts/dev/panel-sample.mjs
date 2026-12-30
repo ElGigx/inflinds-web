@@ -15,7 +15,15 @@ const SIZES = [[1280, 720], [768, 1024], [375, 812], [375, 667], [320, 640]];
 const DARK = { brand: { name: "Marca oscura", colors: { brand: "#8ab4ff", ink: "#eef0f4", paper: "#101418", accent: "#ffd80a" } } };
 const ACCOUNT_SCRIPT = process.env.ACCOUNT_SCRIPT ?? "C:/Inflinds3/code/merez-unified-client-entry/packages/sdk/dist/merez-account-1.20.1.js";
 const LONG = Array.from({ length: 16 }, (_, at) => `Renglón ${at + 1}: necesitamos ajustar el texto de la sección de servicios y las fotos.`).join("\n");
-const IDENTITY = { account: { name: "Ana Prueba", email: "ana@example.test", email_verified: true }, services: [{ service: "merez", domain: "panel.example.test" }] };
+const PERSON = { name: "Ana Prueba", email: "ana@example.test", email_verified: true, created_at: "2026-02-10T12:00:00Z" };
+const IDENTITY = {
+  account: PERSON,
+  reauth_fresh: true,
+  password: { defined: true, changed_at: "2026-10-02T12:00:00Z" },
+  google: { available: false, linked: false, email: null, linked_at: null },
+  sessions: [{ id: 1, current: true, device: "Chrome en este equipo", last_used_at: "2026-12-30T12:00:00Z", created_at: "2026-12-30T12:00:00Z" }],
+  services: [{ service: "merez", name: "Merez", domain: "panel.example.test", linked_at: "2026-05-01T12:00:00Z", last_used_at: "2026-12-30T12:00:00Z" }],
+};
 const SCREENS = ["home", "requests", "payments", "chat"];
 const OVERLAYS = ["menu", "bell", "view"];
 
@@ -99,9 +107,9 @@ async function open(browser, entry, width, height, state, options = {}) {
   page.on("request", (incoming) => {
     const url = new URL(incoming.url());
     const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
-    if (url.pathname.endsWith("/identity/account")) {
+    if (url.pathname.includes("/identity/")) {
       if (incoming.method() === "OPTIONS") return incoming.respond({ status: 204, headers: cors });
-      return incoming.respond({ status: options.linked ? 200 : 401, headers: cors, contentType: "application/json", body: JSON.stringify(options.linked ? IDENTITY : {}) });
+      return incoming.respond({ status: options.linked ? 200 : 401, headers: cors, contentType: "application/json", body: JSON.stringify(!options.linked ? {} : url.pathname.endsWith("/identity/account") ? IDENTITY : url.pathname.endsWith("/identity/me") ? { account: PERSON } : { google: false }) });
     }
     if (url.origin !== SITE && /merez-account[^/]*\.js$/.test(url.pathname)) return incoming.respond({ status: 200, headers: cors, contentType: "text/javascript", body: readFileSync(ACCOUNT_SCRIPT) });
     if (url.pathname.includes("/portal-session")) {
@@ -326,6 +334,12 @@ async function behaviour(browser) {
       await page.click('.cp [data-tab="chat"]');
       await settle();
       report[`${set} chat opens at end`] = await page.evaluate(() => Math.round(document.documentElement.scrollHeight - innerHeight - scrollY));
+      list.push({ id: 90, mine: false, system: false, body: "Llega sin que hayas enviado nada.", created_at: "2026-12-30T14:00:00Z" });
+      await wait(16000);
+      report[`${set} chat arrival at end`] = await page.evaluate(() => {
+        const last = [...document.querySelectorAll(".cp .bubble")].at(-1);
+        return { text: last.textContent.slice(0, 20), seen: last.getBoundingClientRect().bottom <= document.querySelector(".cp .dock").getBoundingClientRect().top };
+      });
       await page.evaluate((text) => {
         const field = document.querySelector("#msg");
         Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(field, text);
@@ -406,11 +420,28 @@ async function behaviour(browser) {
       await wait(400);
       report[`${set} linked menu`] = await page.evaluate(() => [...document.querySelectorAll("dialog[open] .item")].map((node) => `${node.textContent.trim()}${node.href ? ` -> ${node.href}` : ""}`));
       await take(page, set, "13. Cuenta vinculada: Abrir Merez", width);
+      await page.goto(`${SITE}/account/`, { waitUntil: "networkidle0" });
+      await page.click('.cp [aria-label="Abrir menú"]');
+      await clickText(page, "dialog[open] .item", "Mi cuenta");
+      await clickText(page, "dialog[open] .item", "Perfil");
+      await wait(2000);
+      const moves = [await at(page)];
+      for (const move of ["goBack", "goForward"]) {
+        await page[move]();
+        await wait(2000);
+        moves.push(`${move} ${await at(page)}`);
+      }
+      report[`${set} profile history`] = moves;
       await page.context.close();
       for (const [key, label] of [["profile", "14. Perfil"], ["security", "15. Seguridad"]]) {
         const account = await open(browser, null, width, height, "normal", { linked: true, search: `?tab=${key}` });
         await wait(3000);
         report[`${set} ${key} address`] = await at(account);
+        report[`${set} ${key} shown`] = await account.evaluate(() => {
+          const root = document.querySelector(".cp .account-root")?.shadowRoot;
+          const green = [...(root?.querySelectorAll("*") ?? [])].filter((node) => node.textContent.trim() && getComputedStyle(node).color === "rgb(27, 116, 67)");
+          return { text: (root?.textContent ?? "").replace(/\s+/g, " ").slice(-200), green: green.map((node) => node.textContent.trim().slice(0, 30)) };
+        });
         await take(account, set, label, width);
         await account.context.close();
       }

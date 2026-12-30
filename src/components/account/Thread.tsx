@@ -21,6 +21,16 @@ export default function Thread({ access, path, provider, version, chat = false }
   const pinned = useRef(0);
   const sent = useRef(version);
   const waiting = useRef(false);
+  const atEnd = useRef(false);
+
+  useEffect(() => {
+    if (!chat) return;
+    const track = () => {
+      atEnd.current = document.documentElement.scrollHeight - window.innerHeight - window.scrollY < 80;
+    };
+    window.addEventListener("scroll", track, { passive: true });
+    return () => window.removeEventListener("scroll", track);
+  }, [chat]);
   const { client, authLost } = access;
 
   useEffect(() => {
@@ -80,7 +90,10 @@ export default function Thread({ access, path, provider, version, chat = false }
         room.current.style.height = `${Math.max(0, foot - bar - below - 16)}px`;
       }
       if (own && node) node.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-      else if (first && chat && messages.length > 0) end.current?.scrollIntoView({ block: "end" });
+      else if (chat && messages.length > 0 && (first || (!pinned.current && atEnd.current))) {
+        end.current?.scrollIntoView({ block: "end" });
+        atEnd.current = true;
+      }
     });
     return () => cancelAnimationFrame(frame);
   }, [messages, version, chat]);

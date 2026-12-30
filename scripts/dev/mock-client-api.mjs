@@ -332,7 +332,7 @@ function createRequest(body, res) {
 }
 
 function receipt() {
-  return `<!doctype html><html lang="es"><body><h1>Comprobante de pago A-0042</h1><dl><dt>Recibido de</dt><dd>Panadería La Espiga</dd><dt>Concepto</dt><dd>Cuidado del sitio web</dd><dt>Valor</dt><dd>$ 180.000</dd><dt>Medio</dt><dd>Transferencia Bre-B</dd></dl><small>Este comprobante no es una factura.</small><script>window.__injected = true</script></body></html>`;
+  return `<!doctype html><html lang="es"><body><h1>Comprobante de pago A-0042</h1><dl><dt>Recibido de</dt><dd>Panadería La Espiga</dd><dt>Concepto</dt><dd>Cuidado del sitio web</dd><dt>Valor</dt><dd>$ 180.000</dd><dt>Medio</dt><dd>Transferencia bancaria</dd></dl><small>Este comprobante no es una factura.</small><script>window.__injected = true</script></body></html>`;
 }
 
 function portal(method, path, url, body, token, res) {
