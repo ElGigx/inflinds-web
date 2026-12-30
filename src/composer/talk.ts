@@ -1,6 +1,7 @@
 import { CASTOR, COLIBRI, mascotSvg } from "./mascot";
 import { pixelArt } from "./mascot/items";
 import { artSvg } from "./mascot/stage";
+import { sanitizeHtml } from "./sanitize";
 import { solveChallenge } from "./challenge";
 import { contactProblem, suggestEmail } from "./contact";
 import {
@@ -28,7 +29,6 @@ import {
   chooseSpace,
   draftPlan,
   emptyDraft,
-  emptyPlan,
   hasDraft,
   isBlank,
   moduleNamed,
@@ -45,7 +45,7 @@ import {
   apartLine,
   builtPlan,
   chevron,
-  emptyServices,
+  emptyCard,
   factsOf,
   knowledgeMarkup,
   proposedPlan,
@@ -67,6 +67,7 @@ const DIRECTORY_MS = 1500;
 const SIMILAR_LIMIT = 4;
 const STALLED_LIMIT = 2;
 const ARMING = "Marca lo que necesitas. Si dudas, pregúntame aquí.";
+const EMPTY_PLAN = "Aquí verás tu plan y lo que pagarás.";
 const FOLD = '<svg class="mzb-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6l-6 6 6 6M19 6l-6 6 6 6"/></svg>';
 const CONSENT = "Autorizo el tratamiento de mis datos para que me contacten, según la política de datos.";
 const DECLINED = "Listo, no guardo tus datos. Sin ellos no puedo usar la IA, pero puedes buscar, ver precios y armar tu solución.";
@@ -199,7 +200,7 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
 </section>
 <aside class="mzb-plan" id="mzb-plan" aria-label="Tu plan" hidden></aside>
 <div class="mzb-planbar" hidden></div>
-<button type="button" class="mzb-peek" data-view-tab="talk">${avatar}<span data-said></span><b>Ver chat</b></button>
+<button type="button" class="mzb-peek" data-view-tab="talk"><span data-said></span><b>Ver chat</b></button>
 <div class="mzb-talk-dock">
 <div class="mzb-talk-check" hidden></div>
 <form class="mzb-talk-form" data-ask="chat" novalidate>
@@ -350,29 +351,21 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
       const apart = confirmed()?.separate_modules.length ? apartLine("los módulos que no trae tu plan") : "";
       if (current) shown = proposedPlan(proposal, current, links, chat.planNotes?.[current.plan.key] ?? null, apart);
     }
-    planCard.hidden = planBar.hidden = !shown;
+    planBar.hidden = !shown;
+    planCard.hidden = false;
     planCard.toggleAttribute("data-empty", !shown);
-    if (!shown && services && element.dataset.view === "build") {
-      planCard.hidden = false;
-      planCard.innerHTML = emptyServices(services.proposal);
-      return;
-    }
-    if (!shown && catalog && staged() && element.dataset.view === "build") {
-      planCard.hidden = false;
-      planCard.innerHTML = emptyPlan(catalog, agent);
-      return;
-    }
     if (!shown) {
       element.removeAttribute("data-plan-open");
-      planCard.replaceChildren();
       planBar.replaceChildren();
+      const blank = services ? emptyCard(services.proposal.name, services.proposal.title, services.proposal.empty) : emptyCard("Tu plan", "Aún vacío", EMPTY_PLAN);
+      planCard.innerHTML = sanitizeHtml(blank);
       return;
     }
     const open = element.hasAttribute("data-plan-open");
     const reading = planCard.querySelector(".mzb-plan-body")?.scrollTop ?? 0;
     const held = planCard.contains(doc.activeElement) ? (doc.activeElement as HTMLElement).dataset.planTerm : undefined;
-    planCard.innerHTML = `<div class="mzb-plan-head"><h2><small>${esc(shown.kicker ?? "Tu plan")}</small>${esc(shown.name)}</h2><button type="button" data-view-tab="build">Cambiar</button></div><div class="mzb-plan-body">${shown.body}</div><div class="mzb-plan-foot">${shown.foot}</div>`;
-    planBar.innerHTML = `<button type="button" data-plan-toggle aria-expanded="${open}" aria-controls="mzb-plan">${shown.bar ? (open ? "" : shown.bar) : `<b>${esc(shown.name)} · ${esc(shown.figure)}</b>`}<small>${open ? "Volver" : "Ver qué trae"}${chevron(!open)}</small></button>${shown.action}`;
+    planCard.innerHTML = sanitizeHtml(`<div class="mzb-plan-head"><h2><small>${esc(shown.kicker ?? "Tu plan")}</small>${esc(shown.name)}</h2><button type="button" data-view-tab="build">Cambiar</button></div><div class="mzb-plan-body">${shown.body}</div><div class="mzb-plan-foot">${shown.foot}</div>`);
+    planBar.innerHTML = sanitizeHtml(`<button type="button" data-plan-toggle aria-expanded="${open}" aria-controls="mzb-plan">${shown.bar ? (open ? "" : shown.bar) : `<b>${esc(shown.name)} · ${esc(shown.figure)}</b>`}<small>${open ? "Volver" : "Ver qué trae"}${chevron(!open)}</small></button>${shown.action}`);
     (planCard.querySelector(".mzb-plan-body") as HTMLElement).scrollTop = reading;
     if (held) planCard.querySelector<HTMLElement>(`[data-plan-term="${held}"]`)?.focus({ preventScroll: true });
   };
@@ -388,13 +381,13 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
     panel.hidden = true;
     buildHost.hidden = false;
     foldName.textContent = element.dataset.view === "build" ? (loaded.copy?.title ?? "Armar") : "Armar";
-    stageTabs.innerHTML = loaded.groups
+    stageTabs.innerHTML = sanitizeHtml(loaded.groups
       .map((item, at) => {
         const marked = picked(item.key);
         const on = at === group;
         return `<button type="button" role="tab" id="mzb-group-${esc(item.key)}" data-stage="${at}" aria-controls="mzb-group-panel" aria-selected="${on}" tabindex="${on ? 0 : -1}">${esc(item.label)}${marked ? `<i>${marked}<span class="mzb-sr"> marcados</span></i>` : ""}</button>`;
       })
-      .join("");
+      .join(""));
     const current = stageTabs.querySelector<HTMLElement>('[aria-selected="true"]');
     buildHost.id = "mzb-group-panel";
     buildHost.setAttribute("role", "tabpanel");
@@ -429,8 +422,8 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
     foldName.textContent = !stageTabs.hidden && element.dataset.view === "build" ? "Arma tu plan" : "Armar";
     if (!catalog || stageTabs.hidden) return;
     const row = stageTabs.scrollLeft;
-    stageTabs.innerHTML = stagesMarkup(catalog, draft);
-    panel.innerHTML = panelMarkup(catalog, draft, proposal, agent, confirmed());
+    stageTabs.innerHTML = sanitizeHtml(stagesMarkup(catalog, draft));
+    panel.innerHTML = sanitizeHtml(panelMarkup(catalog, draft, proposal, agent, confirmed()));
     const current = stageTabs.querySelector<HTMLElement>('[aria-selected="true"]');
     panel.setAttribute("aria-labelledby", current?.id ?? "");
     stageTabs.scrollLeft = row;
@@ -483,7 +476,7 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
   const showAbout = (key: string) => {
     const item = catalog ? moduleNamed(catalog, key) : undefined;
     if (!item || typeof about.showPopover !== "function") return;
-    about.innerHTML = aboutMarkup(item);
+    about.innerHTML = sanitizeHtml(aboutMarkup(item));
     about.showPopover();
   };
 
@@ -516,7 +509,7 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
 
   const paintKnowledge = () => {
     knowledge.hidden = !progress;
-    if (progress) knowledge.innerHTML = knowledgeMarkup(progress, factsOpen);
+    if (progress) knowledge.innerHTML = sanitizeHtml(knowledgeMarkup(progress, factsOpen));
     else knowledge.replaceChildren();
   };
 
@@ -814,7 +807,7 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
     later.textContent = fixing ? "Dejar así" : "Ahora no";
     if (fixing) legal.textContent = progress?.known.some((fact) => fact.key === fixing?.key) ? "Solo cambia este dato" : chat.keepsFacts ? "Para entender lo que necesitas" : "Para afinar tu plan";
     else if (!asking) {
-      legal.innerHTML = session.token && !adopted ? `Respuestas con IA · ${policyLink}` : `Nada sale de aquí sin tu permiso · ${policyLink}`;
+      legal.innerHTML = sanitizeHtml(session.token && !adopted ? `Respuestas con IA · ${policyLink}` : `Nada sale de aquí sin tu permiso · ${policyLink}`);
     } else if (asking.consent) legal.textContent = "Todavía no he enviado tus datos";
     else legal.textContent = STEPS[asking.steps[asking.at]].note;
   };
@@ -1555,6 +1548,7 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
   doc.addEventListener("visibilitychange", listen);
   paint();
   paintKnowledge();
+  paintPlan();
   loadStages();
 
   return {
@@ -1591,6 +1585,7 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
       bottom();
     },
     escape() {
+      const typing = form.contains(doc.activeElement);
       if (fixing) {
         stopFixing();
         return true;
@@ -1598,10 +1593,12 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
       if (element.hasAttribute("data-plan-open")) {
         element.removeAttribute("data-plan-open");
         paintPlan();
+        if (!typing) planBar.querySelector<HTMLElement>("[data-plan-toggle]")?.focus({ preventScroll: true });
         return true;
       }
       if (element.dataset.view === "build") {
         view("talk");
+        if (!typing) (fold.getClientRects().length ? fold : find<HTMLButtonElement>('.mzb-views [data-view-tab="build"]')).focus({ preventScroll: true });
         return true;
       }
       if (!finder?.open) return false;

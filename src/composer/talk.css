@@ -687,7 +687,7 @@ html[data-mzb-talking] {
 
 .mzb-mark {
   padding-top: 5px;
-  border-top: 3px solid hsl(var(--slate-30));
+  border-top: 3px solid hsl(var(--slate-50));
   color: hsl(var(--ink-95) / 0.72);
   font-size: 13px;
   white-space: nowrap;
@@ -839,6 +839,7 @@ html[data-mzb-talking] {
   min-height: 0;
   --background: var(--paper-0);
   --on-background: var(--ink-95);
+  --on-surface: var(--ink-95);
   --on-surface-variant: var(--ink-95) / 0.72;
   --surface-container-lowest: var(--paper-0);
   --selected: var(--night-900);
@@ -1177,21 +1178,6 @@ html[data-mzb-talking] {
   -webkit-line-clamp: 2;
 }
 
-.mzb .mzb-peek .mzb-avatar {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: hsl(var(--leaf-100, 109.286 53.846% 89.804%));
-}
-
-.mzb .mzb-peek .mascot {
-  width: 28px;
-  height: 28px;
-}
-
 .mzb-peek b {
   white-space: nowrap;
   text-decoration: underline;
@@ -1426,7 +1412,7 @@ html[data-mzb-talking] {
   }
 }
 
-@media (max-width: 1279px) {
+@media (max-width: 1023px) {
   .mzb-talk-who {
     position: absolute;
     width: 1px;
@@ -1505,7 +1491,8 @@ html[data-mzb-talking] {
     background: color-mix(in srgb, hsl(var(--ink-95)) 8%, hsl(var(--paper-0)));
   }
 
-  .mzb-talk:has(> .mzb-plan:not([hidden])) {
+  .mzb-talk:has(> .mzb-plan:not([hidden], [data-empty])),
+  .mzb-talk[data-view="build"]:has(> .mzb-plan:not([hidden])) {
     grid-template-columns: minmax(0, 1fr) 288px;
   }
 
@@ -1594,13 +1581,19 @@ html[data-mzb-talking] {
   }
 }
 
-@media (min-width: 1280px) and (min-height: 481px) {
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 481px) {
+  .mzb-talk[data-view="talk"] > .mzb-plan[data-empty] {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 481px) {
   .mzb-talk {
     --mzb-side: max(24px, calc((100vw - 1392px) / 2));
   }
 
   .mzb .mzb-talk.mzb-talk:not([hidden]) {
-    grid-template-columns: minmax(300px, 1fr) minmax(0, 720px) minmax(300px, 1fr);
+    grid-template-columns: minmax(clamp(256px, 25vw, 300px), 1fr) minmax(0, 720px) minmax(clamp(256px, 25vw, 300px), 1fr);
   }
 
   .mzb-talk > .mzb-talk-top {
@@ -1704,5 +1697,11 @@ html[data-mzb-talking] {
   .mzb .mzb-talk[data-view] > .mzb-peek,
   .mzb .mzb-views {
     display: none;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) and (min-height: 481px) {
+  .mzb-talk > .mzb-plan:not([hidden]) {
+    padding-inline: 12px;
   }
 }

@@ -1,3 +1,4 @@
+import { sanitizeHtml } from "./sanitize";
 import { esc } from "./escape";
 import { icon } from "./icons";
 import type { BusinessDirectory, BusinessType } from "./types";
@@ -58,13 +59,19 @@ export function createFinder(doc: Document, hooks: FinderHooks): Finder {
   element.hidden = true;
   element.setAttribute("role", "region");
   element.setAttribute("aria-labelledby", "mzb-types-title");
-  element.innerHTML = `<div class="mzb-types-head">
+  const paint = (target: Element, markup: string) => {
+    target.innerHTML = sanitizeHtml(markup);
+  };
+  paint(
+    element,
+    `<div class="mzb-types-head">
   <button type="button" class="mzb-talk-icon" data-types="back" aria-label="Volver a las familias" hidden>${icon("back")}</button>
   <h2 id="mzb-types-title" tabindex="-1"></h2>
   <button type="button" class="mzb-talk-icon" data-types="close" aria-label="Cerrar">×</button>
 </div>
 <div class="mzb-types-list"></div>
-<p class="mzb-sr" role="status"></p>`;
+<p class="mzb-sr" role="status"></p>`,
+  );
   const title = element.querySelector("h2") as HTMLElement;
   const back = element.querySelector('[data-types="back"]') as HTMLButtonElement;
   const list = element.querySelector(".mzb-types-list") as HTMLElement;
@@ -86,29 +93,20 @@ export function createFinder(doc: Document, hooks: FinderHooks): Finder {
     if (title.textContent !== heading) title.textContent = heading;
     back.hidden = !query && !current;
     if (!data) {
-      list.innerHTML = failed
-        ? `<p>No pudimos cargar la lista. Puedes escribirlo abajo.</p>${cell('data-types="retry" class="mzb-types-retry"', "Intentar de nuevo")}`
-        : "<p>Cargando la lista…</p>";
+      paint(list, failed ? `<p>No pudimos cargar la lista. Puedes escribirlo abajo.</p>${cell('data-types="retry" class="mzb-types-retry"', "Intentar de nuevo")}` : "<p>Cargando la lista…</p>");
       return;
     }
     const other = cell('data-types="other"', "No está el mío", "Escríbelo abajo");
     const typeCell = (type: BusinessType, note?: string) => cell(`data-type="${esc(type.key)}"`, type.name, note);
     if (query) {
-      list.innerHTML = found.length
-        ? found
-            .slice(0, RESULT_LIMIT)
-            .map((type) => typeCell(type, data.families.find((item) => item.key === type.family)?.name))
-            .join("")
-        : `<p>Envía «${esc(query)}» y seguimos con eso.</p>`;
+      const hits = found.slice(0, RESULT_LIMIT).map((type) => typeCell(type, data.families.find((item) => item.key === type.family)?.name));
+      paint(list, found.length ? hits.join("") : `<p>Envía «${esc(query)}» y seguimos con eso.</p>`);
       status.textContent = found.length === 1 ? "1 negocio" : `${found.length} negocios`;
     } else if (current) {
-      list.innerHTML =
-        data.types
-          .filter((type) => type.family === current.key)
-          .map((type) => typeCell(type))
-          .join("") + other;
+      const kin = data.types.filter((type) => type.family === current.key).map((type) => typeCell(type));
+      paint(list, kin.join("") + other);
     } else {
-      list.innerHTML = data.families.map((item) => cell(`data-family="${esc(item.key)}"`, item.name, item.examples)).join("") + other;
+      paint(list, data.families.map((item) => cell(`data-family="${esc(item.key)}"`, item.name, item.examples)).join("") + other);
     }
   };
 

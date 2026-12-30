@@ -397,9 +397,3 @@ export function draftPlan(catalog: ComposerCatalog, draft: Draft, proposal: Chat
     foot: `${timeline}${amounts(rows, [total ? `Total por ${term.label}` : "Sin vencimiento", figure])}${outside}${note ? `<p>${esc(note)}</p>` : ""}${action(href, label === "Pagar" ? `Pagar ${figure}` : label)}`,
   };
 }
-
-export function emptyPlan(catalog: ComposerCatalog, agent: string): string {
-  const term = (catalog.terms ?? DEFAULT_TERMS)[0];
-  const rows = catalog.plans.map((plan): [string, string] => [plan.name, plan.free ? "Gratis" : formatPesos(plan.totals[term.key])]);
-  return `<div class="mzb-plan-head"><h2><small>Tu plan</small>Aún vacío</h2></div><div class="mzb-plan-body"><p>Marca lo que necesitas o cuéntale a ${esc(agent)}. Te decimos con cuál te alcanza.</p>${amounts(rows)}<p>Valor por ${esc(term.label)}.</p></div>`;
-}

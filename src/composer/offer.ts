@@ -135,8 +135,8 @@ export function servicesPlan(solution: Solution, proposal: ComposerProposal): Pl
   };
 }
 
-export const emptyServices = (proposal: ComposerProposal) =>
-  `<div class="mzb-plan-head"><h2><small>${esc(proposal.name)}</small>${esc(proposal.title)}</h2></div><div class="mzb-plan-body"><p>${esc(proposal.empty)}</p></div>`;
+export const emptyCard = (kicker: string, title: string, line: string) =>
+  `<div class="mzb-plan-head"><h2><small>${esc(kicker)}</small>${esc(title)}</h2></div><div class="mzb-plan-body"><p>${esc(line)}</p></div>`;
 
 export function builtPlan(solution: Solution, links: OfferLinks): PlanView {
   const figure = totalText(solution);

@@ -305,6 +305,17 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
     }
   };
 
+  const paintSuggestions = (texts: string[]) => {
+    const buttons = texts.map((text) => {
+      const button = doc.createElement("button");
+      button.type = "button";
+      button.setAttribute("data-mzb-suggestion", "");
+      button.textContent = text;
+      return button;
+    });
+    find<HTMLElement>(".mzb-suggestions").replaceChildren(...buttons);
+  };
+
   const search = () => {
     if (mode !== "search") return;
     const query = input.value.trim();
@@ -602,6 +613,7 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
     closeTalk: () => closeTalk(false),
     refresh(invitation) {
       handover?.();
+      if (invitation?.suggestions) paintSuggestions(invitation.suggestions);
       if (!pill) return;
       if (invitation) {
         pill.querySelector(".mzb-pill-wide")!.textContent = invitation.wide;

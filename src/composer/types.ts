@@ -133,7 +133,7 @@ export type ComposerAccess = {
   phoneOnly?: boolean;
 };
 
-export type ComposerInvitation = { wide: string; narrow?: string };
+export type ComposerInvitation = { wide: string; narrow?: string; suggestions?: string[] };
 
 export type ShellOptions = {
   mascotWear?: MascotWear;

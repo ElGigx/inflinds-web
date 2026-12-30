@@ -18,16 +18,19 @@ const shared = [
   { from: origin, into: "", names: list(origin) },
   { from: "packages/ui/mascot", into: "mascot/", names: list("packages/ui/mascot") },
   { from: "packages/ui", into: "", names: ["mascot.css"] },
+  { from: "packages/sdk/src/editor", into: "editor/", names: ["sanitize.ts"] },
 ];
 
 rmSync(target, { recursive: true, force: true });
 mkdirSync(new URL("mascot/", target), { recursive: true });
+mkdirSync(new URL("editor/", target), { recursive: true });
 const files = {};
 for (const { from, into, names } of shared) {
   for (const name of names) {
     const body = git("show", `${commit}:${from}/${name}`)
       .replace(/\r\n/g, "\n")
-      .replaceAll("../../../ui/mascot", "./mascot");
+      .replaceAll("../../../ui/mascot", "./mascot")
+      .replaceAll("../editor/sanitize", "./editor/sanitize");
     writeFileSync(new URL(`${into}${name}`, target), body);
     files[`${into}${name}`] = createHash("sha256").update(body).digest("hex");
   }
