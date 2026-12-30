@@ -139,7 +139,7 @@ export default function Composer({ value, found, canAsk, filtering, searching, p
   if (!open) {
     return (
       <search className="finder">
-        <NoBalance talk={talk} onRecharge={onRecharge} />
+        {searching ? null : <NoBalance talk={talk} onRecharge={onRecharge} />}
         {searching ? (
           <p className="topup strip">
             <span>Buscando en esta pantalla</span>
