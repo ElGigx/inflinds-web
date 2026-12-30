@@ -1593,7 +1593,6 @@ function Panel(props: PanelProps) {
     talking,
     aside,
     place,
-    unrailed: !bar.some((entry) => entry.key === shownTab) && !extras.some((extra) => extra.current),
     pin: desk && listKey ? { on: pinned, toggle: () => prefer({ pins: { ...own.pins, [listKey]: !pinned } }) } : null,
     setSplit,
     setAside,

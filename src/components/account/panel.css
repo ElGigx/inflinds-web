@@ -548,7 +548,7 @@ html:has(.cp) {
 .cp[data-desk] .split.open>:is(.split-list,.split-detail){position:static;max-height:none;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .cp[data-desk] .split.open>.split-list{display:grid;padding:8px;border-radius:var(--cp-r-card);background:var(--cp-block)}
 .cp[data-desk][data-list="off"] .split.open>.split-list{display:none}
-.cp[data-desk] .split.open>.split-list .cards{box-shadow:none;background:none}
+.cp[data-desk] .split.open>.split-list .cards{margin:0;box-shadow:none;background:none}
 .cp[data-desk] .split.open>.split-list .view-head{flex-wrap:wrap}
 .cp[data-desk] .split.open>.split-list .view-head h2{flex:1 1 calc(100% - 56px);order:-2}
 .cp[data-desk] .split.open>.split-list .view-head .pin{order:-1}
@@ -558,7 +558,7 @@ html:has(.cp) {
 .cp[data-desk] .split-detail .related{position:absolute;z-index:2;top:0;bottom:0;right:0;width:var(--rightw);display:grid;align-content:start;gap:8px;overflow-y:auto;overscroll-behavior:contain;padding:8px 8px 12px;border-radius:var(--cp-r-card);background:var(--cp-block)}
 .cp[data-desk][data-right="overlay"] .split-detail .related{bottom:var(--dockh);box-shadow:0 8px 24px var(--cp-backdrop)}
 .cp[data-desk][data-right="off"] .split-detail .related{display:none}
-.cp[data-desk] .split-detail .related .cards{box-shadow:none;background:none}
+.cp[data-desk] .split-detail .related .cards{margin:0;box-shadow:none;background:none}
 .cp[data-desk] .split-detail .related .row{flex-wrap:wrap}
 .cp[data-desk]:has(.split.open) .dock{left:var(--cl);right:var(--cr);padding:10px 0}
 .cp[data-desk]:has(.split.open) .dock-row{width:min(672px,100%)}
@@ -699,3 +699,4 @@ html:has(.cp) {
 .cp .chat{min-height:calc(100dvh - var(--top) - var(--navh) - var(--dockh) - var(--noticeh,0px) - 44px)}
 .cp[data-desk] .notices{margin-inline:var(--pad)}
 .cp[data-desk] .split.open{height:calc(100dvh - var(--top) - 12px - var(--noticeh,0px))}
+@media(min-width:768px) and (max-width:1023px){.cp[data-desk][data-talk] .split.open>.split-detail{display:none}.cp[data-desk][data-talk]:has(.split.open) .dock{padding-inline:24px}}

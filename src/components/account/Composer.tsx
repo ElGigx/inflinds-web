@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { clock } from "@/lib/client/assistant";
 import type { Found } from "@/lib/client/panel";
 import Conversation from "./Conversation";
-import { ListButton, useFrame } from "./work-shared";
+import { useFrame } from "./work-shared";
 import { Icon, More } from "./parts";
 import type { Talk } from "./useAssistant";
 import { useSheet } from "./useSheet";
@@ -207,7 +207,6 @@ export default function Composer({ value, found, canAsk, filtering, mode, summon
       <div className="veil" aria-hidden="true" onClick={() => dismiss(true)} />
       <div className="sheet">
         <div className="sheet-head">
-          {frame.desk && frame.talking && !frame.list && frame.unrailed ? <ListButton /> : null}
           <label htmlFor="find">{title}</label>
           {text || (canAsk && !searching) ? (
             <More label="Más de este mensaje">

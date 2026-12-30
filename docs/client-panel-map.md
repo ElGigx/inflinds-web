@@ -165,3 +165,19 @@ Page scroll exceptions (C15) at 320x640: Hoy, Chat and Inventario scroll. Not ch
 The rail is 64 closed and 216 open, with no box. The mark turns into "Expandir menú" on hover or focus. Side blocks share one width (a quarter of the window, 256 to 380), 8 apart, 12 from the edge. Below 1024 the menu button stays.
 
 Load limits passed over, written down: with the three blocks open at rest the content zone has 13 controls (limit 10); the stock record on a phone has 9 (limit 8); at 320x640 Hoy scrolls 48 and Chat 3.
+
+## Menu marks, balance notice and captured fields (2026-12-30)
+
+| What there was | Where it is now | Checked |
+|---|---|---|
+| Internal screens marked "Inicio" | Computer: the rail group of the screen (Vender, Documentos, Operar, Mi servicio, Mi cuenta). Phone: nothing, as in Merez; Inicio only on Inicio | `panel-screens.mjs` polish |
+| "Expandir menú" disabled or ignored when it did not fit | Always works: the pinned list is stowed and comes back on closing; at 1024 the right side goes on top | Unit test and `panel-screens.mjs` polish |
+| List button above a record on computer | The X at the top right brings the list back | `panel-screens.mjs` polish and desk |
+| "Editar" and "Hacer cotización" loose on the customer record (computer) | Overflow menu of the record. "Marcar como atendido" stays a button | `panel-screens.mjs` polish |
+| Stage selector on the customer record (computer) | Stage shown as a fact; "Pasar a …" in the overflow menu | Code; phone keeps the selector |
+| "Sin saldo para Merez" with its own "Recargar", ended, shared record and welcome bands | One notice strip with "+N"; the server `balance_notice` title and body; red only for a failed recharge. The composer says it only searches | Mock server, three states |
+| Captured form fields with raw keys and tracking keys | Labelled from the data, tracking keys hidden | Unit test and mock server |
+
+Captured fields as sent today: the quote form of a delivered site sends type of work, neighbourhood or town, measurements, description and files. It does not send an option or a colour, and the server does not keep the second WhatsApp number. The server keeps the number of files, but the portal customer response does not include the files.
+
+From 768 to 1023 nothing changed: the menu button stays, the short rail shows only the bar sections (no group marks), one list or one record shows at a time and the X returns to the list.

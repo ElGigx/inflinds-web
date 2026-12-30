@@ -36,7 +36,6 @@ export interface Frame {
   talking: boolean;
   aside: string | null;
   place: string;
-  unrailed: boolean;
   pin: { on: boolean; toggle: () => void } | null;
   setSplit: (open: boolean) => void;
   setAside: (title: string | null) => void;
@@ -48,7 +47,7 @@ export interface Frame {
 
 const nothing = () => {};
 
-export const FrameContext = createContext<Frame>({ desk: false, wide: false, list: true, right: "off", talking: false, aside: null, place: "", unrailed: false, pin: null, setSplit: nothing, setAside: nothing, setTalking: nothing, bringList: nothing, openRight: nothing, closeRight: nothing });
+export const FrameContext = createContext<Frame>({ desk: false, wide: false, list: true, right: "off", talking: false, aside: null, place: "", pin: null, setSplit: nothing, setAside: nothing, setTalking: nothing, bringList: nothing, openRight: nothing, closeRight: nothing });
 
 export const useFrame = () => useContext(FrameContext);
 
@@ -77,15 +76,6 @@ export function RecordHead({ title, children }: { title: string; children?: Reac
       ) : null}
       {children}
     </div>
-  );
-}
-
-export function ListButton() {
-  const frame = useFrame();
-  return (
-    <button type="button" className="soft to-list" data-part="" aria-expanded={false} aria-controls="split-list" onClick={frame.bringList}>
-      {frame.place}
-    </button>
   );
 }
 
@@ -146,7 +136,7 @@ export function Aside({ title, children }: { title: string; children: ReactNode 
 export function Back({ label, onClick }: { label: string; onClick: () => void }) {
   const frame = useFrame();
   return (
-    <button type="button" className="back split-back" onClick={frame.desk && frame.talking ? frame.closeRight : frame.desk && !frame.list ? frame.bringList : onClick}>
+    <button type="button" className="back split-back" onClick={frame.desk && frame.talking ? frame.closeRight : frame.desk && !frame.list && frame.right !== "off" ? frame.bringList : onClick}>
       <Icon name="back" className="to-back" />
       <Icon name="close" className="to-close" />
       <span>{label}</span>
