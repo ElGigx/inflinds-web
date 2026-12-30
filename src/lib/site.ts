@@ -273,7 +273,7 @@ export const customQuoted = [
   },
   {
     name: "Mantenimiento",
-    desc: "Actualizaciones, backups, optimización, seguridad, soporte y evolución funcional; cada plan se cotiza aparte.",
+    desc: "Actualizaciones, backups, optimización, seguridad, soporte y evolución funcional. Va en su propio plan mensual.",
   },
 ];
 

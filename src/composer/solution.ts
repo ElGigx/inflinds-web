@@ -179,7 +179,7 @@ export function describeProposal(solution: Solution, proposal: ComposerProposal,
     "",
     part.label,
     ...part.rows.map(([label, value]) => `- ${label}: ${value}`),
-    ...(part.total && part.rows.length > 1 ? [`Total: ${part.total}`] : []),
+    ...(part.total && part.rows.length > 1 ? [`Total ${part.label.toLowerCase()}: ${part.total}`] : []),
   ]);
   const known = facts.length ? ["", ...facts.map(([label, value]) => `${label}: ${value}`)] : [];
   return [proposal.request, ...parts, ...known].join("\n");

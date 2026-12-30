@@ -88,7 +88,7 @@ export function buildServices(offer: CatalogProduct[], all: CatalogProduct[], li
     proposal: {
       name: "Tu solución",
       title: "Por armar",
-      empty: "Marca lo que necesitas. Aquí ves por separado lo de una vez y lo de cada mes.",
+      empty: "Marca lo que necesitas. Aquí ves por separado lo que pagas de una vez, cada mes y cada año.",
       once: "De una vez",
       yearly: "Al año",
       quoted: "Se cotiza",
