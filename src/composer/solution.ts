@@ -60,13 +60,20 @@ export function quantityOf(plan: ComposerPlan, selection: Selection, id: string)
   return Math.max(plan.starting?.[id] ?? 0, selection.quantities[id] ?? 0);
 }
 
+export function unitPrice(extra: ComposerExtra, quantity: number): number | null {
+  if (!extra.tiers?.length) return extra.price;
+  const reached = extra.tiers.filter((tier) => tier.from <= Math.max(1, quantity));
+  return reached.length ? reached[reached.length - 1].price : extra.price;
+}
+
 function priceOf(extra: ComposerExtra, quantity: number): number | null {
   if (quantity <= 0) return 0;
   if (extra.scale) {
     const option = scaleOptions(extra.scale).find((item) => item.value === quantity);
     return option ? Math.trunc(option.price) : null;
   }
-  return extra.price == null ? null : Math.trunc(extra.price) * quantity;
+  const unit = unitPrice(extra, quantity);
+  return unit == null ? null : Math.trunc(unit) * quantity;
 }
 
 export function buildSolution(catalog: ComposerCatalog, selection: Selection): Solution {

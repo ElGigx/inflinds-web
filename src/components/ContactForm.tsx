@@ -5,6 +5,7 @@ import { DRAFT_NAME } from "@/lib/composer-draft";
 import { projectTypes } from "@/lib/site";
 import { POLICY_VERSION } from "@/lib/policy";
 import { sendLead } from "@/lib/lead";
+import { contactMessage } from "@/lib/service-selection";
 
 type FormState = "idle" | "submitting" | "success" | "error" | "no-consent";
 
@@ -18,12 +19,14 @@ export default function ContactForm() {
   useEffect(() => {
     const field = formRef.current?.elements.namedItem("message");
     if (!(field instanceof HTMLTextAreaElement) || field.value) return;
+    let draft = "";
     try {
-      field.value = window.sessionStorage.getItem(DRAFT_NAME) ?? "";
+      draft = window.sessionStorage.getItem(DRAFT_NAME) ?? "";
       window.sessionStorage.removeItem(DRAFT_NAME);
     } catch {
-      return;
+      draft = "";
     }
+    field.value = draft || contactMessage(window.location.search);
   }, []);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {

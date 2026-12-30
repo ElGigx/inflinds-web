@@ -704,13 +704,17 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
     const text = describeProposal(built, services.proposal, known);
     if (text === proposed && session.token) {
       view("talk");
+      input.focus({ preventScroll: true });
       return;
     }
     if (proposing && pending === proposing) pending = "";
     proposing = text;
     awaiting = "";
     view("talk");
-    void submit(text);
+    input.focus({ preventScroll: true });
+    void submit(text).then(() => {
+      if (!element.hidden && !form.contains(doc.activeElement)) (asking?.consent ? consentBox : input).focus({ preventScroll: true });
+    });
   };
 
   const clearOffers = () => log.querySelectorAll(".mzb-offer").forEach((node) => node.remove());

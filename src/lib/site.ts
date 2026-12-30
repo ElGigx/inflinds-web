@@ -256,15 +256,6 @@ export const plans: Plan[] = [
 ];
 
 // Cotizados a medida (sin tarifa fija).
-export const renewals: { name: string; catalogSlug: string; note: string }[] = [
-  { name: "Dominio .com", catalogSlug: "renovacion-dominio-com", note: "por año" },
-  { name: "Dominio .co", catalogSlug: "renovacion-dominio-co", note: "por año" },
-  { name: "Alojamiento común", catalogSlug: "renovacion-alojamiento", note: "por año" },
-  { name: "Buzón de correo de 5 GB", catalogSlug: "renovacion-buzon-5-gb", note: "por año" },
-  { name: "Buzón de correo de 20 GB", catalogSlug: "renovacion-buzon-20-gb", note: "por año" },
-  { name: "Buzón de correo de 50 GB", catalogSlug: "renovacion-buzon-50-gb", note: "por año" },
-];
-
 export const extraPages: { name: string; catalogSlug: string }[] = [
   { name: "Página simple", catalogSlug: "pagina-adicional-simple" },
   { name: "Página normal", catalogSlug: "pagina-adicional-normal" },

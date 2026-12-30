@@ -2,12 +2,19 @@ import type { ComposerCatalog, ComposerExtra } from "../composer/types";
 import { buildOffer, CUSTOM_PLAN, type CatalogProduct, type ProductLink } from "./offer";
 import { priceRange } from "./price-range";
 import { deliveryNote, promises } from "./promises";
-import { extraPages, plans, renewals } from "./site";
+import { ratesFrom, RATE_SKUS, VOLUME_MAILBOXES, type RateKey } from "./service-rates";
+import { extraPages, plans } from "./site";
 
 const SITE_NAMES: Record<string, string> = {
   landing: "Página de aterrizaje",
   ecommerce: "Tienda en línea",
 };
+
+const RENEWAL_ITEMS: [RateKey, string][] = [
+  ["com", "Dominio .com"],
+  ["co", "Dominio .co"],
+  ["hosting", "Alojamiento web"],
+];
 
 const pesos = (value: number) => `$\u00a0${String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ".")}`;
 
@@ -38,11 +45,26 @@ export function buildServices(offer: CatalogProduct[], all: CatalogProduct[], li
     (page): ComposerExtra => ({ id: `page:${page.catalogSlug}`, label: `${page.name} adicional`, price: priceOf(page.catalogSlug), stepper: true, suffix: "cada una", billing: "once", group: "site" }),
   );
 
+  const rates = ratesFrom(all);
+
   const domain: ComposerExtra[] = [
     { id: "domain:new", label: "Dominio o buzones nuevos", price: null, billing: "once", group: "domain", note: "Si no los traes con tu página o tu sitio." },
-    ...renewals.map(
-      (item): ComposerExtra => ({ id: `renewal:${item.catalogSlug}`, label: `Renovar ${item.name}, 1 año`, price: priceOf(item.catalogSlug), stepper: true, billing: "once", group: "domain" }),
+    ...RENEWAL_ITEMS.map(
+      ([key, label]): ComposerExtra => ({ id: `renewal:${RATE_SKUS[key]}`, label: `${label}, renovación anual`, price: rates[key], stepper: true, billing: "once", group: "domain" }),
     ),
+    {
+      id: `renewal:${RATE_SKUS.mailbox}`,
+      label: "Buzón de 15 GB, renovación anual",
+      price: rates.mailbox,
+      tiers: [
+        { from: 1, price: rates.mailbox },
+        { from: VOLUME_MAILBOXES, price: rates.mailboxVolume },
+      ],
+      stepper: true,
+      billing: "once",
+      group: "domain",
+      note: `Desde ${VOLUME_MAILBOXES} buzones cambia el valor de todos.`,
+    },
   ];
 
   const extras = [...sites, ...pages, ...base.extras.filter((extra) => !extra.hidden).map((extra) => ({ ...extra, group: groupOf(extra) })), ...domain];
@@ -57,7 +79,7 @@ export function buildServices(offer: CatalogProduct[], all: CatalogProduct[], li
       { key: "site", label: "Tu sitio", hint: `Elige uno. ${promises.start}` },
       { key: "monthly", label: "Cada mes", hint: "Un nivel con acompañamiento o solo tus redes.", plans: true },
       { key: "care", label: "Cuidarlo", hint: "Cada trabajo se paga una vez, cuando lo necesites." },
-      { key: "domain", label: "Dominio y correo", hint: "La página de aterrizaje y el sitio informativo ya traen el primer año." },
+      { key: "domain", label: "Dominio y correo", hint: "La página de aterrizaje y el sitio informativo traen el primer año. Las renovaciones son anuales." },
       { key: "products", label: "Productos", hint: "Van aparte. Cada uno se abre en su propio sitio." },
     ].filter((group) => group.plans || present.has(group.key)),
     proposal: {

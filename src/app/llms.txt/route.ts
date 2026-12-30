@@ -21,6 +21,7 @@ export async function GET() {
     `- [Herramientas](${BASE}/tools/): herramientas gratis y apps.`,
     `- [Apps](${BASE}/apps/): Cobro por tiempo y Cuentas claras.`,
     `- [Precios](${BASE}/pricing/): planes y precios de desarrollo a la medida y sobre Merez.`,
+    `- [Alojamiento, dominios y buzones](${BASE}/pricing/hosting/): tarifas anuales de alojamiento web, dominios y buzones de correo.`,
     `- [Sistema de diseño](${BASE}/design-system/): la base común con tokens y patrones en JSON; ver ${BASE}/design-system/llms.txt.`,
     `- [Contacto](${BASE}/contact/): cómo empezar un proyecto con ${site.name}.`,
     `- [Blog](${BASE}/blog/): guías y análisis.`,

@@ -9,7 +9,7 @@ import {
   initialSelection,
   pickExtra,
   planTitle,
-  quantityOf,
+  quantityOf, unitPrice,
   stepScale,
   totalText,
   visiblePlans,
@@ -217,7 +217,7 @@ export function createEngine(context: EngineContext): ComposerEngine {
     const quantity = quantityOf(solution.plan, picks, extra.id);
     const starting = solution.plan.starting?.[extra.id];
     const chosen = solution.lines.find((line) => line.id === extra.id)?.amount;
-    const from = extra.scale?.steps[0]?.price ?? extra.price;
+    const from = extra.scale?.steps[0]?.price ?? unitPrice(extra, quantity);
     const each = from === 0 ? "Gratis" : from == null ? esc(extra.quote ?? "Se cotiza") : `${extra.scale ? "Desde " : ""}${formatPesos(from)}${extra.suffix ? ` ${esc(extra.suffix)}` : ""}`;
     const cost = starting
       ? `Ya trae ${starting}${chosen ? ` · suma ${formatPesos(chosen)}` : ""}`

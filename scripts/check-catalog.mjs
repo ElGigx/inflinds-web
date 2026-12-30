@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { priceRange } from "../src/lib/price-range.ts";
+import { RATE_SKUS } from "../src/lib/service-rates.ts";
 import { rows } from "../test/offer-rows.mjs";
 
 const OFFER_CATEGORY = "oferta-inflinds";
@@ -22,14 +23,19 @@ const priced = (item) => Number.parseFloat(item?.price ?? "") > 0;
 
 export async function checkCatalog({ api, key, origin, request = fetch }) {
   const read = async (category) => {
-    const query = new URLSearchParams({ per_page: "100", site_key: key, ...(category ? { category } : {}) });
-    const response = await request(`${api.replace(/\/$/, "")}/catalog/products?${query}`, {
-      headers: { Accept: "application/json", Origin: origin },
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!response.ok) throw new Error(`catalog answered ${response.status}`);
-    const body = await response.json();
-    return Array.isArray(body.data) ? body.data : [];
+    const found = [];
+    for (let page = 1; page <= 20; page++) {
+      const query = new URLSearchParams({ per_page: "100", page: String(page), site_key: key, ...(category ? { category } : {}) });
+      const response = await request(`${api.replace(/\/$/, "")}/catalog/products?${query}`, {
+        headers: { Accept: "application/json", Origin: origin },
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!response.ok) throw new Error(`catalog answered ${response.status}`);
+      const body = await response.json();
+      if (Array.isArray(body.data)) found.push(...body.data);
+      if (page >= (body.last_page ?? 1)) break;
+    }
+    return found;
   };
   const [all, offer] = await Promise.all([read(""), read(OFFER_CATEGORY)]);
   const bySlug = new Map(all.map((item) => [item.slug, item]));
@@ -44,6 +50,9 @@ export async function checkCatalog({ api, key, origin, request = fetch }) {
     }
     const range = priceRange(bySlug.get(slug));
     if (!range || range[0] === range[1]) missing.push(`price range for ${slug}`);
+  }
+  for (const sku of Object.values(RATE_SKUS)) {
+    if (!priced(all.find((item) => item.reference === sku))) missing.push(`price for ${sku}`);
   }
   for (const row of rows) {
     const item = byReference.get(row.reference);

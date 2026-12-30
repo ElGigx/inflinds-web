@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { customQuoted, extraPages, futureServices, planIncludes, pricingPoints, pricingReasons, renewals } from "@/lib/site";
+import Link from "next/link";
+import { customQuoted, extraPages, futureServices, planIncludes, pricingPoints, pricingReasons } from "@/lib/site";
+import { RATE_SKUS, RENEWALS } from "@/lib/service-rates";
 import CatalogPrice from "@/components/CatalogPrice";
 import CustomQuote from "@/components/CustomQuote";
 import BuilderEntries from "@/components/BuilderEntries";
@@ -191,18 +193,21 @@ export default async function PricingPage() {
             <div className="rounded-3xl border border-line bg-white p-7">
               <h2 className="font-display font-extrabold text-xl text-ink">Desde el segundo año</h2>
               <p className="mt-2 text-sm leading-relaxed text-slate">
-                El primer año de dominio .com, alojamiento y correo ya va en el precio de la landing page y del sitio informativo. Desde el segundo año se renueva lo de esta lista. En un nivel con todo incluido, el alojamiento, el dominio y un buzón ya vienen dentro y no se pagan dos veces.
+                El primer año de dominio .com, alojamiento y correo ya va en el precio de la landing page y del sitio informativo. Desde el segundo año, lo de esta lista se renueva cada año. En un nivel con todo incluido, el alojamiento, el dominio y un buzón ya vienen dentro y no se pagan dos veces.
               </p>
               <ul className="mt-5 divide-y divide-line">
-                {renewals.map((r) => (
-                  <li key={r.name} className="flex items-baseline justify-between gap-4 py-2.5 text-sm">
+                {RENEWALS.map((r) => (
+                  <li key={r.key} className="flex items-baseline justify-between gap-4 py-2.5 text-sm">
                     <span className="text-ink">{r.name}</span>
                     <span className="whitespace-nowrap font-bold text-ink">
-                      <CatalogPrice slug={r.catalogSlug} after={<span className="font-normal text-muted"> {r.note}</span>} />
+                      <CatalogPrice reference={RATE_SKUS[r.key]} after={<span className="font-normal text-muted"> al año</span>} />
                     </span>
                   </li>
                 ))}
               </ul>
+              <Link href="/pricing/hosting/" className="link-text mt-3">
+                Ver tarifas anuales y calcular tu año <span aria-hidden="true" className="ml-2">→</span>
+              </Link>
             </div>
             <div className="rounded-3xl border border-line bg-white p-7">
               <h2 className="font-display font-extrabold text-xl text-ink">Si necesitas más páginas</h2>

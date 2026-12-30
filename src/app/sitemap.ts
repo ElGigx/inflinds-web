@@ -80,6 +80,7 @@ const ROUTES: { path: string; priority: number; changeFrequency: MetadataRoute.S
   { path: "/tools/lost-hours/", priority: 0.8, changeFrequency: "monthly" },
   { path: "/tools/break-even/", priority: 0.8, changeFrequency: "monthly" },
   { path: "/pricing/", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/pricing/hosting/", priority: 0.7, changeFrequency: "monthly" },
   { path: "/design-system/", priority: 0.4, changeFrequency: "monthly" },
   { path: "/blog/", priority: 0.8, changeFrequency: "weekly" },
   { path: "/log/", priority: 0.7, changeFrequency: "weekly" },

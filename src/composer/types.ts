@@ -57,6 +57,7 @@ export type ComposerExtra = {
   price: number | null;
   stepper?: boolean;
   scale?: ComposerScale;
+  tiers?: { from: number; price: number | null }[];
   included?: Record<string, string>;
   includedIn?: string[];
   billing?: "recurring" | "once";

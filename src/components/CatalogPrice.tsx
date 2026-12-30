@@ -6,12 +6,14 @@ import { allProducts } from "@/lib/catalog";
 
 export default function CatalogPrice({
   slug,
+  reference,
   className = "",
   before = "",
   after,
   missing = "Se cotiza",
 }: {
-  slug: string;
+  slug?: string;
+  reference?: string;
   className?: string;
   before?: ReactNode;
   after?: ReactNode;
@@ -22,13 +24,13 @@ export default function CatalogPrice({
   useEffect(() => {
     let live = true;
     void allProducts().then((products) => {
-      const value = Number.parseFloat(String(products.find((item) => item.slug === slug)?.price ?? ""));
+      const value = Number.parseFloat(String(products.find((item) => (reference ? item.reference === reference : item.slug === slug))?.price ?? ""));
       if (live && value > 0) setPrice(Math.trunc(value));
     });
     return () => {
       live = false;
     };
-  }, [slug]);
+  }, [slug, reference]);
 
   if (price == null) return <span className={className}>{missing}</span>;
 

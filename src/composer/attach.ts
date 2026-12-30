@@ -38,6 +38,7 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
   let viewOpen = false;
   let scrollBefore = 0;
   let focusBefore: HTMLElement | null = null;
+  let opener: HTMLElement | null = null;
   let typing = 0;
   let lastY = win.scrollY;
   let talk: Talk | null = null;
@@ -323,7 +324,9 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
     else if (viewOpen && !query) setView(false);
   };
 
-  listen(input, "focus", () => {
+  listen(input, "focus", (event) => {
+    const from = (event as FocusEvent).relatedTarget as HTMLElement | null;
+    if (!from || !viewHost.contains(from)) opener = from;
     unfold();
     root.setAttribute("data-open", "");
     root.removeAttribute("data-away");
@@ -333,6 +336,38 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
       () => undefined,
     );
   });
+
+  const firstResult = () => viewHost.querySelector<HTMLElement>("a[href], button:not([disabled]), input:not([disabled]), textarea, select");
+
+  listen(input, "keydown", (event) => {
+    const key = event as KeyboardEvent;
+    if (key.key !== "Tab" || key.shiftKey || !viewOpen) return;
+    const first = firstResult();
+    if (!first) return;
+    key.preventDefault();
+    first.focus();
+  });
+
+  listen(viewHost, "keydown", (event) => {
+    const key = event as KeyboardEvent;
+    if (key.key !== "Tab" || !key.shiftKey || key.target !== firstResult() || !input.value) return;
+    key.preventDefault();
+    input.focus({ preventScroll: true });
+  });
+
+  const leaveSearch = () => {
+    const from = opener;
+    win.clearTimeout(typing);
+    input.blur();
+    root.removeAttribute("data-open");
+    closeView();
+    fold();
+    for (const target of [from, pill]) {
+      if (!target?.isConnected || target === doc.body || target === input) continue;
+      target.focus({ preventScroll: true });
+      if (doc.activeElement === target) return;
+    }
+  };
 
   listen(root, "focusout", (event) => {
     const next = (event as FocusEvent).relatedTarget as Node | null;
@@ -457,16 +492,12 @@ export function attachComposer(root: HTMLElement, viewHost: HTMLElement, config:
     if (inNote && config.consent.status() !== "unset") {
       key.preventDefault();
       config.consent.close();
-    } else if (pill && !folded() && !viewOpen && !input.value && (heldInside() || active === doc.body)) {
+    } else if (viewOpen || active === input) {
+      key.preventDefault();
+      leaveSearch();
+    } else if (pill && !folded() && !input.value && (heldInside() || active === doc.body)) {
       key.preventDefault();
       fold();
-    } else if (active === input) {
-      key.preventDefault();
-      input.blur();
-      root.removeAttribute("data-open");
-    } else if (viewOpen) {
-      key.preventDefault();
-      closeView();
     }
   });
 

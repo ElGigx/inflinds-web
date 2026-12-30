@@ -81,7 +81,9 @@ export default function Header() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenu(null);
+      if (event.key !== "Escape") return;
+      document.querySelector<HTMLElement>('header nav button[aria-expanded="true"]')?.focus();
+      setMenu(null);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);

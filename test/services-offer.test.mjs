@@ -22,7 +22,7 @@ const pages = [
   { name: "Landing", slug: "landing-page", price: "700000.00" },
   { name: "Landing a la medida", slug: "landing-page-a-la-medida", price: "800000.00", variants: [{ price: "1900000.00", is_active: true }] },
   { name: "Sitio", slug: "sitio-informativo", price: "1200000.00" },
-  { name: "Dominio", slug: "renovacion-dominio-com", price: "80000.00" },
+  { name: "Dominio", reference: "INF-REN-COM", price: "80000.00" },
   { name: "Página", slug: "pagina-adicional-simple", price: "50000.00" },
 ];
 const links = [{ id: "product:learn", label: "Learn", href: "/products/learn/", action: "Ver", detail: "Academia" }];
@@ -47,7 +47,7 @@ test("without a catalog price the service is quoted and never invents a figure",
 });
 
 test("one-time and monthly never become a single figure", () => {
-  const parts = solutionParts(solve({ plan: "grow", quantities: { "site:landing": 1, "renewal:renovacion-dominio-com": 1 } }), catalog.proposal);
+  const parts = solutionParts(solve({ plan: "grow", quantities: { "site:landing": 1, "renewal:INF-REN-COM": 1 } }), catalog.proposal);
   assert.deepEqual(
     parts.map((part) => [part.label, clean(part.total)]),
     [
@@ -97,4 +97,22 @@ test("the services texts promise no invoice, no tax and no billing holder", () =
 
 test("the conversation stays off unless it is turned on", () => {
   assert.match(read("lib/composer-config.ts"), /NEXT_PUBLIC_COMPOSER_CHAT === "on"/);
+});
+
+const MAIL = "renewal:INF-REN-MAIL15";
+const mailbox = (rates, quantity) => {
+  const data = buildServices(rows, [...rates, ...rows], links);
+  const solution = buildSolution(data, { ...initialSelection(data), quantities: { [MAIL]: quantity } });
+  return solution.lines.find((line) => line.id === MAIL).amount;
+};
+const single = { reference: "INF-REN-MAIL15", price: "1000.00" };
+const volume = { reference: "INF-REN-MAIL15-5", price: "700.00" };
+
+test("the mailbox rate follows the quantity", () => {
+  assert.deepEqual([1, 4, 5, 6].map((quantity) => mailbox([single, volume], quantity)), [1000, 4000, 3500, 4200]);
+});
+
+test("a missing mailbox tier is quoted and never borrowed from the other one", () => {
+  assert.deepEqual([4, 5].map((quantity) => mailbox([single], quantity)), [4000, null]);
+  assert.deepEqual([4, 5].map((quantity) => mailbox([volume], quantity)), [null, 3500]);
 });
