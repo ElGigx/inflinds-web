@@ -404,6 +404,7 @@ function Detail({ access, base, id, editing, onEditing, onItem, onChanged, onRec
       Compartir
     </button>
   ) : null;
+  const shareFirst = !draft && Boolean(quote.can?.share);
   const actions = desk ? (
     <div className="links">
       {primary}
@@ -413,29 +414,23 @@ function Detail({ access, base, id, editing, onEditing, onItem, onChanged, onRec
     </div>
   ) : (
     <div className="links quote-bar">
-      {primary}
-      {quote.can?.share && primary ? (
-        <button type="button" className="icon-btn" aria-label="Compartir" disabled={busy} onClick={() => setSharing(true)}>
+      {shareFirst ? (
+        <button type="button" className={quote.status === "confirmed" ? "act" : "soft"} disabled={busy} onClick={() => setSharing(true)}>
           <Icon name="send" />
+          Compartir
         </button>
       ) : (
-        shareButton
+        primary
       )}
-      {primary || shareButton ? (
-        <More label="Más acciones">
-          {(close) => (
-            <div className="links" onClick={close}>
-              {editButton}
-              {pdfButton}
-            </div>
-          )}
-        </More>
-      ) : (
-        <>
-          {editButton}
-          {pdfButton}
-        </>
-      )}
+      <More label="Más acciones">
+        {(close) => (
+          <div className="links" onClick={close}>
+            {shareFirst ? primary : null}
+            {editButton}
+            {pdfButton}
+          </div>
+        )}
+      </More>
     </div>
   );
 

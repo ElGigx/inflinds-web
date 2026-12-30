@@ -539,7 +539,7 @@ html:has(.cp) {
 .cp .write-row .mode input:checked+span{background:var(--cp-selected);color:var(--cp-on-selected)}
 .cp .write-row .mode input:focus-visible+span{outline:2px solid var(--cp-ink)}
 .cp .quote-bar{flex-wrap:nowrap;gap:8px}
-.cp .quote-bar>.act{flex:1;min-width:0;white-space:normal}
+.cp .quote-bar>.act,.cp .quote-bar>.soft{flex:1;min-width:0;white-space:normal}
 .cp .write-row .mode.still{display:inline-flex;align-items:center;padding:0 12px}
 .cp .split-back .to-close{display:none}
 .cp .drawer .item.hidden-nav{display:none}
