@@ -126,3 +126,16 @@ export function readOpenTopUps(value: unknown): OpenTopUp[] {
     Number(row?.id) > 0 ? [{ id: Number(row.id), amount: Number(row.amount_cop) || 0, payable: row.payable === true }] : [],
   );
 }
+
+export interface BalanceNotice {
+  state: "low" | "empty" | "recharge_failed";
+  title: string;
+  body: string;
+}
+
+export function balanceNotice(value: unknown): BalanceNotice | null {
+  const data = record(record(value).balance_notice);
+  const state = (["low", "empty", "recharge_failed"] as const).find((one) => one === data.state);
+  const title = words(data.title);
+  return state && title ? { state, title, body: words(data.body) } : null;
+}

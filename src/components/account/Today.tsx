@@ -20,6 +20,7 @@ interface Props {
   customers: boolean;
   quotes: boolean;
   dues: Dues | null;
+  held?: boolean;
   certificatesArea: string;
   onCertificates: (view: string) => void;
   onTarget: (target: AttentionTarget) => void;
@@ -28,7 +29,7 @@ interface Props {
   onView: (tab: "customers" | "quotes", view: string) => void;
 }
 
-export default function Today({ access, base, overview, requests, starts, projects, provider, customers, quotes, dues, certificatesArea, onCertificates, onTarget, onNew, onRecord, onView }: Props) {
+export default function Today({ access, base, overview, requests, starts, projects, provider, customers, quotes, dues, held, certificatesArea, onCertificates, onTarget, onNew, onRecord, onView }: Props) {
   const detail = (start: ProjectStart) => (start.project ? (projects.rows[start.project.id]?.project ?? null) : null);
   const waits = starts.flatMap((start) => waitOf(start, detail(start)) ?? []);
   const paused = (start: ProjectStart) => {
@@ -106,7 +107,7 @@ export default function Today({ access, base, overview, requests, starts, projec
                               </button>
                             </div>
                           </section>
-                        ) : customers || quotes || expiring.length > 0 ? null : (
+                        ) : held || customers || quotes || expiring.length > 0 ? null : (
                           done
                         );
   }

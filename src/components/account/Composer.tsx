@@ -10,6 +10,7 @@ import type { Talk } from "./useAssistant";
 import { useSheet } from "./useSheet";
 
 interface Props {
+  noticed?: boolean;
   value: string;
   found: Found[];
   canAsk: boolean;
@@ -45,13 +46,13 @@ export function FoundList({ found, empty, onOpen }: { found: Found[]; empty: boo
   );
 }
 
-export function NoBalance({ talk, onRecharge }: { talk: Talk; onRecharge: () => void }) {
+export function NoBalance({ talk, noticed, onRecharge }: { talk: Talk; noticed?: boolean; onRecharge: () => void }) {
   const assistant = talk.mode === "empty" ? talk.assistant : null;
   if (!assistant) return null;
   return (
     <p className="topup strip">
-      <span>Sin saldo para {assistant.name}</span>
-      {assistant.recharge ? (
+      <span>Sin saldo para {assistant.name}: solo buscar</span>
+      {noticed ? null : assistant.recharge ? (
         <button type="button" className="link" onClick={onRecharge}>
           Recargar
         </button>
@@ -62,7 +63,7 @@ export function NoBalance({ talk, onRecharge }: { talk: Talk; onRecharge: () => 
   );
 }
 
-export default function Composer({ value, found, canAsk, filtering, mode, summoned, plus, provider, talk, onChange, onOpen, onAsk, onChat, onRecharge, onMode, onClosed }: Props) {
+export default function Composer({ value, found, canAsk, filtering, mode, summoned, plus, provider, talk, onChange, onOpen, onAsk, onChat, onRecharge, onMode, onClosed, noticed }: Props) {
   const [open, setOpen] = useState(summoned);
   const searching = mode === "search";
   const dictate = useRef(false);
@@ -161,7 +162,7 @@ export default function Composer({ value, found, canAsk, filtering, mode, summon
   if (!open) {
     return (
       <search className="finder">
-        <NoBalance talk={talk} onRecharge={onRecharge} />
+        <NoBalance talk={talk} noticed={noticed} onRecharge={onRecharge} />
         <div className="seek">
           <button ref={trigger} id="find-open" type="button" className="find" aria-expanded={false} onClick={() => setOpen(true)}>
             <Icon name={talking ? "chat" : "search"} />
@@ -280,6 +281,7 @@ export default function Composer({ value, found, canAsk, filtering, mode, summon
         ) : null}
         <NoBalance
           talk={talk}
+          noticed={noticed}
           onRecharge={() => {
             close(false);
             onRecharge();

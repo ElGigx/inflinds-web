@@ -22,6 +22,8 @@ import Bell from "./Bell";
 import Certificates from "./Certificates";
 import Companies from "./Companies";
 import Composer, { NoBalance } from "./Composer";
+import Notices, { type Notice } from "./Notices";
+import { balanceNotice } from "@/lib/client/credits";
 import Tools from "./Tools";
 import { isPinned, railExtras } from "@/lib/client/panel-bar";
 import { mergeFound, toolSections, type Tool } from "@/lib/client/composer";
@@ -717,7 +719,7 @@ function Panel(props: PanelProps) {
   const [turn, setTurn] = useState<{ key: string; value: Asked } | null>(null);
   const width = useSyncExternalStore(watchWidth, windowWidth, () => 0);
   const desk = width >= 768;
-  const counting = useResource<{ total: number }>(access, root && known ? `${root}/today` : null);
+  const counting = useResource<{ total: number; balance_notice?: unknown }>(access, root && known ? `${root}/today` : null);
   const unread = useResource<{ total: number }>(access, root && known && !member ? `${root}/messages/unread` : null);
   const counted = useResource<CustomerPage>(access, root && holds("customers") ? `${root}/customers?per_page=1` : null);
   const quoted = useResource<QuotePage>(access, root && holds("quotes") ? `${root}/quotes?per_page=1` : null);
@@ -1053,6 +1055,8 @@ function Panel(props: PanelProps) {
     window.history.replaceState(null, "", `${window.location.pathname}${next}`);
     setItem(null);
   }, [barred, siteInAddress, setItem]);
+  const balance = !member && !ended ? balanceNotice(counting.data) : null;
+  const noticed = balance !== null;
   const writingRecord = recording && (props.item === "new" || editing) && !barred;
   const filters: Partial<Record<Tab, string>> = { customers: "Buscar cliente", quotes: "Buscar cotización", certificates: "Buscar certificado", companies: "Buscar empresa", inventory: "Buscar producto" };
   const filtering = !section && props.item === null && holds(shownTab) ? (filters[shownTab] ?? "") : "";
@@ -1112,6 +1116,7 @@ function Panel(props: PanelProps) {
         talk={talk}
         filtering={filtering}
         onRecharge={recharge}
+        noticed={noticed}
         onChat={(text) => {
           setChatWith("provider");
           props.setDraft([props.draft, text].filter(Boolean).join("\n"));
@@ -1129,7 +1134,7 @@ function Panel(props: PanelProps) {
       />
     ) : undefined;
 
-  const main = withMerez && !(mode === "search" && finder) ? talk.mode === "empty" ? <NoBalance talk={talk} onRecharge={recharge} /> : <MerezDock
+  const main = withMerez && !(mode === "search" && finder) ? talk.mode === "empty" ? <NoBalance talk={talk} noticed={noticed} onRecharge={recharge} /> : <MerezDock
         talk={talk}
         value={asked}
         found={found}
@@ -1228,6 +1233,7 @@ function Panel(props: PanelProps) {
         customers={holds("customers")}
         quotes={holds("quotes")}
         dues={dues.data}
+        held={noticed}
         certificatesArea={areaOf(entries.find((entry) => entry.key === "certificates") ?? { key: "certificates" })}
         onCertificates={(value) => {
           goTo("certificates");
@@ -1425,30 +1431,6 @@ function Panel(props: PanelProps) {
     body = (
       <>
         <div className="panel-view" id="view" key={base}>
-          {ended ? (
-            <p className="band">
-              <span>{endedText(provider, business?.link?.ended_at ?? null)}</span>
-            </p>
-          ) : null}
-          {shared && shownTab !== "chat" && shownTab !== "requests" ? (
-            <div className="band" role="status">
-              <span>{shared}</span>
-              <button type="button" className="link" onClick={() => props.setTab("chat")}>
-                Ir al chat
-              </button>
-            </div>
-          ) : null}
-          {props.welcome && !ended ? (
-            <div className="band">
-              <span>¡Bienvenido! Si quieres entrar con contraseña, créala en Seguridad.</span>
-              <button type="button" className="link" onClick={() => props.openAccount("security")}>
-                Crear contraseña
-              </button>
-              <button type="button" className="link" onClick={props.closeWelcome}>
-                Ahora no
-              </button>
-            </div>
-          ) : null}
           {holds("service") && shownTab !== third && (shownTab === "requests" || shownTab === "chat") ? (
             <button type="button" className="back" onClick={goHome}>
               <Icon name="back" />
@@ -1589,6 +1571,19 @@ function Panel(props: PanelProps) {
     body = <Problem message="Tu cuenta no tiene un negocio conectado." retry={props.retry} />;
   }
 
+  const banded = !section && !closed && root !== null;
+  const inBase = banded && base !== null && !(member && root) && !LISTS.includes(shownTab) && shownTab !== "inventory";
+  const strip: Notice[] = banded
+    ? [
+        ...(inBase && ended ? [{ key: "ended", title: endedText(provider, business?.link?.ended_at ?? null) }] : []),
+        ...(inBase && shared && shownTab !== "chat" && shownTab !== "requests" ? [{ key: "shared", title: shared, actions: [{ label: "Ir al chat", run: () => props.setTab("chat") }] }] : []),
+        ...(balance ? [{ key: "balance", title: balance.title, body: balance.body, failed: balance.state === "recharge_failed", actions: [{ label: "Recargar", run: recharge }] }] : []),
+        ...(inBase && props.welcome && !ended
+          ? [{ key: "welcome", title: "¡Bienvenido!", body: "Si quieres entrar con contraseña, créala en Seguridad.", actions: [{ label: "Crear contraseña", run: () => props.openAccount("security") }, { label: "Ahora no", run: props.closeWelcome }] }]
+          : []),
+      ]
+    : [];
+
   const place = listKey ? (reachable.find((entry) => entry.key === listKey)?.label ?? "") : "";
   const framed = {
     desk,
@@ -1638,6 +1633,7 @@ function Panel(props: PanelProps) {
       bell={ready && !closed && !member ? <Bell items={notices} unchecked={unchecked} onOpen={openTarget} /> : undefined}
       dock={dock}
     >
+      <Notices items={strip} />
       {body}
       {choosing && third ? (
         <Modal title="Tercer acceso" anchored onClose={() => setChoosing(false)}>

@@ -689,3 +689,13 @@ html:has(.cp) {
 @media(min-width:1024px){.cp[data-desk] .split.open>.split-list .view-head h2{display:flex;align-items:center;min-height:56px;margin:0}.cp[data-desk] .split.open>.split-list .view-head .pin{align-self:flex-start;margin-top:6px}}
 @media(min-width:1024px){.cp[data-desk][data-talk] .split-detail .record-head{flex-wrap:nowrap}.cp[data-desk][data-talk] .split-detail .record-head h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 @media(max-width:767px){.cp .on-hand b{font-size:24px}.cp .on-hand~* h3,.cp .panel-view .stock-form~* h3{font-size:17px}.cp .split-detail .related h3{font-size:17px}}
+.cp .notices{display:flex;align-items:center;gap:0 12px;min-height:44px;margin:0 0 8px;padding:0 6px 0 14px;border-radius:var(--cp-r-box);background:var(--cp-tint);font-size:15px}
+.cp .notices .notice-text{flex:1;min-width:0;padding-block:6px}
+.cp .notices .link,.cp .notices-list .link{min-height:44px;flex:none}
+.cp .notices-more{display:grid;place-items:center;flex:none;min-width:44px;min-height:44px;border-radius:var(--cp-r-field);font-weight:700}
+.cp .notices.failed b,.cp .notices-list .failed b{color:var(--cp-error)}
+.cp .notices-list li{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;padding:8px 0}
+.cp .notices-list .notice-text{flex:1 1 100%}
+.cp .chat{min-height:calc(100dvh - var(--top) - var(--navh) - var(--dockh) - var(--noticeh,0px) - 44px)}
+.cp[data-desk] .notices{margin-inline:var(--pad)}
+.cp[data-desk] .split.open{height:calc(100dvh - var(--top) - 12px - var(--noticeh,0px))}
