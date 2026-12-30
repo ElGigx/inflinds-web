@@ -721,6 +721,7 @@ function Panel(props: PanelProps) {
   const width = useSyncExternalStore(watchWidth, windowWidth, () => 0);
   const desk = width >= 768;
   const counting = useResource<{ total: number }>(access, root && known ? `${root}/today` : null);
+  const unread = useResource<{ total: number }>(access, root && known && !member ? `${root}/messages/unread` : null);
   const counted = useResource<CustomerPage>(access, root && holds("customers") ? `${root}/customers?per_page=1` : null);
   const quoted = useResource<QuotePage>(access, root && holds("quotes") ? `${root}/quotes?per_page=1` : null);
   const certificates = useResource<CertificatePage>(access, root && holds("certificates") ? `${root}/certificates` : null);
@@ -805,6 +806,8 @@ function Panel(props: PanelProps) {
     if (next) requestAnimationFrame(() => document.getElementById("msg")?.focus());
   };
 
+  const chatPath = base ? `${base}/messages` : null;
+
   async function send(path: string, text: string, body: Record<string, string> = { body: text }) {
     if (writing.current) return;
     writing.current = true;
@@ -812,7 +815,13 @@ function Panel(props: PanelProps) {
     props.setSending(true);
     props.setSendError("");
     try {
-      await access.client.portal(path, "POST", body);
+      if (file && path === chatPath) {
+        const form = new FormData();
+        form.set("body", text);
+        form.set("files[]", file);
+        await access.client.upload(path, form, () => undefined);
+        setAttached(null);
+      } else await access.client.portal(path, "POST", body);
       if (currentSite.current !== from) return;
       rewrite("");
       if (target) {
@@ -837,7 +846,8 @@ function Panel(props: PanelProps) {
     event?.preventDefault();
     if (asking) return flow.say();
     const text = written.trim();
-    if (!text || props.sending) return;
+    const carried = Boolean(file) && threadPath === chatPath && !target;
+    if ((!text && !carried) || props.sending) return;
     if (target?.kind === "changes") {
       const problem = changesProblem(text);
       props.setSendError(problem ?? "");
@@ -902,6 +912,14 @@ function Panel(props: PanelProps) {
           </button>
         </p>
       ) : null}
+      {!asking && !target && file && threadPath === chatPath ? (
+        <p className="topup held">
+          <span>{`«${file.name}» va con tu mensaje.`}</span>
+          <button type="button" className="link" onClick={() => setAttached(null)}>
+            Quitar
+          </button>
+        </p>
+      ) : null}
       <form className="write" onSubmit={write}>
         <label className="sr" htmlFor="msg">
           {target ? (target.kind === "changes" ? `Tus cambios de ${target.stage.name}` : target.kind === "code" ? `Código para aprobar ${target.stage.name}` : target.label) : hint}
@@ -941,6 +959,7 @@ function Panel(props: PanelProps) {
     counted.reload();
     quoted.reload();
     counting.reload();
+    unread.reload();
     certified();
     if (key === "requests") props.setRequestView({ kind: "list" });
     if (key === "work" && !target) props.setOpenWork(null);
@@ -1075,7 +1094,7 @@ function Panel(props: PanelProps) {
   const onFile = mayAsk
     ? (picked: File) => {
         setAttached({ site: siteId, file: picked });
-        if (!asking) newRequest();
+        if (!asking && !(tab === "chat" && !section && !withMerez)) newRequest();
       }
     : null;
   const plus = addable ? <Plus create={create} onCreate={onCreate} onFile={onFile} /> : null;
@@ -1442,7 +1461,7 @@ function Panel(props: PanelProps) {
                     <Conversation talk={talk} />
                   )
                 ) : (
-                  <Thread key={base} chat access={access} path={`${base}/messages`} provider={provider} version={props.chatVersion} />
+                  <Thread key={base} chat access={access} path={`${base}/messages`} provider={provider} version={props.chatVersion} onRead={unread.reload} />
                 )}
               </section>
             </div>
@@ -1584,7 +1603,7 @@ function Panel(props: PanelProps) {
         current: section ? null : ended ? (activeKey(entries, shownTab) as Tab) : bar.some((entry) => entry.key === shownTab) ? shownTab : sided && extras.some((extra) => extra.current) ? null : "home",
         onPick: pick,
         rail: { open: own.rail, fits: !frame || layout({ ...inputs, railOpen: true }).railOpen, listed: frame ? frame.list : null, onSave: (open) => prefer({ rail: open }), extras: ended || closed ? [] : extras },
-        counts: ended ? undefined : { today: { value: waiting, label: "pendientes", late: overdue } },
+        counts: ended ? undefined : { today: { value: waiting, label: "pendientes", late: overdue }, chat: { value: unread.data?.total ?? 0, label: "sin leer", late: false } },
         third:
           third && reachable.length > 1
             ? {

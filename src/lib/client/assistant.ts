@@ -36,7 +36,7 @@ export interface Turn {
 
 export interface History {
   conversation: string | null;
-  messages: { mine: boolean; text: string; seconds: number | null }[];
+  messages: { mine: boolean; text: string; seconds: number | null; documents?: Turn["documents"]; proposals?: Proposal[]; options?: string[] }[];
   proposals: Proposal[];
 }
 
@@ -74,14 +74,20 @@ export function readTurn(value: unknown): Turn | null {
     has: typeof data.has_balance === "boolean" ? data.has_balance : null,
     transcript: words(data.transcript),
     seconds: amount(record(data.voice).seconds),
-    documents: list(data.documents).flatMap((row) => {
-      const key = id(row.id);
-      return key && words(row.title) ? [{ id: key, title: words(row.title), kind: words(row.kind) }] : [];
-    }),
+    documents: documentsOf(data.documents),
     proposals: proposalsOf(data.proposals),
-    options: (Array.isArray(data.options) ? data.options : []).map(words).filter(Boolean).slice(0, 4),
+    options: optionsOf(data.options),
   };
 }
+
+function documentsOf(value: unknown): Turn["documents"] {
+  return list(value).flatMap((row) => {
+    const key = id(row.id);
+    return key && words(row.title) ? [{ id: key, title: words(row.title), kind: words(row.kind) }] : [];
+  });
+}
+
+const optionsOf = (value: unknown): string[] => (Array.isArray(value) ? value : []).map(words).filter(Boolean).slice(0, 4);
 
 function proposalsOf(value: unknown): Proposal[] {
   return list(value).flatMap((row) => {
@@ -99,7 +105,11 @@ export function readHistory(value: unknown): History {
   const data = record(value);
   return {
     conversation: words(data.conversation_id) || null,
-    messages: list(data.messages).flatMap((row) => (words(row.text) ? [{ mine: row.role === "user", text: words(row.text), seconds: row.dictated === true ? (amount(row.seconds) ?? 0) : null }] : [])),
+    messages: list(data.messages).flatMap((row) => {
+      const kept = { documents: documentsOf(row.documents), proposals: proposalsOf(row.proposals), options: optionsOf(row.options) };
+      if (!words(row.text) && kept.documents.length === 0 && kept.proposals.length === 0) return [];
+      return [{ mine: row.role === "user", text: words(row.text), seconds: row.dictated === true ? (amount(row.seconds) ?? 0) : null, ...Object.fromEntries(Object.entries(kept).filter(([, value]) => value.length > 0)) }];
+    }),
     proposals: proposalsOf(data.proposals),
   };
 }

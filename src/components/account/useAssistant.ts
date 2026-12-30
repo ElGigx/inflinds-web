@@ -43,8 +43,16 @@ export interface Screen {
 const turnOf = (proposals: Proposal[]): Turn => ({ reply: "", conversation: null, balance: null, has: null, transcript: "", seconds: null, documents: [], proposals, options: [] });
 
 function restored(history: History, next: () => number): Said[] {
-  const rows: Said[] = history.messages.map((message) => ({ key: next(), ...message, turn: null }));
-  return history.proposals.length > 0 ? [...rows, { key: next(), mine: false, text: "", seconds: null, turn: turnOf(history.proposals) }] : rows;
+  const rows: Said[] = history.messages.map(({ mine, text, seconds, documents = [], proposals = [], options = [] }) => ({
+    key: next(),
+    mine,
+    text,
+    seconds,
+    turn: documents.length || proposals.length || options.length ? { ...turnOf(proposals), documents, options } : null,
+  }));
+  const placed = new Set(history.messages.flatMap((message) => (message.proposals ?? []).map((proposal) => proposal.id)));
+  const loose = history.proposals.filter((proposal) => !placed.has(proposal.id));
+  return loose.length > 0 ? [...rows, { key: next(), mine: false, text: "", seconds: null, turn: turnOf(loose) }] : rows;
 }
 
 export function useAssistant(access: PanelAccess, base: string | null, value: unknown, changed: () => void, screen: Screen | null = null): Talk {

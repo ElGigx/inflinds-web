@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { forgetTopUp, readCredits, readEntries, rememberTopUp, returningTopUp, topUpState, wompiAddress, type TopUp, type TopUpState } from "@/lib/client/credits";
+import { readOpenTopUps, forgetTopUp, readCredits, readEntries, rememberTopUp, returningTopUp, topUpState, wompiAddress, type TopUp, type TopUpState } from "@/lib/client/credits";
 import { formatDay, money } from "@/lib/client/rules";
 import { ApiError } from "@/lib/client/session";
 import { actionError, Loading, Modal, useResource, type PanelAccess } from "./parts";
@@ -82,10 +82,14 @@ export default function Credits({ access, base, siteId, onChanged }: { access: P
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [stopping, setStopping] = useState(false);
+  const opened = useResource<unknown>(access, `${base}/credits/topups/pending`);
+  const [clashed, setClashed] = useState(false);
   const reloadFound = found.reload;
   const reloadMoves = moves.reload;
+  const reloadOpen = opened.reload;
   const [settled] = useState(() => () => {
     reloadFound();
+    reloadOpen();
     reloadMoves();
     onChanged();
   });
@@ -102,26 +106,40 @@ export default function Credits({ access, base, siteId, onChanged }: { access: P
   const chosen = picked ?? credits.presets[0]?.amount ?? "other";
   const amount = chosen === "other" ? Number(other) : chosen;
   const listed = readEntries(moves.data);
+  const unfinished = readOpenTopUps(opened.data);
+  const resumable = unfinished.find((row) => row.payable);
+  const confirming = clashed || unfinished.some((row) => !row.payable);
+
+  async function checkout(id: number) {
+    const back = new URL(window.location.href);
+    back.search = "?tab=payments";
+    const reply = await access.client.portal<{ wompi: unknown }>(`${base}/credits/topups/${id}/checkout`, "POST", { return_url: back.href });
+    const target = wompiAddress(reply.wompi);
+    if (!target) throw new Error("No se pudo abrir el pago.");
+    rememberTopUp(window.localStorage, id, siteId);
+    window.location.assign(target);
+  }
+
+  async function open(job: () => Promise<void>) {
+    setBusy(true);
+    setError("");
+    try {
+      await job();
+    } catch (failure) {
+      if (failure instanceof ApiError && failure.data.code === "payment_in_progress") setClashed(true);
+      else setError(payProblem(access, failure));
+      setBusy(false);
+    }
+  }
 
   async function pay(event: FormEvent) {
     event.preventDefault();
     if (!credits || busy) return;
     if (!Number.isInteger(amount) || amount < credits.minimum) return setError(`El valor mínimo es ${money(credits.minimum)}.`);
-    setBusy(true);
-    setError("");
-    try {
-      const opened = await access.client.portal<{ top_up: TopUp }>(`${base}/credits/topups`, "POST", { amount_cop: amount });
-      const back = new URL(window.location.href);
-      back.search = "?tab=payments";
-      const reply = await access.client.portal<{ wompi: unknown }>(`${base}/credits/topups/${opened.top_up.id}/checkout`, "POST", { return_url: back.href });
-      const target = wompiAddress(reply.wompi);
-      if (!target) throw new Error("No se pudo abrir el pago.");
-      rememberTopUp(window.localStorage, opened.top_up.id, siteId);
-      window.location.assign(target);
-    } catch (failure) {
-      setError(payProblem(access, failure));
-      setBusy(false);
-    }
+    await open(async () => {
+      const made = await access.client.portal<{ top_up: TopUp }>(`${base}/credits/topups`, "POST", { amount_cop: amount });
+      await checkout(made.top_up.id);
+    });
   }
 
   async function stop() {
@@ -142,6 +160,19 @@ export default function Credits({ access, base, siteId, onChanged }: { access: P
         <b className="num">{count(credits.balance)}</b>
         <span className="mute">créditos disponibles</span>
       </p>
+      {confirming ? (
+        <p className="band" role="status">
+          Tu pago se está confirmando
+        </p>
+      ) : resumable ? (
+        <div className="resume">
+          <span>Recarga sin pagar{resumable.amount ? ` · ${money(resumable.amount)}` : ""}</span>
+          <button type="button" className="act" disabled={busy} onClick={() => void open(() => checkout(resumable.id))}>
+            Seguir con el pago
+          </button>
+        </div>
+      ) : null}
+      {confirming || (!opened.data && !opened.error) ? null : (
       <form className="form" onSubmit={(event) => void pay(event)} noValidate>
         <label>
           Recargar
@@ -166,10 +197,11 @@ export default function Credits({ access, base, siteId, onChanged }: { access: P
             {error}
           </p>
         ) : null}
-        <button type="submit" className="act" disabled={busy}>
+        <button type="submit" className={resumable ? "soft" : "act"} disabled={busy}>
           Pagar con Wompi
         </button>
       </form>
+      )}
       {credits.auto.enabled ? (
         <section className="auto">
           <p>

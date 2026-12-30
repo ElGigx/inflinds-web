@@ -54,6 +54,7 @@ export interface Message {
   system: boolean;
   body: string;
   created_at: string | null;
+  attachment?: { id: number; name: string; mime: string; bytes: number };
 }
 
 export interface StartTerms {

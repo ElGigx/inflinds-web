@@ -5,11 +5,11 @@ import { formatDay, type Message } from "@/lib/client/rules";
 import { capitalized } from "@/lib/client/rules";
 import { ApiError } from "@/lib/client/session";
 import Bubble from "./Bubble";
-import { errorText, Loading, Problem, type PanelAccess } from "./parts";
+import { errorText, Icon, Loading, openFile, Problem, type PanelAccess } from "./parts";
 
 const POLL_MS = 15000;
 
-export default function Thread({ access, path, provider, version, chat = false }: { access: PanelAccess; path: string; provider: string; version: number; chat?: boolean }) {
+export default function Thread({ access, path, provider, version, chat = false, onRead }: { access: PanelAccess; path: string; provider: string; version: number; chat?: boolean; onRead?: () => void }) {
   const [messages, setMessages] = useState<Message[] | null>(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -22,6 +22,10 @@ export default function Thread({ access, path, provider, version, chat = false }
   const sent = useRef(version);
   const waiting = useRef(false);
   const atEnd = useRef(false);
+  const read = useRef(onRead);
+  useEffect(() => {
+    read.current = onRead;
+  });
 
   useEffect(() => {
     if (!chat) return;
@@ -45,6 +49,12 @@ export default function Thread({ access, path, provider, version, chat = false }
         const fresh = reply.messages.filter((message) => message.id > last.current);
         last.current = fresh.reduce((max, message) => Math.max(max, message.id), last.current);
         setError("");
+        if (fresh.some((message) => !message.mine)) {
+          void client
+            .portal(`${path}/read`, "POST", {})
+            .then(() => read.current?.())
+            .catch(() => undefined);
+        }
         setMessages((previous) => (fresh.length === 0 && previous ? previous : [...(previous ?? []), ...fresh]));
       } catch (failure) {
         if (!alive) return;
@@ -98,6 +108,14 @@ export default function Thread({ access, path, provider, version, chat = false }
     return () => cancelAnimationFrame(frame);
   }, [messages, version, chat]);
 
+  const download = async (file: { id: number; name: string }) => {
+    try {
+      await openFile(await client.portalFile(`${path.endsWith("/messages") && !chat ? path.slice(0, -"/messages".length) : path}/attachments/${file.id}`), file.name);
+    } catch (failure) {
+      setError(errorText(failure));
+    }
+  };
+
   if (messages === null) return error ? <Problem message={error} retry={() => setAttempt((value) => value + 1)} /> : <Loading />;
 
   return (
@@ -112,6 +130,13 @@ export default function Thread({ access, path, provider, version, chat = false }
             note={`${message.system ? "Aviso" : message.mine ? "Tú" : capitalized(provider)}${message.created_at ? ` · ${formatDay(message.created_at)}` : ""}`}
           >
             {message.body}
+            {message.attachment ? (
+              <button type="button" className="card-doc" onClick={() => void download(message.attachment!)}>
+                <Icon name="file" />
+                <b>{message.attachment.name}</b>
+                <span>Ver archivo</span>
+              </button>
+            ) : null}
           </Bubble>
         ))}
       </ul>

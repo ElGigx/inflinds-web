@@ -28,6 +28,13 @@ export interface CertificatePage extends Permit {
   data: Certificate[];
   counts: { valid: number; expiring: number; expired: number };
   storage?: FileRoom;
+  issuing?: Issuing;
+}
+
+export interface Issuing {
+  credits: number;
+  max_file_bytes: number;
+  required: string[];
 }
 
 export interface Dues {
@@ -99,6 +106,17 @@ export function expiryLine(expires: string | null | undefined, status: Certifica
   return { text: `${late ? "Venció" : "Vence"} ${shortDay(expires)}`, late, strong: status !== "valid" };
 }
 
+export function costLine(issuing: Issuing | undefined): string {
+  if (!issuing) return "Guardarlo puede gastar créditos del negocio.";
+  if (issuing.credits <= 0) return "";
+  return `Guardarlo gasta ${issuing.credits} ${issuing.credits === 1 ? "crédito" : "créditos"} del negocio.`;
+}
+
+export function missingField(draft: Draft, issuing: Issuing | undefined): string | null {
+  if (issuing?.required.includes("issuer_id") && !draft.issuer_id) return "Elige la empresa emisora.";
+  return issuing?.required.includes("expires_at") && !draft.expires_at ? "Escribe la fecha de vencimiento." : null;
+}
+
 export function certificateProblem(draft: Draft): string | null {
   if (!draft.document_number.trim()) return "Escribe el número de documento.";
   if (!draft.recipient_name.trim()) return "Escribe el nombre de la persona.";
@@ -130,8 +148,9 @@ export function draftOf(row: Certificate | null, today: string, source: Draft["s
   };
 }
 
-export function uploadProblem(file: { name: string; type: string }): string | null {
-  return ACCEPTED.includes(file.type) ? null : "Sube un PDF o una foto (JPG, PNG o WebP).";
+export function uploadProblem(file: { name: string; type: string; size?: number }, maxBytes = 0): string | null {
+  if (!ACCEPTED.includes(file.type)) return "Sube un PDF o una foto (JPG, PNG o WebP).";
+  return maxBytes > 0 && (file.size ?? 0) > maxBytes ? `El archivo pasa de ${Math.floor(maxBytes / 1048576)} MB.` : null;
 }
 
 export function roomLeft(room: FileRoom | undefined): string {

@@ -113,3 +113,16 @@ export function topUpState(row: Pick<TopUp, "status" | "payment_status">): TopUp
   if (row.status === "payment_review" || row.payment_status) return "review";
   return "waiting";
 }
+
+export interface OpenTopUp {
+  id: number;
+  amount: number;
+  payable: boolean;
+}
+
+export function readOpenTopUps(value: unknown): OpenTopUp[] {
+  const rows = (value as { data?: unknown } | null)?.data;
+  return (Array.isArray(rows) ? (rows as Record<string, unknown>[]) : []).flatMap((row) =>
+    Number(row?.id) > 0 ? [{ id: Number(row.id), amount: Number(row.amount_cop) || 0, payable: row.payable === true }] : [],
+  );
+}

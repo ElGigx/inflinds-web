@@ -595,3 +595,4 @@ html:has(.cp) {
 .cp .seek .find>svg{display:none}
 .cp .composer:not(.open) textarea{font-size:15px;padding-inline:4px}
 }
+.cp .resume{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
