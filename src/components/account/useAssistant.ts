@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { assistantError, assistantMode, readAssistant, readTurn, type Assistant, type AssistantMode, type Proposal, type Turn } from "@/lib/client/assistant";
+import { assistantError, assistantMode, reachedServer, readAssistant, readHistory, readProposal, readTurn, type Assistant, type AssistantMode, type History, type Proposal, type Turn } from "@/lib/client/assistant";
 import { ApiError } from "@/lib/client/session";
 import { openFile, type PanelAccess } from "./parts";
 
@@ -32,15 +32,28 @@ export interface Talk {
   cancel: () => void;
   decide: (proposal: Proposal, apply: boolean) => void;
   open: (id: number) => void;
+  check: () => void;
 }
 
-export function useAssistant(access: PanelAccess, base: string | null, value: unknown, changed: () => void): Talk {
+export interface Screen {
+  key: string;
+  id?: number;
+}
+
+const turnOf = (proposals: Proposal[]): Turn => ({ reply: "", conversation: null, balance: null, has: null, transcript: "", seconds: null, documents: [], proposals, options: [] });
+
+function restored(history: History, next: () => number): Said[] {
+  const rows: Said[] = history.messages.map((message) => ({ key: next(), ...message, turn: null }));
+  return history.proposals.length > 0 ? [...rows, { key: next(), mine: false, text: "", seconds: null, turn: turnOf(history.proposals) }] : rows;
+}
+
+export function useAssistant(access: PanelAccess, base: string | null, value: unknown, changed: () => void, screen: Screen | null = null): Talk {
   const [said, setSaid] = useState<Said[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [recording, setRecording] = useState(false);
   const [seconds, setSeconds] = useState(0);
-  const [spent, setSpent] = useState<{ value: unknown; balance: number } | null>(null);
+  const [spent, setSpent] = useState<{ value: unknown; balance: number; has: boolean } | null>(null);
   const [unsent, setUnsent] = useState<FormData | null>(null);
   const attempt = useRef(0);
   const latest = useRef(value);
@@ -51,6 +64,7 @@ export function useAssistant(access: PanelAccess, base: string | null, value: un
   const count = useRef(0);
   const working = useRef(false);
   const current = useRef(base);
+  const seen = useRef(screen);
 
   if (owner !== base) {
     setOwner(base);
@@ -71,6 +85,7 @@ export function useAssistant(access: PanelAccess, base: string | null, value: un
 
   useEffect(() => {
     latest.current = value;
+    seen.current = screen;
   });
 
   useEffect(() => {
@@ -91,7 +106,26 @@ export function useAssistant(access: PanelAccess, base: string | null, value: un
   }, [recording]);
 
   const read = readAssistant(value);
-  const assistant = read && spent && spent.value === value ? { ...read, balance: spent.balance } : read;
+  const assistant = read && spent && spent.value === value ? { ...read, balance: spent.balance, has: spent.has } : read;
+  const readable = assistant !== null;
+  const { client } = access;
+
+  useEffect(() => {
+    if (!base || !readable) return;
+    let alive = true;
+    client
+      .portal(`${base}/assistant/conversation`)
+      .then((reply) => {
+        if (!alive) return;
+        const history = readHistory(reply);
+        conversation.current = history.conversation;
+        setSaid((previous) => (previous.length > 0 ? previous : restored(history, () => (count.current += 1))));
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [client, base, readable]);
 
   const add = (entry: Omit<Said, "key">) => {
     const key = (count.current += 1);
@@ -107,13 +141,14 @@ export function useAssistant(access: PanelAccess, base: string | null, value: un
     setBusy(true);
     setError("");
     setUnsent(null);
+    const before = said.filter((entry) => entry.mine && entry.text === typed.trim()).length;
     const mine = typed ? add({ mine: true, text: typed, seconds: null, turn: null }) : null;
     try {
       const turn = readTurn(await access.client.portal(`${from}${path}`, "POST", body));
       if (current.current !== from) return false;
       if (!turn) throw new ApiError(502, "");
       conversation.current = turn.conversation ?? conversation.current;
-      if (turn.balance !== null) setSpent({ value: latest.current, balance: turn.balance });
+      if (turn.balance !== null) setSpent({ value: latest.current, balance: turn.balance, has: turn.has ?? turn.balance > 0 });
       if (!typed) add({ mine: true, text: turn.transcript, seconds: turn.seconds ?? 0, turn: null });
       add({ mine: false, text: turn.reply, seconds: null, turn });
       changed();
@@ -121,10 +156,21 @@ export function useAssistant(access: PanelAccess, base: string | null, value: un
     } catch (failure) {
       if (failure instanceof ApiError && failure.status === 401) access.authLost();
       else if (current.current === from) {
+        const status = failure instanceof ApiError ? failure.status : 0;
+        const data = failure instanceof ApiError ? failure.data : {};
+        if (typed && (status === 0 || status >= 500) && data.code !== "ai_unavailable") {
+          const history = await reread(from);
+          if (history && reachedServer(history, typed, before)) {
+            conversation.current = history.conversation;
+            setSaid(restored(history, () => (count.current += 1)));
+            changed();
+            return true;
+          }
+        }
         drop(mine);
         if (body instanceof FormData) setUnsent(body);
-        if (failure instanceof ApiError && (failure.status === 402 || failure.data.code === "no_credits")) setSpent({ value: latest.current, balance: 0 });
-        setError(assistantError(failure instanceof ApiError ? failure.status : 0, failure instanceof ApiError ? failure.data : {}));
+        if (failure instanceof ApiError && (failure.status === 402 || failure.data.code === "no_credits")) setSpent({ value: latest.current, balance: 0, has: false });
+        setError(assistantError(status, data));
       }
       return false;
     } finally {
@@ -134,6 +180,32 @@ export function useAssistant(access: PanelAccess, base: string | null, value: un
   }
 
   const thread = () => (conversation.current ? { conversation_id: conversation.current } : {});
+
+  async function reread(from: string): Promise<History | null> {
+    try {
+      return readHistory(await access.client.portal(`${from}/assistant/conversation`));
+    } catch {
+      return null;
+    }
+  }
+
+  const settle = (id: number, status: Proposal["status"]) =>
+    setSaid((previous) => previous.map((entry) => (entry.turn ? { ...entry, turn: { ...entry.turn, proposals: entry.turn.proposals.map((row) => (row.id === id ? { ...row, status } : row)) } } : entry)));
+
+  async function check() {
+    if (working.current || !base) return;
+    working.current = true;
+    setBusy(true);
+    const history = await reread(base);
+    if (history) {
+      conversation.current = history.conversation;
+      setError("");
+      setSaid(restored(history, () => (count.current += 1)));
+      changed();
+    } else setError("No pudimos revisar. Inténtalo de nuevo.");
+    working.current = false;
+    setBusy(false);
+  }
 
   async function record() {
     if (recorder.current?.state === "recording" || working.current) return;
@@ -158,6 +230,7 @@ export function useAssistant(access: PanelAccess, base: string | null, value: un
         body.append("duration_seconds", String(Math.max(1, Math.round((Date.now() - started) / 1000))));
         body.append("client_note_id", crypto.randomUUID());
         if (conversation.current) body.append("conversation_id", conversation.current);
+        if (seen.current) body.append("screen", JSON.stringify(seen.current));
         void ask("/assistant/voice", body, "");
       };
       keep.current = false;
@@ -176,14 +249,20 @@ export function useAssistant(access: PanelAccess, base: string | null, value: un
     setBusy(true);
     setError("");
     try {
-      await access.client.portal(`${base}/assistant/proposals/${proposal.id}/${apply ? "apply" : "dismiss"}`, "POST");
-      const status = apply ? "applied" : "dismissed";
-      setSaid((previous) => previous.map((entry) => (entry.turn ? { ...entry, turn: { ...entry.turn, proposals: entry.turn.proposals.map((row) => (row.id === proposal.id ? { ...row, status } : row)) } } : entry)));
+      const reply = await access.client.portal(`${base}/assistant/proposals/${proposal.id}/${apply ? "apply" : "dismiss"}`, "POST");
+      settle(proposal.id, readProposal(reply)?.status ?? (apply ? "applied" : "dismissed"));
       changed();
     } catch (failure) {
       const status = failure instanceof ApiError ? failure.status : 0;
+      const data = failure instanceof ApiError ? failure.data : {};
       if (status === 401) access.authLost();
-      else setError(status === 0 || status >= 500 ? "No pudimos confirmar si quedó hecho. Revísalo antes de repetirlo." : "No pudimos hacer ese cambio. No quedó hecho.");
+      else if (status === 0 || status >= 500) {
+        settle(proposal.id, "unconfirmed");
+        setError(assistantError(503, { code: "in_progress" }));
+      } else {
+        if (status === 402) setSpent({ value: latest.current, balance: 0, has: false });
+        setError(assistantError(status, data));
+      }
     } finally {
       working.current = false;
       setBusy(false);
@@ -207,7 +286,7 @@ export function useAssistant(access: PanelAccess, base: string | null, value: un
     error,
     recording,
     seconds,
-    send: (text) => ask("/assistant/chat", { message: text, ...thread() }, text),
+    send: (text) => ask("/assistant/chat", { message: text, ...thread(), ...(screen ? { screen } : {}) }, text),
     unsent: unsent !== null,
     retry: () => {
       if (unsent) void ask("/assistant/voice", unsent, "");
@@ -221,5 +300,6 @@ export function useAssistant(access: PanelAccess, base: string | null, value: un
     cancel,
     decide: (proposal, apply) => void decide(proposal, apply),
     open: (id) => void open(id),
+    check: () => void check(),
   };
 }

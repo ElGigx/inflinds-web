@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { formatDay } from "@/lib/client/rules";
-import { customerName, dayOf, lineItems, lineProblem, quoteName, readPrice, showPrice, STATUS, statusView, sumOf, type Customer, type CustomerPage, type Guard, type Line, type Product, type Quote, type QuotePage } from "@/lib/client/work-parts";
+import { customerName, dayOf, lineItems, lineProblem, linkView, quoteName, quotesPath, readPrice, showPrice, STATUS, statusView, type Customer, type CustomerPage, type Guard, type Line, type Product, type Quote, type QuoteLink, type QuotePage } from "@/lib/client/work-parts";
 import { Icon, Loading, Modal, openFile, useResource, type PanelAccess } from "./parts";
 import ViewHead from "./ViewHead";
 import { amount, Back, Failed, failureLine, Split, useSettled } from "./work-shared";
@@ -18,6 +18,8 @@ interface Props {
   editing: boolean;
   seed: Customer | null;
   pickCustomer: boolean;
+  text: string;
+  onClear: () => void;
 }
 
 const PAGE = 100;
@@ -467,6 +469,7 @@ function Detail({ access, base, id, editing, onEditing, onItem, onChanged }: { a
           </div>
         </Modal>
       ) : null}
+      <Links key={shared?.url ?? ""} access={access} base={base} id={id} />
       {asking ? (
         <Modal title="¿Confirmar?" onClose={() => setAsking(false)}>
           <p>Recibe su número y ya no se puede editar.</p>
@@ -491,10 +494,73 @@ function Detail({ access, base, id, editing, onEditing, onItem, onChanged }: { a
   );
 }
 
-export default function Quotes({ access, base, item, view, onView, onItem, editing, onEditing, seed, pickCustomer }: Props) {
+function Links({ access, base, id }: { access: PanelAccess; base: string; id: number }) {
+  const found = useResource<{ data: QuoteLink[] } & Guard>(access, `${base}/quotes/${id}/links`);
+  const [dropping, setDropping] = useState<QuoteLink | null>(null);
+  const [error, setError] = useState("");
+  const rows = found.data?.data ?? [];
+  if (rows.length === 0) return null;
+
+  const revoke = async (link: QuoteLink) => {
+    setDropping(null);
+    setError("");
+    try {
+      await access.client.portal(`${base}/quotes/${id}/links/${link.id}`, "DELETE");
+      found.reload();
+    } catch (failure) {
+      setError(failureLine(access, failure));
+    }
+  };
+
+  return (
+    <section>
+      <h3>Enlaces enviados</h3>
+      <ul className="cards">
+        {rows.map((link) => {
+          const state = linkView(link);
+          return (
+            <li key={link.id} className="row">
+              <div className="body">
+                <b>{link.recipient_name || link.recipient_email || "Enlace para compartir"}</b>
+                <div className="mute small">{[state.label, link.requested_at ? formatDay(dayOf(link.requested_at)) : ""].filter(Boolean).join(" · ")}</div>
+              </div>
+              {state.live && found.data?.can?.edit ? (
+                <button type="button" className="link" onClick={() => setDropping(link)}>
+                  Revocar
+                </button>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+      {error ? (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      ) : null}
+      {dropping ? (
+        <Modal title="Revocar enlace" onClose={() => setDropping(null)}>
+          <p>Quien lo tenga ya no podrá aceptar la cotización.</p>
+          <div className="links">
+            <button type="button" className="soft" onClick={() => void revoke(dropping)}>
+              Sí, revocar
+            </button>
+            <button type="button" className="link" onClick={() => setDropping(null)}>
+              Cancelar
+            </button>
+          </div>
+        </Modal>
+      ) : null}
+    </section>
+  );
+}
+
+export default function Quotes({ access, base, item, view, onView, onItem, editing, onEditing, seed, pickCustomer, text, onClear }: Props) {
+  const wanted = useSettled(text.trim());
   const all = useResource<QuotePage>(access, `${base}/quotes?per_page=${PAGE}`);
-  const some = useResource<QuotePage>(access, view ? `${base}/quotes?per_page=${PAGE}&status=${view}` : null);
-  const shown = view ? some : all;
+  const narrowed = view !== "" || wanted !== "";
+  const some = useResource<QuotePage>(access, narrowed ? quotesPath(base, view, wanted, PAGE) : null);
+  const shown = narrowed ? some : all;
   const reload = () => {
     all.reload();
     some.reload();
@@ -527,7 +593,7 @@ export default function Quotes({ access, base, item, view, onView, onItem, editi
     ...Object.entries(STATUS).map(([key, label]) => ({ key, label, count: page.counts[key] ?? 0 })),
   ];
   const rows = shown.data?.data ?? null;
-  const total = view && rows && rows.length > 0 ? sumOf(rows, shown.data?.total ?? rows.length) : null;
+  const total = view && !wanted && rows && rows.length > 0 ? (page.totals?.[view] ?? null) : null;
 
   return (
     <>
@@ -538,11 +604,18 @@ export default function Quotes({ access, base, item, view, onView, onItem, editi
         list={
           <>
             <ViewHead title="Cotizaciones" views={views} view={view} onView={onView} />
+            {text.trim() ? (
+              <button type="button" className="chip-off" onClick={onClear}>
+                «{text.trim()}»
+                <Icon name="close" />
+                <span className="sr">Quitar búsqueda</span>
+              </button>
+            ) : null}
             {shown.error ? <Failed error={shown.error} retry={shown.reload} /> : null}
             {!rows ? (
               shown.error ? null : <Loading />
             ) : rows.length === 0 ? (
-              <p className="mute">{view ? "No hay cotizaciones en esta vista." : "Todavía no tienes cotizaciones."}</p>
+              <p className="mute">{wanted ? "No hay cotizaciones con esa búsqueda." : view ? "No hay cotizaciones en esta vista." : "Todavía no tienes cotizaciones."}</p>
             ) : (
               <>
                 {total === null ? null : (

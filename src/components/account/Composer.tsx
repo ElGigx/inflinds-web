@@ -19,9 +19,27 @@ interface Props {
   onOpen: (target: Found["target"]) => void;
   onAsk: (text: string) => void;
   onChat: (text: string) => void;
+  onRecharge: () => void;
 }
 
-export default function Composer({ value, found, canAsk, filtering, provider, talk, onChange, onOpen, onAsk, onChat }: Props) {
+export function NoBalance({ talk, onRecharge }: { talk: Talk; onRecharge: () => void }) {
+  const assistant = talk.mode === "empty" ? talk.assistant : null;
+  if (!assistant) return null;
+  return (
+    <p className="topup strip">
+      <span>Sin saldo para {assistant.name}</span>
+      {assistant.recharge ? (
+        <button type="button" className="link" onClick={onRecharge}>
+          Recargar
+        </button>
+      ) : (
+        <span className="small">Pídele la recarga al dueño</span>
+      )}
+    </p>
+  );
+}
+
+export default function Composer({ value, found, canAsk, filtering, provider, talk, onChange, onOpen, onAsk, onChat, onRecharge }: Props) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
@@ -30,8 +48,8 @@ export default function Composer({ value, found, canAsk, filtering, provider, ta
   const text = value.trim();
   const talking = talk.mode === "talk" && talk.assistant !== null;
   const asks = canAsk && !filtering;
-  const title = talking ? `Habla con ${talk.assistant?.name}` : filtering ? filtering : asks ? "Buscar o pedir algo" : "Buscar";
-  const topup = talk.mode === "empty" ? talk.assistant : null;
+  const empty = talk.mode === "empty" && talk.assistant !== null;
+  const title = talking ? `Pedirle algo a ${talk.assistant?.name}` : filtering ? filtering : asks && !empty ? "Buscar o pedir algo" : "Buscar";
 
   const close = (back: boolean) => {
     restore.current = back;
@@ -100,6 +118,7 @@ export default function Composer({ value, found, canAsk, filtering, provider, ta
   if (!open) {
     return (
       <search className="finder">
+        <NoBalance talk={talk} onRecharge={onRecharge} />
         <div className="seek">
           <button ref={trigger} id="find-open" type="button" className="find" aria-expanded={false} onClick={() => setOpen(true)}>
             <Icon name={talking ? "chat" : "search"} />
@@ -107,7 +126,7 @@ export default function Composer({ value, found, canAsk, filtering, provider, ta
               <span className="clip draft">{text}</span>
             ) : talking ? (
               <span className="clip">{title}</span>
-            ) : asks ? (
+            ) : asks && !empty ? (
               <span className="clip">
                 <span className="wide">{title}</span>
                 <span className="narrow">Buscar o pedir</span>
@@ -176,27 +195,13 @@ export default function Composer({ value, found, canAsk, filtering, provider, ta
             </button>
           </p>
         ) : null}
-        {topup ? (
-          <p className="topup">
-            <span>Sin saldo para hablar con {topup.name}. Puedes buscar y pedir como siempre.</span>
-            {topup.topup ? (
-              <a className="link" href={topup.topup}>
-                Recargar
-              </a>
-            ) : (
-              <button
-                type="button"
-                className="link"
-                onClick={() => {
-                  close(false);
-                  onChat("Quiero recargar mi saldo.");
-                }}
-              >
-                Recargar
-              </button>
-            )}
-          </p>
-        ) : null}
+        <NoBalance
+          talk={talk}
+          onRecharge={() => {
+            close(false);
+            onRecharge();
+          }}
+        />
         <div className="opts">
           {text ? (
             <button
@@ -249,7 +254,7 @@ export default function Composer({ value, found, canAsk, filtering, provider, ta
               maxLength={4000}
               autoComplete="off"
               aria-label={talking ? title : undefined}
-              placeholder={talking ? title : asks ? "Busca o escribe tu pedido" : "Escribe lo que buscas"}
+              placeholder={talking ? title : asks && !empty ? "Busca o escribe tu pedido" : "Escribe lo que buscas"}
               value={value}
               onChange={(event) => onChange(event.target.value)}
               onKeyDown={(event) => {

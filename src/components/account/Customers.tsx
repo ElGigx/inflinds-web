@@ -2,10 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import { formatDay } from "@/lib/client/rules";
-import { customerName, whatsappLink, type Customer, type CustomerPage, type Guard } from "@/lib/client/work-parts";
+import { customerName, dayOf, quoteName, statusView, whatsappLink, type Customer, type CustomerPage, type Guard, type QuotePage } from "@/lib/client/work-parts";
 import { Icon, Loading, useResource, type PanelAccess } from "./parts";
 import ViewHead from "./ViewHead";
-import { Back, Failed, failureLine, Split, useSettled, useWide } from "./work-shared";
+import { amount, Back, Failed, failureLine, Split, useSettled, useWide } from "./work-shared";
 
 interface Props {
   access: PanelAccess;
@@ -19,6 +19,7 @@ interface Props {
   onQuote: ((customer: Customer) => void) | null;
   text: string;
   onClear: () => void;
+  onOpenQuote: ((id: number) => void) | null;
 }
 
 const PAGE = 100;
@@ -94,7 +95,34 @@ function answers(customer: Customer): [string, string][] {
     .filter(([, value]) => value !== "");
 }
 
-function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onChanged }: { access: PanelAccess; base: string; id: number; editing: boolean; onEditing: (editing: boolean) => void; onItem: Props["onItem"]; onQuote: Props["onQuote"]; onChanged: () => void }) {
+function CustomerQuotes({ access, base, id, onOpen }: { access: PanelAccess; base: string; id: number; onOpen: (id: number) => void }) {
+  const found = useResource<QuotePage>(access, `${base}/customers/${id}/quotes`);
+  if (found.error) return <Failed error={found.error} retry={found.reload} />;
+  const rows = found.data?.data ?? [];
+  if (rows.length === 0) return null;
+
+  return (
+    <section>
+      <h3>Cotizaciones</h3>
+      <ul className="cards">
+        {rows.map((row) => (
+          <li key={row.id}>
+            <button type="button" className="row-link" onClick={() => onOpen(row.id)}>
+              <span className="body">
+                <b>{row.number ?? quoteName(row)}</b>
+                <span className="mute small">{statusView(row).label}</span>
+              </span>
+              <span className="value">{amount(row.total)}</span>
+              <Icon name="next" />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onOpenQuote, onChanged }: { access: PanelAccess; base: string; id: number; editing: boolean; onEditing: (editing: boolean) => void; onItem: Props["onItem"]; onQuote: Props["onQuote"]; onOpenQuote: Props["onOpenQuote"]; onChanged: () => void }) {
   const found = useResource<Customer & Guard>(access, `${base}/customers/${id}`);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
@@ -139,13 +167,30 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onChange
     }
   };
 
+  const move = async (stage: number) => {
+    setBusy(true);
+    setResult(null);
+    try {
+      await access.client.portal(`${base}/customers/${id}`, "PATCH", { stage_id: stage });
+      setResult({ ok: true, text: "Etapa actualizada." });
+      found.reload();
+      onChanged();
+    } catch (failure) {
+      setResult({ ok: false, text: failureLine(access, failure) });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const movable = Boolean(customer.can?.edit) && (customer.stages?.length ?? 0) > 0;
   const chat = whatsappLink(customer.phone);
   const facts: [string, string][] = [
     ...([
       ["Empresa", customer.company],
       ["Teléfono", customer.phone],
       ["Correo", customer.email],
-      ["Etapa", customer.stage?.name],
+      ["Etapa", movable ? null : customer.stage?.name],
+      ["Atendido", customer.attended && customer.attended_at ? formatDay(dayOf(customer.attended_at)) : null],
       ["Llegó", customer.created_at ? formatDay(customer.created_at) : null],
     ].filter((row) => row[1]) as [string, string][]),
     ...answers(customer),
@@ -181,13 +226,26 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onChange
           ))}
         </dl>
       ) : null}
+      {movable ? (
+        <label className="stage">
+          Etapa
+          <select value={customer.stage?.id ?? ""} disabled={busy} onChange={(event) => void move(Number(event.target.value))}>
+            {customer.stage ? null : <option value="">Sin etapa</option>}
+            {customer.stages?.map((stage) => (
+              <option key={stage.id} value={stage.id}>
+                {stage.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
       {result ? (
         <p className={result.ok ? "ok" : "error"} role={result.ok ? "status" : "alert"}>
           {result.text}
         </p>
       ) : null}
       <div className="links">
-        {customer.can?.edit && !result?.ok ? (
+        {customer.can?.edit && !customer.attended ? (
           <button type="button" className="act" disabled={busy} onClick={() => void attend()}>
             Marcar como atendido
           </button>
@@ -203,11 +261,12 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onChange
           </button>
         ) : null}
       </div>
+      {onOpenQuote ? <CustomerQuotes access={access} base={base} id={id} onOpen={onOpenQuote} /> : null}
     </>
   );
 }
 
-export default function Customers({ access, base, item, view, onView, onItem, editing, onEditing, onQuote, text, onClear }: Props) {
+export default function Customers({ access, base, item, view, onView, onItem, editing, onEditing, onQuote, text, onClear, onOpenQuote }: Props) {
   const [measure, wide] = useWide();
   const wanted = useSettled(text.trim());
   const all = useResource<CustomerPage>(access, listPath(base, "", ""));
@@ -288,7 +347,7 @@ export default function Customers({ access, base, item, view, onView, onItem, ed
             {rows && (shown.data?.total ?? 0) > rows.length ? <p className="mute small">Se muestran {rows.length} de {shown.data?.total}. Busca para encontrar los demás.</p> : null}
           </>
         }
-        detail={preview !== null ? <Sheet key={preview} access={access} base={base} id={preview} editing={editing} onEditing={onEditing} onItem={onItem} onQuote={onQuote} onChanged={reload} /> : null}
+        detail={preview !== null ? <Sheet key={preview} access={access} base={base} id={preview} editing={editing} onEditing={onEditing} onItem={onItem} onQuote={onQuote} onOpenQuote={onOpenQuote} onChanged={reload} /> : null}
       />
     </>
   );

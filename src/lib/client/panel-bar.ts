@@ -25,7 +25,7 @@ const INSIDE_SERVICE: NavEntry[] = [
   { key: "chat", label: "Chat", icon: "chat" },
 ];
 
-const MEMBER_PARTS: PanelTab[] = ["customers", "quotes", "certificates", "companies"];
+const MEMBER_PARTS: PanelTab[] = ["customers", "quotes", "certificates", "companies", "chat"];
 
 export function destinations(allowed: NavEntry[], member: boolean): NavEntry[] {
   const rows = allowed.filter((entry) => entry.key !== "home" && (!member || MEMBER_PARTS.includes(entry.key)));
@@ -115,7 +115,9 @@ export function homeGroups(entries: HomeEntry[]): HomeGroup[] {
   return GROUPS.flatMap(([key, label]) => {
     const items = entries.filter((entry) => areaOf(entry) === key);
     if (items.length === 0) return [];
-    return [{ key, label, items, count: items.reduce((sum, item) => sum + (item.count ?? 0), 0), late: items.some((item) => item.late === true) }];
+    const shared = items[0].group;
+    const named = shared && items.every((item) => item.group?.key === shared.key) ? shared.label : label;
+    return [{ key, label: named, items, count: items.reduce((sum, item) => sum + (item.count ?? 0), 0), late: items.some((item) => item.late === true) }];
   });
 }
 

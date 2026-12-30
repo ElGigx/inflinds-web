@@ -43,7 +43,7 @@ export default function Conversation({ talk }: { talk: Talk }) {
               {clock(entry.seconds)}
             </span>
           ) : null}
-          <div>{entry.text}</div>
+          {entry.text ? <div>{entry.text}</div> : null}
           {entry.turn?.documents.map((document) => (
             <button type="button" className="card-doc" key={document.id} onClick={() => talk.open(document.id)}>
               <Icon name="file" />
@@ -64,6 +64,13 @@ export default function Conversation({ talk }: { talk: Talk }) {
                     Confirmar
                   </button>
                 </div>
+              ) : proposal.status === "unconfirmed" ? (
+                <div className="acts">
+                  <span>Por confirmar.</span>
+                  <button type="button" className="link" disabled={talk.busy} onClick={talk.check}>
+                    Comprobar
+                  </button>
+                </div>
               ) : (
                 <p className="strong">{proposal.status === "applied" ? "Hecho." : "No se hizo."}</p>
               )}
@@ -71,6 +78,15 @@ export default function Conversation({ talk }: { talk: Talk }) {
           ))}
         </Said>
       ))}
+      {talk.mode === "talk" && !talk.busy && talk.said.at(-1)?.turn?.options.length ? (
+        <li className="suggested">
+          {talk.said.at(-1)?.turn?.options.map((option) => (
+            <button type="button" key={option} onClick={() => void talk.send(option)}>
+              {option}
+            </button>
+          ))}
+        </li>
+      ) : null}
       <li ref={end} className="mute small" role="status">
         {talk.busy ? "Un momento…" : ""}
       </li>

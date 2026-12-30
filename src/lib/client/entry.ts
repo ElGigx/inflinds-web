@@ -2,7 +2,7 @@ export type LoginRoute = "sdk" | "portal-return" | "forward";
 
 export type AccountRoute = "google-return" | "portal-return" | "panel";
 
-export type AccountSection = "profile" | "security" | "services";
+export type AccountSection = "profile" | "security" | "services" | "team";
 
 export interface Captured {
   claim: string | null;
@@ -30,7 +30,7 @@ export function accountSection(search: string): AccountSection | null {
   const query = new URLSearchParams(search);
   if (query.has("google") || query.has("pending") || query.has("google_error")) return "security";
   const tab = query.get("account") ?? query.get("tab");
-  return tab === "profile" || tab === "security" || tab === "services" ? tab : null;
+  return tab === "profile" || tab === "security" || tab === "services" || tab === "team" ? tab : null;
 }
 
 export function captured(search: string): Captured {

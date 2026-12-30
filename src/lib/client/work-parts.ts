@@ -4,6 +4,7 @@ export interface Part {
   key: PartKey;
   label: string;
   area?: string;
+  group?: { key: string; label: string } | null;
   position: number;
 }
 
@@ -21,6 +22,9 @@ export interface Customer {
   phone: string | null;
   created_at?: string | null;
   stage?: { id: number; name: string } | null;
+  attended?: boolean;
+  attended_at?: string | null;
+  stages?: { id: number; name: string }[];
   form_data?: Record<string, unknown> | null;
   custom_fields?: Record<string, unknown> | null;
 }
@@ -64,6 +68,29 @@ export interface QuotePage extends Guard {
   data: Quote[];
   total: number;
   counts: Record<string, number>;
+  totals?: Record<string, number>;
+}
+
+export interface QuoteLink {
+  id: number;
+  status: string;
+  recipient_name?: string | null;
+  recipient_email?: string | null;
+  requested_at?: string | null;
+  expires_at?: string | null;
+}
+
+const LINK_STATUS: Record<string, string> = { pending: "Por responder", accepted: "Aceptada", declined: "Rechazada", expired: "Vencido", revoked: "Revocado" };
+
+export function linkView(link: Pick<QuoteLink, "status">): { label: string; live: boolean } {
+  return { label: LINK_STATUS[link.status] ?? link.status, live: link.status === "pending" };
+}
+
+export function quotesPath(base: string, view: string, text: string, size: number): string {
+  const query = new URLSearchParams({ per_page: String(size) });
+  if (view) query.set("status", view);
+  if (text.trim()) query.set("q", text.trim());
+  return `${base}/quotes?${query}`;
 }
 
 export interface Product {

@@ -1,5 +1,6 @@
 export const ISOTYPES = {
   "leads": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"28\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M120 136H392L296 264V376L216 336V264Z\"/></g>",
+  "app-customers": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"28\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"212\" cy=\"196\" r=\"56\"/><path d=\"M112 384C112 316 156 288 212 288S312 316 312 384M308 144a54 54 0 0 1 0 104M344 296C384 308 404 340 404 384\"/></g>",
   "quotes": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"28\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M168 112H296L360 176V400H168Z\"/><path d=\"M296 112V176H360M216 264H312\"/></g><circle cx=\"232\" cy=\"332\" r=\"26\" style=\"fill:var(--isotype-dot,hsl(var(--human)));stroke:var(--isotype-dot,hsl(var(--human-line)));stroke-width:4\"/>",
   "certificates": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"28\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"256\" cy=\"196\" r=\"104\"/><path d=\"M196 282L172 412L256 372L340 412L316 282M216 196L244 224L300 168\"/></g>",
   "issuers": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"28\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M120 404V108H304V404M304 220H392V404M88 404H424M176 184h72M176 264h72M176 340h72\"/></g>",
@@ -17,7 +18,7 @@ export const ISOTYPES = {
 export type Isotype = keyof typeof ISOTYPES;
 
 export const PART_ISOTYPES: Record<string, Isotype> = {
-  customers: "leads",
+  customers: "app-customers",
   quotes: "quotes",
   certificates: "certificates",
   companies: "issuers",

@@ -20,6 +20,7 @@ interface Props {
   customers: boolean;
   quotes: boolean;
   dues: Dues | null;
+  certificatesArea: string;
   onCertificates: (view: string) => void;
   onTarget: (target: AttentionTarget) => void;
   onNew: () => void;
@@ -27,7 +28,7 @@ interface Props {
   onView: (tab: "customers" | "quotes", view: string) => void;
 }
 
-export default function Today({ access, base, overview, requests, starts, projects, provider, customers, quotes, dues, onCertificates, onTarget, onNew, onRecord, onView }: Props) {
+export default function Today({ access, base, overview, requests, starts, projects, provider, customers, quotes, dues, certificatesArea, onCertificates, onTarget, onNew, onRecord, onView }: Props) {
   const detail = (start: ProjectStart) => (start.project ? (projects.rows[start.project.id]?.project ?? null) : null);
   const waits = starts.flatMap((start) => waitOf(start, detail(start)) ?? []);
   const paused = (start: ProjectStart) => {
@@ -136,7 +137,7 @@ export default function Today({ access, base, overview, requests, starts, projec
         <Block
           title="Certificados"
           icon="award"
-          area="publish"
+          area={certificatesArea}
           count={expiring.length}
           rows={expiring.slice(0, 2).map(({ row, late }) => ({ id: row.id, title: row.recipient_name, detail: `${late ? "Venció" : "Vence"} ${shortDay(row.expires_at)} · ${row.achievement_name}`, late }))}
           empty="Ningún certificado por vencer."

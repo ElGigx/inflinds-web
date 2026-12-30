@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { checkoutTarget } from "@/lib/client/entry";
 import { formatDay, howToPay, money, paymentState, railLabel, takesTransfer, type Overview, type PaymentRow, type Pending } from "@/lib/client/rules";
 import { actionError, Loading, Modal, openFile, Problem, useResource, type PanelAccess } from "./parts";
+import Credits from "./Credits";
 import ViewHead from "./ViewHead";
 
 function PendingRow({ access, base, siteId, item, online, transfer, primary, provider, onChange }: { access: PanelAccess; base: string; siteId: number; item: Pending; online: boolean; transfer: boolean; primary: boolean; provider: string; onChange: () => void }) {
@@ -122,12 +123,12 @@ interface Receipt {
   file: Response;
 }
 
-export default function Payments({ access, base, siteId, overview, provider, onChange }: { access: PanelAccess; base: string; siteId: number; overview: Overview; provider: string; onChange: () => void }) {
+export default function Payments({ access, base, siteId, overview, provider, onChange, scope: wanted, onScope, credits }: { access: PanelAccess; base: string; siteId: number; overview: Overview; provider: string; onChange: () => void; scope: string; onScope: (scope: string) => void; credits: boolean }) {
   const history = useResource<{ payments: PaymentRow[] }>(access, `${base}/payments`);
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [error, setError] = useState("");
   const firstPayable = overview.pending.find((item) => !item.review)?.key;
-  const [scope, setScope] = useState("due");
+  const scope = wanted === "credits" && !credits ? "due" : wanted;
   const [rail, setRail] = useState("");
   const paid = history.data?.payments ?? [];
   const rails = [...new Set(paid.map((row) => railLabel(row.rail)).filter(Boolean))];
@@ -159,9 +160,10 @@ export default function Payments({ access, base, siteId, overview, provider, onC
         views={[
           { key: "due", label: "Por pagar", count: overview.pending.length },
           { key: "paid", label: "Pagados", count: history.data?.payments.length },
+          ...(credits ? [{ key: "credits", label: "Créditos" }] : []),
         ]}
         view={scope}
-        onView={setScope}
+        onView={onScope}
         filters={filters}
         filter={rail}
         onFilter={setRail}
@@ -208,6 +210,7 @@ export default function Payments({ access, base, siteId, overview, provider, onC
           </p>
         ) : null}
       </div>
+      {scope === "credits" ? <Credits access={access} base={base} siteId={siteId} onChanged={onChange} /> : null}
       {receipt ? (
         <Modal title={receipt.title} onClose={() => setReceipt(null)}>
           <dl className="facts">

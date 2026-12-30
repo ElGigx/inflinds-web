@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { MEREZ_ACCOUNT_INTEGRITY, MEREZ_ACCOUNT_URL, MEREZ_API } from "@/lib/merez";
 import type { AccountSection } from "@/lib/client/entry";
 import { actionError, Loading, type PanelAccess } from "./parts";
+import Team from "./Team";
 
 const WAIT_MS = 100;
 const MAX_TRIES = 100;
@@ -122,7 +123,8 @@ function PortalPassword({ access }: { access: PanelAccess }) {
   );
 }
 
-export default function AccountArea({ access, section, signedIn, email, central }: { access: PanelAccess; section: AccountSection; signedIn: boolean; email: string; central: string | null }) {
+export default function AccountArea({ access, section, signedIn, email, central, team }: { access: PanelAccess; section: AccountSection; signedIn: boolean; email: string; central: string | null; team: string | null }) {
+  if (section === "team") return team ? <Team access={access} base={team} /> : <Loading />;
   if (signedIn) return <Embedded section={section} />;
 
   if (central) {

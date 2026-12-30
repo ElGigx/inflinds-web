@@ -10,6 +10,12 @@ export interface NavEntry {
   label: string;
   icon: "home" | "file" | "card" | "chat" | "people" | "money" | "work" | "sun" | "award" | "building";
   area?: string;
+  group?: Group | null;
+}
+
+export interface Group {
+  key: string;
+  label: string;
 }
 
 export const BASE_ENTRIES: NavEntry[] = [
@@ -30,7 +36,7 @@ export function navEntries(state: { ready: boolean; ended: boolean; closed: bool
   if (!state.ready || state.closed) return [];
   if (state.ended) return ENDED_ENTRIES;
   if (!state.parts) return BASE_ENTRIES;
-  const entries = state.parts.map((part): NavEntry => ({ key: part.key, label: part.label, icon: ICONS[part.key], ...(part.area ? { area: part.area } : {}) }));
+  const entries = state.parts.map((part): NavEntry => ({ key: part.key, label: part.label, icon: ICONS[part.key], ...(part.area ? { area: part.area } : {}), ...(part.group?.label ? { group: part.group } : {}) }));
   return entries.map((entry) => entry.key).join() === BASE_ENTRIES.map((entry) => entry.key).join() ? BASE_ENTRIES : entries;
 }
 

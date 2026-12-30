@@ -12,7 +12,7 @@ export interface Place {
 
 const TABS: PanelTab[] = ["today", "home", "work", "payments", "requests", "chat", "customers", "quotes", "certificates", "companies", "service"];
 const RECORDS: PanelTab[] = ["customers", "quotes", "certificates", "companies"];
-const SECTIONS: AccountSection[] = ["profile", "security", "services"];
+const SECTIONS: AccountSection[] = ["profile", "security", "services", "team"];
 const KEYS = ["tab", "account", "r", "w", "b", "i"];
 
 function number(value: string | null): number | null {

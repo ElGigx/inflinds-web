@@ -2,6 +2,8 @@ export interface Assistant {
   name: string;
   voice: boolean;
   balance: number;
+  has: boolean;
+  recharge: boolean;
   topup: string | null;
 }
 
@@ -17,16 +19,24 @@ export interface Proposal {
   id: number;
   title: string;
   summary: string;
-  status: "pending" | "applied" | "dismissed";
+  status: "pending" | "applied" | "dismissed" | "unconfirmed";
 }
 
 export interface Turn {
   reply: string;
   conversation: string | null;
   balance: number | null;
+  has: boolean | null;
   transcript: string;
   seconds: number | null;
   documents: Document[];
+  proposals: Proposal[];
+  options: string[];
+}
+
+export interface History {
+  conversation: string | null;
+  messages: { mine: boolean; text: string; seconds: number | null }[];
   proposals: Proposal[];
 }
 
@@ -44,12 +54,13 @@ export function readAssistant(value: unknown): Assistant | null {
   if (data.available !== true || balance === null) return null;
   const name = words(data.name);
   const topup = words(data.topup_url);
-  return { name: name === "" || /castor/i.test(name) ? NAME : name, voice: data.voice === true, balance, topup: /^https:\/\/[^\s@]+$/.test(topup) ? topup : null };
+  const has = typeof data.has_balance === "boolean" ? data.has_balance : balance > 0;
+  return { name: name === "" || /castor/i.test(name) ? NAME : name, voice: data.voice === true, balance, has, recharge: data.recharge_in_panel === true, topup: /^https:\/\/[^\s@]+$/.test(topup) ? topup : null };
 }
 
 export function assistantMode(assistant: Assistant | null): AssistantMode {
   if (!assistant) return "off";
-  return assistant.balance > 0 ? "talk" : "empty";
+  return assistant.has ? "talk" : "empty";
 }
 
 export function readTurn(value: unknown): Turn | null {
@@ -60,28 +71,66 @@ export function readTurn(value: unknown): Turn | null {
     reply,
     conversation: words(data.conversation_id) || null,
     balance: amount(data.balance),
+    has: typeof data.has_balance === "boolean" ? data.has_balance : null,
     transcript: words(data.transcript),
     seconds: amount(record(data.voice).seconds),
     documents: list(data.documents).flatMap((row) => {
       const key = id(row.id);
       return key && words(row.title) ? [{ id: key, title: words(row.title), kind: words(row.kind) }] : [];
     }),
-    proposals: list(data.proposals).flatMap((row) => {
-      const key = id(row.id);
-      const status = row.status === "applied" || row.status === "dismissed" ? row.status : "pending";
-      return key && words(row.title) ? [{ id: key, title: words(row.title), summary: words(row.summary), status }] : [];
-    }),
+    proposals: proposalsOf(data.proposals),
+    options: (Array.isArray(data.options) ? data.options : []).map(words).filter(Boolean).slice(0, 4),
   };
 }
 
+function proposalsOf(value: unknown): Proposal[] {
+  return list(value).flatMap((row) => {
+    const key = id(row.id);
+    const status = row.status === "applied" || row.status === "dismissed" ? row.status : "pending";
+    return key && words(row.title) ? [{ id: key, title: words(row.title), summary: words(row.summary), status }] : [];
+  });
+}
+
+export function readProposal(value: unknown): Proposal | null {
+  return proposalsOf([record(value).proposal])[0] ?? null;
+}
+
+export function readHistory(value: unknown): History {
+  const data = record(value);
+  return {
+    conversation: words(data.conversation_id) || null,
+    messages: list(data.messages).flatMap((row) => (words(row.text) ? [{ mine: row.role === "user", text: words(row.text), seconds: row.dictated === true ? (amount(row.seconds) ?? 0) : null }] : [])),
+    proposals: proposalsOf(data.proposals),
+  };
+}
+
+export function reachedServer(history: History, text: string, before: number): boolean {
+  return history.messages.filter((row) => row.mine && row.text === text.trim()).length > before;
+}
+
+const REFUSALS: Record<string, string> = {
+  no_credits: "Se acabó el saldo. Recarga para seguir hablando.",
+  assistant_daily_cap: "Llegaste al límite de mensajes de hoy. Mañana puedes seguir.",
+  speech_daily_cap: "Llegaste al límite de notas de voz de hoy. Escribe tu mensaje.",
+  empty_transcript: "No se entendió la nota de voz. Inténtalo de nuevo, más cerca del micrófono.",
+  transcription_failed: "No pude transcribir la nota de voz. Inténtalo de nuevo.",
+  too_long: "La nota de voz es muy larga. Graba una más corta.",
+  upload_refused: "No pudimos recibir esa nota de voz. Grábala otra vez.",
+  ai_unavailable: "El asistente no está disponible ahora. Inténtalo en un momento.",
+};
+
 export function assistantError(status: number, data: Record<string, unknown>): string {
-  if (status === 402 || data.code === "no_credits") return "Se acabó el saldo. Recarga para seguir hablando.";
-  if (data.code === "speech_daily_cap") return "Llegaste al límite de notas de voz de hoy. Escribe tu mensaje.";
-  if (data.code === "empty_transcript") return "No se entendió la nota de voz. Inténtalo de nuevo, más cerca del micrófono.";
-  if (data.code === "too_long" || data.code === "upload_refused") return "No pudimos recibir esa nota de voz. Graba una más corta.";
-  if (status === 409) return "Esa nota ya se está procesando.";
+  const code = words(data.code);
+  if (code === "not_applied") {
+    if (status === 403) return "Tu perfil o las reglas del negocio no permiten este cambio. No quedó hecho.";
+    return status === 409 ? "Esa propuesta ya se había resuelto." : "No pudimos hacer ese cambio. No quedó hecho.";
+  }
+  if (code === "in_progress") return status === 409 ? "Esa nota ya se está procesando." : "No pudimos confirmar si quedó hecho. Revísalo antes de repetirlo.";
+  if (Object.hasOwn(REFUSALS, code)) return REFUSALS[code];
+  if (status === 402) return REFUSALS.no_credits;
+  if (status === 403) return "Tu perfil no permite esto. Pídeselo al dueño del negocio.";
   if (status === 429) return "Demasiados intentos. Espera un momento.";
-  if (status === 503) return "El asistente no está disponible ahora. Inténtalo en un momento.";
+  if (status === 503) return REFUSALS.ai_unavailable;
   return status === 0 ? "No pudimos conectar. Revisa tu conexión." : "No pudimos responderte. Inténtalo de nuevo.";
 }
 
