@@ -43,7 +43,7 @@ function replies(state) {
   if (full) for (let id = 2; id < 9; id += 1) pending.push({ key: `p${id}`, concept: `Cobro de prueba ${id}`, amount_cop: 90000, due_on: "2027-02-10" });
   return {
     "/me": state === "work" ? { ...ME, businesses: [...ME.businesses, { site_id: 2, name: "Segundo negocio de ejemplo" }] } : state === "ended" ? { ...ME, businesses: [{ site_id: 1, name: "Negocio de ejemplo", link: { status: "ended", ended_at: "2026-12-01" } }] } : ME,
-    "/businesses/1": { overview: { services, pending, payment: { method: "transfer", key: "000-000", instructions: null }, payments: [{ rail: "bre-b", kind: "transfer", key: "000-000" }], can_pay_online: true } },
+    "/businesses/1": { overview: { services, pending, ...(state === "transfer" ? { payment: { method: "transfer", key: "000-000", instructions: null }, payments: [{ rail: "bre-b", kind: "transfer", key: "000-000" }] } : { payment: null, payments: [{ rail: "wompi", kind: "online" }] }), can_pay_online: true } },
     "/businesses/1/requests": { requests: rows },
     "/businesses/1/requests/1/messages": { request: rows[0], messages: [{ id: 3, mine: false, system: false, body: "Te dejamos la propuesta.", created_at: "2026-12-21T14:00:00Z" }] },
     "/businesses/1/payments": { payments: empty ? [] : [{ key: "h1", concept: "Mensualidad anterior", amount_cop: 120000, paid_at: "2026-11-10T15:00:00Z", rail: "wompi", receipt_id: 1, receipt_number: "R-001" }] },
