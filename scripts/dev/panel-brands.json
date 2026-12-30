@@ -1,0 +1,29 @@
+{
+  "inflinds": null,
+  "fusion": {
+    "file": "C:/Inflinds3/code/fusion_pipe_tools/assets/img/logo.png",
+    "fonts": "family=Anton&family=Hanken+Grotesk:wght@400;500;700",
+    "brand": {
+      "name": "Fusion",
+      "color": "#D8B602",
+      "colors": { "brand": "#D8B602", "ink": "#1A1815", "paper": "#FAF7F2", "accent": "#705D00" },
+      "typography": { "display": "Anton", "display_weight": 400, "body": "Hanken Grotesk", "body_weight": 400 },
+      "shape": "soft",
+      "tone": "technical",
+      "logo": { "url": "/__sample-logo.png", "on_dark_url": null }
+    }
+  },
+  "acertar": {
+    "file": "C:/Inflinds3/code/acertar-web/assets/logo/acertar-logo.png",
+    "fonts": "family=Hanken+Grotesk:wght@400;500;700;800",
+    "brand": {
+      "name": "Acertar",
+      "color": "#1000DF",
+      "colors": { "brand": "#1000DF", "ink": "#1A1B25", "paper": "#FCF8FF", "accent": "#FF700E" },
+      "typography": { "display": "Hanken Grotesk", "display_weight": 800, "body": "Hanken Grotesk", "body_weight": 400 },
+      "shape": "subtle",
+      "tone": "formal",
+      "logo": { "url": "/__sample-logo.png", "on_dark_url": null }
+    }
+  }
+}

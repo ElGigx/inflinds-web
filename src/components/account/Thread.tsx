@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { formatDay, type Message } from "@/lib/client/rules";
+import { capitalized } from "@/lib/client/rules";
 import { ApiError } from "@/lib/client/session";
 import { errorText, Loading, Problem, type PanelAccess } from "./parts";
 
@@ -59,7 +60,7 @@ export default function Thread({ access, path, provider, version }: { access: Pa
           <li key={message.id} className={message.system ? "bubble system" : message.mine ? "bubble mine" : "bubble"}>
             {message.body}
             <span>
-              {message.system ? "Aviso" : message.mine ? "Tú" : provider}
+              {message.system ? "Aviso" : message.mine ? "Tú" : capitalized(provider)}
               {message.created_at ? ` · ${formatDay(message.created_at)}` : ""}
             </span>
           </li>

@@ -184,7 +184,7 @@ export function brandTheme(payload: unknown, provider = "tu proveedor"): PanelTh
     night,
     "night-ink": nightInk,
     "night-muted": readable(mix(nightInk, night, 0.2), [night], 4.5),
-    "night-hi": readable(accent, [night], 4.5),
+    "night-hi": [accent, main].find((color) => contrast(color, night) >= 4.5) ?? readable(accent, [night], 4.5),
     "tile-bg": mine,
     "tile-ink": readable(main, [mine], 3),
     error: readable("#a02b12", grounds, 4.5),

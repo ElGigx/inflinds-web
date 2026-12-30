@@ -371,3 +371,7 @@ export function howToPay(overview: Overview, provider: string): string {
   if (lines.length === 0 && overview.can_pay_online) return "Para pagar en línea, toca «Pagar».";
   return lines.length > 0 ? lines.join(" ") : `Paga con el medio que acordaste con ${provider} y toca «Ya pagué»: le llega el aviso y lo confirma.`;
 }
+
+export function capitalized(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}

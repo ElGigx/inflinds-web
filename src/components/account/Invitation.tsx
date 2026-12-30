@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import type { Client, Invitation, Outcome } from "@/lib/client/session";
+import { capitalized } from "@/lib/client/rules";
 
 export default function InvitationCard({ client, invitation, provider, email, resolve, logout }: { provider: string; client: Client; invitation: Invitation; email: string; resolve: (outcome: Outcome) => void; logout: () => void }) {
   const { businesses } = invitation;
@@ -30,7 +31,7 @@ export default function InvitationCard({ client, invitation, provider, email, re
     <div className="list">
       <section className="next magenta">
         <div className="mute strong">Invitación</div>
-        <h2>{provider} te invita</h2>
+        <h2>{capitalized(provider)} te invita</h2>
         {invitation.notice ? (
           <p className="band" role="status">
             {invitation.notice}
@@ -40,7 +41,7 @@ export default function InvitationCard({ client, invitation, provider, email, re
           <dl className="facts">
             <div>
               <dt>Te invita</dt>
-              <dd>{provider}, a su área de clientes</dd>
+              <dd>{capitalized(provider)}, a su área de clientes</dd>
             </div>
             {email ? (
               <div>

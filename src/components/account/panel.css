@@ -3,7 +3,6 @@
 .cp *{min-width:0}
 .cp h1,.cp h2,.cp h3,.cp .num{font-family:var(--cp-display);font-weight:var(--cp-display-weight);letter-spacing:-.02em;font-feature-settings:"lnum"}
 .cp h2{font-size:20px;line-height:1.2;margin:0 0 10px}
-.cp h2::first-letter,.cp .bubble span::first-letter{text-transform:uppercase}
 .cp h3{font-size:20px;margin:0 0 10px}
 .cp button{font:inherit;color:inherit;cursor:pointer}
 .cp button:disabled{opacity:.55;cursor:default}
