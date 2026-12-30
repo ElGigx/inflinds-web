@@ -1,5 +1,41 @@
 [
   {
+    "id": "d125",
+    "date": "2026-12-30",
+    "topic": "Hoy, Inicio y Chat",
+    "summary": "Tres miradas arriba con Inicio al centro. Aprobado y en construcción."
+  },
+  {
+    "id": "d124",
+    "date": "2026-12-30",
+    "topic": "Colores en una conversación",
+    "summary": "Azul para lo que escribo yo, neutro para el cliente, amarillo para el equipo y las notas, verde para la IA. Aprobado y en construcción."
+  },
+  {
+    "id": "d123",
+    "date": "2026-12-30",
+    "topic": "Aplicación interna",
+    "summary": "Usa el mismo riel contraído con una X para salir. Aprobado y en construcción."
+  },
+  {
+    "id": "d122",
+    "date": "2026-12-30",
+    "topic": "Tres bloques de trabajo",
+    "summary": "Cambiar a la izquierda, hacer al centro y trabajar a la derecha, separados por superficie y sin líneas; la lista se fija con un pin. Aprobado y en construcción."
+  },
+  {
+    "id": "d121",
+    "date": "2026-12-30",
+    "topic": "Menú lateral",
+    "summary": "En computador el menú se expande desde la marca y un segundo riel sale encima. ☰ queda solo en teléfono."
+  },
+  {
+    "id": "d120",
+    "date": "2026-12-30",
+    "topic": "Grillas y espaciado",
+    "summary": "Una escala de espacio en base 4, cuatro tramos de ancho y cuatro grillas: página, trabajo, contenido y lectura. Aprobado y en construcción."
+  },
+  {
     "id": "d112",
     "date": "2026-12-25",
     "topic": "Isotipos",

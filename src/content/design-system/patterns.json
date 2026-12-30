@@ -255,12 +255,13 @@
     {
       "id": "view-switcher",
       "name": "Selector de vista",
-      "summary": "Un solo selector rápido por pantalla: se ve solo la vista actual con su conteo y un chevron; el menú corto con las otras vistas se abre al apuntar, tocar o con teclado.",
+      "summary": "La cabecera es una sola línea: título, vista actual desplegable con su conteo, filtro y tres puntos.",
       "whenToUse": [
         "Una lista o tablero con dos a cinco vistas del mismo dato («Todas», «Sin decidir», «Decididas»).",
         "Solo uno por pantalla. Rondas, tema, estado o recomendada contra no van en Filtros."
       ],
       "anatomy": [
+        "Una línea: título (dónde estoy), vista actual desplegable, filtro y tres puntos. También en teléfono.",
         "Disparador: la vista actual como texto de título (Raleway 800), su conteo en mono y un chevron.",
         "Menú corto debajo con las demás vistas y su conteo; la actual lleva aria-checked.",
         "Sin fondo ni borde en reposo; al apuntar, superficie alta."
@@ -279,8 +280,8 @@
         "ArrowDown abre y mueve el foco; Escape cierra y devuelve el foco al disparador.",
         "El nombre accesible incluye la vista actual."
       ],
-      "yes": "«Todas 154 ▾» a la izquierda de la cabecera, y la ronda dentro de Filtros.",
-      "no": "Una fila de píldoras con todas las vistas, o dos selectores rápidos en la misma pantalla.",
+      "yes": "«Certificados · Todos 128 ▾», filtro y tres puntos en la misma línea.",
+      "no": "Pestañas u óvalos para el estado de una lista, o repetir el conteo bajo el título.",
       "components": [
         "viewSwitcher",
         "layerMenu"
@@ -294,7 +295,7 @@
         "selected-surface-high",
         "single-count-source"
       ],
-      "updatedOn": "2026-12-13",
+      "updatedOn": "2026-12-30",
       "status": "building",
       "statusNote": "La pieza existe en la base compartida; todavía no está en una pantalla en producción.",
       "area": "panel"
@@ -761,7 +762,7 @@
         "Una conversación con un agente o con una persona."
       ],
       "anatomy": [
-        "Una sola barra compacta arriba: volver, avatar chico, nombre, estado y ⋯.",
+        "Una sola barra compacta arriba: avatar chico, nombre, estado y ⋯; en teléfono empieza con Volver y en computador un panel se cierra con X.",
         "El resto es la lista de mensajes y sus herramientas.",
         "La figura grande del personaje aparece solo cuando no hay chat (vacío, modo voz).",
         "Hilo de Conversaciones (ConversationThread): role=log, tandas rotuladas con la hora (24 h por defecto), cliente a la izquierda, avatar amarillo de inicial para personas y cuadro verde «IA», separadores de día, mensajes del sistema centrados, estado de entrega con «Reintentar», notas de voz con la transcripción primero y «Escuchar».",
@@ -778,7 +779,7 @@
       "phone": "Ocupa la pantalla; no es modal porque su compositor vive fuera del panel.",
       "accessibility": [
         "Lista con aria-live para lo nuevo.",
-        "Lo que dice una persona y lo que dice la IA se distinguen por posición y etiqueta, no solo por color."
+        "Quién habla se distingue por lado, nombre o rótulo, no solo por color."
       ],
       "yes": "Una sola barra compacta arriba, con la figura grande solo cuando no hay chat.",
       "no": "La figura grande ocupando el lugar de los mensajes.",
@@ -791,9 +792,10 @@
         "actor-colors",
         "touch-44",
         "one-composer",
-        "ai-failure-block"
+        "ai-failure-block",
+        "chat-author-colors"
       ],
-      "updatedOn": "2026-12-08",
+      "updatedOn": "2026-12-30",
       "status": "live",
       "statusNote": null,
       "area": "panel"
@@ -851,7 +853,9 @@
         "Siempre que la interfaz muestre quién hizo o hará algo."
       ],
       "anatomy": [
-        "Amarillo = lo hace o decide una persona. Verde hoja = lo hace o sugiere la IA, y nada más. Tinta = acción.",
+        "Amarillo = lo que hace o decide una persona. Verde hoja = lo hace o sugiere la IA, y nada más. Tinta = acción.",
+        "Dentro de una conversación: azul suave = lo que escribo yo, y solo ahí; neutro = la otra persona (el cliente); amarillo = lo humano del equipo (un compañero, las notas internas, también las mías, con borde discontinuo, Tomar y escribir a mano); verde = la IA. El color nunca va solo: el lado, el nombre o el rótulo «Nota» también lo dicen.",
+        "Son dos preguntas distintas: quién soy yo en una conversación (azul) y qué es humano o de la IA (amarillo o verde). El azul nunca va en un botón, un estado ni un acceso.",
         "Un cambio de la IA va en verde con subrayado; el comentario de una persona, en amarillo; lo quitado, tachado.",
         "Un botón verde que gasta créditos lleva su coste al lado (CostButton)."
       ],
@@ -876,9 +880,10 @@
         "leaf-only-ai",
         "one-fill-per-kind",
         "pay-signal",
-        "figures-in-ink-on-dark"
+        "figures-in-ink-on-dark",
+        "chat-author-colors"
       ],
-      "updatedOn": "2026-12-08",
+      "updatedOn": "2026-12-30",
       "status": "live",
       "statusNote": null,
       "area": "panel"
@@ -1503,6 +1508,157 @@
       "updatedOn": "2026-12-24",
       "status": "live",
       "statusNote": "En producción en merez.co. En el panel y los demás sitios, aprobado y en construcción.",
+      "area": "panel"
+    },
+    {
+      "id": "side-menu",
+      "name": "Menú lateral y segundo riel",
+      "summary": "En computador hay un riel que se expande y un segundo riel que sale encima con las partes de cada acceso.",
+      "whenToUse": [
+        "Un panel o una aplicación con varias secciones, desde 1024 px de ancho."
+      ],
+      "anatomy": [
+        "Riel contraído de 64 px sobre el fondo, sin caja propia.",
+        "Marca arriba: al apuntarla o enfocarla se vuelve el botón «Expandir menú».",
+        "Riel expandido de 264 px (216 en paneles de clientes), con la marca y el botón «Contraer menú» a su derecha. Se recuerda.",
+        "Segundo riel: caja encima del contenido con el nombre de la sección, sus partes y una X."
+      ],
+      "states": [
+        "Contraído",
+        "Expandido",
+        "Segundo riel abierto",
+        "Cerrándose (180 ms de gracia)"
+      ],
+      "desktop": "Apuntar, enfocar o tocar un acceso abre el segundo riel encima, contraído o expandido. Se cierra al salir, con Escape o con su X.",
+      "phone": "No hay riel: ☰ abre el cajón con las secciones desplegables en línea.",
+      "accessibility": [
+        "La marca es un botón con nombre «Expandir menú» o «Contraer menú» y aria-expanded.",
+        "Cada acceso es un botón con aria-expanded; se llega con Tab y Escape devuelve el foco.",
+        "Objetivos de 44 px o más y foco visible."
+      ],
+      "yes": "Una sola forma de menú en todos los paneles.",
+      "no": "Un ☰ en computador, o dos tiras de íconos juntas.",
+      "components": [
+        "Sidebar"
+      ],
+      "rules": [
+        "side-menu-one-form",
+        "touch-44"
+      ],
+      "updatedOn": "2026-12-30",
+      "status": "live",
+      "statusNote": "En producción en el panel. En los paneles de clientes, aprobado y en construcción.",
+      "area": "panel"
+    },
+    {
+      "id": "work-blocks",
+      "name": "Tres bloques de trabajo",
+      "summary": "A la izquierda se cambia, en el centro se hace y a la derecha está lo que sirve para trabajar.",
+      "whenToUse": [
+        "Chat, bandejas y cualquier pantalla donde se elige de una lista y se trabaja con su detalle al lado."
+      ],
+      "anatomy": [
+        "Izquierda (cambiar): la lista o el segundo riel fijado con el pin.",
+        "Centro (hacer): conversación o contenido hasta 896 px, sobre el fondo, sin caja.",
+        "Derecha (trabajar): ficha o ayuda, cerrable con X.",
+        "Cabecera de cada bloque de 56 px: nombre a 20 px del borde, pin y botones a la derecha.",
+        "Pin por lista: unas listas vienen con el pin sugerido y la persona lo cambia con el pin o en Preferencias. El resumen, donde exista, va junto al pin."
+      ],
+      "states": [
+        "Se turnan: un lado a la vez",
+        "Los tres a la vista",
+        "Lista fija con el pin",
+        "Sin espacio: la derecha sale encima"
+      ],
+      "desktop": "Lados del 25 % de la ventana, entre 256 y 380 px e iguales. Si el centro quedaría en menos de 600 px, se turnan; con pin bajan a 256 px y, si no caben, la derecha sale encima.",
+      "phone": "Una pantalla por bloque: la lista, el trabajo y el detalle, con Volver.",
+      "accessibility": [
+        "El pin es un botón con aria-pressed y nombre «Fijar lista» o «Soltar lista».",
+        "Cada bloque es una región con nombre.",
+        "Al cerrar un bloque el foco vuelve a quien lo abrió."
+      ],
+      "yes": "Superficies y 8 px de separación; texto del centro a 24 px o más de un bloque.",
+      "no": "Líneas entre zonas, lados de distinto ancho o un lado más ancho que el centro.",
+      "components": [],
+      "rules": [
+        "blocks-by-surface",
+        "close-by-device",
+        "chosen-pin-wins",
+        "touch-44"
+      ],
+      "updatedOn": "2026-12-30",
+      "status": "building",
+      "statusNote": "Todavía no está en una pantalla en producción.",
+      "area": "panel"
+    },
+    {
+      "id": "internal-app",
+      "name": "Aplicación interna",
+      "summary": "Una aplicación dentro del panel usa el mismo riel, siempre contraído, con una X arriba para salir.",
+      "whenToUse": [
+        "Trabajo que pide todo el espacio: un editor, un tablero, una bandeja o una agenda."
+      ],
+      "anatomy": [
+        "Riel contraído con los pocos accesos de la aplicación.",
+        "X en el lugar de la marca: sale y todo vuelve como estaba.",
+        "Su lista es el segundo riel: apuntar o tocar la sección la muestra encima y el pin la deja fija.",
+        "Poner el trabajo en grande es este mismo marco: no hay botón «Salir» ni otro diseño."
+      ],
+      "states": [
+        "Lista escondida",
+        "Lista encima",
+        "Lista fija"
+      ],
+      "desktop": "Riel de 64 px y X; la aplicación tiene su propia dirección y el «atrás» del navegador hace lo mismo que la X.",
+      "phone": "Ocupa la pantalla; arriba va Volver, no la X.",
+      "accessibility": [
+        "La X se llama «Salir de» y el nombre de la aplicación.",
+        "Al salir, el foco vuelve al acceso desde donde se entró."
+      ],
+      "yes": "Un solo riel pequeño y la lista encima o fija.",
+      "no": "Dos rieles de íconos juntos o una barra distinta por aplicación.",
+      "components": [],
+      "rules": [
+        "close-by-device",
+        "side-menu-one-form",
+        "chosen-pin-wins",
+        "touch-44"
+      ],
+      "updatedOn": "2026-12-30",
+      "status": "building",
+      "statusNote": "Todavía no está en una pantalla en producción.",
+      "area": "panel"
+    },
+    {
+      "id": "quick-views",
+      "name": "Hoy · Inicio · Chat",
+      "summary": "Tres miradas arriba y al centro, con Inicio en el medio.",
+      "whenToUse": [
+        "La cabecera de un panel: lo de hoy, el punto de partida y las conversaciones."
+      ],
+      "anatomy": [
+        "Hoy a la izquierda.",
+        "Inicio al centro, como pieza principal.",
+        "Chat a la derecha."
+      ],
+      "states": [
+        "La mirada actual va rellena en tinta"
+      ],
+      "desktop": "Centradas en la barra de arriba.",
+      "phone": "Debajo del compositor contraído, en Inicio.",
+      "accessibility": [
+        "Son enlaces con aria-current en la actual.",
+        "Cada una mide 44 px o más."
+      ],
+      "yes": "Las tres, siempre en el mismo orden.",
+      "no": "Una cuarta mirada o cambiar Inicio de lugar.",
+      "components": [],
+      "rules": [
+        "touch-44"
+      ],
+      "updatedOn": "2026-12-30",
+      "status": "building",
+      "statusNote": "Reemplaza la disposición anterior de las tres miradas.",
       "area": "panel"
     }
   ]

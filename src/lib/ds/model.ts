@@ -6,6 +6,7 @@ import news from "@/content/design-system/novedades.json";
 import source from "@/content/design-system/source.json";
 import method from "@/content/design-system/method.json";
 import { COMPONENT_SPECS, FOUNDATION_SPECS, SITE_PATTERN_SPECS } from "@/lib/ds/spec";
+import { GRID_SPEC, PATTERN_LEADS } from "@/lib/ds/structure";
 import { isotypePage, type IsotypePart } from "@/lib/ds/isotypes";
 import { PRODUCT_SYSTEMS, type SystemLink } from "@/lib/ds/products";
 import { IDENTITY, identityPage, type IdentityPart } from "@/lib/ds/identity";
@@ -143,12 +144,13 @@ function patternPages(): DsPage[] {
     updatedOn: pattern.updatedOn ?? undefined,
     tabs: {
       use: [
+        ...(PATTERN_LEADS[pattern.id] ?? []),
         { type: "p", text: pattern.summary },
         { type: "h", text: "Cuándo usarlo" },
         { type: "list", items: pattern.whenToUse },
         { type: "h", text: "Anatomía" },
         { type: "list", items: pattern.anatomy, ordered: true },
-        { type: "example", id: `sketch-${pattern.id}`, title: `Esquema vivo de ${pattern.name}`, height: 360 },
+        ...(PATTERN_LEADS[pattern.id] ? [] : [{ type: "example" as const, id: `sketch-${pattern.id}`, title: `Esquema vivo de ${pattern.name}`, height: 360 }]),
         { type: "yesno", yes: pattern.yes, no: pattern.no },
       ],
       behavior: [
@@ -200,7 +202,7 @@ function methodPages(): DsPage[] {
 export const PAGES: DsPage[] = [
   identityPage(),
   ...methodPages(),
-  ...withAfter(specPages("foundations", FOUNDATION_SPECS), "icons", isotypePage()),
+  ...withAfter(specPages("foundations", [...FOUNDATION_SPECS.slice(0, 3), GRID_SPEC, ...FOUNDATION_SPECS.slice(3)]), "icons", isotypePage()),
   ...specPages("components", COMPONENT_SPECS),
   ...patternPages(),
   ...specPages("site-patterns", SITE_PATTERN_SPECS),

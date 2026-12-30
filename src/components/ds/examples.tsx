@@ -6,6 +6,9 @@ import { Eyebrow, PrimaryButton } from "@/components/ui";
 import { cop } from "@/lib/format";
 import { ActionSample, BuildSample, ChoiceSample, SwipeSample, TimelineSample, WhichPiece } from "./DsSamples";
 import { AREAS, PRODUCTS } from "@/lib/routes";
+import GridsExample from "./structure/GridsExample";
+import ShellExample from "./structure/ShellExample";
+import AuthorsExample, { QuickViewsExample } from "./structure/AuthorsExample";
 import patternsFile from "@/content/design-system/patterns.json";
 
 function Sketch({ id }: { id: string }) {
@@ -128,6 +131,11 @@ const registry: Record<string, () => ReactNode> = {
   ),
   choice: () => <ChoiceSample />,
   "which-piece": () => <WhichPiece />,
+  grids: () => <GridsExample />,
+  "shell-menu": () => <ShellExample mode="menu" />,
+  "shell-app": () => <ShellExample mode="app" />,
+  "chat-authors": () => <AuthorsExample />,
+  "quick-views": () => <QuickViewsExample />,
   "sketch-build-and-summarize": () => <BuildSample />,
   "sketch-value-choice": () => <ChoiceSample />,
   "sketch-term-timeline": () => <TimelineSample />,

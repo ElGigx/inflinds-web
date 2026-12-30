@@ -46,7 +46,7 @@
     },
     {
       "id": "actor-colors",
-      "text": "Amarillo = lo hace o decide una persona. Verde hoja = lo hace o sugiere la IA, y nada más. Tinta = acción. El valor escogido usa selected y on-selected (azul noche con letra blanca), y la navegación activa usa superficie alta o pestaña con línea."
+      "text": "Amarillo = lo que hace o decide una persona: acciones humanas y lo humano del equipo. Verde hoja = lo hace o sugiere la IA, y nada más. Tinta = acción. El valor escogido usa selected y on-selected (azul noche con letra blanca), y la navegación activa usa superficie alta o pestaña con línea."
     },
     {
       "id": "leaf-only-ai",
@@ -283,6 +283,26 @@
     {
       "id": "figures-in-ink-on-dark",
       "text": "Las cifras destacadas usan el color figure: mostaza en claro y tinta en oscuro. Una cifra no es una acción humana."
+    },
+    {
+      "id": "chat-author-colors",
+      "text": "Dentro de una conversación: azul suave = lo que escribo yo, y solo ahí; neutro = la otra persona (el cliente); amarillo = lo humano del equipo (un compañero, las notas internas, también las mías, con borde discontinuo, Tomar y escribir a mano); verde = la IA. El color nunca va solo: el lado, el nombre o el rótulo «Nota» también lo dicen."
+    },
+    {
+      "id": "side-menu-one-form",
+      "text": "En computador el menú lateral no usa ☰: contraído, la marca se vuelve el botón de panel al apuntarla o enfocarla; expandido, el mismo botón lo contrae. Apuntar, enfocar o tocar un acceso abre el segundo riel encima, sin mover el contenido. ☰ es del teléfono."
+    },
+    {
+      "id": "blocks-by-surface",
+      "text": "Los bloques de trabajo se distinguen por el color de la superficie y 8 px de separación, sin líneas ni sombras. Los dos lados miden lo mismo y el centro es siempre el más ancho."
+    },
+    {
+      "id": "close-by-device",
+      "text": "En computador un bloque o un panel se cierra con X. «Volver» es del teléfono."
+    },
+    {
+      "id": "chosen-pin-wins",
+      "text": "Lo que la persona eligió con el pin nunca se pisa; el pin sugerido solo vale mientras no haya elegido."
     }
   ],
   "foundation": [

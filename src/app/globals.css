@@ -756,3 +756,56 @@ body:has([data-ds-example]) main {
 .iso-key-glyph {
   border: 3px solid var(--iso-glyph);
 }
+
+.ds-stage {
+  background: var(--color-paper-cream-deep);
+}
+
+.ds-say {
+  width: fit-content;
+  max-width: 85%;
+  border-radius: 1rem;
+  border: 2px solid transparent;
+  padding: 0.5rem 0.875rem;
+  color: var(--color-ink-900);
+}
+
+.ds-say-other {
+  background: var(--color-paper);
+}
+
+.ds-say-me {
+  background: #d6e4fb;
+}
+
+.ds-say-team {
+  background: #fff0a8;
+}
+
+.ds-say-note {
+  border: 2px dashed var(--color-human-line);
+}
+
+.ds-say-ai {
+  background: #dcf3d7;
+}
+
+.ds-app[data-theme="dark"] .ds-stage {
+  background: #0b0d0e;
+}
+
+.ds-app[data-theme="dark"] .ds-say-other {
+  background: #22262b;
+}
+
+.ds-app[data-theme="dark"] .ds-say-me {
+  background: #1e3a66;
+}
+
+.ds-app[data-theme="dark"] .ds-say-team {
+  background: #4a3d00;
+}
+
+.ds-app[data-theme="dark"] .ds-say-ai {
+  background: #192c14;
+}

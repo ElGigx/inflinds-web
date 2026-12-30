@@ -219,7 +219,7 @@ export default function DsBlocks({ blocks }: { blocks: Block[] }) {
             const radii = Object.entries(shapeData().radius);
             return (
               <div key={index} className="space-y-3">
-                <ul className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+                <ul className="grid grid-cols-2 gap-3 sm:grid-cols-6">
                   {radii.map(([name, value]) => (
                     <li key={name} className="text-center">
                       <span className="mx-auto grid h-16 w-full place-items-center border border-action bg-paper-soft font-mono text-xs text-ink" style={{ borderRadius: value }}>
@@ -230,6 +230,9 @@ export default function DsBlocks({ blocks }: { blocks: Block[] }) {
                   ))}
                 </ul>
                 <p className="text-sm text-slate">Alto de control: {shapeData().controlHeight}.</p>
+                <p className="text-sm text-slate">
+                  Espacio: {Object.values(shapeData().space).join(", ")}. Tramos desde {Object.values(shapeData().breakpoint).join(", ")}. La escala se ve en «Grillas y espaciado».
+                </p>
               </div>
             );
           }

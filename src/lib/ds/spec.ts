@@ -12,7 +12,8 @@ export const FOUNDATION_SPECS: Spec[] = [
         { type: "p", text: "Los colores no decoran: significan. La lista completa de roles va abajo, con su valor en claro y en oscuro." },
         { type: "list", items: [
           "Tinta = acciones.",
-          "Amarillo = lo humano. Relleno en #FFD80A; sobre claro, la línea y el texto usan human-line y human-ink.",
+          "Amarillo = lo humano del equipo y las acciones humanas. Relleno en #FFD80A; sobre claro, la línea y el texto usan human-line y human-ink.",
+          "En una conversación, azul suave es lo que escribo yo y neutro lo que escribe la otra persona. Ese azul no va en botones, estados ni accesos.",
           "Verde hoja = lo que hace la IA.",
           "Azul gris = estado. Se lee por la forma y nunca es color de marca.",
           "Rojo óxido = lo roto.",
@@ -98,6 +99,7 @@ export const FOUNDATION_SPECS: Spec[] = [
         { type: "list", items: [
           "Control de 8 px y tarjeta de 12 px en paneles.",
           "En sitios de venta, botón de 16 px, campo de 12 px y tarjeta de 24 px.",
+          "Los bloques de trabajo de un panel usan el radio de 24 px (3xl).",
           "Todo control táctil mide 44 px como mínimo.",
         ] },
       ],

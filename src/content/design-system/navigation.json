@@ -14,7 +14,7 @@
       "name": "Sección",
       "what": "Las secciones y destinos de un área.",
       "component": "Sidebar",
-      "desktop": "Barra lateral de 264 px; el activo en surface-high. De 768 a 1023 px, riel de íconos de 72 px con la sección activa marcada y el nombre al apuntar o enfocar.",
+      "desktop": "Desde 1024 px, riel de 64 px que se expande a 264 px y un segundo riel encima con las partes de cada acceso. De 768 a 1023 px, riel de íconos de 72 px con la sección activa marcada y el nombre al apuntar o enfocar.",
       "phone": "Dentro del cajón, cada sección se despliega en línea, de a una; la de un solo destino es un enlace. Fila «Frecuentes» arriba y pie con el engranaje de Ajustes."
     },
     {
@@ -22,7 +22,7 @@
       "name": "Pantalla",
       "what": "Una lista (ListTemplate) o una ficha (RecordTemplate). La ficha se abre desde su lista y vuelve con flecha, no con miga.",
       "component": "ListTemplate y RecordTemplate",
-      "desktop": "Área de contenido de 896 px como máximo.",
+      "desktop": "El centro es el bloque más ancho; su contenido llega hasta 896 px y los espacios de trabajo usan todo el ancho libre.",
       "phone": "Una columna."
     },
     {
@@ -52,12 +52,13 @@
   ],
   "rules": [
     "El logo lleva a Inicio, en escritorio y en teléfono.",
+    "☰ existe solo en teléfono. En computador la marca es el botón que expande y contrae el menú, y el segundo riel sale encima al apuntar, enfocar o tocar un acceso.",
     "Una pantalla tiene una sola barra de pestañas. Nunca pestañas dentro de pestañas, ni un segundo tablist dentro de un panel.",
     "Las pestañas son vistas, no filtros. «Lista | Tablero» son pestañas con subrayado. Los filtros van en el control «Filtros». Los filtros de estado dejan de ir en TabBar.",
     "El último nivel se abre como diálogo en escritorio y como hoja inferior en teléfono. No existe otra forma de capa.",
     "Una capa nunca abre otra. Si hace falta un segundo paso, la capa cambia su contenido o se cierra antes de abrir la siguiente.",
-    "Toma de interfaz (kits y apps internas). Una app o kit interno ocupa toda la interfaz: desaparecen la barra lateral, la navegación superior, la barra de Castor y el compositor, y queda una sola barra con el botón de volver y el nombre. Volver regresa al punto exacto de donde se entró. No es una capa: tiene su propia dirección. Componente: TakeoverShell (por construir).",
-    "Volver. En una ficha, flecha con backTo y backLabel (44 px). En una capa, Escape, tocar el velo o el «atrás» del teléfono. En una toma de interfaz, el único botón de la barra. El «atrás» del navegador siempre hace lo mismo que el botón visible.",
+    "Aplicación interna. Usa el mismo riel, siempre contraído, con una X en el lugar de la marca; su lista es el segundo riel y el pin la deja fija. La X regresa al punto exacto de donde se entró. No es una capa: tiene su propia dirección. En teléfono ocupa la pantalla y arriba va Volver.",
+    "Cerrar y volver. En computador un bloque, un panel o una aplicación interna se cierran con X; «Volver» es del teléfono. Una ficha abierta desde su lista vuelve con flecha (44 px). En una capa, Escape, tocar el velo o el «atrás» del teléfono. El «atrás» del navegador siempre hace lo mismo que el botón visible.",
     "Nada flota al pie de una pantalla de escritorio salvo el compositor. Lo fijo al pie usa .above-composer.",
     "Ajustes sigue como capa (ventana) encima del panel, para que la persona pueda volver a su trabajo sin interrumpirlo para configurar algo. Las pantallas de adentro se aplanan: las confirmaciones van en línea, sin capa sobre capa. La toma de interfaz queda descartada para Ajustes.",
     "Bloque Cuenta Inflinds y selector de productos. Al pie del menú, el rayo con el correo de la cuenta (recortado). La lista de productos (Merez, Learn y Llévalo, con «Ver todos») vive en el menú de cuenta bajo «Tus productos» y en un menú que se abre al apuntar al logo, sin cambiar que el logo lleva a Inicio. La marca del negocio es el selector de marcas; su subtítulo es la organización.",

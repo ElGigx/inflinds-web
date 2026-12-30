@@ -20,6 +20,7 @@ import {
 import { ISOTYPES, contrastRows, familyLabel, hex, markColorsRows, type IsotypePart } from "@/lib/ds/isotypes";
 import { RELATION, productLines } from "@/lib/ds/products";
 import { identityLines } from "@/lib/ds/identity";
+import { PATTERN_LEADS } from "@/lib/ds/structure";
 
 const BASE = "https://inflinds.com";
 
@@ -120,6 +121,7 @@ function patternLines(): string[] {
     `Estado: ${STATUS_LABELS[pattern.status as keyof typeof STATUS_LABELS]}.${pattern.statusNote ? ` ${pattern.statusNote}` : ""}`,
     `Actualizado el ${pattern.updatedOn}.`,
     pattern.summary,
+    ...(PATTERN_LEADS[pattern.id] ?? []).flatMap(blockLines),
     "Cuándo usarlo:",
     ...bullets(pattern.whenToUse),
     "Anatomía:",
@@ -157,6 +159,8 @@ function tokenLines(): string[] {
   lines.push("", "### Forma");
   for (const [name, value] of Object.entries(shapeData().radius)) lines.push(`- radio ${name}: ${value}`);
   lines.push(`- alto de control: ${shapeData().controlHeight}`);
+  for (const [name, value] of Object.entries(shapeData().space)) lines.push(`- space-${name}: ${value}`);
+  for (const [name, value] of Object.entries(shapeData().breakpoint)) lines.push(`- tramo ${name}: desde ${value}`);
   lines.push("", "### Movimiento");
   for (const [name, value, use] of motionTokens()) lines.push(`- ${name}: ${value}. ${use}.`);
   return lines;
