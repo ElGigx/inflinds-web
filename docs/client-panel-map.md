@@ -76,3 +76,24 @@ All checked against local mocks with the server's shapes, not a real server or a
 | Folder name from the Merez app | Home, "Documentos" | Unit test and Chrome |
 | Customers isotype | Merez `app-customers` | Chrome |
 | Third access notice | Home only, with room below the content | Chrome |
+
+## Search, tools and wide screens (2026-12-30)
+
+| Capability | Where now | Checked |
+|---|---|---|
+| Find a customer, quote, certificate, company, request or payment by typing | Matches above the field, with and without balance; typing never calls the assistant; Send does | `panel-screens.mjs`, mock server |
+| Filter the open list by typing | Tools, "Buscar en esta pantalla"; without balance the field filters as before | `panel-screens.mjs` on quotes |
+| Views and actions of the other parts | Tools button left of the field; nothing that the plus creates | `panel-screens.mjs` |
+| Today | Empty groups are not shown; all clear reads "Todo al día"; count and rows come from one response | `panel-screens.mjs` |
+| Assistant proposal | Its own bubble; the name shows when the side changes, otherwise only to screen readers | Screenshots |
+| Resend and remove a team member | One menu per row; rows are two lines | `panel-screens.mjs` |
+| Back on Payments, Credits, Team | In the one-line header | `panel-screens.mjs` |
+| Revoke a quote link | Shown with `can.edit` of the links response, which matches the write permission the server requires | Read in the controller |
+| Content width | 896 max, same axis as the composer; resting composer 672; chat 672 | 1024, 1280, 1440, 1920 |
+| Record open | 1024 to 1279: list and record. From 1280: list, record, related (customer quotes, quote links) | 1024, 1280, 1440, 1920 |
+| Talking about a record | From 1280: list, conversation over the composer, record on the right | 1280, 1440, 1920 |
+| Side menu (from 768) | 64 px by default, 216 open, remembered per person and business on the device; narrows while a record uses three columns; carries what was added with "Editar menú" and the drawer does not repeat it | Width and memory checked; added entries by unit test only |
+
+Screen checks: `node scripts/dev/panel-screens.mjs <out> <puppeteer-core>` after `npm run build`, with `SIZE=phone|short|small|desktop`, or `SET=dark`, `SET=own` (own domain with a local brand), `SET=desk WIDTHS=1024,1280`.
+
+Not built: internal inventory part (server contract in `0ef72eb5`), chat unread counts and files, certificate cost.

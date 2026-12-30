@@ -1100,8 +1100,8 @@ function Panel(props: PanelProps) {
     else if (tool.part === "customers" || tool.part === "quotes" || tool.part === "certificates") setLens(tool.part, tool.view);
   };
   const tools =
-    ready && !closed && !ended && !section ? (
-      <Tools sections={toolSections({ current: shownTab, search: filtering, groups: homeGroups(reachable), credits: teamRoot !== null })} onPick={pickTool} />
+    ready && !closed && !ended ? (
+      <Tools sections={toolSections({ current: section ? "today" : shownTab, search: filtering, groups: homeGroups(reachable), credits: teamRoot !== null })} onPick={pickTool} />
     ) : null;
   const wide = useSyncExternalStore(watchWide, isWide, () => false);
   const recordOpen = !section && props.item !== null && (shownTab === "customers" || shownTab === "quotes" || shownTab === "certificates" || shownTab === "companies");
