@@ -822,6 +822,17 @@ html[data-mzb-talking] {
   background: var(--mzb-night-high);
 }
 
+.mzb-talk-mark {
+  display: inline-flex;
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.mzb-talk-mark img {
+  width: auto;
+  height: 24px;
+}
+
 .mzb-brand,
 .mzb-build,
 .mzb-peek,
@@ -1494,6 +1505,10 @@ html[data-mzb-talking] {
   .mzb-talk:has(> .mzb-plan:not([hidden], [data-empty])),
   .mzb-talk[data-view="build"]:has(> .mzb-plan:not([hidden])) {
     grid-template-columns: minmax(0, 1fr) 288px;
+  }
+
+  .mzb-talk-mark {
+    display: none;
   }
 
   .mzb-brand {

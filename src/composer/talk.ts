@@ -187,6 +187,7 @@ export function createTalk(root: HTMLElement, config: ComposerConfig, hooks: Tal
   ${avatar}
   <p class="mzb-talk-who"><b>${esc(agent)}</b><span role="status" data-talk-state>En línea</span></p>
   <div class="mzb-views" role="group" aria-label="Vistas"><button type="button" data-view-tab="talk" aria-pressed="true">${esc(agent)}</button><button type="button" data-view-tab="build" aria-pressed="false">Armar <i hidden></i></button></div>
+  ${chat.brand?.mark ? `<span class="mzb-talk-mark">${chat.brand.mark}</span>` : ""}
   <button type="button" class="mzb-talk-icon" popovertarget="mzb-talk-menu" aria-label="Más opciones">⋯</button>
 </div>
 <div class="mzb-know" hidden></div>

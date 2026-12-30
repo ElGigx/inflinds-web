@@ -174,7 +174,7 @@ export type BusinessDirectory = { families: BusinessFamily[]; types: BusinessTyp
 
 export type ComposerOffer = { label: string } & ({ action: "find" } | { action: "build" } | { action: "send" } | { action: "contact" } | { action: "reply"; reply: string });
 
-export type ComposerBrand = { logo: string; label: string; href: string };
+export type ComposerBrand = { logo: string; label: string; href: string; mark?: string };
 
 export type ChatPerson = { name: string; email?: string; phone?: string; company?: string };
 
