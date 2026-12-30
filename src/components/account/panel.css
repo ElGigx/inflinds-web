@@ -378,7 +378,7 @@ html:has(.cp) {
 .cp .split-detail>p{margin:0}
 .cp .split-detail .soft{gap:8px}
 .cp .row-link .body{min-width:0}
-.cp .split .split-list .row-link .body>span.meta{display:flex;gap:8px;min-width:0}
+.cp .split .split-list .row-link .body>span.meta.mute.small{display:flex;gap:8px;min-width:0}
 .cp .row-link .meta>.ref{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cp .row-link .meta>.state{flex:none}
 .cp .row-link .body>span.meta{display:flex;gap:8px;min-width:0}
