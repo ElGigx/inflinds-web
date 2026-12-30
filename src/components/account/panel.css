@@ -93,7 +93,11 @@
 .cp .band.good{background:var(--cp-state-bg);color:var(--cp-state-ink)}
 .cp .thread{display:grid;gap:12px}
 .cp .bubble{max-width:min(520px,85%);justify-self:start;padding:12px 16px;border-radius:var(--cp-r-lg);background:var(--cp-surface);box-shadow:0 0 0 1px var(--cp-ring);white-space:pre-wrap;overflow-wrap:anywhere}
-.cp .bubble.mine{justify-self:end;background:var(--cp-mine);box-shadow:none}
+.cp .bubble.mine{justify-self:end;background:var(--cp-own);box-shadow:none}
+.cp .bubble[data-message]{scroll-margin-top:calc(var(--top) + 8px)}
+.cp .said-text.folded{max-height:220px;overflow:hidden;mask-image:linear-gradient(var(--cp-ink) 75%,transparent)}
+.cp .bubble .unfold{display:flex;font-size:15px}
+.cp .to{padding:0 8px 4px;font-size:14px}
 .cp .bubble.system{justify-self:center;background:none;box-shadow:none;text-align:center;font-size:15px;color:var(--cp-muted)}
 .cp .bubble span{display:block;font-size:15px;color:var(--cp-muted);margin-top:4px}
 .cp .thread-end{scroll-margin-bottom:calc(var(--navh) + var(--dockh) + 8px)}
@@ -296,4 +300,26 @@ html:has(.cp) {
 .cp .main-nav ul{flex-direction:column;padding:0;background:none;box-shadow:none}
 .cp .main-nav li{flex:none}
 .cp .main-nav button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:48px;padding:0 14px;font-size:16px}
+}
+.cp button.find{cursor:text;text-align:left}
+.cp .find .draft{color:var(--cp-ink)}
+.cp .find .narrow{display:none}
+.cp .finder.open{display:flex;flex-direction:column;gap:8px}
+.cp .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cp .sheet-head label{display:block;font:var(--cp-display-weight) 20px/1.2 var(--cp-display)}
+.cp .opts{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 16px}
+.cp .finder.open .write{padding-right:16px}
+.cp .finder.open .write textarea{width:100%;max-height:min(264px,30dvh)}
+.cp .finder.open .found{max-height:30dvh;margin:0}
+.cp .top .where{font-size:14px;font-weight:700;color:var(--cp-muted)}
+.cp .top .brand{flex:none}
+@media(min-width:768px){.cp .modal.pop::backdrop{background:transparent}.cp .modal.pop{box-shadow:0 0 0 1px var(--cp-edge),0 8px 24px color-mix(in srgb,var(--cp-ink) 18%,transparent)}}
+@media(max-width:767px){
+.cp:has(.finder.open) :is(.top,.page,.main-nav){visibility:hidden}
+.cp .dock:has(.finder.open){top:0;bottom:0;z-index:10;align-items:flex-start;border:0;overflow-y:auto}
+}
+@media(max-width:350px){
+.cp .find .wide{display:none}
+.cp .find .narrow{display:inline}
+.cp button.find{padding-inline:12px}
 }

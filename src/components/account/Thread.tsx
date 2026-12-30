@@ -1,19 +1,26 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { formatDay, type Message } from "@/lib/client/rules";
 import { capitalized } from "@/lib/client/rules";
 import { ApiError } from "@/lib/client/session";
+import Bubble from "./Bubble";
 import { errorText, Loading, Problem, type PanelAccess } from "./parts";
 
 const POLL_MS = 15000;
 
-export default function Thread({ access, path, provider, version }: { access: PanelAccess; path: string; provider: string; version: number }) {
+export default function Thread({ access, path, provider, version, chat = false }: { access: PanelAccess; path: string; provider: string; version: number; chat?: boolean }) {
   const [messages, setMessages] = useState<Message[] | null>(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const last = useRef(0);
   const end = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const room = useRef<HTMLDivElement>(null);
+  const anchored = useRef<number | null>(null);
+  const pinned = useRef(0);
+  const sent = useRef(version);
+  const waiting = useRef(false);
   const { client, authLost } = access;
 
   useEffect(() => {
@@ -45,29 +52,56 @@ export default function Thread({ access, path, provider, version }: { access: Pa
     };
   }, [client, authLost, path, version, attempt]);
 
-  const count = messages?.length ?? 0;
-  useEffect(() => {
-    if (count > 0) end.current?.scrollIntoView({ block: "end" });
-  }, [count]);
+  useLayoutEffect(() => {
+    if (sent.current !== version) {
+      sent.current = version;
+      waiting.current = true;
+    }
+    if (!messages) return;
+    const mine = messages.reduce((max, message) => (message.mine && !message.system ? Math.max(max, message.id) : max), 0);
+    const first = anchored.current === null;
+    if (first) anchored.current = mine;
+    const own = waiting.current && mine > (anchored.current ?? 0);
+    if (own) {
+      anchored.current = mine;
+      pinned.current = mine;
+      waiting.current = false;
+    }
+    const node = pinned.current ? list.current?.querySelector<HTMLElement>(`[data-message="${pinned.current}"]`) : null;
+    if (node && room.current && end.current) {
+      room.current.style.height = "0px";
+      const below = end.current.getBoundingClientRect().top - node.getBoundingClientRect().top;
+      const bar = document.querySelector(".cp .top")?.getBoundingClientRect().height ?? 0;
+      const foot = [...document.querySelectorAll(".cp .dock, .cp .main-nav")].reduce((low, part) => {
+        const box = part.getBoundingClientRect();
+        return box.height < window.innerHeight / 2 || part.classList.contains("dock") ? Math.min(low, box.top) : low;
+      }, window.innerHeight);
+      room.current.style.height = `${Math.max(0, foot - bar - below - 16)}px`;
+    }
+    if (own && node) node.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    else if (first && chat && messages.length > 0) end.current?.scrollIntoView({ block: "end" });
+  }, [messages, version, chat]);
 
   if (messages === null) return error ? <Problem message={error} retry={() => setAttempt((value) => value + 1)} /> : <Loading />;
 
   return (
     <>
       {messages.length === 0 ? <p className="mute">Escribe abajo y te responde una persona de {provider}.</p> : null}
-      <ul className="thread" aria-live="polite">
+      <ul ref={list} className="thread" aria-live="polite">
         {messages.map((message) => (
-          <li key={message.id} className={message.system ? "bubble system" : message.mine ? "bubble mine" : "bubble"}>
+          <Bubble
+            key={message.id}
+            id={message.id}
+            className={message.system ? "bubble system" : message.mine ? "bubble mine" : "bubble"}
+            note={`${message.system ? "Aviso" : message.mine ? "Tú" : capitalized(provider)}${message.created_at ? ` · ${formatDay(message.created_at)}` : ""}`}
+          >
             {message.body}
-            <span>
-              {message.system ? "Aviso" : message.mine ? "Tú" : capitalized(provider)}
-              {message.created_at ? ` · ${formatDay(message.created_at)}` : ""}
-            </span>
-          </li>
+          </Bubble>
         ))}
       </ul>
       {error ? <Problem message={error} /> : null}
       <div ref={end} className="thread-end" />
+      <div ref={room} aria-hidden="true" />
     </>
   );
 }

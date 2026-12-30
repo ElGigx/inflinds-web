@@ -8,12 +8,13 @@ import { INFLINDS_THEME } from "@/lib/client/brand-inflinds";
 import { changesProblem, CHANGES_MAX, waitOf } from "@/lib/client/projects";
 import { fileLink } from "@/lib/client/request-types";
 import { joinWorks } from "@/lib/client/works";
+import { readPlace, writePlace } from "@/lib/client/place";
 import { attention, navEntries, partnerText, searchPanel, type AttentionTarget, type Found, type PanelTab } from "@/lib/client/panel";
 import { chooseSite, endedText, linkEnded, products, readIncluded, returnedPayment, troubled, type Link, type LinkedService, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
 import { ApiError, createClient, type Client, type Outcome, type PendingLink } from "@/lib/client/session";
 import AccountArea from "./AccountArea";
 import Bell from "./Bell";
-import SearchBar from "./SearchBar";
+import Composer from "./Composer";
 import Home from "./Home";
 import InvitationCard from "./Invitation";
 import { Guest } from "./Outside";
@@ -139,6 +140,8 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
   const [target, setTarget] = useState<WriteTarget | null>(null);
   const [aims, setAims] = useState<Record<string, string>>({});
   const [openWork, setOpenWork] = useState<number | null>(null);
+  const [placed, setPlaced] = useState(false);
+  const wantedSite = useRef<number | null>(null);
   const holder = useRef<string | null>(null);
   const who = useRef<string | null>(null);
 
@@ -169,8 +172,13 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
     const wanted = accountSection(search);
     const clean = withoutEntryParams(search);
     if (clean !== search) window.history.replaceState(window.history.state, "", `${window.location.pathname}${clean}`);
+    const place = readPlace(window.location.search);
+    wantedSite.current = place.site;
     queueMicrotask(() => {
-      if (wanted) setSection(wanted);
+      setSection(wanted ?? place.section);
+      setTab(place.tab);
+      setRequestView(place.request === "new" ? { kind: "new" } : place.request ? { kind: "open", id: place.request } : { kind: "list" });
+      setOpenWork(place.work);
       setClient(instance);
     });
   }, []);
@@ -211,7 +219,7 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
           setPortalUser(me.user);
           setPartner(typeof me.partner?.name === "string" ? me.partner.name.trim() : "");
           setBusinesses(me.businesses);
-          setSiteId((current) => chooseSite(me.businesses, current, paying?.siteId ?? null));
+          setSiteId((current) => chooseSite(me.businesses, current, paying?.siteId ?? wantedSite.current));
           setReturning(paying);
           if (result.welcome) setWelcome(true);
         } catch (failure) {
@@ -242,6 +250,54 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
       document.removeEventListener("visibilitychange", check);
     };
   }, [client]);
+
+  const goTab = useCallback((next: Tab) => {
+    setTab(next);
+    setSection(null);
+    if (next !== "work") setTarget(null);
+    setSendError("");
+    window.scrollTo(0, 0);
+  }, []);
+
+  const many = (businesses?.length ?? 0) > 1;
+  const settled = outcome?.kind === "ready" && businesses !== null;
+
+  useEffect(() => {
+    if (!client || !settled) return;
+    const next = writePlace(window.location.search, {
+      tab,
+      section,
+      request: requestView.kind === "new" ? "new" : requestView.kind === "open" ? requestView.id : null,
+      work: openWork,
+      site: many ? siteId : null,
+    });
+    if (next !== window.location.search) {
+      const url = `${window.location.pathname}${next}`;
+      const created = readPlace(window.location.search).request === "new" && requestView.kind === "open";
+      if (!placed || created) window.history.replaceState(null, "", url);
+      else window.history.pushState(null, "", url);
+    }
+    if (!placed) queueMicrotask(() => setPlaced(true));
+  }, [client, settled, placed, tab, section, requestView, openWork, many, siteId]);
+
+  useEffect(() => {
+    const back = () => {
+      const place = readPlace(window.location.search);
+      setSection(place.section);
+      setTab(place.tab);
+      setRequestView(place.request === "new" ? { kind: "new" } : place.request ? { kind: "open", id: place.request } : { kind: "list" });
+      setOpenWork(place.work);
+      setTarget(null);
+      setSendError("");
+      if (place.site !== null && place.site !== siteId && businesses?.some((entry) => entry.site_id === place.site)) {
+        setSiteId(place.site);
+        setDraft("");
+        setAims({});
+      }
+    };
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, [siteId, businesses]);
 
   const retry = useCallback(() => {
     setBootError("");
@@ -318,13 +374,7 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
       closeWelcome={() => setWelcome(false)}
       returning={returning}
       tab={tab}
-      setTab={(next) => {
-        setTab(next);
-        setSection(null);
-        if (next !== "work") setTarget(null);
-        setSendError("");
-        window.scrollTo(0, 0);
-      }}
+      setTab={goTab}
       section={section}
       openAccount={openAccount}
       accountSections={accountSections}
@@ -528,6 +578,15 @@ function Panel(props: PanelProps) {
     refresh();
   };
 
+  const lostSection = ready && ended && !section && tab !== "payments" && tab !== "requests";
+  const lostWork = ready && !section && tab === "work" && !ended && (Boolean(shared) || (!starts.loading && !works.loading && !worksFailed && projectRows.length === 0));
+  const lostAccount = ready && section !== null && section !== "security" && !props.signedIn;
+  const setTab = props.setTab;
+  useEffect(() => {
+    if (lostSection) setTab("payments");
+    else if (lostWork || lostAccount) setTab("home");
+  }, [lostSection, lostWork, lostAccount, setTab]);
+
   const openRequest = (id: number) => {
     props.setTab("requests");
     props.setRequestView({ kind: "open", id });
@@ -645,6 +704,7 @@ function Panel(props: PanelProps) {
           {props.sendError}
         </p>
       ) : null}
+      {threadPath && !target ? <p className="to mute small">Para {provider}</p> : null}
       <form className="write" onSubmit={write}>
         <label className="sr" htmlFor="msg">
           {target ? (target.kind === "changes" ? `Tus cambios de ${target.stage.name}` : target.kind === "code" ? `Código para aprobar ${target.stage.name}` : target.label) : hint}
@@ -721,7 +781,14 @@ function Panel(props: PanelProps) {
   const soughtText = sought.site === siteId ? sought.text : "";
   const finder =
     canAsk && !section && !asking && !target && !threadPath ? (
-      <SearchBar
+      <Composer
+        key={shownTab}
+        provider={provider}
+        onChat={(text) => {
+          setSought({ site: siteId, text: "" });
+          props.setDraft([props.draft, text].filter(Boolean).join("\n"));
+          goTo("chat");
+        }}
         value={soughtText}
         found={searchPanel(soughtText, { services: view?.services ?? [], pending: view?.pending ?? [], requests: requestRows, starts: projectRows })}
         askLabel={flow.started ? "Seguir" : "Solicitud"}
@@ -863,13 +930,14 @@ function Panel(props: PanelProps) {
             <div className="list chat">
               <section>
                 <h2 className="sr">Conversación</h2>
-                <Thread key={base} access={access} path={`${base}/messages`} provider={provider} version={props.chatVersion} />
+                <Thread key={base} chat access={access} path={`${base}/messages`} provider={provider} version={props.chatVersion} />
               </section>
             </div>
           ) : shownTab === "requests" ? (
             <Requests
               ended={ended}
               closedToNew={Boolean(shared)}
+              onMissing={goHome}
               access={access}
               base={base}
               view={requestView}
@@ -905,7 +973,7 @@ function Panel(props: PanelProps) {
                 onListen={listen}
                 onSending={props.setSending}
                 onSendError={props.setSendError}
-                onSpare={(text) => props.setDraft([props.draft, text].filter(Boolean).join("\n"))}
+                onSpare={(text) => setSought((current) => ({ site: siteId, text: [current.site === siteId ? current.text : "", text].filter(Boolean).join("\n") }))}
                 onClear={(stage) => props.setAim(`code-${stage.id}`, "")}
                 access={access}
                 base={base}
@@ -972,6 +1040,7 @@ function Panel(props: PanelProps) {
     <Shell
       theme={theme}
       menu={menu}
+      place={(businesses?.length ?? 0) > 1 ? (business?.name ?? `Negocio ${siteId}`) : ""}
       nav={{ entries, current: section ? null : shownTab, onPick: goTo }}
       bell={ready && !closed ? <Bell items={notices} unchecked={unchecked} onOpen={openTarget} /> : undefined}
       dock={composer ?? finder}

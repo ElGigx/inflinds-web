@@ -20,6 +20,8 @@ const TEXT = [
   ["on-brand", ["brand-text"]],
   ["ok-ink", ["ok-bg"]],
   ["avatar-ink", ["avatar-bg"]],
+  ["ink", ["own"]],
+  ["muted", ["own"]],
   ["night-ink", ["night"]],
   ["night-muted", ["night"]],
   ["night-hi", ["night"]],

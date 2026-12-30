@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { acceptedQuote, includedText, money, quoteChanged, REQUEST_STATUS, respondText, termLines, type Included, type RequestRow, type StartTerms } from "@/lib/client/rules";
 import { webLink } from "@/lib/client/entry";
 import { ApiError } from "@/lib/client/session";
@@ -30,7 +30,7 @@ function standing(row: RequestRow): string {
   return [included, respondText(row.attention?.respond_by)].filter(Boolean).join(" · ");
 }
 
-function Detail({ access, base, id, provider, version, onBack, onChange }: { access: PanelAccess; base: string; id: number; provider: string; version: number; onBack: () => void; onChange: () => void }) {
+function Detail({ access, base, id, provider, version, onBack, onMissing, onChange }: { access: PanelAccess; base: string; id: number; provider: string; version: number; onBack: () => void; onMissing: () => void; onChange: () => void }) {
   const [request, setRequest] = useState<RequestRow | null>(null);
   const [terms, setTerms] = useState<StartTerms | null>(null);
   const [promotions, setPromotions] = useState(false);
@@ -39,6 +39,10 @@ function Detail({ access, base, id, provider, version, onBack, onChange }: { acc
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const { client, authLost } = access;
+  const gone = useRef(onMissing);
+  useEffect(() => {
+    gone.current = onMissing;
+  });
 
   useEffect(() => {
     let alive = true;
@@ -52,6 +56,7 @@ function Detail({ access, base, id, provider, version, onBack, onChange }: { acc
       .catch((failure: unknown) => {
         if (!alive) return;
         if (failure instanceof ApiError && failure.status === 401) return authLost();
+        if (failure instanceof ApiError && (failure.status === 403 || failure.status === 404)) return gone.current();
         setError(errorText(failure));
       });
     return () => {
@@ -258,7 +263,7 @@ function Accepted({ access, base, rows, error, reload }: { access: PanelAccess; 
   );
 }
 
-export default function Requests({ access, base, view, flow, included, requests, provider, version, ended = false, closedToNew = false, onView, onChat, onKeep, onChange }: { ended?: boolean; closedToNew?: boolean; access: PanelAccess; base: string; view: RequestView; flow: RequestTalk; included: Included | null; onChat: (text: string) => void; onKeep: (text: string) => void; requests: { data: RequestRow[] | null; error: string; reload: () => void }; provider: string; version: number; onView: (view: RequestView) => void; onChange: () => void }) {
+export default function Requests({ access, base, view, flow, included, requests, provider, version, ended = false, closedToNew = false, onMissing, onView, onChat, onKeep, onChange }: { ended?: boolean; closedToNew?: boolean; onMissing: () => void; access: PanelAccess; base: string; view: RequestView; flow: RequestTalk; included: Included | null; onChat: (text: string) => void; onKeep: (text: string) => void; requests: { data: RequestRow[] | null; error: string; reload: () => void }; provider: string; version: number; onView: (view: RequestView) => void; onChange: () => void }) {
   const [scope, setScope] = useState<RequestScope>("open");
   const [type, setType] = useState("");
   if (ended) return <Accepted access={access} base={base} rows={requests.data?.filter(acceptedQuote) ?? null} error={requests.error} reload={requests.reload} />;
@@ -277,7 +282,7 @@ export default function Requests({ access, base, view, flow, included, requests,
       />
     );
   }
-  if (view.kind === "open") return <Detail key={view.id} access={access} base={base} id={view.id} provider={provider} version={version} onBack={() => onView({ kind: "list" })} onChange={onChange} />;
+  if (view.kind === "open") return <Detail key={view.id} access={access} base={base} id={view.id} provider={provider} version={version} onBack={() => onView({ kind: "list" })} onMissing={onMissing} onChange={onChange} />;
 
   const rows = requests.data;
   const types = [...new Map((rows ?? []).flatMap((row) => (row.type ? [[row.type.key, row.type.name] as const] : []))).entries()];
@@ -302,7 +307,7 @@ export default function Requests({ access, base, view, flow, included, requests,
       />
       {rows === null ? requests.error ? <Problem message={requests.error} retry={requests.reload} /> : <Loading /> : null}
       {rows?.length === 0 ? <p className="mute">Pídele a {provider} lo que necesites: un cambio, una función nueva, una campaña.</p> : null}
-      {rows && rows.length > 0 && shown.length === 0 ? <p className="mute">No hay solicitudes en esta vista.</p> : null}
+      {rows && rows.length > 0 && shown.length === 0 ? <p className="mute">{scope === "open" && type === "" ? "No tienes solicitudes abiertas." : "No hay solicitudes en esta vista."}</p> : null}
       {shown.length > 0 ? (
         <ul className="cards">
           {shown.map((row) => (
@@ -318,6 +323,11 @@ export default function Requests({ access, base, view, flow, included, requests,
             </li>
           ))}
         </ul>
+      ) : null}
+      {scope === "open" && count("done") ? (
+        <button type="button" className="link" onClick={() => setScope("done")}>
+          {count("done") === 1 ? "Ver 1 terminada" : `Ver ${count("done")} terminadas`}
+        </button>
       ) : null}
       {included ? <Plan included={included} /> : null}
     </div>

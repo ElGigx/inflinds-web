@@ -115,6 +115,15 @@ export function Problem({ message, retry }: { message: string; retry?: () => voi
 export function Modal({ title, onClose, anchored = false, children }: { title: string; onClose: () => void; anchored?: boolean; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const close = useRef(onClose);
+  useEffect(() => {
+    close.current = onClose;
+  });
+  useEffect(() => {
+    const leave = () => close.current();
+    window.addEventListener("popstate", leave);
+    return () => window.removeEventListener("popstate", leave);
+  }, []);
 
   useLayoutEffect(() => {
     const node = dialog.current;

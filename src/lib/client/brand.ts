@@ -166,11 +166,12 @@ export function brandTheme(payload: unknown, provider = "tu proveedor", served: 
   const chip = mix(surface, base, 0.09);
   const mine = mix(surface, main, 0.14);
   const human = mix(surface, "#ffd80a", dark ? 0.16 : 0.3);
+  const own = mix(surface, "#1f6feb", dark ? 0.26 : 0.14);
   const okBg = mix(surface, "#1b7443", 0.15);
   const stateBg = mix(surface, "#51647f", 0.15);
   const grounds = [bg, surface, tint, chip];
-  const ink = readable(base, [...grounds, mine, human], 4.5);
-  const muted = readable(mix(ink, bg, 0.3), [...grounds, mine], 4.5);
+  const ink = readable(base, [...grounds, mine, human, own], 4.5);
+  const muted = readable(mix(ink, bg, 0.3), [...grounds, mine, own], 4.5);
   const line = mix(surface, ink, 0.14);
   const control = readable(mix(surface, ink, 0.45), grounds, 3);
   const night = dark ? mix(surface, main, 0.18) : readable(mix(ink, main, 0.15), ["#ffffff"], 12);
@@ -192,7 +193,7 @@ export function brandTheme(payload: unknown, provider = "tu proveedor", served: 
     "on-brand": readable("#ffffff", [brandText], 4.5),
     highlight: brandText,
     warm: readable("#a85f00", grounds, 4.5),
-    "account-ok": readable("#1b7443", grounds, 4.5),
+    "account-ok": readable("#3d4f69", grounds, 4.5),
     "account-bad": readable("#b4213f", grounds, 4.5),
     rule: line,
     "rule-strong": control,
@@ -212,6 +213,7 @@ export function brandTheme(payload: unknown, provider = "tu proveedor", served: 
     "avatar-bg": mine,
     "avatar-ink": readable(main, [mine], 4.5),
     mine,
+    own,
     night,
     "night-ink": nightInk,
     "night-muted": readable(mix(nightInk, night, 0.2), [night], 4.5),

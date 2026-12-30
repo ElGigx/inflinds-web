@@ -137,7 +137,7 @@ function Brand({ theme }: { theme: PanelTheme }) {
   );
 }
 
-export default function Shell({ theme, menu, nav, bell, dock, children }: { theme: PanelTheme; menu: MenuData | null; nav?: NavData; bell?: ReactNode; dock?: ReactNode; children: ReactNode }) {
+export default function Shell({ theme, menu, nav, bell, dock, place, children }: { theme: PanelTheme; menu: MenuData | null; place?: string; nav?: NavData; bell?: ReactNode; dock?: ReactNode; children: ReactNode }) {
   const [drawer, setDrawer] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const foot = useRef<HTMLDivElement>(null);
@@ -145,6 +145,12 @@ export default function Shell({ theme, menu, nav, bell, dock, children }: { them
   const burger = useRef<HTMLButtonElement>(null);
   const docked = Boolean(dock);
   const entries = nav?.entries ?? [];
+
+  useEffect(() => {
+    const back = () => dialog.current?.close();
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, []);
 
   useEffect(() => {
     const node = foot.current;
@@ -183,6 +189,7 @@ export default function Shell({ theme, menu, nav, bell, dock, children }: { them
           </button>
         ) : null}
         <Brand theme={theme} />
+        {place ? <span className="where clip">{place}</span> : null}
         {bell ? <span className="top-end">{bell}</span> : null}
       </header>
       {menu ? (
