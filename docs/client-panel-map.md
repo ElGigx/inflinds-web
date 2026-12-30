@@ -98,7 +98,7 @@ With 40 rows each column scrolls on its own and the record stays in view. A memb
 
 Screen checks: `node scripts/dev/panel-screens.mjs <out> <puppeteer-core>` after `npm run build`, with `SIZE=phone|short|small|desktop`, or `SET=dark`, `SET=own` (own domain with a local brand), `SET=desk WIDTHS=1024,1280`.
 
-Not built: internal inventory part (server contract in `0ef72eb5`), chat unread counts and files, certificate cost.
+Internal inventory, unread counts, files and certificate cost were added later (see the last sections).
 
 ## One desktop structure (2026-12-30, replaces the desktop layout described above)
 
@@ -129,7 +129,7 @@ The desktop rules live in `src/lib/client/layout.ts` (from 768 px). Phone keeps 
 | Certificate `issuing`, `client_request_id`, 503 `charge_not_recorded`, cost before saving | New certificate | Unit test for cost, cap and needed fields; the form was not exercised in the browser |
 | Provider chat: unread count, mark read, open and send one file | Chat, request thread, bar | Browser for count, mark read and attachment shown; sending and opening a file not exercised |
 
-All against mocks. Not built: internal inventory, more than one file per message.
+All against mocks. Not built: more than one file per message.
 
 ## Surfaces, one header per block and inventory (2026-12-30)
 
@@ -147,3 +147,5 @@ All against mocks. Not built: internal inventory, more than one file per message
 | Pin from "Editar menú", 409 on top up, certificate 503, send and open a provider file | Unchanged | `panel-screens.mjs` more |
 
 All against mocks. Not checked: real server, real phone.
+
+Page scroll exceptions (C15) at 320x640: Hoy, Chat and Inventario scroll. Not checked: empty inventory, a member with read only permission, a link to a product beyond the first page.

@@ -247,6 +247,7 @@ const clickText = async (page, selector, text) => {
   expect(done, `missing ${selector} «${text}»`);
   await wait(350);
 };
+const limits = (tag, data) => expect(data.loose <= 10 && data.sizes <= 5, `${tag}: ${data.loose} controls, sizes ${data.sizeList}`);
 const found = (page) => page.$$eval(".cp .found b", (nodes) => nodes.map((node) => node.textContent));
 const asked = (page) => page.sent.filter((line) => line.includes("/assistant/chat")).length;
 const sections = (page) => page.$$eval(".cp .zones section", (nodes) => nodes.map((node) => [node.querySelector("h2").textContent, Number(node.querySelector("h2 small").textContent), node.querySelectorAll("li").length]));
@@ -547,6 +548,13 @@ async function talking(size) {
   expect(Boolean(now.list) === width >= 1440, `${width} talk: list ${now.list}`);
   expect(talk[2] >= 600 || width < 1280, `${width} talk: conversation ${talk}`);
   await shot(page, `wide-${width}-talk`);
+  limits(`${width} talk customers`, report[`wide-${width}-talk`]);
+  const level = await page.evaluate(() => [".cp .sheet-head label", ".cp .split-detail .record"].map((one) => {
+    const box = document.querySelector(one).getBoundingClientRect();
+    return Math.round(box.top + box.height / 2);
+  }));
+  report[`${width} talk heads`] = level;
+  expect(Math.abs(level[0] - level[1]) <= 3, `${width} talk heads ${level}`);
   await page.click(".cp .split-detail .split-back");
   await wait(400);
   now = await boxes(page);
@@ -796,12 +804,72 @@ async function pending(size) {
     const scroll = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
     const gap = await page.evaluate(() => {
       const first = document.querySelector(".cp .chat-with button, .cp .view-head h2, .cp .panel-view h2");
-      return first ? Math.round(first.getBoundingClientRect().top - document.querySelector(".cp .top").getBoundingClientRect().bottom) : null;
+      if (!first) return null;
+      const range = document.createRange();
+      range.selectNodeContents(first.firstChild);
+      const box = range.getBoundingClientRect();
+      return Math.round(box.top + box.height / 2 - document.querySelector(".cp .top").getBoundingClientRect().bottom);
     });
     report[`${tag} ${search} gap`] = { gap, scroll };
-    expect(scroll <= 0 || size.height < 812, `${tag} ${search}: page scrolls ${scroll}`);
+    const excepted = size.width === 320 && ["?tab=today", "?tab=chat", "?tab=inventory"].includes(search);
+    expect(scroll <= 0 || excepted, `${tag} ${search}: page scrolls ${scroll}`);
     await page.context.close();
   }
+}
+
+async function talk(size, search, screen) {
+  const page = await open({ ...size, search });
+  await page.waitForSelector(".cp .split.open");
+  await wait(600);
+  await page.click("#find-open");
+  await page.type("#find", "Qué más hay");
+  await page.click('.cp .finder [aria-label="Enviar"]');
+  await wait(1200);
+  await shot(page, `${size.width}-talk-${screen}`);
+  limits(`${size.width} talk ${screen}`, report[`${size.width}-talk-${screen}`]);
+  await page.context.close();
+}
+
+async function entries(size) {
+  const tag = `${size.width} entries`;
+  const start = async () => {
+    const page = await open({ ...size, search: "?tab=customers&i=7", reply: (method, path) => (method === "PATCH" ? [200, {}] : null) });
+    await page.waitForSelector(".cp .split.open");
+    await wait(600);
+    await page.click("#find-open");
+    await page.type("#find", "Hola");
+    await page.click('.cp .finder [aria-label="Enviar"]');
+    await wait(1200);
+    return page;
+  };
+  const pickFrom = async (page, menu, text) => {
+    await page.click(`.cp [aria-label="${menu}"]`);
+    await wait(300);
+    await clickText(page, "dialog[open] button", text);
+    await wait(500);
+  };
+  const first = await start();
+  await pickFrom(first, "Más del cliente", "Pasar a");
+  expect(first.sent.includes("PATCH /businesses/1/customers/7"), `${tag}: stage not sent ${first.sent}`);
+  await first.type("#find", "algo");
+  await pickFrom(first, "Más de este mensaje", "Borrar");
+  expect((await first.$eval("#find", (node) => node.value)) === "", `${tag}: not erased`);
+  await pickFrom(first, "Más del cliente", "Editar");
+  expect(Boolean(await first.$(".cp .split-detail form")), `${tag}: edit not opened`);
+  await first.context.close();
+  const fourth = await start();
+  await pickFrom(fourth, "Más de este mensaje", "Ir al chat");
+  expect((await fourth.$eval('.cp .main-nav [aria-current="page"]', (node) => node.textContent)).includes("Chat"), `${tag}: chat not opened`);
+  await first.context.close();
+  const second = await start();
+  await second.type("#find", "Un pedido");
+  await pickFrom(second, "Más de este mensaje", "Pedirlo a");
+  expect((await second.evaluate(() => location.search)).includes("tab=requests"), `${tag}: request not opened`);
+  await second.context.close();
+  const third = await start();
+  await pickFrom(third, "Más del cliente", "Hacer cotización");
+  expect((await third.evaluate(() => location.search)).includes("tab=quotes"), `${tag}: quote not opened`);
+  await third.context.close();
 }
 
 async function menuPin(size) {
@@ -827,8 +895,9 @@ async function aligned(size) {
   const rows = (await heads(page)).filter(Boolean);
   report[`${size.width} heads`] = rows;
   expect(rows.length === 3 && Math.max(...rows.map((row) => row[0])) - Math.min(...rows.map((row) => row[0])) <= 3, `${size.width}: heads ${JSON.stringify(rows)}`);
-  const cut = await page.$$eval(".cp .split-list .row-link .body>b", (nodes) => nodes.slice(0, 2).map((node) => node.scrollWidth - node.clientWidth));
-  expect(cut.every((value) => value <= 0), `${size.width}: names cut ${cut}`);
+  const names = await page.$$eval(".cp .split-list .row-link", (nodes) => nodes.slice(0, 4).map((node) => ({ height: Math.round(node.getBoundingClientRect().height), width: node.querySelector("b").clientWidth, over: node.querySelector("b").scrollWidth - node.querySelector("b").clientWidth })));
+  report[`${size.width} rows`] = names;
+  expect(names.length === 4 && names.every((row) => row.height <= 76 && row.width > 100) && names[0].over <= 0 && names[1].over <= 0, `${size.width}: rows ${JSON.stringify(names)}`);
   await shot(page, `${size.width}-heads`);
   await page.context.close();
 }
@@ -865,6 +934,8 @@ try {
       if (size.width >= 768) {
         await run(`menu pin ${width}`, () => menuPin(size));
         await run(`aligned ${width}`, () => aligned(size));
+        for (const [screen, search] of [["quotes", "?tab=quotes&i=1"], ["inventory", "?tab=inventory&i=1"]]) await run(`talk ${screen} ${width}`, () => talk(size, search, screen));
+        await run(`entries ${width}`, () => entries(size));
       } else await run(`pending ${width}`, () => pending(size));
     }
   } else if (SET === "own") {

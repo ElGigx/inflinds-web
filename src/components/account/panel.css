@@ -627,3 +627,7 @@ html:has(.cp) {
 .cp .amounts input:focus-visible+span{outline:3px solid var(--cp-focus);outline-offset:-3px}
 @media(min-width:768px){.cp .amounts>div{flex-wrap:wrap}.cp .sheet-head label{flex:1}.cp .record-head .split-back{display:none}.cp[data-desk] .split.open>.split-detail{grid-template-columns:minmax(0,1fr) 44px;column-gap:8px}.cp[data-desk] .split-detail>*{grid-column:1/-1}.cp[data-desk] .split-detail>.record-head{grid-column:1}.cp[data-desk] .split-detail>.split-back{grid-column:2;grid-row:1;align-self:start;justify-self:end;margin:0}.cp[data-desk] .split-detail .record-head h2,.cp[data-desk] .split-list .view-head h2,.cp[data-desk] .related h3{font-size:20px}}
 @media(min-width:768px){.cp[data-desk] .finder.open.talking .sheet{display:flex;flex:1 1 auto;flex-direction:column;justify-content:flex-start;padding-top:8px}.cp[data-desk] .finder.open.talking .sheet-head{min-height:44px}.cp[data-desk] .finder.open.talking .talk{align-content:end}}
+.cp[data-desk] .split.open>.split-list .cards>li{padding-inline:0}
+.cp[data-desk] .split.open>.split-list .row-link{padding-inline:12px}
+.cp[data-desk] .split.open>.split-list .row-link .body>*{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:767px) and (max-height:700px){.cp .wrap{padding-bottom:calc(var(--navh) + var(--dockh))}.cp .panel-view{margin-top:12px}}

@@ -24,9 +24,9 @@ import {
   type Permit,
 } from "@/lib/client/certificates";
 import { ApiError } from "@/lib/client/session";
-import { Icon, Loading, useResource, type PanelAccess } from "./parts";
+import { More, Icon, Loading, useResource, type PanelAccess } from "./parts";
 import ViewHead from "./ViewHead";
-import { Back, RecordHead, Failed, failureLine, Split, useWide } from "./work-shared";
+import { Back, RecordHead, useFrame, Failed, failureLine, Split, useWide } from "./work-shared";
 
 interface Props {
   access: PanelAccess;
@@ -346,6 +346,8 @@ function Detail({ access, base, id, dues, companies, courses, room, editing, onE
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const row = found.data;
+  const { desk, talking } = useFrame();
+  const tucked = desk && talking;
   const back = <Back label="Certificados" onClick={() => onItem(null)} />;
 
   if (found.error)
@@ -409,10 +411,36 @@ function Detail({ access, base, id, dues, companies, courses, room, editing, onE
     ["Expedición", shortDay(row.issued_at)],
   ];
 
+  const actions = (
+    <div className="links">
+      {row.file_url ? (
+        <a className="act" href={row.file_url} target="_blank" rel="noopener noreferrer">
+          Abrir documento
+        </a>
+      ) : row.source === "issued" && row.can?.edit ? (
+        <button type="button" className="act" disabled={busy} onClick={() => void generate()}>
+          Generar PDF
+        </button>
+      ) : null}
+      {row.can?.edit ? (
+        <>
+          <button type="button" className="soft" onClick={() => edit("renew")}>
+            Renovar
+          </button>
+          <button type="button" className="link" onClick={() => edit("edit")}>
+            Editar
+          </button>
+        </>
+      ) : null}
+    </div>
+  );
+
   return (
     <>
       {back}
-      <RecordHead title={row.recipient_name} />
+      <RecordHead title={row.recipient_name}>
+        {tucked ? <More label="Más del certificado">{(close) => <div onClick={close}>{actions}</div>}</More> : null}
+      </RecordHead>
       <p className={state.late ? "late" : state.strong ? "strong" : "mute"}>
         {STATES[status]} · {state.text}
       </p>
@@ -441,27 +469,7 @@ function Detail({ access, base, id, dues, companies, courses, room, editing, onE
           {note.text}
         </p>
       ) : null}
-      <div className="links">
-        {row.file_url ? (
-          <a className="act" href={row.file_url} target="_blank" rel="noopener noreferrer">
-            Abrir documento
-          </a>
-        ) : row.source === "issued" && row.can?.edit ? (
-          <button type="button" className="act" disabled={busy} onClick={() => void generate()}>
-            Generar PDF
-          </button>
-        ) : null}
-        {row.can?.edit ? (
-          <>
-            <button type="button" className="soft" onClick={() => edit("renew")}>
-              Renovar
-            </button>
-            <button type="button" className="link" onClick={() => edit("edit")}>
-              Editar
-            </button>
-          </>
-        ) : null}
-      </div>
+      {tucked ? null : actions}
     </>
   );
 }

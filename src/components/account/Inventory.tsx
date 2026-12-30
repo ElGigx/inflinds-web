@@ -5,9 +5,9 @@ import { attemptKey, levelView, movementAmount, movementBody, movementName, move
 import { formatDay } from "@/lib/client/rules";
 import { ApiError } from "@/lib/client/session";
 import { dayOf } from "@/lib/client/work-parts";
-import { actionError, Icon, Loading, Modal, useResource, type PanelAccess } from "./parts";
+import { actionError, Icon, Loading, Modal, More, Problem, useResource, type PanelAccess } from "./parts";
 import ViewHead from "./ViewHead";
-import { Aside, Back, Failed, RecordHead, Split, useSettled, useWide } from "./work-shared";
+import { Aside, Back, Failed, RecordHead, Split, useFrame, useSettled, useWide } from "./work-shared";
 
 interface Props {
   access: PanelAccess;
@@ -115,6 +115,9 @@ function Sheet({ access, base, row, canEdit, onBack, onMoved }: { access: PanelA
   const lock = useRef(false);
   const attempt = useRef<Attempt | null>(null);
 
+  const { desk, talking } = useFrame();
+  const tucked = desk && talking;
+
   const record = async (type: MovementType) => {
     if (lock.current) return;
     const made = movementBody(type, quantity, reason);
@@ -141,16 +144,7 @@ function Sheet({ access, base, row, canEdit, onBack, onMoved }: { access: PanelA
     }
   };
 
-  return (
-    <>
-      <Back label="Inventario" onClick={onBack} />
-      <RecordHead title={row.name} />
-      {row.reference ? <p className="mute">Ref. {row.reference}</p> : null}
-      <p className="on-hand">
-        <b className={`num level ${levelView(row).tone}`}>{row.stock === null ? "Sin contar" : row.stock <= 0 ? "Agotado" : units(row.stock)}</b>
-        {row.stock !== null && row.stock > 0 ? <span className="mute">{row.low ? "Queda poco" : "disponibles"}</span> : null}
-      </p>
-      {canEdit ? (
+  const form = canEdit ? (
         <div className="stock-form">
           <label>
             {correcting ? "Cuánto hay en realidad" : "Cantidad"}
@@ -193,6 +187,8 @@ function Sheet({ access, base, row, canEdit, onBack, onMoved }: { access: PanelA
               className="link"
               onClick={() => {
                 setCorrecting(!correcting);
+                setQuantity("");
+                setReason("");
                 setResult(null);
               }}
             >
@@ -200,14 +196,26 @@ function Sheet({ access, base, row, canEdit, onBack, onMoved }: { access: PanelA
             </button>
           </div>
         </div>
-      ) : null}
+  ) : null;
+
+  return (
+    <>
+      <Back label="Inventario" onClick={onBack} />
+      <RecordHead title={row.name}>{tucked && canEdit ? <More label="Registrar">{() => form}</More> : null}</RecordHead>
+      {row.reference ? <p className="mute">Ref. {row.reference}</p> : null}
+      <p className="on-hand">
+        <b className={`num level ${levelView(row).tone}`}>{row.stock === null ? "Sin contar" : row.stock <= 0 ? "Agotado" : units(row.stock)}</b>
+        {row.stock !== null && row.stock > 0 ? <span className="mute">{row.low ? "Queda poco" : "disponibles"}</span> : null}
+      </p>
+      {tucked ? null : form}
       <Movements found={moves} />
     </>
   );
 }
 
-function useOpened(access: PanelAccess, base: string, id: number | null, listed: Stocked[] | null, pages: number): { row: Stocked | null; missing: boolean } {
-  const [far, setFar] = useState<{ id: number; row: Stocked | null } | null>(null);
+function useOpened(access: PanelAccess, base: string, id: number | null, listed: Stocked[] | null, pages: number): { row: Stocked | null; missing: boolean; failed: boolean; retry: () => void } {
+  const [far, setFar] = useState<{ id: number; row: Stocked | null; failed?: boolean; turn: number } | null>(null);
+  const [turn, setTurn] = useState(0);
   const [kept, setKept] = useState<Stocked | null>(null);
   const here = listed?.find((row) => row.id === id) ?? null;
   if (here && JSON.stringify(kept) !== JSON.stringify(here)) setKept(here);
@@ -223,17 +231,17 @@ function useOpened(access: PanelAccess, base: string, id: number | null, listed:
         const reply = await client.portal<StockPage>(listPath(base, "", page)).catch(() => null);
         const row = reply?.data.find((entry) => entry.id === id) ?? null;
         if (!alive) return;
-        if (row || !reply) return setFar({ id, row });
+        if (row || !reply) return setFar({ id, row, failed: !reply, turn });
       }
-      if (alive) setFar({ id, row: null });
+      if (alive) setFar({ id, row: null, turn });
     })();
     return () => {
       alive = false;
     };
-  }, [client, base, id, pages, searching]);
+  }, [client, base, id, pages, searching, turn]);
 
-  const fetched = far?.id === id ? far.row : null;
-  return { row: known ?? fetched, missing: searching && far?.id === id && !far.row };
+  const done = far?.id === id && far.turn === turn ? far : null;
+  return { row: known ?? done?.row ?? null, missing: searching && Boolean(done) && !done?.row && !done?.failed, failed: searching && Boolean(done?.failed), retry: () => setTurn((value) => value + 1) };
 }
 
 export default function Inventory({ access, base, owner, item, onItem, text, onClear }: Props) {
@@ -309,7 +317,7 @@ export default function Inventory({ access, base, owner, item, onItem, text, onC
           ) : picked !== null ? (
             <>
               <Back label="Inventario" onClick={() => onItem(null)} />
-              {opened.missing ? <p className="mute">No encontramos este producto. Puede que ya no exista.</p> : <Loading />}
+              {opened.failed ? <Problem message="No pudimos abrir este producto." retry={opened.retry} /> : opened.missing ? <p className="mute">No encontramos este producto. Puede que ya no exista.</p> : <Loading />}
             </>
           ) : null
         }

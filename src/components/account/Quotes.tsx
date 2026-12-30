@@ -3,9 +3,9 @@
 import { useState, type FormEvent } from "react";
 import { formatDay } from "@/lib/client/rules";
 import { customerName, dayOf, lineItems, lineProblem, linkView, quoteName, quotesPath, readPrice, showPrice, STATUS, statusView, type Customer, type CustomerPage, type Guard, type Line, type Product, type Quote, type QuoteLink, type QuotePage } from "@/lib/client/work-parts";
-import { Icon, Loading, Modal, openFile, useResource, type PanelAccess } from "./parts";
+import { More, Icon, Loading, Modal, openFile, useResource, type PanelAccess } from "./parts";
 import ViewHead from "./ViewHead";
-import { Aside, amount, Back, RecordHead, Failed, failureLine, Split, useSettled } from "./work-shared";
+import { Aside, amount, Back, RecordHead, useFrame, Failed, failureLine, Split, useSettled } from "./work-shared";
 
 interface Props {
   access: PanelAccess;
@@ -305,6 +305,8 @@ function Detail({ access, base, id, editing, onEditing, onItem, onChanged }: { a
   const [sharing, setSharing] = useState(false);
   const [shared, setShared] = useState<{ url: string; sent: boolean | null; copied: boolean } | null>(null);
   const quote = found.data;
+  const { desk, talking } = useFrame();
+  const tucked = desk && talking;
   const back = <Back label="Cotizaciones" onClick={() => onItem(null)} />;
 
   if (found.error)
@@ -368,10 +370,42 @@ function Detail({ access, base, id, editing, onEditing, onItem, onChanged }: { a
     }
   };
 
+  const actions = (
+    <div className="links">
+      {edit && draft ? (
+        <button type="button" className="act" disabled={busy} onClick={() => setAsking(true)}>
+          Confirmar
+        </button>
+      ) : null}
+      {edit && quote.status === "confirmed" ? (
+        <button type="button" className="act" disabled={busy} onClick={() => void move("send")}>
+          Marcar como enviada
+        </button>
+      ) : null}
+      {edit && draft ? (
+        <button type="button" className="soft" onClick={() => onEditing(true)}>
+          Editar
+        </button>
+      ) : null}
+      <button type="button" className="soft" disabled={busy} onClick={() => void pdf()}>
+        <Icon name="file" />
+        PDF
+      </button>
+      {quote.can?.share ? (
+        <button type="button" className="soft" disabled={busy} onClick={() => setSharing(true)}>
+          <Icon name="send" />
+          Compartir
+        </button>
+      ) : null}
+    </div>
+  );
+
   return (
     <>
       {back}
-      <RecordHead title={quoteName(quote)} />
+      <RecordHead title={quoteName(quote)}>
+        {tucked ? <More label="Más de la cotización">{(close) => <div onClick={close}>{actions}</div>}</More> : null}
+      </RecordHead>
       <p className="mute">
         {quote.number ? `${quote.number} · ` : ""}
         <span className={state.late ? "late" : undefined}>{state.label}</span>
@@ -414,33 +448,7 @@ function Detail({ access, base, id, editing, onEditing, onItem, onChanged }: { a
           {error}
         </p>
       ) : null}
-      <div className="links">
-        {edit && draft ? (
-          <button type="button" className="act" disabled={busy} onClick={() => setAsking(true)}>
-            Confirmar
-          </button>
-        ) : null}
-        {edit && quote.status === "confirmed" ? (
-          <button type="button" className="act" disabled={busy} onClick={() => void move("send")}>
-            Marcar como enviada
-          </button>
-        ) : null}
-        {edit && draft ? (
-          <button type="button" className="soft" onClick={() => onEditing(true)}>
-            Editar
-          </button>
-        ) : null}
-        <button type="button" className="soft" disabled={busy} onClick={() => void pdf()}>
-          <Icon name="file" />
-          PDF
-        </button>
-        {quote.can?.share ? (
-          <button type="button" className="soft" disabled={busy} onClick={() => setSharing(true)}>
-            <Icon name="send" />
-            Compartir
-          </button>
-        ) : null}
-      </div>
+      {tucked ? null : actions}
       {quote.can?.share === false && quote.share_reason ? <p className="mute small">{quote.share_reason}</p> : null}
       {shared ? (
         <div className="band" role="status">
