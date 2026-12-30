@@ -499,7 +499,7 @@ html:has(.cp) {
 .cp .dock:has(.finder.open) .tools{display:none}
 .cp .composer>.found{max-height:30dvh;margin:0 0 8px}
 .cp .view-head .back-to{margin-left:-10px;flex:none}
-.cp .rail-toggle{display:none}
+.cp .main-nav .rail-toggle{display:none}
 .cp .main-nav .rail-extra{display:none}
 @media(min-width:768px){
 .cp.with-nav{--side:64px}
@@ -507,7 +507,7 @@ html:has(.cp) {
 .cp .main-nav{padding:12px 6px;transition:width .15s}
 .cp.rail-open .main-nav{padding:12px}
 .cp .main-nav .rail-extra{display:list-item}
-.cp .rail-toggle{display:grid;place-items:center;width:100%;min-height:44px;margin-bottom:8px;border-radius:var(--cp-r-field)}
+.cp .main-nav .rail-toggle{display:grid;place-items:center;width:100%;min-height:44px;margin-bottom:8px;border-radius:var(--cp-r-field)}
 .cp:not(.rail-open) .main-nav button{justify-content:center;padding:0}
 .cp:not(.rail-open) .main-nav .nav-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .cp:not(.rail-open) .main-nav .tip{right:auto;width:280px}

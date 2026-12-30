@@ -172,6 +172,12 @@ const shot = async (page, name) => {
   await page.screenshot({ path: join(out, `${name}.png`) });
   const data = await page.evaluate(measure);
   report[name] = data;
+  const covered = await page.evaluate(() => {
+    const nav = document.querySelector(".cp .main-nav")?.getBoundingClientRect();
+    const dock = document.querySelector(".cp .dock:not(:has(.finder.open))")?.getBoundingClientRect();
+    return Boolean(nav && dock && innerWidth < 768 && nav.top < dock.bottom - 1);
+  });
+  expect(!covered, `${name}: the menu covers the composer`);
   expect(data.overflow <= 0, `${name}: horizontal overflow ${data.overflow}`);
   expect(data.small.length === 0, `${name}: small targets ${data.small.join(", ")}`);
   expect(data.filled <= 1, `${name}: ${data.filled} filled buttons`);
