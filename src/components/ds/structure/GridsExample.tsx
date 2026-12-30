@@ -32,7 +32,7 @@ function Tag({ x, at = x, row, text }: { x: number; at?: number; row: 0 | 1; tex
   return (
     <>
       <span aria-hidden="true" className="absolute z-20 w-px bg-action" style={{ left: at, top: row ? 46 : 16, height: row ? 20 : 50 }} />
-      <span aria-hidden="true" data-tag="" className="absolute z-30 -translate-x-1/2 whitespace-nowrap rounded-md bg-action px-1.5 font-mono font-bold leading-snug text-on-action" style={{ left: x, top: row ? 34 : 4, fontSize: "var(--measure, 14px)" }}>
+      <span aria-hidden="true" data-tag="" className="absolute z-30 -translate-x-1/2 whitespace-nowrap rounded-md bg-action px-1.5 font-mono font-bold leading-snug text-on-action" style={{ left: x, top: row ? 34 : 4, fontSize: "min(var(--measure, 14px), 19px)" }}>
         {text}
       </span>
     </>

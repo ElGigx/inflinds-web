@@ -17,7 +17,7 @@ export function NoticeStripExample() {
         {shown.map((notice, index) => (
           <li key={notice.action} className="flex items-center gap-2 rounded-xl bg-paper py-1 pl-4 pr-1 text-sm text-ink" data-notice="">
             <span className="min-w-0 flex-1 truncate">{notice.text}</span>
-            <button type="button" className="min-h-11 rounded-lg px-2 font-bold underline">
+            <button type="button" className="min-h-11 min-w-11 rounded-lg px-2 font-bold underline">
               {notice.action}
             </button>
             {index === 0 && (
