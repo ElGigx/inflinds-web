@@ -722,6 +722,9 @@ html:has(.cp) {
 .cp.with-nav:not(.rail-open){--side:72px}
 .cp.with-nav:not(.rail-open) .main-nav{padding-inline:10px}
 .cp.with-nav .main-nav{overflow-y:auto}
+.cp[data-desk] .split.open>.split-detail{padding-inline:var(--pad)}
+.cp[data-desk][data-talk] .split.open>.split-detail{padding-inline:12px}
+.cp[data-desk]:has(.split.open) .dock{padding-inline:var(--pad)}
 }
 .cp[data-desk][data-list="off"][data-peek] .split.open>.split-list{display:grid;position:absolute;z-index:5;top:0;bottom:var(--dockh);left:0;width:var(--listw);overflow-y:auto;box-shadow:0 8px 24px var(--cp-backdrop),0 0 0 1px var(--cp-edge)}
 .cp .peek-close{display:none}

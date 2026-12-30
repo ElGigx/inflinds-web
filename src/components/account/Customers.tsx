@@ -158,6 +158,49 @@ function StageFact({ customer, busy, onMove }: { customer: Customer; busy: boole
   );
 }
 
+function Contact({ call, chat }: { call: string | null; chat: string | null }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        className="soft contact"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={(event) => {
+          event.currentTarget.focus();
+          setOpen(true);
+        }}
+      >
+        <Icon name="phone" />
+        Contactar
+      </button>
+      {open ? (
+        <Modal title="Contactar" anchored onClose={() => setOpen(false)}>
+          <ul className="choose">
+            {call ? (
+              <li>
+                <a href={call} onClick={() => setOpen(false)}>
+                  <Icon name="phone" />
+                  Llamar
+                </a>
+              </li>
+            ) : null}
+            {chat ? (
+              <li>
+                <a href={chat} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
+                  <Icon name="chat" />
+                  WhatsApp
+                </a>
+              </li>
+            ) : null}
+          </ul>
+        </Modal>
+      ) : null}
+    </>
+  );
+}
+
 function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onOpenQuote, onChanged }: { access: PanelAccess; base: string; id: number; editing: boolean; onEditing: (editing: boolean) => void; onItem: Props["onItem"]; onQuote: Props["onQuote"]; onOpenQuote: Props["onOpenQuote"]; onChanged: () => void }) {
   const found = useResource<Customer & Guard>(access, `${base}/customers/${id}`);
   const [busy, setBusy] = useState(false);
@@ -223,6 +266,8 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onOpenQu
   const movable = Boolean(customer.can?.edit) && (customer.stages?.length ?? 0) > 0;
   const photos = customer.photos ?? [];
   const chat = whatsappLink(customer.phone);
+  const call = customer.phone ? `tel:${customer.phone.replace(/[^+\d]/g, "")}` : null;
+  const attendable = Boolean(customer.can?.edit) && !customer.attended;
   const facts: [string, ReactNode][] = [
     ...([
       ["Etapa", movable ? <StageFact key="stage" customer={customer} busy={busy} onMove={(stage) => void move(stage)} /> : customer.stage?.name],
@@ -256,7 +301,7 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onOpenQu
                   </li>
                 ) : null}
                 {[
-                  tucked && customer.can?.edit && !customer.attended ? { label: "Marcar como atendido", run: () => void attend() } : null,
+                  attendable && (tucked || (!desk && onQuote)) ? { label: "Marcar como atendido", run: () => void attend() } : null,
                   customer.can?.edit ? { label: "Editar", run: () => onEditing(true) } : null,
                 ].map((action) =>
                   action ? (
@@ -279,10 +324,10 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onOpenQu
           </More>
         ) : null}
       </RecordHead>
-      {!tucked && (customer.phone || chat) ? (
+      {desk && !tucked && (call || chat) ? (
         <div className="links">
-          {customer.phone ? (
-            <a className="soft" href={`tel:${customer.phone.replace(/[^+\d]/g, "")}`}>
+          {call ? (
+            <a className="soft" href={call}>
               <Icon name="phone" />
               Llamar
             </a>
@@ -295,14 +340,15 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onOpenQu
           ) : null}
         </div>
       ) : null}
-      {onQuote || (!tucked && customer.can?.edit && !customer.attended) ? (
+      {onQuote || (!desk && (call || chat)) || (!tucked && attendable) ? (
         <div className="links">
           {onQuote ? (
             <button type="button" className={tucked ? "soft" : "act"} onClick={() => onQuote(customer)}>
               Hacer cotización
             </button>
           ) : null}
-          {!tucked && customer.can?.edit && !customer.attended ? (
+          {!desk && (call || chat) ? <Contact call={call} chat={chat} /> : null}
+          {!tucked && attendable && (desk || !onQuote) ? (
             <button type="button" className={onQuote ? "soft" : "act"} disabled={busy} onClick={() => void attend()}>
               Marcar como atendido
             </button>

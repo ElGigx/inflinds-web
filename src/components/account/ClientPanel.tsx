@@ -1631,7 +1631,7 @@ function Panel(props: PanelProps) {
         onPick: pick,
         rail: { open: own.rail, listed: frame ? frame.list : null, onSave: (open) => prefer({ rail: open }), extras: ended || closed ? [] : extras },
         groups: ended || closed || !ready ? [] : railGroups,
-        peek,
+        peek: frame && !frame.list ? peek : undefined,
         counts: ended ? undefined : { today: { value: waiting, label: "pendientes", late: overdue }, chat: { value: unread.data?.total ?? 0, label: "sin leer", late: false } },
         third:
           third && reachable.length > 1

@@ -188,9 +188,12 @@ From 768 to 1023 see the next section.
 |---|---|---|
 | "Hacer cotización" in the record overflow (computer) | The one filled button of the record, phone and computer, when the business quotes | `panel-screens.mjs` client |
 | Stage in the overflow (computer), selector (phone) | The stage fact itself, tapped to change | `panel-screens.mjs` client |
+| "Llamar", "WhatsApp" (phone) | One "Contactar" button that opens both; computer keeps the two buttons | `panel-screens.mjs` client |
+| "Marcar como atendido" (phone) | Record overflow when the business quotes; filled button when it does not | `panel-screens.mjs` client |
+| "Herramientas" outside the composer on a phone record | Inside the plus of the open composer. Differs from the resting composer rule | `panel-screens.mjs` client |
 | "Editar" | Record overflow on every size | `panel-screens.mjs` client |
-| "Marcar como atendido" filled | Soft button next to "Hacer cotización"; still in the overflow while talking | Screenshots |
-| Form photos: only a count | Thumbnails on the record (one strip on a phone), large viewer with arrows and Escape. Server: `GET customers/{lead}/photos/{file}`, same permission as the record, images only | Server tests; panel against a mock |
+| "Marcar como atendido" filled | Computer: soft button next to "Hacer cotización"; in the overflow while talking and on a phone | Screenshots |
+| Form photos: only a count | Thumbnails on the record, large viewer with arrows and Escape. Server: `GET customers/{lead}/photos/{file}`, same permission as the record, images only | Server tests; panel against a mock |
 | Second WhatsApp number of the form | Kept on the record as "Otro WhatsApp". Not added to `lead_whatsapp_numbers`: a pending row holds back notices for any later lead with that phone | Server test |
 | Menu button from 768 to 1023 | Gone. 72 rail with the group marked: groups and "Mi cuenta" (business, Abrir Merez, products, account, third access, sign out) and "Editar menú" at the bottom | `panel-screens.mjs` client at 768 |
 | Stowed list reachable only with the X | Pointing at or focusing the current access brings it over the content without moving the centre; Escape, its X or leaving closes it | `panel-screens.mjs` client |

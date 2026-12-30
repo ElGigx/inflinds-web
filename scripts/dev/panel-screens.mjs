@@ -847,7 +847,7 @@ async function entries(size) {
     return page;
   };
   const pickFrom = async (page, menu, text) => {
-    await page.click(`.cp [aria-label="${menu}"]`);
+    await page.click(`.cp [aria-label="${menu}"]`).catch(() => { throw new Error(`cannot click ${menu} before ${text}`); });
     await wait(300);
     await clickText(page, "dialog[open] button", text);
     await wait(500);
@@ -1297,7 +1297,7 @@ function gradient(from, to) {
 
 const PHOTOS = [[[214, 160, 90], [90, 60, 140]], [[60, 120, 170], [220, 220, 200]], [[150, 90, 70], [40, 40, 60]]].map(([from, to]) => gradient(from, to));
 const STAGES = [{ id: 1, name: "Nuevo" }, { id: 2, name: "En conversación" }];
-const CAPTURED = { ...PEOPLE[1], id: 7, stages: STAGES, can, form_data: { service: "Trabajo de prueba", place: "Centro", whatsapp: "+573000000001", phone_is_whatsapp: "false", attachments_count: 3 }, photos: [1, 2, 3].map((id) => ({ id, name: `foto-${id}.png` })) };
+const CAPTURED = { ...PEOPLE[0], attended: false, attended_at: null, stages: STAGES, can, form_data: { service: "Trabajo de prueba", place: "Centro", whatsapp: "+573000000001", phone_is_whatsapp: "false", attachments_count: 3 }, photos: [1, 2, 3].map((id) => ({ id, name: `foto-${id}.png` })) };
 
 const photoReply = (method, path, sent, incoming) => {
   if (method === "GET" && path === "/businesses/1/customers/7") return [200, CAPTURED];
@@ -1364,7 +1364,7 @@ async function clientRecord(size, theme) {
   await page.click('.cp [aria-label="Más del cliente"]');
   await wait(300);
   const menu = await page.$$eval("dialog[open] .choose button, dialog[open] .choose a", (nodes) => nodes.map((node) => node.textContent));
-  expect(menu.join() === "Editar", `${tag}: menu ${menu}`);
+  expect(menu.join() === (desk ? "Editar" : "Marcar como atendido,Editar"), `${tag}: menu ${menu}`);
   await page.keyboard.press("Escape");
   await wait(300);
 
@@ -1407,6 +1407,25 @@ async function clientRecord(size, theme) {
     }
   }
   await page.context.close();
+  if (!desk) await contact(size, tag);
+}
+
+async function contact(size, tag) {
+  const page = await open({ ...size, search: "?tab=customers&i=7", full: true, reply: photoReply });
+  await page.waitForSelector(".cp .contact");
+  await page.click(".cp .contact");
+  await wait(300);
+  const ways = await page.$$eval("dialog[open] .choose a", (nodes) => nodes.map((node) => node.textContent));
+  expect(ways.join() === "Llamar,WhatsApp", `${tag}: contact ${ways}`);
+  await shot(page, `${tag}-contact`);
+  await page.click('dialog[open] [aria-label="Cerrar"]');
+  await wait(300);
+  await page.click("#find-open");
+  await wait(400);
+  await page.click('.cp .finder.open .plus');
+  await wait(400);
+  expect(await page.evaluate(() => [...document.querySelectorAll("dialog[open] button")].some((node) => node.textContent.trim().startsWith("Herramientas"))), `${tag}: tools not in the plus`);
+  await page.context.close();
 }
 
 const SIZES = { phone: { width: 375, height: 812 }, short: { width: 375, height: 667 }, small: { width: 320, height: 640 }, desktop: { width: 1280, height: 720 } };
@@ -1420,7 +1439,7 @@ try {
     try {
       await job();
     } catch (failure) {
-      failures.push(`${name}: ${String(failure).slice(0, 200)}`);
+      failures.push(`${name}: ${String(failure).slice(0, 200)} ${String(failure.stack).match(/panel-screens\.mjs:\d+/g)?.join(" ") ?? ""}`);
     }
   };
   if (SET === "dark") {
@@ -1463,7 +1482,7 @@ try {
     for (const [width, height] of [[375, 667], [320, 640], [768, 1024], [1024, 720], [1280, 720], [1440, 900]]) await run(`client ${width}`, () => clientRecord({ width, height }, "light"));
     await server.kill();
     server = await serve(DARK);
-    for (const [width, height] of [[375, 667], [768, 1024], [1280, 720]]) await run(`client dark ${width}`, () => clientRecord({ width, height }, "dark"));
+    for (const [width, height] of [[375, 667], [320, 640], [768, 1024], [1024, 720], [1280, 720], [1440, 900]]) await run(`client dark ${width}`, () => clientRecord({ width, height }, "dark"));
   } else if (SET === "own") {
     await run("own domain", () => themed(SIZES.phone, OWN, "own"));
     await run("own surfaces", () => surfaces(OWN, "own"));
