@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/Icon";
+import { BlockHead, Bubbles, Composer, Facts, Glyph, People, iconButton } from "./pieces";
 import { Measure, Segment, Stage, Toggle, blockLayout, showsList, useWidth } from "./stage";
 
 type Mode = "menu" | "app";
@@ -9,98 +10,16 @@ type Mode = "menu" | "app";
 const SECTIONS = [
   { key: "clients", name: "Clientes", icon: "users", parts: ["Compradores", "Embudo", "Seguimientos"] },
   { key: "sales", name: "Ventas", icon: "banknote", parts: ["Cotizaciones", "Pedidos", "Por cobrar", "Gastos"] },
-  { key: "chat", name: "Chat", icon: "chat", parts: ["Bandeja", "Agentes"] },
-  { key: "studio", name: "Estudio", icon: "pen", parts: ["Piezas", "Calendario"] },
+  { key: "chat", name: "Chat", icon: "chat", parts: ["Conversaciones", "Agentes"] },
+  { key: "agenda", name: "Agenda", icon: "pen", parts: ["Día", "Semana"] },
 ];
-
-const PEOPLE = [
-  ["Ferretería", "¿Me cotizas?"],
-  ["Ana Prueba", "Gracias"],
-  ["Luis Prueba", "¿A qué hora?"],
-  ["Rosa Prueba", "Listo"],
-];
-
-const DATA = [
-  ["Etapa", "Cotizando"],
-  ["Pedidos", "3"],
-  ["Última cotización", "$ 850.000"],
-];
-
-const iconButton = "grid h-11 w-11 flex-none place-items-center rounded-xl text-ink hover:bg-action/10";
-
-function Glyph({ kind }: { kind: "panel" | "close" | "pin" }) {
-  const paths = {
-    panel: "M4 5h16v14H4zM9 5v14",
-    close: "M6 6l12 12M18 6L6 18",
-    pin: "M9 4h6l-1 6 3 3H7l3-3zM12 13v7",
-  };
-  return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={paths[kind]} />
-    </svg>
-  );
-}
-
-function Bubbles() {
-  return (
-    <div className="space-y-2 text-base">
-      <p className="ds-say ds-say-other">¿Me cotizas 3 galones?</p>
-      <p className="ds-say ds-say-me ml-auto">Claro, ya te la envío</p>
-      <p className="ds-say ds-say-other">Quedo atento</p>
-    </div>
-  );
-}
-
-function People() {
-  return (
-    <ul className="space-y-1">
-      {PEOPLE.map(([name, line], index) => (
-        <li key={name} className={`rounded-xl px-3 py-2 text-sm text-ink ${index === 0 ? "bg-action/10" : ""}`}>
-          <span className="block font-bold">{name}</span>
-          <span className="block">{line}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function Facts() {
-  return (
-    <dl className="space-y-3 text-sm text-ink">
-      {DATA.map(([name, value]) => (
-        <div key={name}>
-          <dt className="text-slate">{name}</dt>
-          <dd className="font-bold">{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-function BlockHead({ name, children }: { name: string; children: ReactNode }) {
-  return (
-    <div className="flex h-14 flex-none items-center justify-between pl-5 pr-1.5">
-      <p className="text-base font-bold text-ink">{name}</p>
-      <span className="flex">{children}</span>
-    </div>
-  );
-}
-
-function Composer() {
-  return (
-    <div className="mx-auto flex w-full gap-2" style={{ maxWidth: 672 }} data-measure="composer">
-      <span className="grid h-12 flex-none place-items-center rounded-full bg-paper px-4 text-sm font-bold text-ink">Herramientas</span>
-      <span className="flex h-12 min-w-0 flex-1 items-center rounded-full bg-paper px-5 text-sm text-ink">Escribir</span>
-      <span className="grid h-12 w-12 flex-none place-items-center rounded-full bg-paper text-xl text-ink">+</span>
-    </div>
-  );
-}
 
 function Desktop({ mode, width, measures }: { mode: Mode; width: number; measures: boolean }) {
   const [expanded, setExpanded] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [choice, setChoice] = useState<boolean | null>(null);
   const [record, setRecord] = useState(false);
+  const [resume, setResume] = useState(false);
   const [left, setLeft] = useState(false);
   const timer = useRef<number | null>(null);
   const quiet = useRef(false);
@@ -169,6 +88,13 @@ function Desktop({ mode, width, measures }: { mode: Mode; width: number; measure
       <Glyph kind="pin" />
     </button>
   );
+
+  const summary = (
+    <button type="button" className={`${iconButton} ${resume ? "bg-action/10" : ""}`} aria-pressed={resume} aria-label="Ver resumen de la lista" onClick={() => setResume(!resume)}>
+      <Glyph kind="summary" />
+    </button>
+  );
+  const totals = resume && <p className="mb-2 rounded-xl bg-action/10 px-3 py-2 text-sm font-bold text-ink">4 abiertas · 1 sin responder</p>;
 
   if (app && left) {
     return (
@@ -241,22 +167,26 @@ function Desktop({ mode, width, measures }: { mode: Mode; width: number; measure
                       className="absolute bottom-0 top-16 z-20 flex w-64 flex-col overflow-hidden rounded-3xl bg-paper shadow-2xl"
                       style={{ left: rail }}
                       role="group"
-                      aria-label={inbox ? "Bandeja" : section.name}
+                      aria-label={inbox ? "Conversaciones" : section.name}
                       data-flyout=""
                       onPointerEnter={keep}
                       onPointerLeave={(event) => event.pointerType === "mouse" && leave()}
                       onFocus={keep}
                       onBlur={(event) => !event.currentTarget.parentElement?.contains(event.relatedTarget) && leave()}
                     >
-                      <BlockHead name={inbox ? "Bandeja" : section.name}>
+                      <BlockHead name={inbox ? "Conversaciones" : section.name}>
                         {inbox && pin}
+                        {inbox && summary}
                         <button type="button" className={iconButton} aria-label="Cerrar" onClick={() => back(section.key)}>
                           <Glyph kind="close" />
                         </button>
                       </BlockHead>
                       <div className="overflow-y-auto px-3">
                         {inbox ? (
-                          <People />
+                          <>
+                            {totals}
+                            <People />
+                          </>
                         ) : (
                           <ul>
                             {section.parts.map((part) => (
@@ -278,10 +208,11 @@ function Desktop({ mode, width, measures }: { mode: Mode; width: number; measure
         </nav>
       </div>
       {listed && (
-        <section aria-label="Bandeja" className="relative ml-2 mt-16 flex flex-none flex-col overflow-hidden rounded-3xl bg-paper" style={{ width: layout.side }} data-measure="left">
+        <section aria-label="Conversaciones" className="relative ml-2 mt-16 flex flex-none flex-col overflow-hidden rounded-3xl bg-paper" style={{ width: layout.side }} data-measure="left">
           {measures && <Measure>{layout.side}</Measure>}
-          <BlockHead name="Bandeja">{pin}</BlockHead>
+          <BlockHead name="Conversaciones">{pin}{summary}</BlockHead>
           <div className="px-3">
+            {totals}
             <People />
           </div>
         </section>
@@ -312,7 +243,7 @@ function Desktop({ mode, width, measures }: { mode: Mode; width: number; measure
             </>
           ) : (
             <div className="grid flex-1 grid-cols-4 content-start gap-4">
-              {["Sitio", "Catálogo", "Clientes", "Estudio", "Chat", "Ventas", "Agenda", "Caja"].map((name) => (
+              {["Sitio", "Catálogo", "Clientes", "Tareas", "Chat", "Ventas", "Agenda", "Caja"].map((name) => (
                 <span key={name} className="text-center text-sm text-ink">
                   <span className="mx-auto mb-2 block h-16 w-16 rounded-2xl bg-paper" />
                   {name}
@@ -323,7 +254,7 @@ function Desktop({ mode, width, measures }: { mode: Mode; width: number; measure
           <Composer />
         </div>
       </div>
-      {app && (!record || layout.over) && <span className="mr-1 flex-none" />}
+      {(!app || !record || layout.over) && <span className="mr-1 flex-none" />}
       {app && record && (
         <section
           aria-label="Ficha"
@@ -346,13 +277,24 @@ function Desktop({ mode, width, measures }: { mode: Mode; width: number; measure
   );
 }
 
+function Preferences() {
+  const [fixed, setFixed] = useState(true);
+  return (
+    <div className="mt-1 rounded-2xl bg-paper px-4 py-2">
+      <p className="text-sm font-bold text-ink">Preferencias</p>
+      <Toggle label="Fijar la lista en computador" on={fixed} onChange={setFixed} />
+    </div>
+  );
+}
+
 function Phone({ mode }: { mode: Mode }) {
   const [screen, setScreen] = useState<"home" | "list" | "work" | "record">(mode === "app" ? "list" : "home");
   const [drawer, setDrawer] = useState(false);
   const [section, setSection] = useState<string | null>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const step = (to: "list" | "work" | "record" | "home", label: string) => (
-    <button type="button" className="min-h-11 rounded-xl px-2 text-sm font-bold text-ink underline" onClick={() => setScreen(to)}>
+    <button type="button" className="flex min-h-11 items-center gap-2 rounded-xl bg-paper px-4 text-sm font-bold text-ink" onClick={() => setScreen(to)}>
+      <Glyph kind={label === "Volver" ? "back" : "record"} />
       {label}
     </button>
   );
@@ -393,7 +335,13 @@ function Phone({ mode }: { mode: Mode }) {
         </>
       ) : screen === "list" || screen === "home" ? (
         <>
-          <p className="flex min-h-11 items-center font-display text-lg font-extrabold text-ink">Bandeja</p>
+          <div className="flex items-center justify-between">
+            <p className="flex min-h-11 items-center font-display text-lg font-extrabold text-ink">Conversaciones</p>
+            <button type="button" className={iconButton} aria-label="Preferencias de la lista" aria-expanded={drawer} onClick={() => setDrawer(!drawer)}>
+              <Glyph kind="settings" />
+            </button>
+          </div>
+          {drawer && <Preferences />}
           <button type="button" className="mt-2 block w-full rounded-2xl bg-paper p-2 text-left" aria-label="Abrir la conversación con Ferretería" onClick={() => setScreen("work")}>
             <People />
           </button>

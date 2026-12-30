@@ -783,6 +783,7 @@ body:has([data-ds-example]) main {
 }
 
 .ds-say-note {
+  background: hsl(50 100% 91%);
   border: 2px dashed var(--color-human-line);
 }
 
@@ -808,4 +809,13 @@ body:has([data-ds-example]) main {
 
 .ds-app[data-theme="dark"] .ds-say-ai {
   background: #192C14;
+}
+
+.ds-gap {
+  background-color: color-mix(in srgb, var(--color-action) 8%, transparent);
+  background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--color-action) 26%, transparent) 0 1px, transparent 1px 5px);
+}
+
+.ds-app[data-theme="dark"] .ds-say-note {
+  background: hsl(46 70% 10%);
 }

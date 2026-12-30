@@ -78,10 +78,16 @@ export function Toggle({ label, on, onChange }: { label: string; on: boolean; on
   );
 }
 
-export function Measure({ children, place = "top" }: { children: ReactNode; place?: "top" | "rail" }) {
-  const position = place === "rail" ? "bottom-1 left-1" : "left-1/2 top-1 -translate-x-1/2";
+const PLACES = {
+  top: "left-1/2 top-1 -translate-x-1/2",
+  rail: "bottom-1 left-1",
+  foot: "bottom-1 left-1/2 -translate-x-1/2",
+  end: "right-0 top-1/2 -translate-y-1/2",
+};
+
+export function Measure({ children, place = "top" }: { children: ReactNode; place?: keyof typeof PLACES }) {
   return (
-    <span aria-hidden="true" className={`pointer-events-none absolute z-30 whitespace-nowrap rounded-md bg-action px-2 font-mono font-bold leading-snug text-on-action ${position}`} style={{ fontSize: "var(--measure, 14px)" }}>
+    <span aria-hidden="true" data-tag="" className={`pointer-events-none absolute z-30 whitespace-nowrap rounded-md bg-action px-1.5 font-mono font-bold leading-snug text-on-action ${PLACES[place]}`} style={{ fontSize: "var(--measure, 14px)" }}>
       {children}
     </span>
   );
