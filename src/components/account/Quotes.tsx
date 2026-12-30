@@ -5,7 +5,7 @@ import { formatDay } from "@/lib/client/rules";
 import { customerName, dayOf, lineItems, lineProblem, linkView, quoteName, quotesPath, readPrice, showPrice, STATUS, statusView, type Customer, type CustomerPage, type Guard, type Line, type Product, type Quote, type QuoteLink, type QuotePage } from "@/lib/client/work-parts";
 import { Icon, Loading, Modal, openFile, useResource, type PanelAccess } from "./parts";
 import ViewHead from "./ViewHead";
-import { amount, Back, Failed, failureLine, Split, useSettled } from "./work-shared";
+import { Aside, amount, Back, Failed, failureLine, Split, useSettled } from "./work-shared";
 
 interface Props {
   access: PanelAccess;
@@ -513,8 +513,7 @@ function Links({ access, base, id }: { access: PanelAccess; base: string; id: nu
   };
 
   return (
-    <section className="related">
-      <h3>Enlaces enviados</h3>
+    <Aside title="Enlaces enviados">
       <ul className="cards">
         {rows.map((link) => {
           const state = linkView(link);
@@ -551,7 +550,7 @@ function Links({ access, base, id }: { access: PanelAccess; base: string; id: nu
           </div>
         </Modal>
       ) : null}
-    </section>
+    </Aside>
   );
 }
 

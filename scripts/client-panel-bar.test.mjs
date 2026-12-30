@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { barEntries, createOptions, destinations, menuItems, readPrefs, writePrefs, railExtras } from "../src/lib/client/panel-bar.ts";
+import { barEntries, createOptions, destinations, menuItems, isPinned, readPrefs, writePrefs, railExtras } from "../src/lib/client/panel-bar.ts";
 import { BASE_ENTRIES, ENDED_ENTRIES } from "../src/lib/client/panel.ts";
 import { readPlace, writePlace } from "../src/lib/client/place.ts";
 import { readPrice, showPrice } from "../src/lib/client/work-parts.ts";
@@ -107,4 +107,17 @@ test("the side menu starts narrow and remembers the choice", () => {
   assert.equal(readPrefs(store, "ana@example.test", 1).rail, false);
   writePrefs(store, "ana@example.test", 1, { ...readPrefs(store, "ana@example.test", 1), rail: true });
   assert.equal(readPrefs(store, "ana@example.test", 1).rail, true);
+});
+
+test("a pin is per list, and not having chosen is different from having chosen", () => {
+  const kept = new Map();
+  const store = { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value) };
+  const fresh = readPrefs(store, "ana@example.test", 1);
+  assert.deepEqual(fresh.pins, {});
+  assert.equal(isPinned(fresh, "customers"), false);
+  assert.equal(isPinned(fresh, "customers", { customers: true }), true);
+  writePrefs(store, "ana@example.test", 1, { ...fresh, pins: { customers: false } });
+  const chosen = readPrefs(store, "ana@example.test", 1);
+  assert.equal(isPinned(chosen, "customers", { customers: true }), false);
+  assert.equal(isPinned(chosen, "quotes", { customers: true }), false);
 });

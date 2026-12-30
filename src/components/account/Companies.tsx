@@ -69,7 +69,7 @@ function CompanyForm({ access, base, company, onSaved, onCancel }: { access: Pan
 }
 
 export default function Companies({ access, base, page: found, item, onItem, editing, onEditing, text, onClear }: Props) {
-  const [measure, wide] = useWide();
+  const wide = useWide();
   const page = found.data;
   if (found.error) return <Failed error={found.error} retry={found.reload} />;
   if (!page) return <Loading />;
@@ -130,7 +130,6 @@ export default function Companies({ access, base, page: found, item, onItem, edi
     <>
       {page.reason && !(page.can?.create && page.can.edit) ? <p className="band">{page.reason}</p> : null}
       <Split
-        measure={measure}
         open={typeof item === "number"}
         list={
           <>

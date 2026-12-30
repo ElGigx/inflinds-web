@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Icon, Modal } from "./parts";
+import { useFrame } from "./work-shared";
 
 export interface Choice {
   key: string;
@@ -36,6 +37,7 @@ function Choices({ title, options, value, onPick, onClose }: { title: string; op
 export default function ViewHead({ title, views = [], view = "", onView, onBack, filters, filter = "", onFilter }: { title: string; views?: Choice[]; view?: string; onView?: (key: string) => void; onBack?: () => void; filters?: Choice[]; filter?: string; onFilter?: (key: string) => void }) {
   const [open, setOpen] = useState<"view" | "filter" | null>(null);
   const current = views.find((option) => option.key === view) ?? views[0];
+  const { pin } = useFrame();
   const narrowed = filters?.find((option) => option.key === filter && option.key !== "");
 
   return (
@@ -57,6 +59,11 @@ export default function ViewHead({ title, views = [], view = "", onView, onBack,
         {filters && filters.length > 0 && onFilter ? (
           <button type="button" className="icon-btn filter" aria-haspopup="dialog" aria-label="Filtrar" onClick={() => setOpen("filter")}>
             <Icon name="filter" />
+          </button>
+        ) : null}
+        {pin ? (
+          <button type="button" className="icon-btn pin" aria-pressed={pin.on} aria-label="Fijar lista" title={pin.on ? "Soltar lista" : "Fijar lista"} onClick={pin.toggle}>
+            <Icon name="pin" />
           </button>
         ) : null}
       </div>

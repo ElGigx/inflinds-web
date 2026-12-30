@@ -6,6 +6,13 @@ export interface Prefs {
   hidden: string[];
   added: string[];
   rail: boolean;
+  pins: Record<string, boolean>;
+}
+
+export const SUGGESTED_PINS: Record<string, boolean> = {};
+
+export function isPinned(prefs: Pick<Prefs, "pins">, list: string, suggested: Record<string, boolean> = SUGGESTED_PINS): boolean {
+  return prefs.pins[list] ?? suggested[list] ?? false;
 }
 
 export type Store = Pick<Storage, "getItem" | "setItem">;
@@ -61,14 +68,16 @@ export function createOptions(can: { ask: boolean; started: boolean; quotes: boo
 }
 
 const keyFor = (person: string, site: number | null) => `${PREFS_KEY}:${person}:${site}`;
+const flags = (value: unknown): Record<string, boolean> =>
+  value && typeof value === "object" ? Object.fromEntries(Object.entries(value).filter((entry): entry is [string, boolean] => typeof entry[1] === "boolean")) : {};
 const strings = (value: unknown): string[] => (Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string") : []);
 
 export function readPrefs(store: Store, person: string, site: number | null): Prefs {
   try {
     const data = JSON.parse(store.getItem(keyFor(person, site)) ?? "{}") as Partial<Prefs>;
-    return { third: typeof data.third === "string" ? data.third : null, tip: data.tip === true, hidden: strings(data.hidden), added: strings(data.added), rail: data.rail === true };
+    return { third: typeof data.third === "string" ? data.third : null, tip: data.tip === true, hidden: strings(data.hidden), added: strings(data.added), rail: data.rail === true, pins: flags(data.pins) };
   } catch {
-    return { third: null, tip: false, hidden: [], added: [], rail: false };
+    return { third: null, tip: false, hidden: [], added: [], rail: false, pins: {} };
   }
 }
 

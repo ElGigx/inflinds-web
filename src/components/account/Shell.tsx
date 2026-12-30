@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, 
 import type { PanelTheme } from "@/lib/client/brand";
 import type { AccountSection } from "@/lib/client/entry";
 import { serviceLook, type NavEntry, type PanelTab } from "@/lib/client/panel";
+import type { Layout } from "@/lib/client/layout";
 import { initials, type Product, type Service } from "@/lib/client/rules";
 import { Icon } from "./parts";
 
@@ -31,7 +32,7 @@ export interface NavData {
   current: PanelTab | null;
   onPick: (key: PanelTab) => void;
   third?: { key: PanelTab; onHold: () => void; tip: boolean; onSeen: () => void };
-  rail?: { open: boolean; compress: boolean; onSave: (open: boolean) => void; extras: { key: string; label: string; icon: Parameters<typeof Icon>[0]["name"]; current: boolean; run: () => void }[] };
+  rail?: { open: boolean; fits: boolean; listed: boolean | null; onSave: (open: boolean) => void; extras: { key: string; label: string; icon: Parameters<typeof Icon>[0]["name"]; current: boolean; run: () => void }[] };
   counts?: Partial<Record<PanelTab, { value: number; label: string; late: boolean }>>;
 }
 
@@ -212,7 +213,7 @@ function Bar({ nav, open, onToggle }: { nav: NavData; open: boolean; onToggle: (
         </div>
       ) : null}
       {nav.rail ? (
-        <button type="button" className="rail-toggle" aria-expanded={open} aria-label={open ? "Contraer menú" : "Abrir menú lateral"} title={open ? "Contraer menú" : "Abrir menú lateral"} onClick={onToggle}>
+        <button type="button" className="rail-toggle" disabled={!open && !nav.rail.fits} aria-expanded={open} aria-label={open ? "Contraer menú" : "Abrir menú lateral"} title={open ? "Contraer menú" : "Abrir menú lateral"} onClick={onToggle}>
           <Icon name={open ? "back" : "next"} />
         </button>
       ) : null}
@@ -230,6 +231,7 @@ function Bar({ nav, open, onToggle }: { nav: NavData; open: boolean; onToggle: (
                 data-tab={entry.key}
                 data-hold={own || undefined}
                 aria-current={nav.current === entry.key ? "page" : undefined}
+                aria-expanded={nav.current === entry.key ? (nav.rail?.listed ?? undefined) : undefined}
                 aria-describedby={own ? "third-hint" : undefined}
                 onPointerDown={(event) => {
                   held.current = false;
@@ -281,7 +283,7 @@ function Bar({ nav, open, onToggle }: { nav: NavData; open: boolean; onToggle: (
         })}
         {(nav.rail?.extras ?? []).map((extra) => (
           <li className="rail-extra" key={extra.key}>
-            <button type="button" data-rail={extra.key} aria-current={extra.current ? "page" : undefined} onClick={extra.run}>
+            <button type="button" data-rail={extra.key} aria-current={extra.current ? "page" : undefined} aria-expanded={extra.current ? (nav.rail?.listed ?? undefined) : undefined} onClick={extra.run}>
               <span className="nav-icon">
                 <Icon name={extra.icon} />
               </span>
@@ -294,7 +296,7 @@ function Bar({ nav, open, onToggle }: { nav: NavData; open: boolean; onToggle: (
   );
 }
 
-export default function Shell({ theme, menu, nav, bell, dock, place, children }: { theme: PanelTheme; menu: MenuData | null; place?: string; nav?: NavData; bell?: ReactNode; dock?: ReactNode; children: ReactNode }) {
+export default function Shell({ theme, menu, nav, bell, dock, place, frame, children }: { theme: PanelTheme; menu: MenuData | null; place?: string; frame?: (Layout & { talking: boolean }) | null; nav?: NavData; bell?: ReactNode; dock?: ReactNode; children: ReactNode }) {
   const [drawer, setDrawer] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const foot = useRef<HTMLDivElement>(null);
@@ -302,11 +304,8 @@ export default function Shell({ theme, menu, nav, bell, dock, place, children }:
   const burger = useRef<HTMLButtonElement>(null);
   const docked = Boolean(dock);
   const entries = nav?.entries ?? [];
-  const compress = nav?.rail?.compress ?? false;
-  const [peek, setPeek] = useState({ compress, open: false });
-  if (peek.compress !== compress) setPeek({ compress, open: false });
-  const open = compress ? peek.open : (nav?.rail?.open ?? false);
-  const toggle = () => (compress ? setPeek({ compress, open: !open }) : nav?.rail?.onSave(!open));
+  const open = frame ? frame.railOpen : (nav?.rail?.open ?? false);
+  const toggle = () => nav?.rail?.onSave(!open);
   const railed = new Set((nav?.rail?.extras ?? []).map((extra) => extra.key));
 
   useEffect(() => {
@@ -321,7 +320,7 @@ export default function Shell({ theme, menu, nav, bell, dock, place, children }:
     if (!node || !page) return;
     const measure = () => {
       if (node.querySelector(".finder.open") && window.matchMedia("(max-width: 767px)").matches) return;
-      if (node.querySelector(".finder.open.talking") && page.querySelector(".split.open") && window.matchMedia("(min-width: 1280px)").matches) return;
+      if (node.querySelector(".finder.open.talking") && page.matches("[data-desk]")) return;
       page.style.setProperty("--dockh", `${node.offsetHeight}px`);
       document.documentElement.style.scrollPaddingBottom = `${window.innerHeight - node.getBoundingClientRect().top + 8}px`;
     };
@@ -335,7 +334,7 @@ export default function Shell({ theme, menu, nav, bell, dock, place, children }:
   }, [docked]);
 
   return (
-    <div ref={root} className={entries.length ? (open ? "cp with-nav rail-open" : "cp with-nav") : "cp"} style={theme.vars as CSSProperties}>
+    <div ref={root} className={entries.length ? (open ? "cp with-nav rail-open" : "cp with-nav") : "cp"} style={{ ...theme.vars, ...(frame ? { "--listw": `${frame.listWidth}px`, "--rightw": `${frame.rightWidth}px`, "--blockw": `${frame.block}px`, "--cl": `${frame.insetLeft}px`, "--cr": `${frame.insetRight}px` } : {}) } as CSSProperties} data-desk={frame ? "" : undefined} data-list={frame ? (frame.list ? "on" : "off") : undefined} data-right={frame?.right} data-talk={frame?.talking ? "" : undefined}>
       <header className="top">
         {menu ? (
           <button

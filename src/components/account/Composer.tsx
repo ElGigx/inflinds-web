@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { clock } from "@/lib/client/assistant";
 import type { Found } from "@/lib/client/panel";
 import Conversation from "./Conversation";
+import { useFrame } from "./work-shared";
 import { Icon } from "./parts";
 import type { Talk } from "./useAssistant";
 import { useSheet } from "./useSheet";
@@ -94,7 +95,7 @@ export default function Composer({ value, found, canAsk, filtering, mode, summon
   useEffect(() => {
     if (!open) return;
     const outside = (event: PointerEvent) => {
-      if (talking && window.matchMedia("(min-width: 1280px)").matches && root.current?.closest(".cp")?.querySelector(".split.open")) return;
+      if (talking && root.current?.closest(".cp[data-desk]")) return;
       if (!root.current?.contains(event.target as Node)) setOpen(false);
     };
     const back = () => setOpen(false);
@@ -107,6 +108,12 @@ export default function Composer({ value, found, canAsk, filtering, mode, summon
   }, [open, talking]);
 
   useSheet(root, open);
+
+  const { setTalking } = useFrame();
+  useEffect(() => {
+    setTalking(open && talking);
+    return () => setTalking(false);
+  }, [open, talking, setTalking]);
 
   const silence = useRef(talk.cancel);
   useEffect(() => {

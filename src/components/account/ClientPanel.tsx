@@ -23,13 +23,15 @@ import Certificates from "./Certificates";
 import Companies from "./Companies";
 import Composer, { NoBalance } from "./Composer";
 import Tools from "./Tools";
-import { railExtras } from "@/lib/client/panel-bar";
+import { isPinned, railExtras } from "@/lib/client/panel-bar";
 import { mergeFound, toolSections, type Tool } from "@/lib/client/composer";
 import Conversation from "./Conversation";
 import Customers from "./Customers";
 import Home from "./Home";
 import HomeApps from "./HomeApps";
 import MerezDock from "./MerezDock";
+import { FrameContext } from "./work-shared";
+import { layout, type Asked } from "@/lib/client/layout";
 import Plus from "./Plus";
 import InvitationCard from "./Invitation";
 import { Guest } from "./Outside";
@@ -142,7 +144,6 @@ function Confirming({ access, base, payKey, onDone }: { access: PanelAccess; bas
   );
 }
 
-const WIDE = "(min-width: 1024px)";
 const SIDED = "(min-width: 768px)";
 const isSided = () => window.matchMedia(SIDED).matches;
 function watchSided(changed: () => void) {
@@ -150,11 +151,11 @@ function watchSided(changed: () => void) {
   query.addEventListener("change", changed);
   return () => query.removeEventListener("change", changed);
 }
-const isWide = () => window.matchMedia(WIDE).matches;
-function watchWide(changed: () => void) {
-  const query = window.matchMedia(WIDE);
-  query.addEventListener("change", changed);
-  return () => query.removeEventListener("change", changed);
+const LISTS = ["customers", "quotes", "certificates", "companies"];
+const windowWidth = () => document.documentElement.clientWidth;
+function watchWidth(changed: () => void) {
+  window.addEventListener("resize", changed);
+  return () => window.removeEventListener("resize", changed);
 }
 
 export default function ClientPanel({ theme = INFLINDS_THEME, address = false, accountHome = "" }: { theme?: PanelTheme; address?: boolean; accountHome?: string }) {
@@ -713,6 +714,12 @@ function Panel(props: PanelProps) {
   const bar = barEntries(offeredParts, { ended, member, third: own.third });
   const third = ended ? undefined : bar[2]?.key;
   const [choosing, setChoosing] = useState(false);
+  const [split, setSplit] = useState(false);
+  const [aside, setAside] = useState<string | null>(null);
+  const [talkOpen, setTalking] = useState(false);
+  const [turn, setTurn] = useState<{ key: string; value: Asked } | null>(null);
+  const width = useSyncExternalStore(watchWidth, windowWidth, () => 0);
+  const desk = width >= 768;
   const counting = useResource<{ total: number }>(access, root && known ? `${root}/today` : null);
   const counted = useResource<CustomerPage>(access, root && holds("customers") ? `${root}/customers?per_page=1` : null);
   const quoted = useResource<QuotePage>(access, root && holds("quotes") ? `${root}/quotes?per_page=1` : null);
@@ -974,8 +981,9 @@ function Panel(props: PanelProps) {
           parts: closed || !ready ? [] : ended ? reachable : items.parts,
           onPart: goTo,
           chosen: items.services,
-          choices: closed || ended || !ready ? [] : partChoices.concat(serviceChoices),
+          choices: closed || ended || !ready ? [] : partChoices.concat(serviceChoices, desk ? reachable.filter((entry) => LISTS.includes(entry.key)).map((entry) => ({ key: `pin:${entry.key}`, label: `Fijar lista de ${entry.label}`, on: isPinned(own, entry.key) })) : []),
           onToggle: (key) => {
+            if (key.startsWith("pin:")) return prefer({ pins: { ...own.pins, [key.slice(4)]: !isPinned(own, key.slice(4)) } });
             if (!reachable.some((entry) => entry.key === key)) return prefer({ added: flip(own.added, key) });
             const back = own.hidden.includes(key);
             prefer({ hidden: flip(own.hidden, key), added: back ? [...own.added, key] : own.added.filter((entry) => entry !== key) });
@@ -1118,11 +1126,21 @@ function Panel(props: PanelProps) {
         }}
         onChange={setAsked}
       /> : (composer ?? finder);
-  const wide = useSyncExternalStore(watchWide, isWide, () => false);
+  const listKey = !section && LISTS.includes(shownTab) ? shownTab : null;
+  const pinned = listKey ? isPinned(own, listKey) : false;
+  const talking = desk && split && talkOpen;
+  const request = turn?.key === recordKey ? turn.value : null;
+  const inputs = { width, pinned, hasRight: aside !== null || talking, talking, asked: request };
+  const frame = desk && split && listKey ? { ...layout({ ...inputs, railOpen: own.rail }), talking } : null;
+  const ask = (value: Asked) => setTurn({ key: recordKey, value });
+  const toList = () => {
+    ask("list");
+    window.requestAnimationFrame(() => (document.querySelector<HTMLElement>(".cp .split-list [aria-current]") ?? document.querySelector<HTMLElement>(".cp .split-list .row-link"))?.focus());
+  };
   const sided = useSyncExternalStore(watchSided, isSided, () => false);
-  const recordOpen = !section && props.item !== null && (shownTab === "customers" || shownTab === "quotes" || shownTab === "certificates" || shownTab === "companies");
+  const pick = (key: Tab) => (frame && !frame.list && key === shownTab && !section ? toList() : goTo(key));
   const extras = [
-    ...railExtras(reachable, bar.map((entry) => entry.key), own.added).map((entry) => ({ key: entry.key as string, label: entry.label, icon: entry.icon, current: shownTab === entry.key && !section, run: () => goTo(entry.key) })),
+    ...railExtras(reachable, bar.map((entry) => entry.key), own.added).map((entry) => ({ key: entry.key as string, label: entry.label, icon: entry.icon, current: shownTab === entry.key && !section, run: () => pick(entry.key) })),
     ...items.services.map((service) => ({ key: service.key, label: service.name, icon: serviceLook(service).icon, current: false, run: () => showService(service.key) })),
   ];
   const dock =
@@ -1534,16 +1552,37 @@ function Panel(props: PanelProps) {
     body = <Problem message="Tu cuenta no tiene un negocio conectado." retry={props.retry} />;
   }
 
+  const place = listKey ? (reachable.find((entry) => entry.key === listKey)?.label ?? "") : "";
+  const framed = {
+    desk,
+    wide: width >= 1024,
+    list: frame ? frame.list : true,
+    right: frame ? frame.right : ("off" as const),
+    talking,
+    aside,
+    place,
+    unrailed: !bar.some((entry) => entry.key === shownTab) && !extras.some((extra) => extra.current),
+    pin: desk && listKey ? { on: pinned, toggle: () => prefer({ pins: { ...own.pins, [listKey]: !pinned } }) } : null,
+    setSplit,
+    setAside,
+    setTalking,
+    bringList: toList,
+    openRight: () => ask("right"),
+    closeRight: () => ask("closed"),
+  };
+
   return (
+    <FrameContext.Provider value={framed}>
     <Shell
+      frame={frame}
       theme={theme}
       menu={menu}
       place={(businesses?.length ?? 0) > 1 ? (business?.name ?? `Negocio ${siteId}`) : ""}
       nav={{
         entries: bar,
         current: section ? null : ended ? (activeKey(entries, shownTab) as Tab) : bar.some((entry) => entry.key === shownTab) ? shownTab : sided && extras.some((extra) => extra.current) ? null : "home",
-        onPick: goTo,
-        rail: { open: own.rail, compress: recordOpen && wide, onSave: (open) => prefer({ rail: open }), extras: ended || closed ? [] : extras },
+        onPick: pick,
+        rail: { open: own.rail, fits: !frame || layout({ ...inputs, railOpen: true }).railOpen, listed: frame ? frame.list : null, onSave: (open) => prefer({ rail: open }), extras: ended || closed ? [] : extras },
         counts: ended ? undefined : { today: { value: waiting, label: "pendientes", late: overdue } },
         third:
           third && reachable.length > 1
@@ -1585,5 +1624,6 @@ function Panel(props: PanelProps) {
         </Modal>
       ) : null}
     </Shell>
+    </FrameContext.Provider>
   );
 }

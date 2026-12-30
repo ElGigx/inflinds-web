@@ -2,7 +2,6 @@
 
 import { Fragment, useEffect, useRef } from "react";
 import { clock } from "@/lib/client/assistant";
-import { startsGroup } from "@/lib/client/composer";
 import Bubble from "./Bubble";
 import { Icon } from "./parts";
 import type { Talk } from "./useAssistant";
@@ -18,13 +17,11 @@ export default function Conversation({ talk }: { talk: Talk }) {
 
   const several = talk.said.flatMap((entry) => entry.turn?.proposals ?? []).filter((proposal) => proposal.status === "pending").length > 1;
   const name = talk.assistant?.name ?? "Merez";
-  const sides = talk.said.map((entry) => entry.mine);
 
   return (
     <ul className="talk" aria-live="polite" aria-label={`Conversación con ${name}`}>
-      {talk.said.map((entry, at) => {
-        const starts = startsGroup(sides, at);
-        const who = (first: boolean) => <span className={first ? undefined : "sr"}>{entry.mine ? "Tú" : name}</span>;
+      {talk.said.map((entry) => {
+        const who = <span className="sr">{entry.mine ? "Tú" : name}</span>;
         const documents = entry.turn?.documents ?? [];
         const said = entry.seconds !== null || Boolean(entry.text) || documents.length > 0;
         const body = (
@@ -49,16 +46,16 @@ export default function Conversation({ talk }: { talk: Talk }) {
         return (
           <Fragment key={entry.key}>
             {entry.mine ? (
-              <Bubble id={-entry.key} className="bubble mine" note={who(starts)}>
+              <Bubble id={-entry.key} className="bubble mine" note={who}>
                 {body}
               </Bubble>
             ) : said ? (
               <li className="bubble">
                 {body}
-                {who(starts)}
+                {who}
               </li>
             ) : null}
-            {entry.turn?.proposals.map((proposal, order) => (
+            {entry.turn?.proposals.map((proposal) => (
               <li className="bubble proposal" key={proposal.id} aria-label={proposal.title}>
                 <b>{proposal.title}</b>
                 {proposal.summary ? <p>{proposal.summary}</p> : null}
@@ -81,7 +78,7 @@ export default function Conversation({ talk }: { talk: Talk }) {
                 ) : (
                   <p className="strong">{proposal.status === "applied" ? "Hecho." : "No se hizo."}</p>
                 )}
-                {who(starts && !said && order === 0)}
+                {who}
               </li>
             ))}
           </Fragment>

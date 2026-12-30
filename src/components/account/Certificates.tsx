@@ -463,7 +463,7 @@ function Detail({ access, base, id, dues, companies, courses, room, editing, onE
 }
 
 export default function Certificates({ access, base, page: found, dues, companies, item, onItem, view, onView, editing, onEditing, text, onClear, onChanged }: Props) {
-  const [measure, wide] = useWide();
+  const wide = useWide();
   const page = found.data;
   if (found.error) return <Failed error={found.error} retry={found.reload} />;
   if (!page) return <Loading />;
@@ -497,7 +497,6 @@ export default function Certificates({ access, base, page: found, dues, companie
     <>
       {page.reason ? <p className="band">{page.reason}</p> : null}
       <Split
-        measure={measure}
         open={typeof item === "number"}
         list={
           <>

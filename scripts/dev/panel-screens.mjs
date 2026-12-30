@@ -306,28 +306,6 @@ async function allClear(size) {
   await alone.context.close();
 }
 
-async function crowded(size) {
-  const { width } = size;
-  const page = await open({ ...size, search: "?tab=customers&i=7", full: true });
-  await page.waitForSelector(".cp .related");
-  await wait(400);
-  await page.$eval(".cp .split-list", (node) => node.scrollTo(0, node.scrollHeight));
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  await wait(400);
-  const title = await edges(page, ".cp .split-detail h2, .cp .split-detail h3");
-  const field = await edges(page, ".cp .dock");
-  expect(title[3] >= 60 && title[4] <= field[3], `${width}: the record scrolls away ${title} ${field}`);
-  const tall = await page.$$eval(".cp .split-list .row-link", (nodes) => Math.max(...nodes.map((node) => node.getBoundingClientRect().height)));
-  expect(tall <= 76, `${width}: list rows ${tall} px`);
-  await shot(page, `wide-${width}-full`);
-  if (width < 1280) {
-    await page.click(".cp .rail-toggle");
-    await wait(400);
-    expect((await edges(page, ".cp .main-nav"))[2] === 216, `${width}: menu does not open over a record`);
-  }
-  await page.context.close();
-}
-
 async function added(size) {
   const page = await open({ ...size, search: "" });
   await page.click('.cp [aria-label="Abrir menú"]');
@@ -402,9 +380,9 @@ async function themed(size, origin, label) {
 
 async function surfaces(origin, label) {
   const page = await open({ width: 1280, height: 720, origin, search: "?tab=customers&i=7" });
-  await page.waitForSelector(".cp .related");
+  await page.waitForSelector(".cp .split.open");
   await wait(400);
-  const paints = await page.evaluate(() => [".cp", ".cp .split-list", ".cp .related"].map((one) => getComputedStyle(document.querySelector(one)).backgroundColor));
+  const paints = await page.evaluate(() => [".cp", ".cp .split-list", ".cp .main-nav"].map((one) => getComputedStyle(document.querySelector(one)).backgroundColor));
   report[`${label} surfaces`] = paints;
   expect(paints[1] !== paints[0] && paints[2] !== paints[0], `${label}: blocks share the page colour ${paints}`);
   await shot(page, `${label}-1280-record`);
@@ -417,6 +395,115 @@ const edges = (page, selector) => page.$eval(selector, (node) => {
 });
 const near = (one, two) => Math.abs(one[0] - two[0]) <= 1 && Math.abs(one[1] - two[1]) <= 1;
 const centre = (box) => (box[0] + box[1]) / 2;
+
+const boxes = (page) => page.evaluate(() => {
+  const read = (selector) => {
+    const node = document.querySelector(selector);
+    if (!node || !node.getClientRects().length || getComputedStyle(node).display === "none") return null;
+    const box = node.getBoundingClientRect();
+    return [Math.round(box.left), Math.round(box.right), Math.round(box.width), Math.round(box.top), Math.round(box.bottom)];
+  };
+  return { rail: read(".cp .main-nav"), list: read(".cp .split-list"), centre: read(".cp .split-detail"), related: read(".cp .related"), rest: read(".cp .dock-row") };
+});
+
+const lum = (rgb) => {
+  const [r, g, b] = rgb.match(/[\d.]+/g).slice(0, 3).map(Number).map((value) => (value / 255 <= 0.03928 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const ratio = (one, two) => (Math.max(lum(one), lum(two)) + 0.05) / (Math.min(lum(one), lum(two)) + 0.05);
+
+async function composerEdges(page, tag) {
+  await page.click("#find-open");
+  await wait(400);
+  const opened = await edges(page, ".cp .finder.open");
+  const now = await boxes(page);
+  const left = now.list ? now.list[1] + 8 : null;
+  const right = now.centre ? now.centre[0] - 8 : null;
+  expect((left === null || Math.abs(opened[0] - left) <= 1) && (right === null || opened[2] === 896 || Math.abs(opened[1] - right) <= 1), `${tag}: open composer ${opened} between list ${now.list} and record ${now.centre}`);
+  await page.keyboard.press("Escape");
+  await wait(400);
+}
+
+async function structure(size, search, screen) {
+  const { width } = size;
+  const tag = `${width} ${screen}`;
+  const page = await open({ ...size, search, full: true });
+  await page.waitForSelector(".cp .split.open");
+  await wait(700);
+  let now = await boxes(page);
+  expect(now.rail && now.rail[2] === 64, `${tag}: rail ${now.rail}`);
+  expect(Boolean(now.list), `${tag}: no list on arrival`);
+  expect(Boolean(now.related) === width >= 1440, `${tag}: right on arrival ${now.related}`);
+  expect(now.centre[2] >= (now.related ? 640 : 600), `${tag}: centre ${now.centre}`);
+  expect(now.list[4] >= size.height - 10, `${tag}: list is not full height ${now.list}`);
+  await composerEdges(page, `${tag} rest`);
+  await shot(page, `wide-${width}-${screen}`);
+
+  if (width < 1440) {
+    await page.click(".cp .centre-head .to-right");
+    await wait(400);
+    now = await boxes(page);
+    expect(!now.list && Boolean(now.related) && now.centre[2] >= 640 && now.rail[2] === 64, `${tag} turn: ${JSON.stringify(now)}`);
+    const cross = await edges(page, ".cp .related .aside-head button");
+    expect(Math.abs(now.related[1] - 12 - cross[1]) <= 2 && cross[3] - now.related[3] <= 20, `${tag}: right X ${cross} in ${now.related}`);
+    await composerEdges(page, `${tag} turned`);
+    await shot(page, `wide-${width}-${screen}-turn`);
+    const current = await page.$('.cp .main-nav [aria-current="page"][aria-expanded="false"]');
+    const byRail = await page.$(`.cp .main-nav [data-rail="${screen}"]`);
+    const named = await page.$(".cp .centre-head [data-part]");
+    expect(Boolean(named) || Boolean(byRail && current), `${tag}: no way back to the list`);
+    await (named ?? byRail).click();
+    await wait(400);
+    now = await boxes(page);
+    expect(Boolean(now.list) && !now.related, `${tag} back: ${JSON.stringify(now)}`);
+    expect(await page.evaluate(() => Boolean(document.activeElement?.closest(".split-list"))), `${tag}: focus not on the list`);
+    await page.click(".cp .centre-head .to-right");
+    await wait(300);
+    await page.click(".cp .related .aside-head button");
+    await wait(300);
+    expect(Boolean((await boxes(page)).list), `${tag}: closing the right did not bring the list`);
+  }
+
+  await page.click(".cp .split-list .pin");
+  await wait(400);
+  if (!(await page.$(".cp .related")) || !(await boxes(page)).related) await page.click(".cp .centre-head .to-right");
+  await wait(400);
+  now = await boxes(page);
+  expect(Boolean(now.list && now.related), `${tag} pinned: ${JSON.stringify(now)}`);
+  if (width === 1280) expect(now.list[2] === 240 && now.related[2] === 300 && now.centre[2] >= 600, `${tag} pinned widths: ${JSON.stringify(now)}`);
+  if (width >= 1280) expect(now.centre[1] <= now.related[0] && now.centre[2] >= 600, `${tag} pinned centre: ${JSON.stringify(now)}`);
+  await shot(page, `wide-${width}-${screen}-pinned`);
+  await page.reload({ waitUntil: "networkidle0" });
+  await page.waitForSelector(".cp .split-list .pin");
+  await wait(500);
+  expect((await page.$eval(".cp .split-list .pin", (node) => node.getAttribute("aria-pressed"))) === "true", `${tag}: pin forgotten`);
+  await page.context.close();
+}
+
+async function talking(size) {
+  const { width } = size;
+  const page = await open({ ...size, search: "?tab=customers&i=7" });
+  await page.waitForSelector(".cp .split.open");
+  await wait(500);
+  await page.click("#find-open");
+  await page.type("#find", "Qué más hay de este cliente");
+  await page.click('.cp .finder [aria-label="Enviar"]');
+  await wait(1200);
+  await page.type("#find", "algo a medio escribir");
+  const talk = await edges(page, ".cp .finder.open");
+  let now = await boxes(page);
+  expect(Boolean(now.centre) && talk[1] <= now.centre[0], `${width} talk: record not on the right ${talk} ${JSON.stringify(now)}`);
+  expect(Boolean(now.list) === width >= 1440, `${width} talk: list ${now.list}`);
+  expect(talk[2] >= 600 || width < 1280, `${width} talk: conversation ${talk}`);
+  await shot(page, `wide-${width}-talk`);
+  await page.click(".cp .split-detail .split-back");
+  await wait(400);
+  now = await boxes(page);
+  expect(!now.centre && Boolean(now.list), `${width} talk: closing the right ${JSON.stringify(now)}`);
+  expect((await page.$eval("#find", (node) => node.value)) === "algo a medio escribir", `${width}: typed text lost`);
+  expect(Boolean(await page.$(".cp .split-detail .record")), `${width}: record lost`);
+  await page.context.close();
+}
 
 async function desk(width) {
   const size = { width, height: width === 1920 ? 1000 : 720 };
@@ -438,74 +525,22 @@ async function desk(width) {
     }
     await page.context.close();
   }
-  for (const [screen, search] of [["customer", "?tab=customers&i=7"], ["quote", "?tab=quotes&i=1"]]) {
-    const page = await open({ ...size, search });
-    await page.waitForSelector(".cp .related");
-    await wait(300);
-    const list = await edges(page, ".cp .split-list");
-    const related = await edges(page, ".cp .related");
-    const record = await edges(page, ".cp .split-detail>:not(.related):not(.back)");
-    const rest = await edges(page, ".cp .dock-row");
-    const wrap = await edges(page, ".cp .wrap");
-    if (width >= 1280) {
-      expect(list[1] < record[0] && record[1] < related[0], `${width} ${screen}: columns ${list} ${record} ${related}`);
-      expect(Math.abs(centre(rest) - centre(wrap)) <= 1, `${width} ${screen}: composer off axis ${rest} ${wrap}`);
-    } else expect(list[1] < record[0], `${width} ${screen}: two columns ${list} ${record}`);
-    expect(record[2] > list[2] && (width < 1280 || record[2] > related[2]), `${width} ${screen}: centre is not the widest ${list[2]} ${record[2]} ${related[2]}`);
-    const paints = await page.evaluate(() => [".cp", ".cp .split-list", ".cp .main-nav", ".cp .related"].map((one) => getComputedStyle(document.querySelector(one)).backgroundColor));
-    expect(paints[1] !== paints[0] && paints[2] !== paints[0] && (width < 1280 || paints[3] !== paints[0]), `${width} ${screen}: blocks share the page colour ${paints}`);
-    if (width >= 1280) {
-      await page.click("#find-open");
-      await wait(300);
-      const centred = await edges(page, ".cp .finder.open");
-      expect(Math.abs(centre(centred) - centre(record)) <= 1 && Math.abs(centred[2] - record[2]) <= 1, `${width} ${screen}: open composer ${centred} vs centre ${record}`);
-      await page.keyboard.press("Escape");
-      await wait(300);
-    }
-    await shot(page, `wide-${width}-${screen}`);
-    if (width >= 1280) {
-      await page.click('.cp [aria-label="Abrir menú"]');
-      await wait(300);
-      const reach = await page.$$eval("dialog[open] [data-nav]", (nodes) => nodes.filter((node) => node.getClientRects().length).length);
-      expect(reach >= 3, `${width} ${screen}: menu reaches ${reach} main entries`);
-      await page.keyboard.press("Escape");
-      await wait(300);
-    }
-    await page.click("#find-open");
-    await page.type("#find", "Qué más hay de este cliente");
-    await page.click('.cp .finder [aria-label="Enviar"]');
-    await wait(900);
-    if (width >= 1280) {
-      const talk = await edges(page, ".cp .finder.open .sheet");
-      const side = await edges(page, ".cp .split-detail>:not(.related):not(.back)");
-      const still = await edges(page, ".cp .dock-row");
-      expect(talk[1] <= side[0] + 1, `${width} ${screen}: conversation covers the record ${talk} ${side}`);
-      for (const more of [1, 2, 3, 4, 5]) {
-        await page.type("#find", `Otra pregunta ${more}`);
-        await page.click('.cp .finder [aria-label="Enviar"]');
-        await wait(700);
-      }
-      const hit = await page.evaluate(() => {
-        const button = document.querySelector('.cp .finder.open [aria-label="Cerrar"]');
-        const box = button.getBoundingClientRect();
-        return box.top >= 56 && button.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
-      });
-      expect(hit, `${width} ${screen}: close button of the conversation is out of reach`);
-      const shown = await page.$$eval(".cp .split-list, .cp .split-detail", (nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().height)));
-      expect(shown.every((height) => height > 150), `${width} ${screen}: list or record collapsed while talking ${shown}`);
-      expect(Math.abs(centre(still) - centre(wrap)) <= 1, `${width} ${screen}: composer jumps ${still}`);
-      await page.click(".cp .split-detail>:not(.related):not(.back)").catch(() => null);
-      expect(Boolean(await page.$(".cp .finder.open")), `${width} ${screen}: conversation closed by the record`);
-    }
-    await shot(page, `wide-${width}-${screen}-talk`);
-    await page.context.close();
-  }
-  const page = await open({ ...size, search: "?tab=today" });
-  await page.click(".cp .rail-toggle");
+  for (const [screen, search] of [["customers", "?tab=customers&i=7"], ["quotes", "?tab=quotes&i=1"]]) await structure(size, search, screen);
+  await talking(size);
+  const page = await open({ ...size, search: "?tab=customers&i=7" });
+  await page.waitForSelector(".cp .related, .cp .split.open");
+  await wait(500);
+  const paints = await page.evaluate(() => [".cp", ".cp .split-list", ".cp .main-nav"].map((one) => getComputedStyle(document.querySelector(one)).backgroundColor));
+  report[`${width} surfaces`] = { paints, contrast: ratio(paints[0], paints[1]) };
+  expect(ratio(paints[0], paints[1]) >= 1.12, `${width}: blocks barely differ ${paints}`);
+  await page.click(".cp .rail-toggle").catch(() => null);
   await wait(400);
-  expect((await edges(page, ".cp .main-nav"))[2] === 216, `${width}: menu does not open`);
   await page.reload({ waitUntil: "networkidle0" });
-  await page.waitForSelector(".cp.rail-open").catch(() => expect(false, `${width}: menu choice forgotten`));
+  await page.waitForSelector(".cp .main-nav");
+  await wait(700);
+  const rail = (await boxes(page)).rail[2];
+  report[`${width} open rail`] = rail;
+  expect(rail === 216 || width < 1280, `${width}: open rail not kept ${rail}`);
   await page.context.close();
 }
 
@@ -530,7 +565,6 @@ try {
   } else if (SET === "desk") {
     for (const width of (process.env.WIDTHS ?? "1024,1280").split(",").map(Number)) {
       await run(`desk ${width}`, () => desk(width));
-      await run(`crowded ${width}`, () => crowded({ width, height: 720 }));
       await run(`added ${width}`, () => added({ width, height: 720 }));
       await run(`chat ${width}`, () => chatting({ width, height: 720 }));
     }

@@ -178,7 +178,8 @@ export function brandTheme(payload: unknown, provider = "tu proveedor", served: 
   const own = mix(surface, "#1f6feb", dark ? 0.26 : 0.14);
   const okBg = mix(surface, "#1b7443", 0.15);
   const stateBg = mix(surface, "#51647f", 0.15);
-  const grounds = [bg, surface, tint, chip];
+  const side = mix(bg, base, 0.09);
+  const grounds = [bg, surface, tint, chip, side];
   const ink = readable(base, [...grounds, mine, human, own], 4.5);
   const muted = readable(mix(ink, bg, 0.3), [...grounds, mine, own], 4.5);
   const line = mix(surface, ink, 0.14);
@@ -206,6 +207,7 @@ export function brandTheme(payload: unknown, provider = "tu proveedor", served: 
     "account-bad": readable("#b4213f", grounds, 4.5),
     rule: line,
     "rule-strong": control,
+    side,
     wash: mix(surface, main, 0.08),
     line,
     edge: line,

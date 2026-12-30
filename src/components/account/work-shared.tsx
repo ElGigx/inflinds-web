@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { money } from "@/lib/client/rules";
 import { ApiError } from "@/lib/client/session";
 import { refusalText } from "@/lib/client/work-parts";
@@ -28,30 +28,93 @@ export function useSettled(value: string): string {
   return settled;
 }
 
-export function useWide(): [(node: HTMLElement | null) => void, boolean] {
-  const [wide, setWide] = useState(false);
-  const watch = useRef<ResizeObserver | null>(null);
-  const measure = useCallback((node: HTMLElement | null) => {
-    watch.current?.disconnect();
-    if (!node) return;
-    watch.current = new ResizeObserver(() => setWide(getComputedStyle(node).gridTemplateColumns.split(" ").length > 1));
-    watch.current.observe(node);
-  }, []);
-  return [measure, wide];
+export interface Frame {
+  desk: boolean;
+  wide: boolean;
+  list: boolean;
+  right: "column" | "overlay" | "off";
+  talking: boolean;
+  aside: string | null;
+  place: string;
+  unrailed: boolean;
+  pin: { on: boolean; toggle: () => void } | null;
+  setSplit: (open: boolean) => void;
+  setAside: (title: string | null) => void;
+  setTalking: (talking: boolean) => void;
+  bringList: () => void;
+  openRight: () => void;
+  closeRight: () => void;
 }
 
-export function Split({ open, list, detail, empty, measure }: { open: boolean; list: ReactNode; detail: ReactNode; empty?: string; measure?: (node: HTMLElement | null) => void }) {
+const nothing = () => {};
+
+export const FrameContext = createContext<Frame>({ desk: false, wide: false, list: true, right: "off", talking: false, aside: null, place: "", unrailed: false, pin: null, setSplit: nothing, setAside: nothing, setTalking: nothing, bringList: nothing, openRight: nothing, closeRight: nothing });
+
+export const useFrame = () => useContext(FrameContext);
+
+export function useWide(): boolean {
+  return useFrame().wide;
+}
+
+export function Split({ open, list, detail, empty }: { open: boolean; list: ReactNode; detail: ReactNode; empty?: string }) {
+  const frame = useFrame();
+  const { setSplit } = frame;
+  useEffect(() => {
+    setSplit(open);
+    return () => setSplit(false);
+  }, [open, setSplit]);
+  const named = frame.desk && open && !frame.list && frame.unrailed;
+  const reopen = frame.desk && open && frame.right === "off" ? (frame.talking ? "Ver ficha" : frame.aside) : null;
   return (
-    <div ref={measure} className={open ? "split open" : "split"}>
-      <div className="split-list">{list}</div>
-      <div className="split-detail">{detail ?? (empty ? <p className="mute split-empty">{empty}</p> : null)}</div>
+    <div className={open ? "split open" : "split"}>
+      <div className="split-list" id="split-list">{list}</div>
+      <div className="split-detail">
+        {named || reopen ? (
+          <div className="centre-head">
+            {named ? (
+              <button type="button" className="soft" data-part="" aria-expanded={false} aria-controls="split-list" onClick={frame.bringList}>
+                {frame.place}
+              </button>
+            ) : null}
+            {reopen ? (
+              <button type="button" className="soft to-right" aria-expanded={false} onClick={frame.openRight}>
+                {reopen}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+        {detail ?? (empty ? <p className="mute split-empty">{empty}</p> : null)}
+      </div>
     </div>
   );
 }
 
-export function Back({ label, onClick }: { label: string; onClick: () => void }) {
+export function Aside({ title, children }: { title: string; children: ReactNode }) {
+  const frame = useFrame();
+  const { setAside } = frame;
+  useEffect(() => {
+    setAside(title);
+    return () => setAside(null);
+  }, [title, setAside]);
   return (
-    <button type="button" className="back split-back" onClick={onClick}>
+    <section className="related">
+      <div className="aside-head">
+        <h3>{title}</h3>
+        {frame.desk ? (
+          <button type="button" className="icon-btn" aria-label={`Cerrar ${title.toLowerCase()}`} onClick={frame.closeRight}>
+            <Icon name="close" />
+          </button>
+        ) : null}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+export function Back({ label, onClick }: { label: string; onClick: () => void }) {
+  const frame = useFrame();
+  return (
+    <button type="button" className="back split-back" onClick={frame.desk && frame.talking ? frame.closeRight : onClick}>
       <Icon name="back" className="to-back" />
       <Icon name="close" className="to-close" />
       <span>{label}</span>

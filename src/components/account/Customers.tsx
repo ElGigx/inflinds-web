@@ -5,7 +5,7 @@ import { formatDay } from "@/lib/client/rules";
 import { customerName, dayOf, quoteName, statusView, whatsappLink, type Customer, type CustomerPage, type Guard, type QuotePage } from "@/lib/client/work-parts";
 import { Icon, Loading, useResource, type PanelAccess } from "./parts";
 import ViewHead from "./ViewHead";
-import { amount, Back, Failed, failureLine, Split, useSettled, useWide } from "./work-shared";
+import { Aside, amount, Back, Failed, failureLine, Split, useSettled, useWide } from "./work-shared";
 
 interface Props {
   access: PanelAccess;
@@ -102,8 +102,7 @@ function CustomerQuotes({ access, base, id, onOpen }: { access: PanelAccess; bas
   if (rows.length === 0) return null;
 
   return (
-    <section className="related">
-      <h3>Cotizaciones</h3>
+    <Aside title="Cotizaciones">
       <ul className="cards">
         {rows.map((row) => (
           <li key={row.id}>
@@ -118,7 +117,7 @@ function CustomerQuotes({ access, base, id, onOpen }: { access: PanelAccess; bas
           </li>
         ))}
       </ul>
-    </section>
+    </Aside>
   );
 }
 
@@ -267,7 +266,7 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onOpenQu
 }
 
 export default function Customers({ access, base, item, view, onView, onItem, editing, onEditing, onQuote, text, onClear, onOpenQuote }: Props) {
-  const [measure, wide] = useWide();
+  const wide = useWide();
   const wanted = useSettled(text.trim());
   const all = useResource<CustomerPage>(access, listPath(base, "", ""));
   const narrowed = view !== "" || wanted !== "";
@@ -312,7 +311,6 @@ export default function Customers({ access, base, item, view, onView, onItem, ed
       {page.reason ? <p className="band">{page.reason}</p> : null}
       <Split
         open={typeof item === "number"}
-        measure={measure}
         list={
           <>
             <ViewHead title="Clientes" views={views} view={view} onView={onView} />
