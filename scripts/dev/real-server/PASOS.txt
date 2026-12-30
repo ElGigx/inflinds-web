@@ -1,0 +1,21 @@
+Panel de cliente contra un Merez local real. Correr antes de cada despliegue.
+Requisitos: MySQL 8 local en 127.0.0.1:3307, PHP 8.3, node, dependencias instaladas en ambos repos.
+Correo, WhatsApp, Wompi e IA quedan simulados: ninguna llamada sale a un proveedor.
+Ejecutar desde la raiz del panel, en Git Bash.
+
+1. export MEREZ_BACKEND_DIR=<checkout del backend>
+   export REAL_SERVER_WORK=<carpeta temporal>     (opcional)
+   source "$(bash scripts/dev/real-server/make-env.sh)"
+2. mysql -h127.0.0.1 -P3307 -uroot -e "create database merez_client_panel_qa character set utf8mb4"
+3. (cd "$MEREZ_BACKEND_DIR" && php artisan migrate --force)      unos 5 minutos
+4. php scripts/dev/real-server/seed.php                           solo sobre la base recien migrada
+5. bash scripts/dev/real-server/api-up.sh
+6. bash scripts/dev/real-server/panel-up.sh                       compila contra la API local
+7. php scripts/dev/real-server/link.php duena
+   Abrir http://localhost:3396/account?access=<token>
+   Personas: duena (dos negocios), certificados, vendedora, auxiliar, recepcion, proveedor.
+   Correo: <persona>@example.test; clave: variable QA_PASSWORD de env.sh.
+8. Creditos para certificados: php scripts/dev/real-server/credits.php
+   Aviso de pago: node scripts/dev/real-server/hook.mjs <referencia> [APPROVED|DECLINED] [centavos]
+9. Al terminar: parar los dos servidores por PID, drop database merez_client_panel_qa y
+   borrar solo las carpetas de storage/app y el laravel.log que creo esta corrida.

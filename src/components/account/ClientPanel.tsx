@@ -601,11 +601,13 @@ function Panel(props: PanelProps) {
   const ended = linkEnded(business?.link);
   const shared = overview.error?.data.error === "shared_record" ? partnerText(overview.error.message, provider) : "";
   const live = ended || shared ? null : base;
-  const starts = useResource<{ data: ProjectStart[] }>(access, live ? `${live}/project-starts` : null);
+  const reads = overview.data?.overview.extras;
+  const projectsRoot = overview.data && reads?.projects !== false ? live : null;
+  const starts = useResource<{ data: ProjectStart[] }>(access, projectsRoot ? `${projectsRoot}/project-starts` : null);
 
   const offered = useResource<unknown>(access, live && tab === "requests" && !section ? `${live}/request-types` : null);
   const included = readIncluded(offered.data);
-  const works = useProjectList(access, live);
+  const works = useProjectList(access, projectsRoot);
   const projectRows = joinWorks(starts.data?.data ?? [], works.rows);
   const firstRunning = projectRows.find((work) => work.summary && ["active", "paused"].includes(work.summary.status));
   const projectIds = projectRows.flatMap((work) => (work.project && (!work.summary || work.summary.waiting_for_you || work === firstRunning || work.id === props.openWork || projectRows.length === 1) ? [work.project.id] : []));
@@ -1422,6 +1424,7 @@ function Panel(props: PanelProps) {
           />
         ) : (
           <Quotes
+            onRecharge={teamRoot ? recharge : null}
             access={access}
             base={root}
             item={props.item}
@@ -1558,6 +1561,7 @@ function Panel(props: PanelProps) {
                 todayBody
               ) : (
                 <Home
+                points={view?.extras?.loyalty !== false}
                   access={access}
                   base={base}
                   overview={view}

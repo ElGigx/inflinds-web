@@ -59,6 +59,7 @@ export default function Conversation({ talk }: { talk: Talk }) {
               <li className="bubble proposal" key={proposal.id} aria-label={proposal.title}>
                 <b>{proposal.title}</b>
                 {proposal.summary ? <p>{proposal.summary}</p> : null}
+                {proposal.status === "pending" && proposal.credits ? <p className="mute small" data-cost="change">Confirmar gasta {proposal.credits} créditos del negocio.</p> : null}
                 {proposal.status === "pending" ? (
                   <div className="acts">
                     <button type="button" className="link" disabled={talk.busy} onClick={() => talk.decide(proposal, false)}>

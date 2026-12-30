@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { formatDay } from "@/lib/client/rules";
-import { customerName, dayOf, lineItems, lineProblem, linkView, quoteName, quotesPath, readPrice, showPrice, STATUS, statusView, type Customer, type CustomerPage, type Guard, type Line, type Product, type Quote, type QuoteLink, type QuotePage } from "@/lib/client/work-parts";
+import { customerName, dayOf, lineItems, lineProblem, linkView, pdfLabel, pdfNote, quoteName, quotesPath, readPrice, showPrice, STATUS, statusView, type Customer, type CustomerPage, type Guard, type Line, type Product, type Quote, type QuoteLink, type QuotePage } from "@/lib/client/work-parts";
 import { More, Icon, Loading, Modal, openFile, useResource, type PanelAccess } from "./parts";
 import ViewHead from "./ViewHead";
 import { Aside, amount, Back, RecordHead, useFrame, Failed, failureLine, Split, useSettled } from "./work-shared";
@@ -20,6 +20,7 @@ interface Props {
   pickCustomer: boolean;
   text: string;
   onClear: () => void;
+  onRecharge: (() => void) | null;
 }
 
 const PAGE = 100;
@@ -297,7 +298,7 @@ function QuoteForm({ access, base, quote, seed, pickCustomer, onSaved, onCancel 
   );
 }
 
-function Detail({ access, base, id, editing, onEditing, onItem, onChanged }: { access: PanelAccess; base: string; id: number; editing: boolean; onEditing: (editing: boolean) => void; onItem: Props["onItem"]; onChanged: () => void }) {
+function Detail({ access, base, id, editing, onEditing, onItem, onChanged, onRecharge }: { onRecharge: Props["onRecharge"]; access: PanelAccess; base: string; id: number; editing: boolean; onEditing: (editing: boolean) => void; onItem: Props["onItem"]; onChanged: () => void }) {
   const found = useResource<Quote & Guard>(access, `${base}/quotes/${id}`);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -352,7 +353,12 @@ function Detail({ access, base, id, editing, onEditing, onItem, onChanged }: { a
     }
   };
   const move = (step: "confirm" | "send") => run(() => access.client.portal(`${base}/quotes/${id}/${step}`, "POST", {}), true);
-  const pdf = () => run(async () => openFile(await access.client.portalFile(`${base}/quotes/${id}/pdf`), `cotizacion-${quote.number ?? id}.pdf`), false);
+  const pdf = () =>
+    run(async () => {
+      await openFile(await access.client.portalFile(`${base}/quotes/${id}/pdf`), `cotizacion-${quote.number ?? id}.pdf`);
+      if (quote.pdf && !quote.pdf.already_charged) found.reload();
+    }, false);
+  const charge = pdfNote(quote.pdf, quote.pdf_short);
   const state = statusView(quote);
   const share = (deliver: "email" | null) => {
     setSharing(false);
@@ -389,7 +395,7 @@ function Detail({ access, base, id, editing, onEditing, onItem, onChanged }: { a
       ) : null}
       <button type="button" className="soft" disabled={busy} onClick={() => void pdf()}>
         <Icon name="file" />
-        PDF
+        {pdfLabel(quote.pdf)}
       </button>
       {quote.can?.share ? (
         <button type="button" className="soft" disabled={busy} onClick={() => setSharing(true)}>
@@ -449,6 +455,16 @@ function Detail({ access, base, id, editing, onEditing, onItem, onChanged }: { a
         </p>
       ) : null}
       {tucked ? null : actions}
+      {charge ? (
+        <p className="mute small" data-cost="pdf">
+          {charge}{" "}
+          {quote.pdf_short && onRecharge ? (
+            <button type="button" className="link" onClick={onRecharge}>
+              Recargar
+            </button>
+          ) : null}
+        </p>
+      ) : null}
       {quote.can?.share === false && quote.share_reason ? <p className="mute small">{quote.share_reason}</p> : null}
       {shared ? (
         <div className="band" role="status">
@@ -562,7 +578,7 @@ function Links({ access, base, id }: { access: PanelAccess; base: string; id: nu
   );
 }
 
-export default function Quotes({ access, base, item, view, onView, onItem, editing, onEditing, seed, pickCustomer, text, onClear }: Props) {
+export default function Quotes({ access, base, item, view, onView, onItem, editing, onEditing, seed, pickCustomer, text, onClear, onRecharge }: Props) {
   const wanted = useSettled(text.trim());
   const all = useResource<QuotePage>(access, `${base}/quotes?per_page=${PAGE}`);
   const narrowed = view !== "" || wanted !== "";
@@ -639,9 +655,9 @@ export default function Quotes({ access, base, item, view, onView, onItem, editi
                         <button type="button" className="row-link" aria-current={item === row.id ? "true" : undefined} onClick={() => onItem(row.id)}>
                           <span className="body">
                             <b>{quoteName(row)}</b>
-                            <span className="mute small">
-                              {row.number ? `${row.number} · ` : ""}
-                              <span className={state.late ? "late" : undefined}>{state.label}</span>
+                            <span className="mute small meta">
+                              {row.number ? <span className="ref">{row.number}</span> : null}
+                              <span className={state.late ? "state late" : "state"}>{state.label}</span>
                             </span>
                           </span>
                           <span className="value">{amount(row.total)}</span>
@@ -656,7 +672,7 @@ export default function Quotes({ access, base, item, view, onView, onItem, editi
             {rows && (shown.data?.total ?? 0) > rows.length ? <p className="mute small">Se muestran {rows.length} de {shown.data?.total}.</p> : null}
           </>
         }
-        detail={typeof item === "number" ? <Detail key={item} access={access} base={base} id={item} editing={editing} onEditing={onEditing} onItem={onItem} onChanged={reload} /> : null}
+        detail={typeof item === "number" ? <Detail key={item} onRecharge={onRecharge} access={access} base={base} id={item} editing={editing} onEditing={onEditing} onItem={onItem} onChanged={reload} /> : null}
       />
     </>
   );

@@ -29,6 +29,7 @@ export interface Rail {
 }
 
 export interface Overview {
+  extras?: { projects: boolean; loyalty: boolean };
   services: Service[];
   pending: Pending[];
   payment: { method: string; key: string | null; instructions: string | null } | null;

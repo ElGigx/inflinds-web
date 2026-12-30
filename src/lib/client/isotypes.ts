@@ -13,6 +13,7 @@ export const ISOTYPES = {
   "app-agenda": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"28\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"116\" y=\"132\" width=\"280\" height=\"264\" rx=\"48\"/><path d=\"M196 92V156M316 92V156M116 220H396M180 292h40M292 292h40M180 344h40\"/></g>",
   "app-memberships": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"28\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"92\" y=\"140\" width=\"328\" height=\"232\" rx=\"36\"/><circle cx=\"184\" cy=\"232\" r=\"34\"/><path d=\"M132 316C140 280 228 280 236 316M280 224H368M280 288H344\"/></g>",
   "agent": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"28\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M128 152H304V320H212L156 368V320H128ZM376 108V188M336 148H416\"/></g>",
+  "stock": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"28\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M100 108V404M412 108V404M100 252H412M100 376H412M148 252V172H228V252M276 376V296H364V376\"/></g>"
 } as const;
 
 export type Isotype = keyof typeof ISOTYPES;
@@ -26,6 +27,7 @@ export const PART_ISOTYPES: Record<string, Isotype> = {
   requests: "tasks",
   payments: "receipts",
   chat: "inbox",
+  inventory: "stock",
 };
 
 export const FOLDER_MARKS: Record<"sell" | "publish" | "run" | "assist" | "service", Isotype> = {

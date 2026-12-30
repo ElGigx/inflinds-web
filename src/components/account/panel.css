@@ -225,6 +225,9 @@
 .cp .home .night .num{font-size:26px;white-space:normal}
 .cp .home .night .sum{font-size:22px;margin-top:14px}
 .cp .home .night .link{display:inline-flex;justify-self:start}
+  .cp .home:not(:has(.night)){grid-template-columns:minmax(0,1fr)}
+  .cp .home:not(:has(.night))>*{grid-column:1;justify-self:center;width:min(100%,544px);text-align:center}
+  .cp .home:not(:has(.night)) .apps.row-places{grid-template-columns:none;grid-auto-columns:136px;justify-content:center}
 .cp .work-body{grid-template-columns:minmax(0,1fr) 280px;gap:32px}
 }
 @media(max-width:767px){
@@ -374,6 +377,11 @@ html:has(.cp) {
 .cp .split-detail>.back{justify-self:start;margin:0}
 .cp .split-detail>p{margin:0}
 .cp .split-detail .soft{gap:8px}
+.cp .row-link .body{min-width:0}
+.cp .split .split-list .row-link .body>span.meta{display:flex;gap:8px;min-width:0}
+.cp .row-link .meta>.ref{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp .row-link .meta>.state{flex:none}
+.cp .row-link .body>span.meta{display:flex;gap:8px;min-width:0}
 .cp li.row-link{cursor:default}
 .cp .row-link[aria-current]{background:var(--cp-tint)}
 .cp .total-line{display:flex;justify-content:space-between;gap:12px;padding:0 14px;margin:0;font-variant-numeric:tabular-nums}

@@ -91,7 +91,7 @@ function serviceLine(service: Service): { text: string; late: boolean } {
   return { text: [INTERVALS[service.interval], when].filter(Boolean).join(" · "), late };
 }
 
-export default function Home({ access, base, overview, starts, projects, provider, apps, pair, onApp, onPayments, onWork, onWorks }: { access: PanelAccess; base: string; overview: Overview; starts: ProjectStart[]; projects: Projects; provider: string; apps: HomeEntry[]; pair: string[]; onApp: (key: PanelTab) => void; onPayments: () => void; onWork: (id: number) => void; onWorks: () => void }) {
+export default function Home({ access, base, overview, starts, projects, provider, apps, pair, onApp, onPayments, onWork, onWorks, points }: { points: boolean; access: PanelAccess; base: string; overview: Overview; starts: ProjectStart[]; projects: Projects; provider: string; apps: HomeEntry[]; pair: string[]; onApp: (key: PanelTab) => void; onPayments: () => void; onWork: (id: number) => void; onWorks: () => void }) {
   const detail = (start: ProjectStart) => (start.project ? (projects.rows[start.project.id]?.project ?? null) : null);
   const running = starts.find((start) => inProgress(detail(start)));
   const others = starts.filter((start) => start.id !== running?.id && (detail(start)?.status ?? start.project?.status) !== "cancelled");
@@ -162,7 +162,7 @@ export default function Home({ access, base, overview, starts, projects, provide
             ) : null}
           </section>
         ) : null}
-        <Points key={base} access={access} base={base} />
+        {points ? <Points key={base} access={access} base={base} /> : null}
       </div>
     </div>
   );

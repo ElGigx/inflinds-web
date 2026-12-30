@@ -65,6 +65,19 @@ export function readEntries(value: unknown): { rows: Entry[]; more: boolean } {
   };
 }
 
+export function groupEntries(rows: Entry[]): (Entry & { times: number })[] {
+  const groups = new Map<string, Entry & { times: number }>();
+  for (const row of rows) {
+    const key = `${row.at.slice(0, 10)}|${row.text}|${Math.sign(row.credits)}`;
+    const group = groups.get(key);
+    if (group) {
+      group.credits += row.credits;
+      group.times += 1;
+    } else groups.set(key, { ...row, times: 1 });
+  }
+  return [...groups.values()];
+}
+
 export function wompiAddress(value: unknown): string | null {
   const data = record(value);
   const target = checkoutTarget(data.url);
@@ -108,8 +121,8 @@ export function forgetTopUp(store: Store): void {
 }
 
 export function topUpState(row: Pick<TopUp, "status" | "payment_status">): TopUpState {
-  if (row.status === "credited" || row.status === "approved" || row.status === "paid") return "paid";
-  if (row.status === "rejected" || row.status === "cancelled" || row.status === "expired") return "failed";
+  if (["verified", "duplicate_payment", "duplicate_refunded", "credited", "approved", "paid"].includes(row.status)) return "paid";
+  if (["rejected", "cancelled", "expired"].includes(row.status) || row.payment_status === "declined") return "failed";
   if (row.status === "payment_review" || row.payment_status) return "review";
   return "waiting";
 }

@@ -5,6 +5,7 @@ export interface Assistant {
   has: boolean;
   recharge: boolean;
   topup: string | null;
+  change: number;
 }
 
 export type AssistantMode = "off" | "talk" | "empty";
@@ -20,6 +21,7 @@ export interface Proposal {
   title: string;
   summary: string;
   status: "pending" | "applied" | "dismissed" | "unconfirmed";
+  credits?: number;
 }
 
 export interface Turn {
@@ -55,7 +57,7 @@ export function readAssistant(value: unknown): Assistant | null {
   const name = words(data.name);
   const topup = words(data.topup_url);
   const has = typeof data.has_balance === "boolean" ? data.has_balance : balance > 0;
-  return { name: name === "" || /castor/i.test(name) ? NAME : name, voice: data.voice === true, balance, has, recharge: data.recharge_in_panel === true, topup: /^https:\/\/[^\s@]+$/.test(topup) ? topup : null };
+  return { name: name === "" || /castor/i.test(name) ? NAME : name, voice: data.voice === true, balance, has, recharge: data.recharge_in_panel === true, topup: /^https:\/\/[^\s@]+$/.test(topup) ? topup : null, change: amount(data.change_credits) ?? 0 };
 }
 
 export function assistantMode(assistant: Assistant | null): AssistantMode {
@@ -93,7 +95,8 @@ function proposalsOf(value: unknown): Proposal[] {
   return list(value).flatMap((row) => {
     const key = id(row.id);
     const status = row.status === "applied" || row.status === "dismissed" ? row.status : "pending";
-    return key && words(row.title) ? [{ id: key, title: words(row.title), summary: words(row.summary), status }] : [];
+    const credits = amount(row.credits);
+    return key && words(row.title) ? [{ id: key, title: words(row.title), summary: words(row.summary), status, ...(credits ? { credits } : {}) }] : [];
   });
 }
 

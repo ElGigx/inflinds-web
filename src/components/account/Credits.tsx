@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { readOpenTopUps, forgetTopUp, readCredits, readEntries, rememberTopUp, returningTopUp, topUpState, wompiAddress, type TopUp, type TopUpState } from "@/lib/client/credits";
+import { groupEntries, readOpenTopUps, forgetTopUp, readCredits, readEntries, rememberTopUp, returningTopUp, topUpState, wompiAddress, type TopUp, type TopUpState } from "@/lib/client/credits";
 import { formatDay, money } from "@/lib/client/rules";
 import { ApiError } from "@/lib/client/session";
 import { actionError, Loading, Modal, useResource, type PanelAccess } from "./parts";
@@ -50,7 +50,7 @@ function Returning({ access, base, siteId, onSettled }: { access: PanelAccess; b
         next = "waiting";
       }
       if (!alive) return;
-      if (next === "waiting" && tries < POLL_TRIES) {
+      if ((next === "waiting" || next === "failed") && tries < POLL_TRIES) {
         timer = window.setTimeout(() => void check(), POLL_MS);
         return;
       }
@@ -246,11 +246,11 @@ export default function Credits({ access, base, siteId, onChanged }: { access: P
       {moves.data && listed.rows.length === 0 ? <p className="mute">Todavía no hay movimientos.</p> : null}
       {listed.rows.length > 0 ? (
         <ul className="cards">
-          {listed.rows.map((row) => (
+          {groupEntries(listed.rows).map((row) => (
             <li className="row" key={row.id}>
               <div className="body">
                 <b>{row.text}</b>
-                <div className="mute small">{row.at ? formatDay(row.at.slice(0, 10)) : ""}</div>
+                <div className="mute small">{[row.at ? formatDay(row.at.slice(0, 10)) : "", row.times > 1 ? `${row.times} veces` : ""].filter(Boolean).join(" · ")}</div>
               </div>
               <div className="value">
                 {row.credits > 0 ? "+" : ""}

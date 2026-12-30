@@ -64,6 +64,26 @@ export interface Quote {
   expires_at?: string | null;
   notes?: string | null;
   items?: QuoteLine[];
+  pdf?: PdfCharge;
+  pdf_short?: boolean;
+}
+
+export interface PdfCharge {
+  credits: number;
+  already_charged: boolean;
+}
+
+const owesPdf = (pdf: PdfCharge | undefined): pdf is PdfCharge => Boolean(pdf && !pdf.already_charged && pdf.credits > 0);
+const creditsWord = (credits: number): string => `${credits} ${credits === 1 ? "crédito" : "créditos"}`;
+
+export function pdfLabel(pdf: PdfCharge | undefined): string {
+  return owesPdf(pdf) ? `PDF · ${creditsWord(pdf.credits)}` : "PDF";
+}
+
+export function pdfNote(pdf: PdfCharge | undefined, short: boolean | undefined): string {
+  if (!owesPdf(pdf)) return "";
+  const first = `El primer PDF gasta ${creditsWord(pdf.credits)} del negocio. Volver a abrirlo no cobra.`;
+  return short ? `${first} El saldo no alcanza: lo que falte queda por pagar.` : first;
 }
 
 export interface QuotePage extends Guard {

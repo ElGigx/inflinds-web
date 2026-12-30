@@ -237,7 +237,7 @@ function NewCertificate({ access, base, page, companies, courses, onDone, onCanc
             </fieldset>
           ) : null}
           <Dates draft={draft} set={set} />
-          {uploading ? <FileField file={file} onFile={setFile} room={page.storage} /> : null}
+          {uploading ? <FileField file={file} onFile={(chosen) => { setFile(chosen); setError(""); }} room={page.storage} /> : null}
           {!mayUpload && page.reason ? <p className="mute small">{page.reason}</p> : null}
         </>
       ) : null}
