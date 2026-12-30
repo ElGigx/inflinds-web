@@ -299,6 +299,16 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
     return () => window.removeEventListener("popstate", back);
   }, [siteId, businesses]);
 
+  useEffect(() => {
+    if (!settled || !section) return;
+    const timer = window.setInterval(() => {
+      if (readPlace(window.location.search).section === section) return;
+      const next = writePlace(window.location.search, { tab: "home", section, request: null, work: null, site: many ? siteId : null });
+      window.history.replaceState(null, "", `${window.location.pathname}${next}`);
+    }, 400);
+    return () => window.clearInterval(timer);
+  }, [settled, section, many, siteId]);
+
   const retry = useCallback(() => {
     setBootError("");
     setOutcome(null);
