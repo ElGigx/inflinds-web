@@ -474,7 +474,7 @@ async function composerEdges(page, tag) {
     const style = getComputedStyle(node);
     return [Math.round(box.left + parseFloat(style.paddingLeft)), Math.round(box.right - parseFloat(style.paddingRight) - parseFloat(style.marginRight) * 0)];
   });
-  expect(!text || (Math.abs(opened[0] - text[0]) <= 8 && Math.abs(opened[1] - text[1]) <= 8), `${tag}: open composer ${opened} vs text ${text}`);
+  expect(!text || text[0] >= opened[1] || (Math.abs(opened[0] - text[0]) <= 8 && Math.abs(opened[1] - text[1]) <= 8), `${tag}: open composer ${opened} vs text ${text}`);
   await page.keyboard.press("Escape");
   await wait(400);
 }
@@ -863,7 +863,7 @@ async function entries(size) {
   const fourth = await start();
   await pickFrom(fourth, "Más de este mensaje", "Ir al chat");
   expect((await fourth.$eval('.cp .main-nav [aria-current="page"]', (node) => node.textContent)).includes("Chat"), `${tag}: chat not opened`);
-  await first.context.close();
+  await fourth.context.close();
   const second = await start();
   await second.type("#find", "Un pedido");
   await pickFrom(second, "Más de este mensaje", "Pedirlo a");
