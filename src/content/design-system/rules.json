@@ -142,7 +142,7 @@
     },
     {
       "id": "note-never-sent",
-      "text": "La nota interna se distingue por un contorno amarillo discontinuo de 1 px sobre el fondo neutro del campo, sin relleno ni trama, con «Solo tu equipo», y nunca viaja al canal. Si el servidor no la guarda aún, el modo queda apagado con su razón."
+      "text": "La nota interna se distingue por un contorno amarillo discontinuo de 1 px sobre el fondo neutro del campo, sin relleno ni trama, con «Solo tu equipo», y nunca viaja al canal. Esto es el campo; la nota ya puesta en la conversación sí lleva fondo amarillo suave. Si el servidor no la guarda aún, el modo queda apagado con su razón."
     },
     {
       "id": "ai-apply-in-ink",

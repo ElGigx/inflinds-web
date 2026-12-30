@@ -264,14 +264,16 @@ Corregido el 29-nov-2026 en la rama `feat/design-system-page`: radio del CTA, es
 | 1 | La rama `feat/design-system` (sin fusionar) publica reglas que el sitio no cumple: «títulos en mayúscula», «amarillo nunca como fondo», «naranja solo dentro del logo» | En vivo: títulos en frase, chip amarillo, naranja en todos los degradados |
 | 2 | Las pestañas del portal (`.mzp-tab`: 2 px en color de acento con raya bajo toda la fila) no siguen el patrón de pestañas del §10 | Estilos del SDK |
 
-**Segunda parte de la estructura (sin publicar todavía, sin páginas vacías).**
+**Segunda parte de la estructura (hecha en la rama, sin publicar; 2026-12-30).**
 
-| Tema | Sitio previsto |
+| Tema | Dónde quedó |
 |---|---|
-| Compositor contraído y abierto | Patrones de panel › `composer` |
-| Conversación: dictado, mensajes largos, sugerencias | Patrones de panel › `chat` |
-| Documentos dentro del chat | Patrones de panel › página nueva `chat-documents` |
-| Accesos agrupados por color | Patrones de panel › `launcher` |
-| Gris azulado: estado y servicio | Patrones de panel › `status-chips` y Fundamentos › `color` |
-| Panel con la marca del cliente | Patrones de panel › página nueva `client-brand` |
-| Una franja de avisos y salir con cambios | Patrones de panel › `notifications` y `confirmations` |
+| Compositor contraído y abierto | `panel-patterns/composer` |
+| Conversación: dictado, mensajes largos, sugerencias | `panel-patterns/chat` |
+| Documentos dentro del chat | `panel-patterns/chat-documents` |
+| Accesos agrupados por color | `panel-patterns/launcher` |
+| Gris azulado: estado y servicio | `panel-patterns/status-chips` y `foundations/color` |
+| Panel con la marca del cliente | `panel-patterns/client-brand` |
+| Una franja de avisos y salir con cambios | `panel-patterns/notifications` y `confirmations` |
+
+Pendiente: los tokens `mine` y `category-service-*` viven en la rama del panel y todavía no en el paquete; los ejemplos usan sus mismos valores en `globals.css`.

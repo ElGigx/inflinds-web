@@ -60,10 +60,10 @@ function PageGrid({ phone, measures }: { phone: boolean; measures: boolean }) {
       </div>
       {measures && !phone && (
         <>
-          <Tag x={margin / 2 + 40} row={1} text="borde 24" />
+          <Tag x={margin / 2 + 56} row={1} text="borde 24" />
           <Tag x={margin + 2 * column + 1.5 * gutter} row={1} text="canal 24" />
           <Tag x={width / 2} row={0} text="Contenedor 1152 · 12 columnas" />
-          <Tag x={width - margin / 2 - 40} row={1} text="borde 24" />
+          <Tag x={width - margin / 2 - 56} row={1} text="borde 24" />
         </>
       )}
       <div className="relative space-y-6 pt-20" style={{ paddingLeft: margin, paddingRight: margin }}>
@@ -111,15 +111,15 @@ function WorkGrid({ width, pin, right, measures, phone }: { width: number; pin: 
       <div className="relative h-16 flex-none">
         {tags && (
           <>
-            <Tag x={32} row={0} text="riel 64" />
+            <Tag x={60} row={0} text="riel 64" />
             <Tag x={68} row={1} text="8" />
             {left && <Tag x={72 + side / 2} row={0} text={`${side}`} />}
             {left && <Tag x={76 + side} row={1} text="8" />}
             <Tag x={centreStart + centre / 2} row={0} text={`centro ${centre}`} />
-            <Tag x={centreStart + air / 2 + 20} row={1} text={`aire ${Math.round(air)}`} />
+            <Tag x={centreStart + air / 2 + 58} row={1} text={`aire ${Math.round(air)}`} />
             {right && !over && <Tag x={rightStart - 4} row={1} text="8" />}
             {right && <Tag x={rightStart + side / 2} row={0} text={over ? `${side} encima` : `${side}`} />}
-            <Tag x={width - 46} row={1} text="borde 12" />
+            <Tag x={width - 66} row={1} text="borde 12" />
           </>
         )}
       </div>
@@ -267,7 +267,7 @@ export default function GridsExample() {
     work: { width: size, height: 620 },
     page: phone ? { width: 343, height: 380 } : { width: 1200, height: 380 },
     content: phone ? { width: 343, height: 450 } : { width: 900, height: 440 },
-    reading: phone ? { width: 343, height: 470 } : { width: 760, height: 380 },
+    reading: phone ? { width: 343, height: 470 } : { width: 760, height: 320 },
   };
   const stage = stages[grid];
 
