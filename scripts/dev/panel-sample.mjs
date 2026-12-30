@@ -132,7 +132,7 @@ async function open(browser, entry, width, height, state, options = {}) {
   }, Boolean(options.linked));
   await page.goto(`${SITE}/account/${options.search ?? ""}`, { waitUntil: "networkidle0" });
   if (entry?.fonts) await page.addStyleTag({ content: await fonts(browser, entry.fonts) });
-  await page.waitForSelector(".cp .panel-view").catch(async (failure) => {
+  await page.waitForSelector(".cp .panel-view, .cp .account-root").catch(async (failure) => {
     console.log("stuck", (await page.evaluate(() => document.body.innerText)).slice(0, 400), page.seen.join(" "));
     throw failure;
   });
