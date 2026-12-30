@@ -102,7 +102,7 @@ function CustomerQuotes({ access, base, id, onOpen }: { access: PanelAccess; bas
   if (rows.length === 0) return null;
 
   return (
-    <section>
+    <section className="related">
       <h3>Cotizaciones</h3>
       <ul className="cards">
         {rows.map((row) => (

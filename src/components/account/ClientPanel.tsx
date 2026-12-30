@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, useSyncExternalStore } from "react";
 import { MEREZ_API, PORTAL_PARTNER } from "@/lib/merez";
 import { dueRows, matchCertificates, shortDay, type CertificatePage, type CompanyPage, type Dues } from "@/lib/client/certificates";
 import { readAssistant } from "@/lib/client/assistant";
@@ -12,7 +12,7 @@ import { changesProblem, CHANGES_MAX, waitOf } from "@/lib/client/projects";
 import { fileLink } from "@/lib/client/request-types";
 import { joinWorks } from "@/lib/client/works";
 import { keepPlace, readPlace, resumePlace, writePlace, type Place } from "@/lib/client/place";
-import { attention, navEntries, partnerText, searchNames, searchPanel, type AttentionTarget, type Found, type NavEntry, type PanelTab } from "@/lib/client/panel";
+import { attention, navEntries, partnerText, searchNames, searchPanel, serviceLook, type AttentionTarget, type Found, type NavEntry, type PanelTab } from "@/lib/client/panel";
 import { areaOf, barEntries, countOpening, createOptions, dailyRank, destinations, homeGroups, menuItems, readPrefs, writePrefs, type HomeEntry, type Prefs, type Store } from "@/lib/client/panel-bar";
 import { activeKey, customerName, quoteName, quotesPath, readParts, tabAllowed, type Customer, type CustomerPage, type QuotePage } from "@/lib/client/work-parts";
 import { capitalized, chooseSite, endedText, linkEnded, products, readIncluded, returnedPayment, troubled, type Link, type LinkedService, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
@@ -23,6 +23,7 @@ import Certificates from "./Certificates";
 import Companies from "./Companies";
 import Composer, { NoBalance } from "./Composer";
 import Tools from "./Tools";
+import { railExtras } from "@/lib/client/panel-bar";
 import { mergeFound, toolSections, type Tool } from "@/lib/client/composer";
 import Conversation from "./Conversation";
 import Customers from "./Customers";
@@ -139,6 +140,14 @@ function Confirming({ access, base, payKey, onDone }: { access: PanelAccess; bas
       {state === "unseen" ? "Todavía no vemos tu pago. Si ya lo hiciste, se refleja en unos minutos; si no, escríbenos por el chat." : null}
     </div>
   );
+}
+
+const WIDE = "(min-width: 1280px)";
+const isWide = () => window.matchMedia(WIDE).matches;
+function watchWide(changed: () => void) {
+  const query = window.matchMedia(WIDE);
+  query.addEventListener("change", changed);
+  return () => query.removeEventListener("change", changed);
 }
 
 export default function ClientPanel({ theme = INFLINDS_THEME, address = false, accountHome = "" }: { theme?: PanelTheme; address?: boolean; accountHome?: string }) {
@@ -957,7 +966,11 @@ function Panel(props: PanelProps) {
           onPart: goTo,
           chosen: items.services,
           choices: closed || ended || !ready ? [] : partChoices.concat(serviceChoices),
-          onToggle: (key) => prefer(reachable.some((entry) => entry.key === key) ? { hidden: flip(own.hidden, key) } : { added: flip(own.added, key) }),
+          onToggle: (key) => {
+            if (!reachable.some((entry) => entry.key === key)) return prefer({ added: flip(own.added, key) });
+            const back = own.hidden.includes(key);
+            prefer({ hidden: flip(own.hidden, key), added: back ? [...own.added, key] : own.added.filter((entry) => entry !== key) });
+          },
           onThird: !closed && third && reachable.length > 1 ? () => setChoosing(true) : null,
           onService: showService,
           onAccount: props.openAccount,
@@ -1090,6 +1103,12 @@ function Panel(props: PanelProps) {
     ready && !closed && !ended && !section ? (
       <Tools sections={toolSections({ current: shownTab, search: filtering, groups: homeGroups(reachable), credits: teamRoot !== null })} onPick={pickTool} />
     ) : null;
+  const wide = useSyncExternalStore(watchWide, isWide, () => false);
+  const recordOpen = !section && props.item !== null && (shownTab === "customers" || shownTab === "quotes" || shownTab === "certificates" || shownTab === "companies");
+  const extras = [
+    ...railExtras(reachable, bar.map((entry) => entry.key), own.added).map((entry) => ({ key: entry.key as string, label: entry.label, icon: entry.icon, current: shownTab === entry.key && !section, run: () => goTo(entry.key) })),
+    ...items.services.map((service) => ({ key: service.key, label: service.name, icon: serviceLook(service).icon, current: false, run: () => showService(service.key) })),
+  ];
   const dock =
     main || plus ? (
       <div className="dock-row">
@@ -1508,6 +1527,7 @@ function Panel(props: PanelProps) {
         entries: bar,
         current: section ? null : ended ? (activeKey(entries, shownTab) as Tab) : bar.some((entry) => entry.key === shownTab) ? shownTab : "home",
         onPick: goTo,
+        rail: { open: own.rail, compress: recordOpen && wide, onSave: (open) => prefer({ rail: open }), extras: ended || closed ? [] : extras },
         counts: ended ? undefined : { today: { value: waiting, label: "pendientes", late: overdue } },
         third:
           third && reachable.length > 1

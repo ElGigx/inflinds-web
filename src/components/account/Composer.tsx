@@ -90,6 +90,7 @@ export default function Composer({ value, found, canAsk, filtering, searching, p
   useEffect(() => {
     if (!open) return;
     const outside = (event: PointerEvent) => {
+      if (window.matchMedia("(min-width: 1280px)").matches && root.current?.closest(".cp")?.querySelector(".split.open")) return;
       if (!root.current?.contains(event.target as Node)) setOpen(false);
     };
     const back = () => setOpen(false);
@@ -171,7 +172,7 @@ export default function Composer({ value, found, canAsk, filtering, searching, p
   return (
     <search
       ref={root}
-      className="finder open"
+      className={talking ? "finder open talking" : "finder open"}
       onKeyDown={(event) => {
         if (event.key !== "Escape") return;
         event.preventDefault();

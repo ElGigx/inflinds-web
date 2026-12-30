@@ -31,10 +31,11 @@ export interface NavData {
   current: PanelTab | null;
   onPick: (key: PanelTab) => void;
   third?: { key: PanelTab; onHold: () => void; tip: boolean; onSeen: () => void };
+  rail?: { open: boolean; compress: boolean; onSave: (open: boolean) => void; extras: { key: string; label: string; icon: Parameters<typeof Icon>[0]["name"]; current: boolean; run: () => void }[] };
   counts?: Partial<Record<PanelTab, { value: number; label: string; late: boolean }>>;
 }
 
-function Menu({ data, done }: { data: MenuData; done: () => void }) {
+function Menu({ data, railed, done }: { data: MenuData; railed: Set<string>; done: () => void }) {
   const [open, setOpen] = useState(data.section !== null);
   const [editing, setEditing] = useState(false);
   const run = (action: () => void) => () => {
@@ -72,7 +73,7 @@ function Menu({ data, done }: { data: MenuData; done: () => void }) {
         </label>
       ) : null}
       {data.parts.map((part) => (
-        <button type="button" className="item" data-part={part.key} key={part.key} onClick={run(() => data.onPart(part.key))}>
+        <button type="button" className={railed.has(part.key) ? "item in-rail" : "item"} data-part={part.key} key={part.key} onClick={run(() => data.onPart(part.key))}>
           <span className="mark">
             <Icon name={part.icon} />
           </span>
@@ -115,7 +116,7 @@ function Menu({ data, done }: { data: MenuData; done: () => void }) {
           {data.chosen.map((service) => {
             const look = serviceLook(service);
             return (
-              <button type="button" className="item" key={service.key} onClick={run(() => data.onService(service.key))}>
+              <button type="button" className={railed.has(service.key) ? "item in-rail" : "item"} key={service.key} onClick={run(() => data.onService(service.key))}>
                 <span className={`mark area-${look.area}`}>
                   <Icon name={look.icon} />
                 </span>
@@ -172,7 +173,7 @@ function watchPointer(changed: () => void) {
   return () => query.removeEventListener("change", changed);
 }
 
-function Bar({ nav }: { nav: NavData }) {
+function Bar({ nav, open, onToggle }: { nav: NavData; open: boolean; onToggle: () => void }) {
   const mouse = useSyncExternalStore(watchPointer, () => window.matchMedia(FINE).matches, () => false);
   const gesture = mouse ? "Haz clic derecho para cambiarlo" : "Déjalo presionado para cambiarlo";
   const timer = useRef(0);
@@ -202,6 +203,11 @@ function Bar({ nav }: { nav: NavData }) {
           </button>
         </div>
       ) : null}
+      {nav.rail ? (
+        <button type="button" className="rail-toggle" aria-expanded={open} aria-label={open ? "Contraer menú" : "Abrir menú lateral"} title={open ? "Contraer menú" : "Abrir menú lateral"} onClick={onToggle}>
+          <Icon name={open ? "back" : "next"} />
+        </button>
+      ) : null}
       <span id="third-hint" hidden>
         {gesture}
       </span>
@@ -214,6 +220,7 @@ function Bar({ nav }: { nav: NavData }) {
               <button
                 type="button"
                 data-tab={entry.key}
+                title={open ? undefined : entry.label}
                 data-hold={own || undefined}
                 aria-current={nav.current === entry.key ? "page" : undefined}
                 aria-describedby={own ? "third-hint" : undefined}
@@ -265,6 +272,16 @@ function Bar({ nav }: { nav: NavData }) {
             </li>
           );
         })}
+        {(nav.rail?.extras ?? []).map((extra) => (
+          <li className="rail-extra" key={extra.key}>
+            <button type="button" data-rail={extra.key} title={open ? undefined : extra.label} aria-current={extra.current ? "page" : undefined} onClick={extra.run}>
+              <span className="nav-icon">
+                <Icon name={extra.icon} />
+              </span>
+              <span className="nav-label">{extra.label}</span>
+            </button>
+          </li>
+        ))}
       </ul>
     </nav>
   );
@@ -278,6 +295,12 @@ export default function Shell({ theme, menu, nav, bell, dock, place, children }:
   const burger = useRef<HTMLButtonElement>(null);
   const docked = Boolean(dock);
   const entries = nav?.entries ?? [];
+  const compress = nav?.rail?.compress ?? false;
+  const [peek, setPeek] = useState({ compress, open: false });
+  if (peek.compress !== compress) setPeek({ compress, open: false });
+  const open = compress ? peek.open : (nav?.rail?.open ?? false);
+  const toggle = () => (compress ? setPeek({ compress, open: !open }) : nav?.rail?.onSave(!open));
+  const railed = new Set((nav?.rail?.extras ?? []).map((extra) => extra.key));
 
   useEffect(() => {
     const back = () => dialog.current?.close();
@@ -304,7 +327,7 @@ export default function Shell({ theme, menu, nav, bell, dock, place, children }:
   }, [docked]);
 
   return (
-    <div ref={root} className={entries.length ? "cp with-nav" : "cp"} style={theme.vars as CSSProperties}>
+    <div ref={root} className={entries.length ? (open ? "cp with-nav rail-open" : "cp with-nav") : "cp"} style={theme.vars as CSSProperties}>
       <header className="top">
         {menu ? (
           <button
@@ -345,7 +368,7 @@ export default function Shell({ theme, menu, nav, bell, dock, place, children }:
               <Icon name="close" />
             </button>
           </div>
-          <Menu data={menu} done={() => dialog.current?.close()} />
+          <Menu data={menu} railed={railed} done={() => dialog.current?.close()} />
         </dialog>
       ) : null}
       <div className="page">
@@ -356,7 +379,7 @@ export default function Shell({ theme, menu, nav, bell, dock, place, children }:
           {dock}
         </div>
       ) : null}
-      {nav && entries.length ? <Bar nav={nav} /> : null}
+      {nav && entries.length ? <Bar nav={nav} open={open} onToggle={toggle} /> : null}
     </div>
   );
 }

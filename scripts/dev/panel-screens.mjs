@@ -65,6 +65,10 @@ function answer(path, query, who, funds, clear) {
     "/businesses/1": { overview: { services: [{ key: "subscription:1", kind: "site", area: "publish", name: "Sitio web", amount_cop: 120000, interval: "monthly", status: "active", next_on: "2027-01-15" }], pending: [], payments: [{ rail: "wompi", kind: "online" }], can_pay_online: true, assistant, panel: { parts: PARTS, available: PARTS } } },
     "/businesses/1/panel": { panel: { parts: PARTS.slice(0, 3), available: PARTS.slice(0, 3) }, assistant },
     "/businesses/1/today": clear ? { items: [], total: 0, up_to_date: true } : { items: [{ key: "customers_unattended", part: "customers", count: 1 }], total: 1, up_to_date: false },
+    "/businesses/1/customers/7": { ...PEOPLE[0], stages: [{ id: 1, name: "Nuevo" }, { id: 2, name: "En conversación" }], can },
+    "/businesses/1/customers/7/quotes": { data: [QUOTES[0]], total: 1, counts: { sent: 1 }, totals: { sent: 850000 }, can },
+    "/businesses/1/quotes/1": { ...QUOTES[0], can },
+    "/businesses/1/quotes/1/links": { data: [{ id: 5, status: "pending", recipient_name: "Persona de prueba 1", requested_at: day(-2) }], can },
     "/businesses/1/requests": { requests: [] },
     "/businesses/1/project-starts": { data: [] },
     "/businesses/1/payments": { payments: [] },
@@ -290,6 +294,71 @@ async function themed(size, origin, label) {
   }
 }
 
+const edges = (page, selector) => page.$eval(selector, (node) => {
+  const box = node.getBoundingClientRect();
+  return [Math.round(box.left), Math.round(box.right), Math.round(box.width), Math.round(box.top), Math.round(box.bottom)];
+});
+const near = (one, two) => Math.abs(one[0] - two[0]) <= 1 && Math.abs(one[1] - two[1]) <= 1;
+const centre = (box) => (box[0] + box[1]) / 2;
+
+async function desk(width) {
+  const size = { width, height: width === 1920 ? 1000 : 720 };
+  for (const [screen, search] of [["today", "?tab=today"], ["home", ""], ["quotes", "?tab=quotes"], ["team", "?account=team"], ["payments", "?tab=payments"]]) {
+    const page = await open({ ...size, search });
+    await wait(300);
+    const wrap = await edges(page, ".cp .wrap");
+    const rest = (await page.$(".cp .dock-row")) ? await edges(page, ".cp .dock-row") : null;
+    expect(wrap[2] <= 896, `${width} ${screen}: content ${wrap[2]}`);
+    if (rest) expect(rest[2] <= 672 && Math.abs(centre(rest) - centre(wrap)) <= 1, `${width} ${screen}: resting composer ${rest} vs ${wrap}`);
+    expect((await edges(page, ".cp .main-nav"))[2] === 64, `${width} ${screen}: menu not narrow`);
+    await shot(page, `wide-${width}-${screen}`);
+    if (screen !== "team" && (await page.$("#find-open"))) {
+      await page.click("#find-open");
+      await wait(300);
+      const opened = await edges(page, ".cp .dock-row");
+      expect(near(opened, wrap), `${width} ${screen}: open composer ${opened} vs content ${wrap}`);
+    }
+    await page.context.close();
+  }
+  for (const [screen, search] of [["customer", "?tab=customers&i=7"], ["quote", "?tab=quotes&i=1"]]) {
+    const page = await open({ ...size, search });
+    await page.waitForSelector(".cp .related");
+    await wait(300);
+    const list = await edges(page, ".cp .split-list");
+    const related = await edges(page, ".cp .related");
+    const record = await edges(page, ".cp .split-detail>:not(.related):not(.back)");
+    const rest = await edges(page, ".cp .dock-row");
+    const wrap = await edges(page, ".cp .wrap");
+    if (width >= 1280) {
+      expect(list[1] < record[0] && record[1] < related[0], `${width} ${screen}: columns ${list} ${record} ${related}`);
+      expect(Math.abs(centre(rest) - centre(wrap)) <= 1, `${width} ${screen}: composer off axis ${rest} ${wrap}`);
+    } else expect(list[1] < record[0], `${width} ${screen}: two columns ${list} ${record}`);
+    await shot(page, `wide-${width}-${screen}`);
+    await page.click("#find-open");
+    await page.type("#find", "Qué más hay de este cliente");
+    await page.click('.cp .finder [aria-label="Enviar"]');
+    await wait(900);
+    if (width >= 1280) {
+      const talk = await edges(page, ".cp .finder.open .sheet");
+      const side = await edges(page, ".cp .split-detail>:not(.related):not(.back)");
+      const still = await edges(page, ".cp .dock-row");
+      expect(talk[1] <= side[0] + 1, `${width} ${screen}: conversation covers the record ${talk} ${side}`);
+      expect(Math.abs(centre(still) - centre(wrap)) <= 1, `${width} ${screen}: composer jumps ${still}`);
+      await page.click(".cp .split-detail>:not(.related):not(.back)").catch(() => null);
+      expect(Boolean(await page.$(".cp .finder.open")), `${width} ${screen}: conversation closed by the record`);
+    }
+    await shot(page, `wide-${width}-${screen}-talk`);
+    await page.context.close();
+  }
+  const page = await open({ ...size, search: "?tab=today" });
+  await page.click(".cp .rail-toggle");
+  await wait(400);
+  expect((await edges(page, ".cp .main-nav"))[2] === 216, `${width}: menu does not open`);
+  await page.reload({ waitUntil: "networkidle0" });
+  await page.waitForSelector(".cp.rail-open").catch(() => expect(false, `${width}: menu choice forgotten`));
+  await page.context.close();
+}
+
 const SIZES = { phone: { width: 375, height: 812 }, short: { width: 375, height: 667 }, small: { width: 320, height: 640 }, desktop: { width: 1280, height: 720 } };
 
 mkdirSync(out, { recursive: true });
@@ -307,6 +376,8 @@ try {
   if (SET === "dark") {
     await run("dark phone", () => themed(SIZES.phone, SITE, "dark"));
     await run("dark desktop", () => themed(SIZES.desktop, SITE, "dark"));
+  } else if (SET === "desk") {
+    for (const width of (process.env.WIDTHS ?? "1024,1280").split(",").map(Number)) await run(`desk ${width}`, () => desk(width));
   } else if (SET === "own") {
     await run("own domain", () => themed(SIZES.phone, OWN, "own"));
   } else {
@@ -325,6 +396,6 @@ try {
   await browser?.close();
   server?.kill();
 }
-writeFileSync(join(out, `report-${SET}-${process.env.SIZE ?? "phone"}.json`), JSON.stringify(report, null, 1));
+writeFileSync(join(out, `report-${SET}-${process.env.WIDTHS ?? process.env.SIZE ?? "phone"}.json`), JSON.stringify(report, null, 1));
 console.log(failures.length ? failures.join("\n") : "all screens passed");
 process.exit(failures.length ? 1 : 0);

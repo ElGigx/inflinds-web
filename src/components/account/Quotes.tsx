@@ -513,7 +513,7 @@ function Links({ access, base, id }: { access: PanelAccess; base: string; id: nu
   };
 
   return (
-    <section>
+    <section className="related">
       <h3>Enlaces enviados</h3>
       <ul className="cards">
         {rows.map((link) => {

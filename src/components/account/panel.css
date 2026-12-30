@@ -14,7 +14,7 @@
 .cp .brand img.logo{height:auto;width:auto;max-height:40px;max-width:min(200px,55vw);object-fit:contain}
 .cp .icon-btn{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--cp-r-field);flex:none}
 .cp .page{margin-left:var(--side);container-type:inline-size}
-.cp .wrap{width:min(1040px,100% - 32px);margin:0 auto;padding-bottom:calc(var(--navh) + var(--dockh) + 24px)}
+.cp .wrap{width:min(896px,100% - 32px);margin:0 auto;padding-bottom:calc(var(--navh) + var(--dockh) + 24px)}
 .cp .menu{display:flex;flex-direction:column;height:100%;overflow-y:auto;padding:10px}
 .cp .menu h2{font:700 15px var(--cp-body);letter-spacing:0;color:var(--cp-muted);padding:18px 12px 6px;margin:0}
 .cp .item{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 12px;border-radius:var(--cp-r-field);text-align:left;text-decoration:none;color:inherit;flex:none}
@@ -101,7 +101,7 @@
 .cp .bubble span{display:block;font-size:15px;color:var(--cp-muted);margin-top:4px}
 .cp .thread-end{scroll-margin-bottom:calc(var(--navh) + var(--dockh) + 8px)}
 .cp .dock{position:fixed;left:var(--side);right:0;bottom:var(--navh);z-index:3;display:flex;justify-content:center;padding:10px 16px;background:var(--cp-bg);border-top:1px solid var(--cp-edge)}
-.cp .composer,.cp .finder{width:min(640px,100%)}
+.cp .composer,.cp .finder{width:100%}
 .cp .composer>p{background:var(--cp-bg);padding:4px 8px;font-size:15px}
 .cp .write{display:flex;align-items:center;gap:8px;width:100%;min-height:58px;padding:7px 7px 7px 20px;border-radius:var(--cp-r-write);background:var(--cp-surface);box-shadow:inset 0 0 0 1px var(--cp-write-line)}
 .cp .write:focus-within{box-shadow:inset 0 0 0 2px var(--cp-focus)}
@@ -383,12 +383,14 @@ html:has(.cp) {
 .cp .line-name{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .cp .line-values{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
 .cp:has(.work-form) .dock{display:none}
-@container (min-width:860px){
-.cp .split{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
-.cp .split:not(.open)>.split-detail,.cp .split.open>.split-list{display:grid}
-.cp .split-back{display:none}
+.cp .split:not(.open)>.split-detail{display:none}
+.cp .chat{width:min(672px,100%);margin-inline:auto}
+@container (min-width:940px){
+.cp .split.open{grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:24px;align-items:start}
+.cp .split.open>.split-list,.cp .split.open>.split-detail{display:grid}
 }
-.cp .dock-row{display:flex;align-items:flex-end;gap:8px;width:min(704px,100%)}
+.cp .dock-row{display:flex;align-items:flex-end;gap:8px;width:min(672px,100%)}
+.cp .dock-row:has(.finder.open){width:min(896px,100%)}
 .cp .dock-main{display:flex;flex:1;justify-content:center;min-width:0}
 .cp .dock-main>*{width:100%}
 .cp .plus{display:grid;place-items:center;width:52px;height:52px;margin:0 0 3px auto;border-radius:999px;background:var(--cp-surface);box-shadow:inset 0 0 0 1px var(--cp-write-line);flex:none}
@@ -422,7 +424,7 @@ html:has(.cp) {
 .cp .apps.row-places button{padding-inline:0;min-width:44px}
 .cp .apps.row-places.lined{grid-template-columns:none;padding:10px 8px 0;margin:-10px -16px 0}
 .cp .apps.row-places.scroll{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-padding-inline:8px}
-.cp .apps.row-places.six{grid-template-columns:repeat(6,minmax(0,1fr));max-width:720px}
+.cp .apps.row-places.six{grid-template-columns:repeat(6,minmax(0,1fr))}
 .cp .bubble-apps{width:min(24rem,100% - 32px);max-height:75dvh;margin:auto;border:0;padding:20px 8px;border-radius:12px;background:var(--cp-surface);color:var(--cp-ink);box-shadow:0 12px 32px var(--cp-backdrop);overflow:auto;overscroll-behavior:contain}
 .cp .bubble-apps::backdrop{background:var(--cp-backdrop);backdrop-filter:blur(8px)}
 .cp .bubble-apps h2{margin:0 0 16px;text-align:center;font:700 16px var(--cp-display)}
@@ -497,3 +499,36 @@ html:has(.cp) {
 .cp .dock:has(.finder.open) .tools{display:none}
 .cp .composer>.found{max-height:30dvh;margin:0 0 8px}
 .cp .view-head .back-to{margin-left:-10px;flex:none}
+.cp .rail-toggle{display:none}
+.cp .main-nav .rail-extra{display:none}
+@media(min-width:768px){
+.cp.with-nav{--side:64px}
+.cp.with-nav.rail-open{--side:216px}
+.cp .main-nav{padding:12px 6px;transition:width .15s}
+.cp.rail-open .main-nav{padding:12px}
+.cp .main-nav .rail-extra{display:list-item}
+.cp .rail-toggle{display:grid;place-items:center;width:100%;min-height:44px;margin-bottom:8px;border-radius:var(--cp-r-field)}
+.cp:not(.rail-open) .main-nav button{justify-content:center;padding:0}
+.cp:not(.rail-open) .main-nav .nav-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.cp:not(.rail-open) .main-nav .tip{right:auto;width:280px}
+.cp .drawer .item.in-rail{display:none}
+}
+@media(prefers-reduced-motion:reduce){.cp .main-nav{transition:none}}
+@media(min-width:1280px){
+.cp{--col:264px}
+.cp .wrap:has(.split.open){width:min(896px + 2 * var(--col) + 32px,100% - 32px)}
+.cp .split.open{grid-template-columns:var(--col) minmax(0,1fr) var(--col);gap:16px}
+.cp .split.open>.split-detail{grid-column:2 / 4;position:relative;padding-right:calc(var(--col) + 16px);min-height:calc(100dvh - var(--top) - var(--dockh) - 48px)}
+.cp .split-detail .related{position:absolute;top:0;bottom:0;right:0;width:var(--col);overflow-y:auto}
+.cp .split-detail .related .row{flex-wrap:wrap}
+.cp:has(.split.open) .dock-row{width:min(672px,100% - 2 * var(--col) - 32px)}
+.cp:has(.split.open) .dock-row:has(.finder.open){width:min(896px,100% - 2 * var(--col) - 32px)}
+.cp:has(.split.open) .dock:has(.finder.open.talking){top:var(--top);border:0;background:none;pointer-events:none}
+.cp:has(.split.open) .dock:has(.finder.open.talking) .dock-row{height:100%;pointer-events:auto;background:var(--cp-bg)}
+.cp:has(.split.open) .finder.open.talking{display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.cp:has(.split.open) .finder.open.talking .sheet{min-height:0;max-height:100%}
+.cp:has(.split.open) .finder.open.talking .talk{flex:1 1 auto;min-height:0;max-height:none}
+.cp:has(.finder.open.talking) .split.open>.split-detail{grid-column:3;padding-right:0}
+.cp:has(.finder.open.talking) .split-detail .related{display:none}
+}
+@media(min-width:1440px){.cp{--col:320px}}

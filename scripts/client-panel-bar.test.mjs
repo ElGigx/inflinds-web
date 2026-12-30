@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { barEntries, createOptions, destinations, menuItems, readPrefs, writePrefs } from "../src/lib/client/panel-bar.ts";
+import { barEntries, createOptions, destinations, menuItems, readPrefs, writePrefs, railExtras } from "../src/lib/client/panel-bar.ts";
 import { BASE_ENTRIES, ENDED_ENTRIES } from "../src/lib/client/panel.ts";
 import { readPlace, writePlace } from "../src/lib/client/place.ts";
 import { readPrice, showPrice } from "../src/lib/client/work-parts.ts";
@@ -93,4 +93,18 @@ test("prices show thousands and keep decimals", () => {
   assert.equal(readPrice("1.200", true), "1200");
   assert.equal(readPrice("1.20"), "120");
   assert.equal(readPrice("$ 4a5"), "45");
+});
+
+test("the narrow side menu only carries what the person added, without repeating the three accesses", () => {
+  const parts = [{ key: "chat" }, { key: "payments" }, { key: "quotes" }];
+  assert.deepEqual(railExtras(parts, ["today", "home", "chat"], ["chat", "payments"]).map((part) => part.key), ["payments"]);
+  assert.deepEqual(railExtras(parts, ["today"], []), []);
+});
+
+test("the side menu starts narrow and remembers the choice", () => {
+  const kept = new Map();
+  const store = { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value) };
+  assert.equal(readPrefs(store, "ana@example.test", 1).rail, false);
+  writePrefs(store, "ana@example.test", 1, { ...readPrefs(store, "ana@example.test", 1), rail: true });
+  assert.equal(readPrefs(store, "ana@example.test", 1).rail, true);
 });

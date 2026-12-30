@@ -5,6 +5,7 @@ export interface Prefs {
   tip: boolean;
   hidden: string[];
   added: string[];
+  rail: boolean;
 }
 
 export type Store = Pick<Storage, "getItem" | "setItem">;
@@ -65,9 +66,9 @@ const strings = (value: unknown): string[] => (Array.isArray(value) ? value.filt
 export function readPrefs(store: Store, person: string, site: number | null): Prefs {
   try {
     const data = JSON.parse(store.getItem(keyFor(person, site)) ?? "{}") as Partial<Prefs>;
-    return { third: typeof data.third === "string" ? data.third : null, tip: data.tip === true, hidden: strings(data.hidden), added: strings(data.added) };
+    return { third: typeof data.third === "string" ? data.third : null, tip: data.tip === true, hidden: strings(data.hidden), added: strings(data.added), rail: data.rail === true };
   } catch {
-    return { third: null, tip: false, hidden: [], added: [] };
+    return { third: null, tip: false, hidden: [], added: [], rail: false };
   }
 }
 
@@ -201,4 +202,8 @@ export function dailyRank(store: Store, person: string, site: number | null, day
   const pair = used < ENOUGH_USE ? keys : [...keys].sort((one, two) => (usage.counts[two] ?? 0) - (usage.counts[one] ?? 0));
   writeUsage(store, person, site, { ...usage, day, pair });
   return pair;
+}
+
+export function railExtras<Part extends { key: string }>(parts: Part[], shown: string[], added: string[]): Part[] {
+  return parts.filter((part) => added.includes(part.key) && !shown.includes(part.key));
 }
