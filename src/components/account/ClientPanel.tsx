@@ -724,7 +724,7 @@ function Panel(props: PanelProps) {
       <SearchBar
         value={soughtText}
         found={searchPanel(soughtText, { services: view?.services ?? [], pending: view?.pending ?? [], requests: requestRows, starts: projectRows })}
-        askLabel={flow.started ? "Seguir solicitud" : "Solicitud"}
+        askLabel={flow.started ? "Seguir" : "Solicitud"}
         onChange={(text) => setSought({ site: siteId, text })}
         onOpen={openTarget}
         onAsk={(text) => {
