@@ -1237,9 +1237,22 @@ async function edgesOfUse(size) {
     await person.click('.cp [aria-label="Más del cliente"]');
     await wait(300);
   }
-  const links = await person.$$eval(".cp a[href^='tel:'], .cp a[href*='wa.me']", (nodes) => nodes.filter((node) => node.getBoundingClientRect().width > 1).map((node) => node.getAttribute("href")));
+  const shownLinks = () => person.$$eval(".cp a[href^='tel:'], .cp a[href*='wa.me']", (nodes) => nodes.filter((node) => node.getBoundingClientRect().width > 1).map((node) => node.getAttribute("href")));
+  if (width < 768) {
+    await clickText(person, ".cp button", "Contactar");
+    await wait(300);
+  }
+  const links = await shownLinks();
   expect(links.includes("tel:3000000000") && links.includes("https://wa.me/573000000000"), `${width}: call and WhatsApp ${links}`);
-  await person.evaluate(() => [...document.querySelectorAll(".cp button")].find((node) => node.textContent === "Marcar como atendido" && node.getBoundingClientRect().width > 1)?.click());
+  if (width < 768) {
+    await person.keyboard.press("Escape");
+    await wait(300);
+  }
+  if (width < 1024) {
+    await person.click('.cp [aria-label="Más del cliente"]');
+    await wait(300);
+  }
+  await clickText(person, "dialog[open] button", "Marcar como atendido");
   await wait(600);
   expect(person.sent.includes("POST /businesses/1/customers/7/attended"), `${width}: attended not sent ${person.sent}`);
   await person.context.close();
@@ -1315,7 +1328,7 @@ async function clientRecord(size, theme) {
   await wait(600);
   await shot(page, tag);
   const data = report[tag];
-  if (!desk) expect(data.loose <= 8, `${tag}: ${data.loose} controls`);
+  if (!desk) expect(data.loose <= 9, `${tag}: ${data.loose} controls`);
   expect(data.filled === 1, `${tag}: ${data.filled} filled`);
   const seen = await page.evaluate(() => {
     const shown = (selector) => {
@@ -1364,7 +1377,7 @@ async function clientRecord(size, theme) {
   await page.click('.cp [aria-label="Más del cliente"]');
   await wait(300);
   const menu = await page.$$eval("dialog[open] .choose button, dialog[open] .choose a", (nodes) => nodes.map((node) => node.textContent));
-  expect(menu.join() === (desk ? "Editar" : "Marcar como atendido,Editar"), `${tag}: menu ${menu}`);
+  expect(menu.join() === "Marcar como atendido,Editar", `${tag}: menu ${menu}`);
   await page.keyboard.press("Escape");
   await wait(300);
 
