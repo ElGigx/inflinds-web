@@ -360,10 +360,9 @@ async function allClear(size) {
 
 async function added(size) {
   const page = await open({ ...size, search: "" });
-  await page.click('.cp [aria-label="Abrir menú"]');
-  await clickText(page, "dialog[open] button", "Editar menú");
-  await clickText(page, "dialog[open] label", "Cotizaciones");
-  await clickText(page, "dialog[open] label", "Cotizaciones");
+  const inside = await editMenu(page, size);
+  await clickText(page, `${inside} label`, "Cotizaciones");
+  await clickText(page, `${inside} label`, "Cotizaciones");
   await page.keyboard.press("Escape");
   await wait(300);
   expect(Boolean(await page.$('.cp [data-rail="quotes"]')), `${size.width}: added part not in the side menu`);
@@ -371,7 +370,7 @@ async function added(size) {
   await wait(600);
   const current = await page.$$eval(".cp .main-nav [aria-current]", (nodes) => nodes.map((node) => node.textContent));
   expect(current.length === 1, `${size.width}: current entries ${current}`);
-  expect((await page.$eval('.cp .drawer [data-part="quotes"]', (node) => node.className)).includes("in-rail"), `${size.width}: drawer repeats the added part`);
+  if (size.width < 1024) expect((await page.$eval('.cp .drawer [data-part="quotes"]', (node) => node.className)).includes("in-rail"), `${size.width}: drawer repeats the added part`);
   await page.focus('.cp [data-rail="quotes"]');
   await page.keyboard.down("Shift");
   await page.keyboard.press("Tab");
@@ -468,10 +467,14 @@ async function composerEdges(page, tag) {
   await page.click("#find-open");
   await wait(400);
   const opened = await edges(page, ".cp .finder.open");
-  const now = await boxes(page);
-  const left = now.list ? now.list[1] + 8 : null;
-  const right = now.centre ? now.centre[0] - 8 : null;
-  expect((now.centre && near(opened, now.centre)) || ((left === null || Math.abs(opened[0] - left) <= 1) && (right === null || opened[2] === 896 || Math.abs(opened[1] - right) <= 1)), `${tag}: open composer ${opened} between list ${now.list} and record ${now.centre}`);
+  const text = await page.evaluate(() => {
+    const node = document.querySelector(".cp .split-detail");
+    if (!node || !node.getClientRects().length) return null;
+    const box = node.getBoundingClientRect();
+    const style = getComputedStyle(node);
+    return [Math.round(box.left + parseFloat(style.paddingLeft)), Math.round(box.right - parseFloat(style.paddingRight) - parseFloat(style.marginRight) * 0)];
+  });
+  expect(!text || (Math.abs(opened[0] - text[0]) <= 8 && Math.abs(opened[1] - text[1]) <= 8), `${tag}: open composer ${opened} vs text ${text}`);
   await page.keyboard.press("Escape");
   await wait(400);
 }
@@ -487,7 +490,7 @@ async function structure(size, search, screen) {
   expect(Boolean(now.list), `${tag}: no list on arrival`);
   expect(Boolean(now.related) === width >= 1440, `${tag}: right on arrival ${now.related}`);
   expect(now.centre[2] >= (now.related ? 640 : 600), `${tag}: centre ${now.centre}`);
-  expect(now.list[4] >= size.height - 10, `${tag}: list is not full height ${now.list}`);
+  expect(now.list[4] >= size.height - 14, `${tag}: list is not full height ${now.list}`);
   await composerEdges(page, `${tag} rest`);
   await shot(page, `wide-${width}-${screen}`);
 
@@ -497,7 +500,7 @@ async function structure(size, search, screen) {
     now = await boxes(page);
     expect(!now.list && Boolean(now.related) && now.centre[2] >= 640 && now.rail[2] === 64, `${tag} turn: ${JSON.stringify(now)}`);
     const cross = await edges(page, ".cp .related .aside-head button");
-    expect(Math.abs(now.related[1] - 8 - cross[1]) <= 2 && cross[3] - now.related[3] <= 20, `${tag}: right X ${cross} in ${now.related}`);
+    expect(Math.abs(now.related[1] - 12 - cross[1]) <= 2 && cross[3] - now.related[3] <= 20, `${tag}: right X ${cross} in ${now.related}`);
     await composerEdges(page, `${tag} turned`);
     await shot(page, `wide-${width}-${screen}-turn`);
     const current = await page.$('.cp .main-nav [aria-current="page"][aria-expanded="false"]');
@@ -522,7 +525,7 @@ async function structure(size, search, screen) {
   await wait(400);
   now = await boxes(page);
   expect(Boolean(now.list && now.related), `${tag} pinned: ${JSON.stringify(now)}`);
-  if (width === 1280) expect(now.list[2] === 240 && now.related[2] === 300 && now.centre[2] >= 600, `${tag} pinned widths: ${JSON.stringify(now)}`);
+  if (width === 1280) expect(now.list[2] === 256 && now.related[2] === 256 && now.centre[2] >= 600, `${tag} pinned widths: ${JSON.stringify(now)}`);
   if (width >= 1280) expect(now.centre[1] <= now.related[0] && now.centre[2] >= 600, `${tag} pinned centre: ${JSON.stringify(now)}`);
   await shot(page, `wide-${width}-${screen}-pinned`);
   await page.reload({ waitUntil: "networkidle0" });
@@ -604,7 +607,7 @@ async function desk(width) {
   report[`${width} surfaces`] = { paints, contrast: ratio(paints[0], paints[1]) };
   const radius = await page.$eval(".cp .split-list", (node) => parseFloat(getComputedStyle(node).borderTopLeftRadius));
   const apart = await boxes(page);
-  expect(lum(paints[1]) >= lum(paints[0]) && paints[1] !== paints[0] && radius >= 12 && apart.centre[0] - apart.list[1] === 8, `${width}: blocks ${paints} radius ${radius}`);
+  expect(lum(paints[1]) >= lum(paints[0]) && paints[1] !== paints[0] && radius >= 24 && apart.centre[0] - apart.list[1] === 8, `${width}: blocks ${paints} radius ${radius}`);
   await page.click(".cp .rail-toggle").catch(() => null);
   await wait(400);
   await page.reload({ waitUntil: "networkidle0" });
@@ -872,11 +875,106 @@ async function entries(size) {
   await third.context.close();
 }
 
-async function menuPin(size) {
-  const page = await open({ ...size, search: "" });
+async function editMenu(page, size) {
+  if (size.width >= 1024) {
+    await page.click('.cp [data-group="edit"]');
+    await wait(200);
+    return ".cp .fly-panel";
+  }
   await page.click('.cp [aria-label="Abrir menú"]');
   await clickText(page, "dialog[open] button", "Editar menú");
-  await clickText(page, "dialog[open] label", "Fijar lista de Clientes");
+  return "dialog[open]";
+}
+
+const spacing = (page) => page.evaluate(() => {
+  const box = (selector) => {
+    const node = document.querySelector(selector);
+    if (!node || !node.getClientRects().length || getComputedStyle(node).display === "none") return null;
+    return node.getBoundingClientRect();
+  };
+  const rail = box(".cp .main-nav");
+  const list = box(".cp .split-list");
+  const right = box(".cp .related");
+  const detail = document.querySelector(".cp .split-detail");
+  const inner = [...detail.querySelectorAll(":scope > :not(.related), :scope > :not(.related) *")].filter((node) => node.getClientRects().length && node.getBoundingClientRect().width > 1).map((node) => node.getBoundingClientRect());
+  const left = Math.min(...inner.map((one) => one.left));
+  const far = Math.max(...inner.map((one) => one.right));
+  const round = Math.round;
+  return {
+    burger: Boolean(box(".cp .burger")),
+    rail: round(rail.width),
+    list: list && { x: round(list.left), width: round(list.width), bottomGap: round(innerHeight - list.bottom), radius: parseFloat(getComputedStyle(document.querySelector(".cp .split-list")).borderTopLeftRadius) },
+    right: right && { width: round(right.width), edge: round(innerWidth - right.right) },
+    airLeft: list ? round(left - list.right) : null,
+    airRight: right ? round(right.left - far) : null,
+    heads: [".cp .split-list .view-head", ".cp .split-detail .record-head", ".cp .related .aside-head"].map((one) => box(one)).map((one) => one && [round(one.top), round(one.height)]),
+  };
+});
+
+async function rail(size) {
+  const { width } = size;
+  const page = await open({ ...size, search: "?tab=customers&i=7", full: true });
+  await page.waitForSelector(".cp .split.open");
+  await wait(700);
+  if (!(await boxes(page)).related) await page.click(".cp .split-detail .to-right");
+  await page.mouse.move(width / 2, 300);
+  await wait(400);
+  if (!(await boxes(page)).list) {
+    await page.click(".cp .related .aside-head button");
+    await wait(400);
+  }
+  await page.click(".cp .split-list .pin");
+  await wait(400);
+  if (!(await boxes(page)).related) await page.click(".cp .split-detail .to-right");
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.mouse.move(width / 2, 400);
+  await wait(500);
+  const seen = await spacing(page);
+  report[`${width} spacing`] = seen;
+  expect(!seen.burger && seen.rail === 64, `${width}: rail ${seen.rail} burger ${seen.burger}`);
+  expect(seen.list && seen.right && seen.list.width === seen.right.width && seen.list.x === 64, `${width}: sides ${JSON.stringify(seen)}`);
+  expect(seen.right.edge === 12 && seen.list.bottomGap === 12 && seen.list.radius >= 24, `${width}: edges ${JSON.stringify(seen)}`);
+  expect(seen.airLeft >= 24 && (width < 1280 || seen.airRight >= 24), `${width}: air ${seen.airLeft} ${seen.airRight}`);
+  expect(seen.heads.every((one, at) => one && (at === 0 || one[1] === 56) && one[0] === seen.heads[0][0]), `${width}: heads ${JSON.stringify(seen.heads)}`);
+  await shot(page, `rail-${width}-blocks`);
+  const before = await boxes(page);
+  await page.hover('.cp [data-group="sell"]');
+  await wait(300);
+  expect(Boolean(await page.$(".cp .fly-panel")), `${width}: group does not open on hover`);
+  expect(JSON.stringify(await boxes(page)) === JSON.stringify(before), `${width}: content moved`);
+  await shot(page, `rail-${width}-second`);
+  await page.mouse.move(width / 2, 400);
+  await wait(400);
+  expect(!(await page.$(".cp .fly-panel")), `${width}: group does not close on leaving`);
+  await page.focus('.cp [data-group="account"]');
+  await wait(200);
+  expect((await page.$$(".cp .fly-panel")).length === 1, `${width}: account does not open on focus`);
+  await shot(page, `rail-${width}-account`);
+  await page.keyboard.press("Escape");
+  await wait(200);
+  expect(!(await page.$(".cp .fly-panel")), `${width}: Escape does not close`);
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.hover(".cp .rail-toggle");
+  await wait(200);
+  await shot(page, `rail-${width}-mark`);
+  await page.click(".cp .rail-toggle");
+  await wait(500);
+  const wide = (await boxes(page)).rail[2];
+  report[`${width} expanded`] = wide;
+  if (wide === 216) {
+    await page.reload({ waitUntil: "networkidle0" });
+    await page.waitForSelector(".cp .split.open");
+    await wait(600);
+    expect((await boxes(page)).rail[2] === 216, `${width}: expanded not remembered`);
+    await shot(page, `rail-${width}-expanded`);
+  } else expect(width < 1440, `${width}: rail does not expand`);
+  await page.context.close();
+}
+
+async function menuPin(size) {
+  const page = await open({ ...size, search: "" });
+  const inside = await editMenu(page, size);
+  await clickText(page, `${inside} label`, "Fijar lista de Clientes");
   await page.keyboard.press("Escape");
   await page.goto(`${SITE}/account/?tab=customers&i=7`, { waitUntil: "networkidle0" });
   await page.waitForSelector(".cp .split-list .pin");
@@ -920,6 +1018,8 @@ try {
     await run("dark phone", () => themed(SIZES.phone, SITE, "dark"));
     await run("dark surfaces", () => surfaces(SITE, "dark"));
     await run("dark desktop", () => themed(SIZES.desktop, SITE, "dark"));
+  } else if (SET === "rail") {
+    for (const width of (process.env.WIDTHS ?? "1024,1280,1440,1920").split(",").map(Number)) await run(`rail ${width}`, () => rail({ width, height: width === 1920 ? 1000 : 720 }));
   } else if (SET === "desk") {
     for (const width of (process.env.WIDTHS ?? "1024,1280").split(",").map(Number)) {
       await run(`desk ${width}`, () => desk(width));

@@ -7,6 +7,7 @@ import { serviceLook, type NavEntry, type PanelTab } from "@/lib/client/panel";
 import type { Layout } from "@/lib/client/layout";
 import { initials, type Product, type Service } from "@/lib/client/rules";
 import { Icon } from "./parts";
+import { Fly, RailHead, type RailGroup } from "./Rail";
 
 export interface MenuData {
   name: string;
@@ -33,11 +34,12 @@ export interface NavData {
   onPick: (key: PanelTab) => void;
   third?: { key: PanelTab; onHold: () => void; tip: boolean; onSeen: () => void };
   rail?: { open: boolean; fits: boolean; listed: boolean | null; onSave: (open: boolean) => void; extras: { key: string; label: string; icon: Parameters<typeof Icon>[0]["name"]; current: boolean; run: () => void }[] };
+  groups?: RailGroup[];
   counts?: Partial<Record<PanelTab, { value: number; label: string; late: boolean }>>;
 }
 
-function Menu({ data, railed, nav, done }: { data: MenuData; railed: Set<string>; nav: NavData | null; done: () => void }) {
-  const [open, setOpen] = useState(data.section !== null);
+function Menu({ data, railed, nav, done, expanded }: { data: MenuData; railed: Set<string>; nav: NavData | null; done: () => void; expanded?: boolean }) {
+  const [open, setOpen] = useState(expanded === true || data.section !== null);
   const [editing, setEditing] = useState(false);
   const run = (action: () => void) => () => {
     done();
@@ -182,7 +184,7 @@ function watchPointer(changed: () => void) {
   return () => query.removeEventListener("change", changed);
 }
 
-function Bar({ nav, open, onToggle }: { nav: NavData; open: boolean; onToggle: () => void }) {
+function Bar({ nav, open, onToggle, theme, menu }: { nav: NavData; open: boolean; onToggle: () => void; theme: PanelTheme; menu: MenuData | null }) {
   const mouse = useSyncExternalStore(watchPointer, () => window.matchMedia(FINE).matches, () => false);
   const gesture = mouse ? "Haz clic derecho para cambiarlo" : "Déjalo presionado para cambiarlo";
   const timer = useRef(0);
@@ -212,11 +214,7 @@ function Bar({ nav, open, onToggle }: { nav: NavData; open: boolean; onToggle: (
           </button>
         </div>
       ) : null}
-      {nav.rail ? (
-        <button type="button" className="rail-toggle" disabled={!open && !nav.rail.fits} aria-expanded={open} aria-label={open ? "Contraer menú" : "Abrir menú lateral"} title={open ? "Contraer menú" : "Abrir menú lateral"} onClick={onToggle}>
-          <Icon name={open ? "back" : "next"} />
-        </button>
-      ) : null}
+      {nav.rail ? <RailHead theme={theme} open={open} fits={nav.rail.fits} onToggle={onToggle} /> : null}
       <span id="third-hint" hidden>
         {gesture}
       </span>
@@ -292,6 +290,65 @@ function Bar({ nav, open, onToggle }: { nav: NavData; open: boolean; onToggle: (
           </li>
         ))}
       </ul>
+      {menu ? (
+        <div className="rail-more">
+          {(nav.groups ?? []).map((group) => (
+            <Fly key={group.key} id={group.key} label={group.label} icon={<Icon name={group.icon} />}>
+              {(close) => (
+                <ul className="choose">
+                  {group.items.map((item) => (
+                    <li key={item.key}>
+                      <button
+                        type="button"
+                        data-fly={item.key}
+                        aria-current={item.current ? "page" : undefined}
+                        onClick={() => {
+                          close();
+                          item.run();
+                        }}
+                      >
+                        <Icon name={item.icon} />
+                        <span>{item.label}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Fly>
+          ))}
+          <div className="rail-foot">
+            <Fly
+              id="account"
+              label="Mi cuenta"
+              icon={
+                <span className="avatar" aria-hidden="true">
+                  {initials(menu.name)}
+                </span>
+              }
+            >
+              {(close) => <Menu data={{ ...menu, parts: [], chosen: [], choices: [] }} railed={new Set()} nav={null} done={close} expanded />}
+            </Fly>
+            {menu.choices.length > 0 ? (
+              <Fly id="edit" label="Editar menú" icon={<Icon name="sliders" />}>
+                {() => (
+                  <div className="menu">
+                    <ul className="sub choices-menu">
+                      {menu.choices.map((choice) => (
+                        <li key={choice.key}>
+                          <label className="check item">
+                            <input type="checkbox" checked={choice.on} onChange={() => menu.onToggle(choice.key)} />
+                            <span className="clip">{choice.label}</span>
+                          </label>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </Fly>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
     </nav>
   );
 }
@@ -334,13 +391,13 @@ export default function Shell({ theme, menu, nav, bell, dock, place, frame, chil
   }, [docked]);
 
   return (
-    <div ref={root} className={entries.length ? (open ? "cp with-nav rail-open" : "cp with-nav") : "cp"} style={{ ...theme.vars, ...(frame ? { "--listw": `${frame.listWidth}px`, "--rightw": `${frame.rightWidth}px`, "--blockw": `${frame.block}px`, "--cl": `${frame.insetLeft}px`, "--cr": `${frame.insetRight}px` } : {}) } as CSSProperties} data-desk={frame ? "" : undefined} data-list={frame ? (frame.list ? "on" : "off") : undefined} data-right={frame?.right} data-talk={frame?.talking ? "" : undefined}>
+    <div ref={root} className={entries.length ? (open ? "cp with-nav rail-open" : "cp with-nav") : "cp"} style={{ ...theme.vars, ...(frame ? { "--listw": `${frame.listWidth}px`, "--rightw": `${frame.rightWidth}px`, "--blockw": `${frame.block}px`, "--pad": `${frame.pad}px`, "--cl": `${frame.insetLeft}px`, "--cr": `${frame.insetRight}px` } : {}) } as CSSProperties} data-desk={frame ? "" : undefined} data-list={frame ? (frame.list ? "on" : "off") : undefined} data-right={frame?.right} data-talk={frame?.talking ? "" : undefined}>
       <header className="top">
         {menu ? (
           <button
             ref={burger}
             type="button"
-            className="icon-btn"
+            className="icon-btn burger"
             aria-label="Abrir menú"
             aria-haspopup="dialog"
             aria-expanded={drawer}
@@ -386,7 +443,7 @@ export default function Shell({ theme, menu, nav, bell, dock, place, frame, chil
           {dock}
         </div>
       ) : null}
-      {nav && entries.length ? <Bar nav={nav} open={open} onToggle={toggle} /> : null}
+      {nav && entries.length ? <Bar nav={nav} open={open} onToggle={toggle} theme={theme} menu={menu} /> : null}
     </div>
   );
 }

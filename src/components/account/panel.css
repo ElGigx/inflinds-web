@@ -631,3 +631,48 @@ html:has(.cp) {
 .cp[data-desk] .split.open>.split-list .row-link{padding-inline:12px}
 .cp[data-desk] .split.open>.split-list .row-link .body>*{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:767px) and (max-height:700px){.cp .wrap{padding-bottom:calc(var(--navh) + var(--dockh))}.cp .panel-view{margin-top:12px}}
+.cp .rail-head,.cp .rail-more{display:none}
+@media(min-width:768px){
+.cp .main-nav .rail-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;margin-bottom:8px}
+.cp .rail-brand{display:inline-flex;align-items:center;gap:7px;min-width:0;padding-left:8px;font:var(--cp-brand-style) var(--cp-display-weight) 21px/1 var(--cp-display);color:var(--cp-brand-text)}
+.cp .rail-brand img{max-height:32px;max-width:130px;object-fit:contain}
+.cp .main-nav .rail-head .rail-toggle{display:grid;place-items:center;width:44px;min-width:44px;min-height:44px;margin:0;padding:0}
+.cp:not(.rail-open) .main-nav .rail-head{justify-content:center}
+.cp .main-nav .rail-head .rail-toggle:disabled{visibility:visible;cursor:default}
+.cp .rail-mark{display:grid;place-items:center;font:var(--cp-display-weight) 24px/1 var(--cp-display);color:var(--cp-brand-text)}
+.cp .rail-mark img{height:29px;width:24px;object-fit:contain}
+.cp .rail-toggle:has(.rail-mark) .rail-panel{display:none}
+.cp .rail-toggle:has(.rail-mark):not(:disabled):is(:hover,:focus-visible) .rail-mark{display:none}
+.cp .rail-toggle:has(.rail-mark):not(:disabled):is(:hover,:focus-visible) .rail-panel{display:grid}
+}
+@media(min-width:1024px){
+.cp.with-nav{--lead:0px}
+.cp.with-nav .burger,.cp.with-nav .top .brand{display:none}
+.cp.with-nav .top{padding-left:calc(var(--side) + 12px)}
+.cp.with-nav .main-nav{display:flex;flex-direction:column;top:0;left:0;bottom:0;z-index:6;padding:6px 10px 12px;border:0;border-radius:0;background:var(--cp-bg)}
+.cp .main-nav .rail-more{display:flex;flex:1;flex-direction:column;gap:2px;min-height:0;margin-top:8px}
+.cp .rail-foot{display:grid;gap:2px;margin-top:auto}
+.cp .main-nav .fly>button{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:44px;padding:0 10px;border-radius:var(--cp-r-field);font-size:15px}
+.cp .main-nav .fly>button[aria-expanded="true"]{background:var(--cp-pick);color:var(--cp-ink)}
+.cp:not(.rail-open) .main-nav .fly>button{justify-content:center;padding:0}
+.cp .fly .avatar{width:28px;height:28px;font-size:12px}
+.cp .fly-panel{position:fixed;left:var(--side);top:var(--top);bottom:12px;z-index:7;display:flex;flex-direction:column;gap:4px;width:264px;overflow-y:auto;padding:0 12px 12px;border-radius:24px;background:var(--cp-surface);box-shadow:0 8px 24px var(--cp-backdrop)}
+.cp .fly-head{display:flex;align-items:center;justify-content:space-between;min-height:56px;padding-left:8px}
+.cp .fly-head h2{margin:0;font-size:20px}
+.cp .main-nav .fly-panel ul{display:grid;grid-auto-flow:row;grid-auto-columns:auto;gap:2px;padding:0;margin:0;list-style:none;background:none;box-shadow:none}
+.cp:not(.rail-open) .main-nav .fly-panel button,.cp .main-nav .fly-panel button{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 8px;font-size:15px}
+.cp:not(.rail-open) .main-nav .fly-panel .icon-btn,.cp .main-nav .fly-panel .icon-btn{width:44px;justify-content:center;padding:0}
+.cp .fly-panel .menu{height:auto;overflow:visible;padding:0}
+.cp .fly-panel #account-links .item{padding-left:8px}
+.cp[data-desk] .wrap:has(.split.open){width:var(--blockw);margin:0 auto 0 0}
+.cp[data-desk] .split.open{height:calc(100dvh - var(--top) - 12px)}
+.cp[data-desk] .split.open>.split-list,.cp[data-desk] .split-detail .related,.cp[data-desk][data-talk] .split.open>.split-detail{border-radius:24px;padding:0 12px 12px}
+.cp[data-desk] .split.open>.split-detail{padding-top:0;padding-inline:var(--pad)}
+.cp[data-desk][data-talk] .split.open>.split-detail{padding-inline:12px}
+.cp[data-desk] .split.open .record-head,.cp[data-desk] .split.open .aside-head,.cp[data-desk] .split.open>.split-list .view-head{min-height:56px}
+.cp[data-desk] .finder.open.talking .sheet{padding-top:0}
+.cp[data-desk] .finder.open.talking .sheet-head{min-height:56px}
+.cp[data-desk]:has(.split.open) .dock{padding:10px var(--pad) 12px}
+.cp[data-desk][data-talk]:has(.split.open) .dock{padding:0 var(--pad) 12px}
+}
+@media(min-width:768px){.cp .rail-brand{padding-left:4px;font-size:19px}.cp .rail-brand img.iso{width:20px;height:28px}}

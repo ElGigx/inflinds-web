@@ -16,26 +16,23 @@ export interface Layout {
   listWidth: number;
   rightWidth: number;
   block: number;
+  pad: number;
   centre: number;
   insetLeft: number;
   insetRight: number;
 }
 
 const GAP = 8;
-const EDGE = 8;
+const EDGE = 12;
 const RAIL_CLOSED = 64;
 const RAIL_OPEN = 216;
-const CENTRE_MAX = 896;
-const CENTRE_MIN = 640;
-const CENTRE_PINNED = 600;
+const TEXT_MAX = 896;
+const CENTRE_MIN = 600;
 const CENTRE_BESIDE_LIST = 480;
-const LIST = 320;
-const RIGHT = 340;
-const RIGHT_LEAST = 280;
-const PINNED_LIST = 240;
-const PINNED_RIGHT = 300;
-
-export const sidePage = (width: number, railOpen: boolean) => width - (railOpen ? RAIL_OPEN : RAIL_CLOSED) - EDGE;
+const SIDE_LEAST = 256;
+const SIDE_MOST = 380;
+const AIR = 48;
+const AIR_LEAST = 24;
 
 interface Columns {
   list: boolean;
@@ -45,46 +42,41 @@ interface Columns {
 }
 
 function columns(input: LayoutInput, room: number): Columns {
-  const { hasRight, pinned, talking } = input;
+  const { hasRight, pinned, talking, width } = input;
   const asked = input.asked ?? (talking ? "right" : null);
-  const beside = room - LIST - GAP >= CENTRE_BESIDE_LIST;
-  if (!hasRight) return { list: beside, right: "off", listWidth: LIST, rightWidth: 0 };
-  const both = room - LIST - RIGHT - 2 * GAP >= CENTRE_MIN;
-  if (both) return { list: true, right: asked === "closed" ? "off" : "column", listWidth: LIST, rightWidth: RIGHT };
+  const side = Math.min(SIDE_MOST, Math.max(SIDE_LEAST, Math.round(width / 4)));
+  const beside = room - side - GAP >= CENTRE_BESIDE_LIST;
+  if (!hasRight) return { list: beside, right: "off", listWidth: side, rightWidth: 0 };
+  if (room - 2 * (side + GAP) >= CENTRE_MIN) return { list: true, right: asked === "closed" ? "off" : "column", listWidth: side, rightWidth: side };
   if (pinned) {
-    const fits = room - PINNED_LIST - PINNED_RIGHT - 2 * GAP >= CENTRE_PINNED;
+    const fits = room - 2 * (SIDE_LEAST + GAP) >= CENTRE_MIN;
     const right = asked === "closed" || (asked !== "right" && !fits) ? "off" : fits ? "column" : "overlay";
-    return { list: true, right, listWidth: PINNED_LIST, rightWidth: PINNED_RIGHT };
+    return { list: true, right, listWidth: SIDE_LEAST, rightWidth: SIDE_LEAST };
   }
-  if (asked !== "right") return { list: beside, right: "off", listWidth: LIST, rightWidth: 0 };
-  const rightWidth = Math.min(RIGHT, Math.max(RIGHT_LEAST, room - GAP - CENTRE_MIN));
-  const centre = room - rightWidth - GAP;
-  return { list: false, right: centre >= CENTRE_BESIDE_LIST ? "column" : "overlay", listWidth: LIST, rightWidth };
+  if (asked !== "right") return { list: beside, right: "off", listWidth: side, rightWidth: side };
+  return { list: false, right: beside ? "column" : "overlay", listWidth: side, rightWidth: side };
 }
 
-function cramped(input: LayoutInput, found: Columns, room: number): boolean {
-  const centre = room - (found.list ? found.listWidth + GAP : 0) - (found.right === "column" ? found.rightWidth + GAP : 0);
+const centreOf = (found: Columns, room: number) => room - (found.list ? found.listWidth + GAP : 0) - (found.right === "column" ? found.rightWidth + GAP : 0);
+
+function cramped(found: Columns, room: number): boolean {
   if (found.right === "overlay") return true;
-  if (input.pinned && found.list && found.right === "column") return centre < CENTRE_PINNED;
-  if (found.right === "column") return centre < CENTRE_MIN;
-  return !found.list || centre < CENTRE_BESIDE_LIST;
+  if (found.right === "column") return centreOf(found, room) < CENTRE_MIN;
+  return !found.list || centreOf(found, room) < CENTRE_BESIDE_LIST;
 }
 
 export function layout(input: LayoutInput): Layout {
   let railOpen = input.railOpen;
-  let room = sidePage(input.width, railOpen) - EDGE;
-  let found = columns(input, room);
-  if (railOpen && cramped(input, found, room)) {
+  const space = () => input.width - (railOpen ? RAIL_OPEN : RAIL_CLOSED) - EDGE;
+  let found = columns(input, space());
+  if (railOpen && cramped(found, space())) {
     railOpen = false;
-    room = sidePage(input.width, false) - EDGE;
-    found = columns(input, room);
+    found = columns(input, space());
   }
-  const listSpace = found.list ? found.listWidth + GAP : 0;
-  const rightSpace = found.right === "column" ? found.rightWidth + GAP : 0;
-  const centre = Math.min(CENTRE_MAX, room - listSpace - rightSpace);
-  const block = centre + listSpace + rightSpace;
-  const page = sidePage(input.width, railOpen);
-  const margin = Math.floor((page - block) / 2);
-  const insetLeft = input.width - page + margin + listSpace;
-  return { railOpen, ...found, block, centre, insetLeft, insetRight: input.width - insetLeft - centre };
+  const room = space();
+  const centre = centreOf(found, room);
+  const air = centre >= CENTRE_MIN + AIR ? AIR : AIR_LEAST;
+  const pad = Math.max(air, Math.ceil((centre - TEXT_MAX) / 2));
+  const insetLeft = input.width - room - EDGE + (found.list ? found.listWidth + GAP : 0);
+  return { railOpen, ...found, block: room, pad, centre, insetLeft, insetRight: input.width - insetLeft - centre };
 }

@@ -149,3 +149,17 @@ All against mocks. Not built: more than one file per message.
 All against mocks. Not checked: real server, real phone.
 
 Page scroll exceptions (C15) at 320x640: Hoy, Chat and Inventario scroll. Not checked: empty inventory, a member with read only permission, a link to a product beyond the first page.
+
+## One side menu and one spacing on computer (2026-12-30)
+
+| What the menu button opened (1024 and up) | Where it is now |
+|---|---|
+| Business selector (more than one business) | Rail, "Mi cuenta" |
+| Sections of the bar | Rail |
+| Parts | Rail group (Vender, Documentos, Operar, Asistencia, Mi servicio), opened beside on hover, focus or tap |
+| Chosen services | Their rail group |
+| "Abrir Merez", other products | Rail, "Mi cuenta" |
+| Account sections, "Acceso de abajo", "Cerrar sesión" | Rail, "Mi cuenta" |
+| "Editar menú" | Rail, bottom |
+
+The rail is 64 closed and 216 open, with no box. The mark turns into "Expandir menú" on hover or focus. Side blocks share one width (a quarter of the window, 256 to 380), 8 apart, 12 from the edge. Below 1024 the menu button stays.

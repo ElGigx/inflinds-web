@@ -160,6 +160,8 @@ function watchWidth(changed: () => void) {
   return () => window.removeEventListener("resize", changed);
 }
 
+const GROUP_ICONS = { sell: "money", publish: "globe", run: "box", assist: "chat", service: "service" } as const;
+
 export default function ClientPanel({ theme = INFLINDS_THEME, address = false, accountHome = "" }: { theme?: PanelTheme; address?: boolean; accountHome?: string }) {
   const [partner, setPartner] = useState("");
   const entered = useRef(false);
@@ -1168,6 +1170,18 @@ function Panel(props: PanelProps) {
     ...railExtras(reachable, bar.map((entry) => entry.key), own.added).map((entry) => ({ key: entry.key as string, label: entry.label, icon: entry.icon, current: shownTab === entry.key && !section, run: () => pick(entry.key) })),
     ...items.services.map((service) => ({ key: service.key, label: service.name, icon: serviceLook(service).icon, current: false, run: () => showService(service.key) })),
   ];
+  const railGroups = homeGroups([
+    ...items.parts,
+    ...items.services.map((service) => ({ key: service.key, label: service.name, icon: serviceLook(service).icon, area: serviceLook(service).area })),
+  ] as HomeEntry[]).map((group) => ({
+    key: group.key,
+    label: group.label,
+    icon: GROUP_ICONS[group.key],
+    items: group.items.map((item) => {
+      const service = items.services.find((one) => one.key === String(item.key));
+      return { key: String(item.key), label: item.label, icon: item.icon, current: !section && shownTab === item.key, run: () => (service ? showService(service.key) : goTo(item.key)) };
+    }),
+  }));
   const dock =
     main || plus ? (
       <div className="dock-row">
@@ -1614,6 +1628,7 @@ function Panel(props: PanelProps) {
         current: section ? null : ended ? (activeKey(entries, shownTab) as Tab) : bar.some((entry) => entry.key === shownTab) ? shownTab : sided && extras.some((extra) => extra.current) ? null : "home",
         onPick: pick,
         rail: { open: own.rail, fits: !frame || layout({ ...inputs, railOpen: true }).railOpen, listed: frame ? frame.list : null, onSave: (open) => prefer({ rail: open }), extras: ended || closed ? [] : extras },
+        groups: ended || closed || !ready ? [] : railGroups,
         counts: ended ? undefined : { today: { value: waiting, label: "pendientes", late: overdue }, chat: { value: unread.data?.total ?? 0, label: "sin leer", late: false } },
         third:
           third && reachable.length > 1
