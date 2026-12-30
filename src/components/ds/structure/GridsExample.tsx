@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Measure, Segment, Stage, Toggle, blockLayout, useWidth } from "./stage";
+import { Measure, Segment, Stage, Toggle, blockLayout, showsList, useWidth } from "./stage";
 
 type Grid = "page" | "work" | "content" | "reading";
 
@@ -51,13 +51,13 @@ function PageGrid({ phone, measures }: { phone: boolean; measures: boolean }) {
 }
 
 function WorkGrid({ width, pin, right, measures }: { width: number; pin: boolean; right: boolean; measures: boolean }) {
-  const left = pin || !right;
+  const left = showsList(width, pin, right);
   const { side, over, centre } = blockLayout(width, left, right);
   const block = "rounded-3xl bg-paper p-5 text-base font-bold text-ink";
   return (
     <div className="relative flex h-full pb-3">
       <div className="relative w-16 flex-none pt-20" data-measure="rail">
-        {measures && <Measure>64</Measure>}
+        {measures && <Measure place="rail">64</Measure>}
         {[1, 2, 3, 4].map((item) => (
           <span key={item} className="mx-auto mb-3 block h-10 w-10 rounded-xl bg-paper" />
         ))}
@@ -81,7 +81,7 @@ function WorkGrid({ width, pin, right, measures }: { width: number; pin: boolean
           <p className="mt-5">Trabajar</p>
         </div>
       )}
-      {!right && <span className="mr-1 flex-none" />}
+      {(!right || over) && <span className="mr-1 flex-none" />}
     </div>
   );
 }
@@ -139,7 +139,8 @@ export default function GridsExample() {
   const [measures, setMeasures] = useState(true);
   const [ref, available] = useWidth();
   const phone = available > 0 && available < 600;
-  const layout = blockLayout(size, pin || !right, right);
+  const left = showsList(size, pin, right);
+  const layout = blockLayout(size, left, right);
   const stage =
     grid === "work" ? { width: size, height: 560 } : phone ? { width: 343, height: 520 } : grid === "page" ? { width: 1200, height: 340 } : { width: 900, height: 420 };
 
@@ -168,7 +169,7 @@ export default function GridsExample() {
       </div>
       {grid === "work" && (
         <p aria-live="polite" className="rounded-xl bg-paper-soft px-4 py-3 text-sm text-ink" data-readout="">
-          {`Ventana ${size}: riel 64, ${pin || !right ? `izquierda ${layout.side}, ` : ""}centro ${layout.centre}, ${right ? `derecha ${layout.side}${layout.over ? " encima" : ""}` : "sin derecha"}.`}
+          {`Ventana ${size}: riel 64, ${left ? `izquierda ${layout.side}, ` : ""}centro ${layout.centre}, ${right ? `derecha ${layout.side}${layout.over ? " encima" : ""}` : "sin derecha"}.`}
         </p>
       )}
       <Stage width={stage.width} height={stage.height} available={available}>

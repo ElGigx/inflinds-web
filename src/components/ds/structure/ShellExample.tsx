@@ -1,15 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import Icon from "@/components/Icon";
 import { Measure, Segment, Stage, Toggle, blockLayout, useWidth } from "./stage";
 
 type Mode = "menu" | "app";
 
 const SECTIONS = [
-  { key: "clients", name: "Clientes", letter: "Cl", parts: ["Compradores", "Embudo", "Seguimientos"] },
-  { key: "sales", name: "Ventas", letter: "Ve", parts: ["Cotizaciones", "Pedidos", "Por cobrar", "Gastos"] },
-  { key: "chat", name: "Chat", letter: "Ch", parts: ["Bandeja", "Agentes"] },
-  { key: "studio", name: "Estudio", letter: "Es", parts: ["Piezas", "Calendario"] },
+  { key: "clients", name: "Clientes", icon: "users", parts: ["Compradores", "Embudo", "Seguimientos"] },
+  { key: "sales", name: "Ventas", icon: "banknote", parts: ["Cotizaciones", "Pedidos", "Por cobrar", "Gastos"] },
+  { key: "chat", name: "Chat", icon: "chat", parts: ["Bandeja", "Agentes"] },
+  { key: "studio", name: "Estudio", icon: "pen", parts: ["Piezas", "Calendario"] },
 ];
 
 const PEOPLE = [
@@ -176,7 +177,7 @@ function Desktop({ mode, width, measures }: { mode: Mode; width: number; measure
   return (
     <div ref={root} className="relative flex h-full pb-3" onKeyDown={onKeyDown}>
       <div className="relative flex-none" style={{ width: rail }} data-measure="rail">
-        {measures && <Measure>{rail}</Measure>}
+        {measures && <Measure place="rail">{rail}</Measure>}
         <div className="flex h-16 items-center gap-2 px-2.5 pt-2">
           {app ? (
             <button type="button" data-focus="exit" className={iconButton} aria-label="Salir de Chat" onClick={() => { refocus.current = "enter"; setOpen(null); setLeft(true); }}>
@@ -224,8 +225,8 @@ function Desktop({ mode, width, measures }: { mode: Mode; width: number; measure
                       else show(section.key);
                     }}
                   >
-                    <span aria-hidden="true" className="grid h-6 w-6 flex-none place-items-center font-mono text-xs">
-                      {section.letter}
+                    <span aria-hidden="true" className="grid h-6 w-6 flex-none place-items-center">
+                      <Icon name={section.icon} />
                     </span>
                     {rail > 64 && <span aria-hidden="true">{section.name}</span>}
                   </button>
@@ -281,7 +282,7 @@ function Desktop({ mode, width, measures }: { mode: Mode; width: number; measure
       )}
       <div className="relative mx-2 flex min-w-0 flex-1 flex-col pt-16" data-measure="centre">
         {measures && <Measure>{app ? layout.centre : width - rail - 16}</Measure>}
-        <div aria-hidden="true" className="absolute inset-x-0 top-3 flex justify-center gap-1 text-sm font-bold text-ink">
+        <div aria-hidden="true" className="absolute inset-x-0 top-7 flex justify-center gap-1 text-sm font-bold text-ink">
           {["Hoy", "Inicio", "Chat"].map((view) => (
             <span key={view} className={`rounded-xl px-4 py-2 ${view === (app ? "Chat" : "Inicio") ? "bg-action text-on-action" : ""}`}>
               {view}
@@ -316,6 +317,7 @@ function Desktop({ mode, width, measures }: { mode: Mode; width: number; measure
           <Composer />
         </div>
       </div>
+      {app && (!record || layout.over) && <span className="mr-1 flex-none" />}
       {app && record && (
         <section
           aria-label="Ficha"

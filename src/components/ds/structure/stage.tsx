@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 export function sideWidth(width: number) {
   return Math.min(Math.max(Math.round(width * 0.25), 256), 380);
@@ -21,6 +21,10 @@ export function blockLayout(width: number, left: boolean, right: boolean) {
   return { side, over, centre: centre(blocks, side) };
 }
 
+export function showsList(width: number, pin: boolean, right: boolean) {
+  return pin || !right || width - 64 - 2 * sideWidth(width) - 36 >= 600;
+}
+
 export function useWidth() {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -38,7 +42,7 @@ export function Stage({ width, height, available, children }: { width: number; h
   const scale = available ? Math.min(1, available / width) : 1;
   return (
     <div className="relative mx-auto overflow-hidden rounded-2xl" style={{ height: height * scale, width: width * scale }}>
-      <div className="ds-stage absolute left-0 top-0" style={{ width, height, transform: `scale(${scale})`, transformOrigin: "top left" }}>
+      <div className="ds-stage absolute left-0 top-0" style={{ width, height, transform: `scale(${scale})`, transformOrigin: "top left", "--measure": `${Math.round(Math.max(14, 11 / scale))}px` } as CSSProperties}>
         {children}
       </div>
     </div>
@@ -74,9 +78,10 @@ export function Toggle({ label, on, onChange }: { label: string; on: boolean; on
   );
 }
 
-export function Measure({ children }: { children: ReactNode }) {
+export function Measure({ children, place = "top" }: { children: ReactNode; place?: "top" | "rail" }) {
+  const position = place === "rail" ? "bottom-1 left-1" : "left-1/2 top-1 -translate-x-1/2";
   return (
-    <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1 z-30 -translate-x-1/2 whitespace-nowrap rounded-md bg-action px-2 py-0.5 font-mono text-sm font-bold text-on-action">
+    <span aria-hidden="true" className={`pointer-events-none absolute z-30 whitespace-nowrap rounded-md bg-action px-2 font-mono font-bold leading-snug text-on-action ${position}`} style={{ fontSize: "var(--measure, 14px)" }}>
       {children}
     </span>
   );

@@ -12,7 +12,7 @@ export default function ExampleFrame({ id, title, height = 240 }: { id: string; 
     function onMessage(event: MessageEvent) {
       if (event.source !== frame.current?.contentWindow) return;
       const data = event.data as { ds?: string; height?: number };
-      if (data && data.ds === id && typeof data.height === "number") setSize(Math.min(Math.max(data.height, 80), 900));
+      if (data && data.ds === id && typeof data.height === "number") setSize(Math.min(Math.max(data.height, 80), 1600));
     }
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
