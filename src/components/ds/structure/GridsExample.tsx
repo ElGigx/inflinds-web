@@ -117,7 +117,7 @@ function WorkGrid({ width, pin, right, measures, phone }: { width: number; pin: 
             {left && <Tag x={72 + side / 2} row={0} text={`${side}`} />}
             {left && <Tag x={76 + side} row={1} text="8" />}
             <Tag x={centreStart + centre / 2} row={0} text={`centro ${centre}`} />
-            <Tag x={centreStart + air / 2 + 40} at={centreStart + air / 2} row={1} text={`aire ${Math.round(air)}`} />
+            <Tag x={centreStart + air / 2 + 50} at={centreStart + air / 2} row={1} text={`aire ${Math.round(air)}`} />
             {right && !over && <Tag x={rightStart - 4} row={1} text="8" />}
             {right && <Tag x={rightStart + side / 2} row={0} text={over ? `${side} encima` : `${side}`} />}
             <Tag x={width - 52} at={width - 6} row={1} text="borde 12" />

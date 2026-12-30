@@ -47,6 +47,17 @@ function Desktop({ mode, width, measures }: { mode: Mode; width: number; measure
   };
   useEffect(() => keep, []);
   useEffect(() => {
+    if (!prefs) return;
+    const escape = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      setPrefs(false);
+      root.current?.querySelector<HTMLElement>('[data-focus="prefs"]')?.focus();
+    };
+    document.addEventListener("keydown", escape);
+    return () => document.removeEventListener("keydown", escape);
+  }, [prefs]);
+  useEffect(() => {
     if (!refocus.current) return;
     root.current?.querySelector<HTMLElement>(`[data-focus="${refocus.current}"]`)?.focus();
     refocus.current = null;
@@ -135,7 +146,7 @@ function Desktop({ mode, width, measures }: { mode: Mode; width: number; measure
         </div>
         {app && (
           <div className="absolute bottom-0 left-2.5 z-30">
-            <button type="button" className={iconButton} aria-label="Preferencias" aria-expanded={prefs} onClick={() => setPrefs(!prefs)}>
+            <button type="button" data-focus="prefs" className={iconButton} aria-label="Preferencias" aria-expanded={prefs} onClick={() => setPrefs(!prefs)}>
               <Glyph kind="settings" />
             </button>
             {prefs && (

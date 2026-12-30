@@ -276,4 +276,4 @@ Corregido el 29-nov-2026 en la rama `feat/design-system-page`: radio del CTA, es
 | Panel con la marca del cliente | `panel-patterns/client-brand` |
 | Una franja de avisos y salir con cambios | `panel-patterns/notifications` y `confirmations` |
 
-Pendiente: los tokens `mine` y `category-service-*` viven en la rama del panel y todavía no en el paquete; los ejemplos usan sus mismos valores en `globals.css`.
+Los tokens `mine` y `category-service-*` ya están en el paquete; los ejemplos del sitio repiten los mismos valores en `globals.css`.

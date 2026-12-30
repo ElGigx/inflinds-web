@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Icon from "@/components/Icon";
 import { BlockHead, Glyph, People, iconButton } from "./pieces";
-import { Segment, Stage, sideWidth, useWidth } from "./stage";
+import { Measure, Segment, Stage, sideWidth, useWidth } from "./stage";
 
 export default function DocumentsExample() {
   const [ref, available] = useWidth();
@@ -22,6 +23,12 @@ export default function DocumentsExample() {
   const beside = !phone && room(256) >= 600;
   const list = narrowed ? 256 : full;
   const state = approved ? "Aprobado" : "Borrador";
+  const talk = size - 100 - list - (open && beside ? sheet + 8 : 0);
+  const labels = [
+    { x: 72 + list / 2, text: `Lista ${list}` },
+    { x: 80 + list + talk / 2, text: `Conversación ${talk}` },
+    ...(open ? [{ x: size - 12 - sheet / 2, text: `Documento ${sheet}` }] : []),
+  ];
 
   const close = () => {
     restore.current = true;
@@ -36,7 +43,7 @@ export default function DocumentsExample() {
 
   const view = (
       <div
-        className={`ds-stage relative flex gap-2 overflow-hidden p-3 ${phone ? "h-[30rem] rounded-2xl" : "h-full"}`}
+        className={`ds-stage relative flex gap-2 overflow-hidden p-3 ${phone ? "h-[30rem] rounded-2xl" : "h-full pt-12"}`}
         onKeyDown={(event) => {
           if (event.key !== "Escape" || !open) return;
           event.preventDefault();
@@ -46,7 +53,18 @@ export default function DocumentsExample() {
       >
         {!phone && (
           <>
-            <div className="w-10 flex-none" />
+            {labels.map((label) => (
+              <span key={label.text.split(" ")[0]} className="absolute top-1 h-10 w-0" style={{ left: label.x }}>
+                <Measure>{label.text}</Measure>
+              </span>
+            ))}
+            <div className="flex w-[52px] flex-none flex-col items-center gap-3 pt-2">
+              {["users", "banknote", "chat", "calendar"].map((icon) => (
+                <span key={icon} aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-xl bg-paper text-ink">
+                  <Icon name={icon} />
+                </span>
+              ))}
+            </div>
             <section aria-label="Lista fija" className="flex flex-none flex-col overflow-hidden rounded-3xl bg-paper" style={{ width: list }} data-measure="list">
               <BlockHead name="Lista fija">
                 <span className="grid h-11 w-11 place-items-center text-ink">
@@ -60,7 +78,7 @@ export default function DocumentsExample() {
           </>
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-2 px-3" data-measure="talk">
-          <div className="space-y-2">
+          <div className="space-y-2" inert={phone && open}>
             <p className="ds-say ds-say-me ml-auto">Escribe el artículo sobre cómo pintar un muro</p>
             <p className="ds-say ds-say-ai ml-auto">Listo, revísalo antes de publicar.</p>
             <button ref={card} type="button" className="block w-full max-w-xs rounded-2xl bg-paper p-4 text-left text-ink" aria-expanded={open} onClick={() => setOpen(true)}>
@@ -69,13 +87,13 @@ export default function DocumentsExample() {
               <span className="block text-sm underline">Abrir para leer</span>
             </button>
           </div>
-          <input ref={field} aria-label="Escribe o pregunta" placeholder={changing ? "¿Qué cambias?" : "Escribe o pregunta"} className="mt-auto h-12 w-full rounded-full bg-paper px-5 text-base text-ink" />
+          <input ref={field} inert={phone && open && !changing} aria-label="Escribe o pregunta" placeholder={changing ? "¿Qué cambias?" : "Escribe o pregunta"} className="mt-auto h-12 w-full rounded-full bg-paper px-5 text-base text-ink" />
         </div>
         {open && (
           <section
             aria-label="Documento"
             data-document={beside ? "beside" : "over"}
-            className={`flex flex-col rounded-3xl bg-paper ${beside ? "flex-none" : phone ? "absolute inset-x-0 top-0 z-10" : "absolute right-3 top-3 z-10 shadow-2xl"}`}
+            className={`flex flex-col rounded-3xl bg-paper ${beside ? "flex-none" : phone ? "absolute inset-x-0 top-0 z-10" : "absolute right-3 top-12 z-10 shadow-2xl"}`}
             style={phone ? { bottom: changing ? 72 : 0 } : beside ? { width: sheet } : { width: sheet, bottom: 72 }}
           >
             <div className="flex items-center justify-between gap-2 px-2 pt-2">
