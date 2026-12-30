@@ -48,6 +48,7 @@ export function Fly({ id, label, icon, children }: { id: string; label: string; 
     stay();
     setOpen(false);
   };
+  const dismiss = () => setOpen(false);
   const leave = () => {
     stay();
     timer.current = window.setTimeout(() => setOpen(false), GRACE);
@@ -94,7 +95,7 @@ export function Fly({ id, label, icon, children }: { id: string; label: string; 
               <Icon name="close" />
             </button>
           </div>
-          {children(close)}
+          {children(dismiss)}
         </div>
       ) : null}
     </div>

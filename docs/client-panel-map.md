@@ -163,3 +163,5 @@ Page scroll exceptions (C15) at 320x640: Hoy, Chat and Inventario scroll. Not ch
 | "Editar menú" | Rail, bottom |
 
 The rail is 64 closed and 216 open, with no box. The mark turns into "Expandir menú" on hover or focus. Side blocks share one width (a quarter of the window, 256 to 380), 8 apart, 12 from the edge. Below 1024 the menu button stays.
+
+Load limits passed over, written down: with the three blocks open at rest the content zone has 13 controls (limit 10); the stock record on a phone has 9 (limit 8); at 320x640 Hoy scrolls 48 and Chat 3.
