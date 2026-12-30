@@ -205,3 +205,30 @@ export function readPrice(typed: string, pasted = false): string {
   const [whole, ...rest] = text.replace(/[^\d,]/g, "").split(",");
   return rest.length === 0 ? whole : `${whole}.${rest.join("").slice(0, 2)}`;
 }
+
+const CAPTURE_LABELS: Record<string, string> = {
+  service: "Tipo de trabajo",
+  place: "Barrio o municipio",
+  measurements: "Medidas",
+  message: "Descripción",
+  attachments_count: "Archivos adjuntos",
+};
+
+const CAPTURE_HIDDEN = /^(utm_|gclid|fbclid|consent|autoriza|channel|campaign|service_slug$)/i;
+
+function answerText(value: unknown): string {
+  if (typeof value === "string") return value.trim();
+  if (typeof value === "number") return String(value);
+  if (Array.isArray(value)) return value.map(answerText).filter(Boolean).join(", ");
+  return "";
+}
+
+export function customerAnswers(customer: Pick<Customer, "form_data" | "custom_fields">): [string, string][] {
+  const entries = Object.entries({ ...customer.form_data, ...customer.custom_fields }).filter(([key]) => !CAPTURE_HIDDEN.test(key));
+  const rank = Object.keys(CAPTURE_LABELS);
+  const place = (key: string) => (rank.includes(key) ? rank.indexOf(key) : rank.length);
+  return entries
+    .sort(([one], [other]) => place(one) - place(other))
+    .map(([key, value]): [string, string] => [CAPTURE_LABELS[key] ?? key.replace(/_/g, " ").replace(/^./, (first) => first.toUpperCase()), answerText(value)])
+    .filter(([, value]) => value !== "" && value !== "0");
+}

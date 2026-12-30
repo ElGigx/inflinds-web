@@ -154,7 +154,7 @@
 .cp .facts{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0}
 .cp .facts>div{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--cp-line);padding-top:8px}
 .cp .facts dt{color:var(--cp-muted)}
-.cp .facts dd{margin:0;text-align:right}
+.cp .facts dd{margin:0;min-width:0;text-align:right;white-space:pre-line}
 .cp .next .facts{margin-top:14px}
 .cp .terms{display:grid;gap:4px;margin-top:12px;border-top:1px solid var(--cp-line);padding-top:10px;font-size:15px}
 .cp .next.state{--glow:var(--cp-glow-c)}

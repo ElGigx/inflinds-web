@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { formatDay } from "@/lib/client/rules";
-import { customerName, dayOf, quoteName, statusView, whatsappLink, type Customer, type CustomerPage, type Guard, type QuotePage } from "@/lib/client/work-parts";
+import { customerAnswers, customerName, dayOf, quoteName, statusView, whatsappLink, type Customer, type CustomerPage, type Guard, type QuotePage } from "@/lib/client/work-parts";
 import { Icon, Loading, More, useResource, type PanelAccess } from "./parts";
 import ViewHead from "./ViewHead";
 import { Aside, amount, Back, Failed, failureLine, RecordHead, Split, useFrame, useSettled, useWide } from "./work-shared";
@@ -86,13 +86,6 @@ function CustomerForm({ access, base, customer, onSaved, onCancel }: { access: P
       </div>
     </form>
   );
-}
-
-function answers(customer: Customer): [string, string][] {
-  return Object.entries({ ...customer.form_data, ...customer.custom_fields })
-    .filter(([key, value]) => !/^(utm_|gclid|fbclid|consent|autoriza)/i.test(key) && (typeof value === "string" || typeof value === "number"))
-    .map(([key, value]): [string, string] => [key.replace(/_/g, " ").replace(/^./, (first) => first.toUpperCase()), String(value)])
-    .filter(([, value]) => value !== "");
 }
 
 function CustomerQuotes({ access, base, id, onOpen }: { access: PanelAccess; base: string; id: number; onOpen: (id: number) => void }) {
@@ -194,7 +187,7 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onOpenQu
       ["Atendido", customer.attended && customer.attended_at ? formatDay(dayOf(customer.attended_at)) : null],
       ["Llegó", customer.created_at ? formatDay(customer.created_at) : null],
     ].filter((row) => row[1]) as [string, string][]),
-    ...answers(customer),
+    ...customerAnswers(customer),
   ];
 
   return (
