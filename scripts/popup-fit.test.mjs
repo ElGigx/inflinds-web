@@ -14,7 +14,7 @@ test("the pinned account script integrity matches the LF content", () => {
 });
 
 test("the pinned account script carries the popup contract", () => {
-  assert.match(pinned.url, /merez-account-1\.17\.(?:[4-9]|\d{2,})\.js$/);
+  assert.match(pinned.url, /merez-account-1\.(?:17\.(?:[4-9]|\d{2,})|(?:1[89]|[2-9]\d)\.\d+)\.js$/);
   for (const marker of ["merez-account:callback", "merez-account:completed", "merez.account.display", "data-popup", "is-popup"]) {
     assert.ok(bundle.includes(marker), marker);
   }
