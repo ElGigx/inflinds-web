@@ -24,6 +24,7 @@ import Payments from "./Payments";
 import Requests, { type RequestView } from "./Requests";
 import Shell, { type MenuData } from "./Shell";
 import Thread from "./Thread";
+import { useAssistant } from "./useAssistant";
 import VerifyEmail from "./VerifyEmail";
 import Work, { useProjectList, useProjects, type WriteTarget } from "./Work";
 import "./panel.css";
@@ -819,12 +820,14 @@ function Panel(props: PanelProps) {
   const entries = navEntries({ ready, ended, closed });
   const checked = ended ? view !== null : view !== null && requests.data !== null && !requests.error && !starts.loading && !works.loading && !projects.loading && !worksFailed;
   const unchecked = checked ? null : shared ? "Ahora no podemos revisar tus pagos." : "Todavía no pudimos revisar todo.";
+  const talk = useAssistant(access, live, view?.assistant, refresh);
   const soughtText = sought.site === siteId ? sought.text : "";
   const finder =
     canAsk && !section && !asking && !target && !threadPath ? (
       <Composer
         key={shownTab}
         provider={provider}
+        talk={talk}
         onChat={(text) => {
           setSought({ site: siteId, text: "" });
           props.setDraft([props.draft, text].filter(Boolean).join("\n"));

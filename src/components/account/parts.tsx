@@ -34,6 +34,8 @@ const PATHS = {
     </>
   ),
   plus: <path d="M12 5v14M5 12h14" />,
+  mic: <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5 11v1a7 7 0 0 0 14 0v-1M12 19v3" />,
+  stop: <path d="M7 7h10v10H7z" />,
   work: (
     <>
       <rect x="2" y="7" width="20" height="14" rx="2" />

@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { clock } from "@/lib/client/assistant";
 import type { Found } from "@/lib/client/panel";
+import Conversation from "./Conversation";
 import { Icon } from "./parts";
+import type { Talk } from "./useAssistant";
 import { useSheet } from "./useSheet";
 
 interface Props {
@@ -10,20 +13,23 @@ interface Props {
   found: Found[];
   askLabel: string | null;
   provider: string;
+  talk: Talk;
   onChange: (value: string) => void;
   onOpen: (target: Found["target"]) => void;
   onAsk: (text: string) => void;
   onChat: (text: string) => void;
 }
 
-export default function Composer({ value, found, askLabel, provider, onChange, onOpen, onAsk, onChat }: Props) {
+export default function Composer({ value, found, askLabel, provider, talk, onChange, onOpen, onAsk, onChat }: Props) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const restore = useRef(false);
   const text = value.trim();
-  const title = askLabel ? "Buscar o pedir algo" : "Buscar";
+  const talking = talk.mode === "talk" && talk.assistant !== null;
+  const title = talking ? `Habla con ${talk.assistant?.name}` : askLabel ? "Buscar o pedir algo" : "Buscar";
+  const topup = talk.mode === "empty" ? talk.assistant : null;
 
   const close = (back: boolean) => {
     restore.current = back;
@@ -57,6 +63,25 @@ export default function Composer({ value, found, askLabel, provider, onChange, o
 
   useSheet(root, open);
 
+  const silence = useRef(talk.cancel);
+  useEffect(() => {
+    silence.current = talk.cancel;
+  });
+  useEffect(() => {
+    if (!open) silence.current();
+    return () => silence.current();
+  }, [open]);
+
+  const say = async () => {
+    if (!text || talk.busy) return;
+    if (await talk.send(text)) onChange("");
+  };
+
+  const dismiss = (back: boolean) => {
+    talk.cancel();
+    close(back);
+  };
+
   const ask = () => {
     close(false);
     onAsk(text);
@@ -67,9 +92,11 @@ export default function Composer({ value, found, askLabel, provider, onChange, o
       <search className="finder">
         <div className="seek">
           <button ref={trigger} id="find-open" type="button" className="find" aria-expanded={false} onClick={() => setOpen(true)}>
-            <Icon name="search" />
+            <Icon name={talking ? "chat" : "search"} />
             {text ? (
               <span className="clip draft">{text}</span>
+            ) : talking ? (
+              <span className="clip">{title}</span>
             ) : askLabel ? (
               <span className="clip">
                 <span className="wide">{title}</span>
@@ -97,18 +124,19 @@ export default function Composer({ value, found, askLabel, provider, onChange, o
       onKeyDown={(event) => {
         if (event.key !== "Escape") return;
         event.preventDefault();
+        if (talk.recording) return talk.cancel();
         close(true);
       }}
     >
-      <div className="veil" aria-hidden="true" onClick={() => close(true)} />
+      <div className="veil" aria-hidden="true" onClick={() => dismiss(true)} />
       <div className="sheet">
         <div className="sheet-head">
           <label htmlFor="find">{title}</label>
-          <button type="button" className="icon-btn" aria-label="Cerrar" onClick={() => close(true)}>
+          <button type="button" className="icon-btn" aria-label="Cerrar" onClick={() => dismiss(true)}>
             <Icon name="close" />
           </button>
         </div>
-        {text && (found.length > 0 || !value.includes("\n")) ? (
+        {text && (found.length > 0 || (!talking && !value.includes("\n"))) ? (
           <ul className="found" aria-label="Resultados">
             {found.map((row) => (
               <li key={row.key}>
@@ -126,6 +154,33 @@ export default function Composer({ value, found, askLabel, provider, onChange, o
             ))}
             {found.length === 0 ? <li className="mute small none">Sin resultados.</li> : null}
           </ul>
+        ) : null}
+        {talking ? <Conversation talk={talk} /> : null}
+        {talk.error && talk.mode !== "off" ? (
+          <p className="error" role="alert">
+            {talk.error}
+          </p>
+        ) : null}
+        {topup ? (
+          <p className="topup">
+            <span>Sin saldo para hablar con {topup.name}. Puedes buscar y pedir como siempre.</span>
+            {topup.topup ? (
+              <a className="link" href={topup.topup}>
+                Recargar
+              </a>
+            ) : (
+              <button
+                type="button"
+                className="link"
+                onClick={() => {
+                  close(false);
+                  onChat("Quiero recargar mi saldo.");
+                }}
+              >
+                Recargar
+              </button>
+            )}
+          </p>
         ) : null}
         <div className="opts">
           {text ? (
@@ -152,35 +207,69 @@ export default function Composer({ value, found, askLabel, provider, onChange, o
               >
                 Ir al chat
               </button>
+              {talking ? (
+                <button type="button" className="link" onClick={ask}>
+                  {askLabel}
+                </button>
+              ) : null}
             </>
           ) : null}
         </div>
-        <div className="write">
-          <textarea
-            ref={field}
-            id="find"
-            rows={2}
-            maxLength={4000}
-            autoComplete="off"
-            aria-describedby={askLabel ? "find-to" : undefined}
-            placeholder={askLabel ? "Escribe tu pedido" : "Escribe lo que buscas"}
-            value={value}
-            onChange={(event) => onChange(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing || event.keyCode === 229) return;
-              if (!text || found.length > 0 || !askLabel || value.includes("\n")) return;
-              event.preventDefault();
-              ask();
-            }}
-          />
-          {askLabel ? (
-            <button type="button" className="ask-new" onClick={ask}>
-              <Icon name="plus" />
-              {askLabel}
+        {talk.recording && talking ? (
+          <div className="write recording">
+            <button type="button" className="icon-btn" aria-label="Cancelar audio" onClick={talk.cancel}>
+              <Icon name="close" />
             </button>
-          ) : null}
-        </div>
-        {askLabel ? (
+            <span className="grow" role="status">
+              Grabando · {clock(talk.seconds)}
+            </span>
+            <button type="button" className="send go" aria-label="Detener y enviar" onClick={talk.stop}>
+              <Icon name="stop" />
+            </button>
+          </div>
+        ) : (
+          <div className="write">
+            <textarea
+              ref={field}
+              id="find"
+              rows={2}
+              maxLength={4000}
+              autoComplete="off"
+              aria-label={talking ? title : undefined}
+              aria-describedby={askLabel && !talking ? "find-to" : undefined}
+              placeholder={talking ? title : askLabel ? "Escribe tu pedido" : "Escribe lo que buscas"}
+              value={value}
+              onChange={(event) => onChange(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing || event.keyCode === 229) return;
+                if (talking) {
+                  event.preventDefault();
+                  return void say();
+                }
+                if (!text || found.length > 0 || !askLabel || value.includes("\n")) return;
+                event.preventDefault();
+                ask();
+              }}
+            />
+            {talking ? (
+              text || !talk.assistant?.voice ? (
+                <button type="button" className="send go" aria-label="Enviar" disabled={!text || talk.busy} onClick={() => void say()}>
+                  <Icon name="send" />
+                </button>
+              ) : (
+                <button type="button" className="send go" aria-label="Grabar nota de voz" disabled={talk.busy} onClick={talk.record}>
+                  <Icon name="mic" />
+                </button>
+              )
+            ) : askLabel ? (
+              <button type="button" className="ask-new" onClick={ask}>
+                <Icon name="plus" />
+                {askLabel}
+              </button>
+            ) : null}
+          </div>
+        )}
+        {askLabel && !talking ? (
           <p id="find-to" className="to mute small">
             Lo que pidas le llega a {provider}.
           </p>

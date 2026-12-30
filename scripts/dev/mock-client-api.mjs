@@ -370,11 +370,27 @@ function portal(method, path, url, body, token, res) {
         ],
         can_pay_online: true,
         since: "2026-02-01",
+        ...(state.name.startsWith("assistant") ? { assistant: { available: true, name: "Merez", voice: true, balance: state.name === "assistantempty" ? 0 : 120 } } : {}),
       },
     });
   }
   const chat = state.name === "two" && match[1] === "12" ? (state.second ??= [{ id: 90, mine: false, system: false, body: "Mensaje del café", created_at: day(-1) }]) : state.chat;
   if (rest === "/messages") return method === "POST" ? say(chat, body.body) : send(res, 200, { messages: messages(chat) });
+  if (state.name.startsWith("assistant") && rest.startsWith("/assistant/")) {
+    if (rest === "/assistant/documents/3") return send(res, 200, "%PDF-1.4\n%%EOF\n", "application/pdf");
+    if (/^\/assistant\/proposals\/\d+\/(apply|dismiss)$/.test(rest)) return send(res, 200, {});
+    if (state.name === "assistantdown") return send(res, 503, { code: "ai_unavailable" });
+    const spoken = rest === "/assistant/voice";
+    if (spoken && !body.audio?.size) return send(res, 422, { code: "empty_transcript" });
+    return send(res, 201, {
+      reply: "Te preparé el cambio de horario y te dejo la propuesta vigente.",
+      conversation_id: "mock-thread",
+      balance: 118,
+      ...(spoken ? { transcript: "Cambia el horario de los sábados y muéstrame la propuesta.", voice: { seconds: Number(body.duration_seconds) } } : {}),
+      documents: [{ id: 3, title: "Propuesta de mejora del sitio", kind: "quote" }],
+      proposals: [{ id: 41, title: "Cambiar el horario del sábado", summary: "De 7 a. m. a 2 p. m.", status: "pending" }],
+    });
+  }
   if (rest === "/payments") return send(res, 200, { payments: state.paid });
   if (rest === "/payments/301/document") return send(res, 200, receipt(), "text/html; charset=utf-8");
   if (rest === "/pay") {

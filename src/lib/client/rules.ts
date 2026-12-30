@@ -33,6 +33,7 @@ export interface Overview {
   pending: Pending[];
   payment: { method: string; key: string | null; instructions: string | null } | null;
   payments?: Rail[];
+  assistant?: unknown;
   can_pay_online?: boolean;
 }
 
