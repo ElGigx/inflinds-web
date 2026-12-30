@@ -1,8 +1,9 @@
-export type PartKey = "home" | "customers" | "quotes" | "service" | "requests" | "payments" | "chat";
+export type PartKey = "home" | "customers" | "quotes" | "certificates" | "companies" | "service" | "requests" | "payments" | "chat";
 
 export interface Part {
   key: PartKey;
   label: string;
+  area?: string;
   position: number;
 }
 
@@ -81,7 +82,7 @@ export interface Line {
   saved?: { description: string | null; vat_rate: number | string | null; lead_item_id: number | null };
 }
 
-const KNOWN: PartKey[] = ["home", "customers", "quotes", "service", "requests", "payments", "chat"];
+const KNOWN: PartKey[] = ["home", "customers", "quotes", "certificates", "companies", "service", "requests", "payments", "chat"];
 const INSIDE_SERVICE = ["payments", "requests", "chat", "work"];
 
 export function readParts(panel: unknown): Part[] | null {

@@ -9,6 +9,8 @@ export interface PanelAccess {
 }
 
 const PATHS = {
+  award: <path d="M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12M8.5 14l-1.5 7 5-2.5 5 2.5-1.5-7M9.8 9l1.6 1.6 3-3" />,
+  building: <path d="M5 21V4h10v17M15 9h4v12M3 21h18M8 8h4M8 12h4M8 16h4" />,
   sun: <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" />,
   clip: <path d="M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.7 4.7L9.5 17a1.7 1.7 0 0 1-2.4-2.4L15 7" />,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,

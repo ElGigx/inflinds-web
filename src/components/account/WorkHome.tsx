@@ -22,19 +22,19 @@ interface Props {
   onView: (tab: "customers" | "quotes", view: string) => void;
 }
 
-function Block({ title, icon, count, rows, empty, onOpen, onAll }: { title: string; icon: "people" | "money"; count: number; rows: Row[]; empty: string; onOpen: (id: number) => void; onAll: () => void }) {
+export function Block({ title, icon, area = "sell", count, rows, empty, onOpen, onAll }: { title: string; icon: "people" | "money" | "award"; area?: string; count: number; rows: Row[]; empty: string; onOpen: (id: number) => void; onAll: () => void }) {
   return (
     <section>
       <div className="section-head">
         <h2>
-          <span className="mark area-sell">
+          <span className={`mark area-${area}`}>
             <Icon name={icon} />
           </span>
           {title} <small>{count}</small>
         </h2>
         {count > rows.length ? (
           <button type="button" className="link" onClick={onAll}>
-            Ver todos
+            Ver todos {count}
           </button>
         ) : null}
       </div>
@@ -61,7 +61,7 @@ function Block({ title, icon, count, rows, empty, onOpen, onAll }: { title: stri
 }
 
 function Waiting({ access, base, onOpen, onView }: Pick<Props, "access" | "base" | "onOpen" | "onView">) {
-  const found = useResource<CustomerPage>(access, `${base}/customers?attention=unattended&per_page=3`);
+  const found = useResource<CustomerPage>(access, `${base}/customers?attention=unattended&per_page=2`);
   if (found.error) return <Failed error={found.error} retry={found.reload} />;
   if (!found.data) return <Loading />;
   return (
@@ -78,7 +78,7 @@ function Waiting({ access, base, onOpen, onView }: Pick<Props, "access" | "base"
 }
 
 function Quoted({ access, base, status, title, empty, onOpen, onView }: Pick<Props, "access" | "base" | "onOpen" | "onView"> & { status: string; title: string; empty: string }) {
-  const found = useResource<QuotePage>(access, `${base}/quotes?status=${status}&per_page=3`);
+  const found = useResource<QuotePage>(access, `${base}/quotes?status=${status}&per_page=2`);
   if (found.error) return <Failed error={found.error} retry={found.reload} />;
   if (!found.data) return <Loading />;
   return (
@@ -100,7 +100,7 @@ function Quoted({ access, base, status, title, empty, onOpen, onView }: Pick<Pro
 
 export default function WorkHome({ access, base, customers, quotes, onOpen, onView }: Props) {
   return (
-    <div className="list">
+    <div className="list zones">
       {customers ? <Waiting access={access} base={base} onOpen={onOpen} onView={onView} /> : null}
       {quotes ? (
         <>

@@ -10,8 +10,8 @@ export interface Place {
   item?: number | "new" | null;
 }
 
-const TABS: PanelTab[] = ["today", "home", "work", "payments", "requests", "chat", "customers", "quotes", "service"];
-const RECORDS: PanelTab[] = ["customers", "quotes"];
+const TABS: PanelTab[] = ["today", "home", "work", "payments", "requests", "chat", "customers", "quotes", "certificates", "companies", "service"];
+const RECORDS: PanelTab[] = ["customers", "quotes", "certificates", "companies"];
 const SECTIONS: AccountSection[] = ["profile", "security", "services"];
 const KEYS = ["tab", "account", "r", "w", "b", "i"];
 

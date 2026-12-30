@@ -5,7 +5,7 @@ import { formatDay } from "@/lib/client/rules";
 import { customerName, whatsappLink, type Customer, type CustomerPage, type Guard } from "@/lib/client/work-parts";
 import { Icon, Loading, useResource, type PanelAccess } from "./parts";
 import ViewHead from "./ViewHead";
-import { Back, Failed, failureLine, Split, useSettled } from "./work-shared";
+import { Back, Failed, failureLine, Split, useSettled, useWide } from "./work-shared";
 
 interface Props {
   access: PanelAccess;
@@ -208,6 +208,7 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onChange
 }
 
 export default function Customers({ access, base, item, view, onView, onItem, editing, onEditing, onQuote, text, onClear }: Props) {
+  const [measure, wide] = useWide();
   const wanted = useSettled(text.trim());
   const all = useResource<CustomerPage>(access, listPath(base, "", ""));
   const narrowed = view !== "" || wanted !== "";
@@ -245,12 +246,14 @@ export default function Customers({ access, base, item, view, onView, onItem, ed
       </div>
     );
 
+  const preview = typeof item === "number" ? item : wide ? (rows?.[0]?.id ?? null) : null;
+
   return (
     <>
       {page.reason ? <p className="band">{page.reason}</p> : null}
       <Split
         open={typeof item === "number"}
-        empty="Toca un cliente para ver sus datos."
+        measure={measure}
         list={
           <>
             <ViewHead title="Clientes" views={views} view={view} onView={onView} />
@@ -270,7 +273,7 @@ export default function Customers({ access, base, item, view, onView, onItem, ed
               <ul className="cards">
                 {rows.map((row) => (
                   <li key={row.id}>
-                    <button type="button" className="row-link" aria-current={item === row.id ? "true" : undefined} onClick={() => onItem(row.id)}>
+                    <button type="button" className="row-link" aria-current={preview === row.id ? "true" : undefined} onClick={() => onItem(row.id)}>
                       <span className="body">
                         <b>{customerName(row)}</b>
                         <span className="mute small">{[row.name ? row.company : null, row.phone ?? row.email].filter(Boolean).join(" · ")}</span>
@@ -285,7 +288,7 @@ export default function Customers({ access, base, item, view, onView, onItem, ed
             {rows && (shown.data?.total ?? 0) > rows.length ? <p className="mute small">Se muestran {rows.length} de {shown.data?.total}. Busca para encontrar los demás.</p> : null}
           </>
         }
-        detail={typeof item === "number" ? <Sheet key={item} access={access} base={base} id={item} editing={editing} onEditing={onEditing} onItem={onItem} onQuote={onQuote} onChanged={reload} /> : null}
+        detail={preview !== null ? <Sheet key={preview} access={access} base={base} id={preview} editing={editing} onEditing={onEditing} onItem={onItem} onQuote={onQuote} onChanged={reload} /> : null}
       />
     </>
   );

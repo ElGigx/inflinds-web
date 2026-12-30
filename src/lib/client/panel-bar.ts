@@ -10,7 +10,7 @@ export interface Prefs {
 export type Store = Pick<Storage, "getItem" | "setItem">;
 
 export interface CreateOption {
-  key: "request" | "quote" | "customer";
+  key: "request" | "quote" | "customer" | "certificate" | "company";
   label: string;
 }
 
@@ -25,12 +25,13 @@ const INSIDE_SERVICE: NavEntry[] = [
   { key: "chat", label: "Chat", icon: "chat" },
 ];
 
-const MEMBER_PARTS: PanelTab[] = ["customers", "quotes"];
+const MEMBER_PARTS: PanelTab[] = ["customers", "quotes", "certificates", "companies"];
 
 export function destinations(allowed: NavEntry[], member: boolean): NavEntry[] {
   const rows = allowed.filter((entry) => entry.key !== "home" && (!member || MEMBER_PARTS.includes(entry.key)));
   if (!rows.some((entry) => entry.key === "service")) return rows;
-  return [...rows, ...INSIDE_SERVICE.filter((extra) => !rows.some((entry) => entry.key === extra.key))];
+  const own = rows.filter((entry) => entry.key !== "service");
+  return [...own, ...INSIDE_SERVICE.filter((extra) => !own.some((entry) => entry.key === extra.key))];
 }
 
 export function barEntries(allowed: NavEntry[], state: { ended: boolean; member: boolean; third: string | null }): NavEntry[] {
@@ -47,11 +48,13 @@ export function menuItems<Service extends { key: string }>(rows: NavEntry[], thi
   };
 }
 
-export function createOptions(can: { ask: boolean; started: boolean; quotes: boolean; customers: boolean }): CreateOption[] {
+export function createOptions(can: { ask: boolean; started: boolean; quotes: boolean; customers: boolean; certificates?: boolean; companies?: boolean }): CreateOption[] {
   const rows: (CreateOption | false)[] = [
     can.ask && { key: "request", label: can.started ? "Seguir solicitud" : "Solicitud" },
     can.quotes && { key: "quote", label: "Cotización" },
     can.customers && { key: "customer", label: "Cliente" },
+    Boolean(can.certificates) && { key: "certificate", label: "Certificado" },
+    Boolean(can.companies) && { key: "company", label: "Empresa" },
   ];
   return rows.filter((row): row is CreateOption => Boolean(row));
 }

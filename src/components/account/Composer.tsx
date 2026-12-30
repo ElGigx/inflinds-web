@@ -12,7 +12,7 @@ interface Props {
   value: string;
   found: Found[];
   canAsk: boolean;
-  filtering: boolean;
+  filtering: string;
   provider: string;
   talk: Talk;
   onChange: (value: string) => void;
@@ -30,7 +30,7 @@ export default function Composer({ value, found, canAsk, filtering, provider, ta
   const text = value.trim();
   const talking = talk.mode === "talk" && talk.assistant !== null;
   const asks = canAsk && !filtering;
-  const title = talking ? `Habla con ${talk.assistant?.name}` : filtering ? "Buscar cliente" : asks ? "Buscar o pedir algo" : "Buscar";
+  const title = talking ? `Habla con ${talk.assistant?.name}` : filtering ? filtering : asks ? "Buscar o pedir algo" : "Buscar";
   const topup = talk.mode === "empty" ? talk.assistant : null;
 
   const close = (back: boolean) => {

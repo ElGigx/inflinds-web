@@ -5,7 +5,7 @@ import type { CreateOption } from "@/lib/client/panel-bar";
 import { FILE_ACCEPT } from "@/lib/client/request-types";
 import { Icon, Modal } from "./parts";
 
-const ICONS = { request: "file", quote: "money", customer: "people" } as const;
+const ICONS = { request: "file", quote: "money", customer: "people", certificate: "award", company: "building" } as const;
 
 export default function Plus({ create, onCreate, onFile }: { create: CreateOption[]; onCreate: (key: CreateOption["key"]) => void; onFile: ((file: File) => void) | null }) {
   const [open, setOpen] = useState(false);

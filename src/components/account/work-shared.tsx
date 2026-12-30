@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { money } from "@/lib/client/rules";
 import { ApiError } from "@/lib/client/session";
 import { refusalText } from "@/lib/client/work-parts";
@@ -28,11 +28,23 @@ export function useSettled(value: string): string {
   return settled;
 }
 
-export function Split({ open, list, detail, empty }: { open: boolean; list: ReactNode; detail: ReactNode; empty: string }) {
+export function useWide(): [(node: HTMLElement | null) => void, boolean] {
+  const [wide, setWide] = useState(false);
+  const watch = useRef<ResizeObserver | null>(null);
+  const measure = useCallback((node: HTMLElement | null) => {
+    watch.current?.disconnect();
+    if (!node) return;
+    watch.current = new ResizeObserver(() => setWide(getComputedStyle(node).gridTemplateColumns.split(" ").length > 1));
+    watch.current.observe(node);
+  }, []);
+  return [measure, wide];
+}
+
+export function Split({ open, list, detail, empty, measure }: { open: boolean; list: ReactNode; detail: ReactNode; empty?: string; measure?: (node: HTMLElement | null) => void }) {
   return (
-    <div className={open ? "split open" : "split"}>
+    <div ref={measure} className={open ? "split open" : "split"}>
       <div className="split-list">{list}</div>
-      <div className="split-detail">{open ? detail : <p className="mute split-empty">{empty}</p>}</div>
+      <div className="split-detail">{detail ?? (empty ? <p className="mute split-empty">{empty}</p> : null)}</div>
     </div>
   );
 }

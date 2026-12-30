@@ -1,12 +1,13 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { dueRows, shortDay, type Dues } from "@/lib/client/certificates";
 import { attention, type AttentionTarget } from "@/lib/client/panel";
 import { answerBy, currentStage, dueText, inProgress, nowText, progressText, resumable, waitOf } from "@/lib/client/projects";
 import { formatDay, fromCents, money, nextAction, STEP_TEXT, sumPending, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
 import { Icon, type PanelAccess } from "./parts";
 import type { Projects } from "./Work";
-import WorkHome from "./WorkHome";
+import WorkHome, { Block } from "./WorkHome";
 
 interface Props {
   access: PanelAccess;
@@ -18,19 +19,23 @@ interface Props {
   provider: string;
   customers: boolean;
   quotes: boolean;
+  dues: Dues | null;
+  onCertificates: (view: string) => void;
   onTarget: (target: AttentionTarget) => void;
   onNew: () => void;
   onRecord: (tab: "customers" | "quotes", item: number) => void;
   onView: (tab: "customers" | "quotes", view: string) => void;
 }
 
-export default function Today({ access, base, overview, requests, starts, projects, provider, customers, quotes, onTarget, onNew, onRecord, onView }: Props) {
+export default function Today({ access, base, overview, requests, starts, projects, provider, customers, quotes, dues, onCertificates, onTarget, onNew, onRecord, onView }: Props) {
   const detail = (start: ProjectStart) => (start.project ? (projects.rows[start.project.id]?.project ?? null) : null);
   const waits = starts.flatMap((start) => waitOf(start, detail(start)) ?? []);
   const paused = (start: ProjectStart) => {
     const project = detail(start);
     return project !== null && resumable(project);
   };
+  const [all, setAll] = useState(false);
+  const expiring = dueRows(dues);
   const shown: string[] = [];
   const work = (id: number) => () => onTarget({ kind: "work", id });
   const payments = () => onTarget({ kind: "payments" });
@@ -89,7 +94,7 @@ export default function Today({ access, base, overview, requests, starts, projec
                               </button>
                             </div>
                           </section>
-                        ) : customers || quotes ? null : (
+                        ) : customers || quotes || expiring.length > 0 ? null : (
                           <section className="first done">
                             <span className="tile area-none">
                               <Icon name="tick" />
@@ -109,7 +114,7 @@ export default function Today({ access, base, overview, requests, starts, projec
       {first}
       {rest.length > 0 ? (
         <ul className="cards">
-          {rest.map((row) => (
+          {(all ? rest : rest.slice(0, 2)).map((row) => (
             <li key={row.key}>
               <button type="button" className="row-link" onClick={() => onTarget(row.target)}>
                 <span className="body">
@@ -121,6 +126,23 @@ export default function Today({ access, base, overview, requests, starts, projec
             </li>
           ))}
         </ul>
+      ) : null}
+      {!all && rest.length > 2 ? (
+        <button type="button" className="link more" onClick={() => setAll(true)}>
+          Ver todos {rest.length}
+        </button>
+      ) : null}
+      {dues ? (
+        <Block
+          title="Certificados"
+          icon="award"
+          area="publish"
+          count={expiring.length}
+          rows={expiring.slice(0, 2).map(({ row, late }) => ({ id: row.id, title: row.recipient_name, detail: `${late ? "Venció" : "Vence"} ${shortDay(row.expires_at)} · ${row.achievement_name}`, late }))}
+          empty="Ningún certificado por vencer."
+          onOpen={(id) => onTarget({ kind: "certificates", id })}
+          onAll={() => onCertificates(dues.expired.length > 0 ? "expired" : "expiring")}
+        />
       ) : null}
       {customers || quotes ? <WorkHome access={access} base={base} customers={customers} quotes={quotes} onOpen={onRecord} onView={onView} /> : null}
     </div>

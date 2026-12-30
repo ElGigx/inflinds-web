@@ -3,12 +3,13 @@ import { formatDay, fromCents, money, needsPayment, needsPurchaseOrder, STEP_TEX
 
 import type { Part } from "./work-parts.ts";
 
-export type PanelTab = "today" | "home" | "work" | "payments" | "requests" | "chat" | "customers" | "quotes" | "service";
+export type PanelTab = "today" | "home" | "work" | "payments" | "requests" | "chat" | "customers" | "quotes" | "certificates" | "companies" | "service";
 
 export interface NavEntry {
   key: PanelTab;
   label: string;
-  icon: "home" | "file" | "card" | "chat" | "people" | "money" | "work" | "sun";
+  icon: "home" | "file" | "card" | "chat" | "people" | "money" | "work" | "sun" | "award" | "building";
+  area?: string;
 }
 
 export const BASE_ENTRIES: NavEntry[] = [
@@ -23,13 +24,13 @@ export const ENDED_ENTRIES: NavEntry[] = [
   { key: "requests", label: "Cotizaciones", icon: "file" },
 ];
 
-const ICONS: Record<string, NavEntry["icon"]> = { home: "home", requests: "file", payments: "card", chat: "chat", customers: "people", quotes: "money", service: "work" };
+const ICONS: Record<string, NavEntry["icon"]> = { home: "home", requests: "file", payments: "card", chat: "chat", customers: "people", quotes: "money", certificates: "award", companies: "building", service: "work" };
 
 export function navEntries(state: { ready: boolean; ended: boolean; closed: boolean; parts?: Part[] | null }): NavEntry[] {
   if (!state.ready || state.closed) return [];
   if (state.ended) return ENDED_ENTRIES;
   if (!state.parts) return BASE_ENTRIES;
-  const entries = state.parts.map((part): NavEntry => ({ key: part.key, label: part.label, icon: ICONS[part.key] }));
+  const entries = state.parts.map((part): NavEntry => ({ key: part.key, label: part.label, icon: ICONS[part.key], ...(part.area ? { area: part.area } : {}) }));
   return entries.map((entry) => entry.key).join() === BASE_ENTRIES.map((entry) => entry.key).join() ? BASE_ENTRIES : entries;
 }
 
@@ -49,7 +50,7 @@ export function serviceLook(service: Pick<Service, "kind" | "area">): { area: Ar
   return { area, icon: known?.icon ?? "service" };
 }
 
-export type AttentionTarget = { kind: "payments" } | { kind: "request"; id: number } | { kind: "work"; id: number };
+export type AttentionTarget = { kind: "payments" } | { kind: "request"; id: number } | { kind: "work"; id: number } | { kind: "certificates"; id: number };
 
 export interface Attention {
   key: string;
@@ -99,7 +100,7 @@ export interface Found {
   key: string;
   title: string;
   where: string;
-  target: AttentionTarget | { kind: "service"; key: string } | { kind: "customers" | "quotes"; id: number };
+  target: AttentionTarget | { kind: "service"; key: string } | { kind: "customers" | "quotes" | "certificates"; id: number };
 }
 
 const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();

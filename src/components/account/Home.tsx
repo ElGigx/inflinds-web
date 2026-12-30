@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { inProgress } from "@/lib/client/projects";
 import type { NavEntry, PanelTab } from "@/lib/client/panel";
-import { formatDay, money, nextCharge, renewal, type Overview, type ProjectStart } from "@/lib/client/rules";
+import { shortDay } from "@/lib/client/certificates";
+import { formatDay, INTERVALS, money, nextCharge, renewal, type Overview, type ProjectStart, type Service } from "@/lib/client/rules";
 import { serviceLook } from "@/lib/client/panel";
 import { actionError, Icon, useResource, type PanelAccess } from "./parts";
 import { rowText, type Projects } from "./Work";
@@ -82,6 +83,12 @@ function Points({ access, base }: { access: PanelAccess; base: string }) {
   );
 }
 
+function serviceLine(service: Service): { text: string; late: boolean } {
+  const late = renewal(service).late;
+  const when = service.status === "paused" ? "En pausa" : service.status === "active" && service.next_on ? `${late ? "Venció " : ""}${shortDay(service.next_on)}` : "";
+  return { text: [INTERVALS[service.interval], when].filter(Boolean).join(" · "), late };
+}
+
 export interface AppTile extends NavEntry {
   count?: number;
 }
@@ -95,7 +102,7 @@ export function Apps({ apps, onApp }: { apps: AppTile[]; onApp: (key: PanelTab) 
       {apps.map((app) => (
         <li key={app.key}>
           <button type="button" data-app={app.key} onClick={() => onApp(app.key)}>
-            <span className={`app-icon area-${AREAS[app.key] ?? "none"}`}>
+            <span className={`app-icon area-${app.area ?? AREAS[app.key] ?? "none"}`}>
               <Icon name={app.icon} />
               {app.count ? <span className="app-count">{app.count > 99 ? "99+" : app.count}</span> : null}
             </span>
@@ -138,7 +145,7 @@ export default function Home({ access, base, overview, starts, projects, provide
             <h3>Tus servicios</h3>
             <ul className="cards">
               {overview.services.map((service) => {
-                const due = renewal(service);
+                const due = serviceLine(service);
                 const look = serviceLook(service);
                 return (
                   <li className="row" key={service.key} id={`service-${service.key}`} tabIndex={-1}>
@@ -147,7 +154,7 @@ export default function Home({ access, base, overview, starts, projects, provide
                     </span>
                     <div className="body">
                       <b>{service.name}</b>
-                      <div className={due.late ? "late small" : "mute small"}>{due.text}</div>
+                      <div className={due.late ? "late small clip" : "mute small clip"}>{due.text}</div>
                     </div>
                     <div className="value">{money(service.amount_cop)}</div>
                   </li>

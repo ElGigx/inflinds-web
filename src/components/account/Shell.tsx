@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import type { PanelTheme } from "@/lib/client/brand";
 import type { AccountSection } from "@/lib/client/entry";
 import { serviceLook, type NavEntry, type PanelTab } from "@/lib/client/panel";
@@ -31,7 +31,7 @@ export interface NavData {
   current: PanelTab | null;
   onPick: (key: PanelTab) => void;
   third?: { key: PanelTab; onHold: () => void; tip: boolean; onSeen: () => void };
-  counts?: Partial<Record<PanelTab, { value: number; label: string }>>;
+  counts?: Partial<Record<PanelTab, { value: number; label: string; late: boolean }>>;
 }
 
 function Menu({ data, done }: { data: MenuData; done: () => void }) {
@@ -164,7 +164,17 @@ function Brand({ theme }: { theme: PanelTheme }) {
   );
 }
 
+const FINE = "(hover: hover) and (pointer: fine)";
+
+function watchPointer(changed: () => void) {
+  const query = window.matchMedia(FINE);
+  query.addEventListener("change", changed);
+  return () => query.removeEventListener("change", changed);
+}
+
 function Bar({ nav }: { nav: NavData }) {
+  const mouse = useSyncExternalStore(watchPointer, () => window.matchMedia(FINE).matches, () => false);
+  const gesture = mouse ? "Haz clic derecho para cambiarlo" : "Déjalo presionado para cambiarlo";
   const timer = useRef(0);
   const held = useRef(false);
   const from = useRef({ x: 0, y: 0 });
@@ -185,7 +195,7 @@ function Bar({ nav }: { nav: NavData }) {
       {third?.tip ? (
         <div className="tip" role="status">
           <p>
-            <b>Este acceso lo eliges tú.</b> Déjalo presionado para cambiarlo. Con ratón, clic derecho.
+            <b>Este acceso lo eliges tú.</b> {gesture}.
           </p>
           <button type="button" className="link" onClick={third.onSeen}>
             Entendido
@@ -193,7 +203,7 @@ function Bar({ nav }: { nav: NavData }) {
         </div>
       ) : null}
       <span id="third-hint" hidden>
-        Déjalo presionado para cambiarlo
+        {gesture}
       </span>
       <ul>
         {nav.entries.map((entry) => {
@@ -244,7 +254,7 @@ function Bar({ nav }: { nav: NavData }) {
                 <span className="nav-icon">
                   <Icon name={entry.icon} />
                   {count && count.value > 0 ? (
-                    <span className="nav-count" aria-hidden="true">
+                    <span className={count.late ? "nav-count late" : "nav-count"} aria-hidden="true">
                       {count.value > 99 ? "99+" : count.value}
                     </span>
                   ) : null}

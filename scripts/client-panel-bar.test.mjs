@@ -35,7 +35,7 @@ test("an ended link keeps its two entries and no parts means no bar", () => {
 });
 
 test("nothing that leaves the bar is lost", () => {
-  assert.deepEqual(keys(destinations(PARTS, false)), ["customers", "quotes", "service", "requests", "payments", "chat"]);
+  assert.deepEqual(keys(destinations(PARTS, false)), ["customers", "quotes", "requests", "payments", "chat"]);
   assert.deepEqual(keys(destinations(BASE_ENTRIES, false)), ["requests", "payments", "chat"]);
 });
 
@@ -43,10 +43,10 @@ test("services stay out of the drawer until the person adds them", () => {
   const rows = destinations(PARTS, false);
   const services = [{ key: "subscription:1", name: "Sitio web" }];
   const plain = menuItems(rows, "chat", services, { hidden: [], added: [] });
-  assert.deepEqual(keys(plain.parts), ["customers", "quotes", "service", "requests", "payments"]);
+  assert.deepEqual(keys(plain.parts), ["customers", "quotes", "requests", "payments"]);
   assert.deepEqual(plain.services, []);
   const own = menuItems(rows, "chat", services, { hidden: ["quotes"], added: ["subscription:1"] });
-  assert.deepEqual(keys(own.parts), ["customers", "service", "requests", "payments"]);
+  assert.deepEqual(keys(own.parts), ["customers", "requests", "payments"]);
   assert.deepEqual(keys(own.services), ["subscription:1"]);
 });
 

@@ -381,6 +381,8 @@ html:has(.cp) {
 .cp .main-nav .nav-icon{position:relative;display:grid}
 .cp .main-nav .nav-label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cp .main-nav .nav-count{position:absolute;top:-5px;left:calc(100% - 9px);min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--cp-error);color:var(--cp-surface);font:700 11px/18px var(--cp-body);text-align:center;white-space:nowrap}
+.cp .main-nav .nav-count{background:var(--cp-selected);color:var(--cp-on-selected)}
+.cp .main-nav .nav-count.late{background:var(--cp-error);color:var(--cp-surface)}
 .cp .main-nav button[data-hold]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .cp .tip{position:absolute;left:12px;right:12px;bottom:calc(100% + var(--dockh) + 6px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;max-width:520px;margin:0 auto;padding:10px 14px;border-radius:var(--cp-r-lg);background:var(--cp-selected);color:var(--cp-on-selected);font-size:15px}
 .cp .tip p{flex:1 1 220px;margin:0}
@@ -414,6 +416,25 @@ html:has(.cp) {
 .cp .tip{position:static;order:2;margin:12px 0 0}
 .cp .main-nav:has(.tip){display:flex;flex-direction:column}
 }
+.cp .today-view h2,.cp .today-view .today{font-size:24px}
+.cp .today-view .section-head h2,.cp .today-view .next h2{font-size:20px}
+.cp .today-view .next .num{font-size:20px}
+.cp .today-view .section-head h2 small,.cp .today-view .link,.cp .today-view .act,.cp .today-view .soft,.cp .today-view .mute,.cp .today-view .late{font-size:15px}
+.cp .today-view b{font-size:17px}
+.cp .today-view .zones>section+section{margin-top:18px}
+.cp .today-view .more{justify-self:start;margin-top:-12px}
+.cp .row .body>.clip,.cp .row-link .body>.clip{display:block}
+.cp .strong{color:var(--cp-ink)}
+.cp a.act{text-decoration:none;color:var(--cp-on-action)}
+.cp .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.cp .sending{display:grid;gap:4px}
+.cp .sending progress{width:100%;height:8px;accent-color:var(--cp-brand-text)}
+.cp .file-field{display:grid;gap:6px}
+.cp .file-field p{margin:0}
+.cp .code-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--cp-line)}
+.cp .code-line>span{display:grid}
+.cp .code-line b{user-select:all;overflow-wrap:anywhere}
+.cp .split-list .cards>li{content-visibility:auto;contain-intrinsic-size:auto 84px}
 .cp .pick{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .cp .chosen{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 14px;border-radius:var(--cp-r-box);background:var(--cp-tint)}
 .cp .chosen>span{display:grid;min-height:48px;align-content:center}

@@ -20,7 +20,7 @@ test("without parts, or with the base parts, the menu stays as today", () => {
 });
 
 test("parts this panel does not build are left out", () => {
-  const parts = readParts({ parts: [part("certificates", "Certificados", 1), part("quotes", "Cotizaciones", 2)] });
+  const parts = readParts({ parts: [part("calendar", "Agenda", 1), part("quotes", "Cotizaciones", 2)] });
   assert.deepEqual(navEntries({ ...ready, parts }).map((entry) => entry.key), ["quotes"]);
 });
 

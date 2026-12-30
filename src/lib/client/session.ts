@@ -14,6 +14,7 @@ export interface Environment {
   fetch: typeof fetch;
   session: Storage;
   local: Storage;
+  request?: () => XMLHttpRequest;
 }
 
 export interface PendingLink {
@@ -69,6 +70,7 @@ export class ApiError extends Error {
 export function failureText(status: number, data: Record<string, unknown>): string {
   if (status === 401) return "Tu sesión venció. Entra de nuevo.";
   if (status === 0) return "No pudimos conectar. Revisa tu conexión e inténtalo de nuevo.";
+  if (status === 413) return "El archivo pesa más de lo que el servidor acepta. Sube uno más liviano.";
   if (status === 429) return "Demasiados intentos. Espera unos minutos y vuelve a probar.";
   if (status >= 500) return "Tuvimos un problema de nuestro lado. Inténtalo de nuevo en unos minutos.";
   const errors = data.errors;
@@ -206,6 +208,33 @@ export function createClient(env: Environment) {
     if (res.status === 401) dropPortal(sent);
     if (res.status < 200 || res.status >= 300) throw new ApiError(res.status, failureText(res.status, res.data), res.data);
     return res.data as T;
+  }
+
+  function upload<T>(path: string, form: FormData, onProgress: (share: number) => void): Promise<T> {
+    const sent = portalToken();
+    return new Promise((done, fail) => {
+      const call = env.request ? env.request() : new XMLHttpRequest();
+      call.open("POST", `${env.api}/portal-session${path}`);
+      call.setRequestHeader("Accept", "application/json");
+      if (sent) call.setRequestHeader("Authorization", `Bearer ${sent}`);
+      call.upload.onprogress = (event) => {
+        if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100));
+      };
+      call.onerror = () => fail(new ApiError(0, failureText(0, {})));
+      call.onabort = call.onerror;
+      call.onload = () => {
+        let data: Record<string, unknown> = {};
+        try {
+          data = JSON.parse(call.responseText) as Record<string, unknown>;
+        } catch {
+          data = {};
+        }
+        if (call.status === 401) dropPortal(sent);
+        if (call.status < 200 || call.status >= 300) return fail(new ApiError(call.status, failureText(call.status, data), data));
+        done(data as T);
+      };
+      call.send(form);
+    });
   }
 
   async function portalFile(path: string): Promise<Response> {
@@ -424,7 +453,7 @@ export function createClient(env: Environment) {
     drop(env.local, PAY_KEY);
   }
 
-  return { accountToken, portalToken, reply, portal, portalFile, open, authorize, decline, askAgain, openedByAccess, holder, keepAccount, acceptInvitation, finishReturn, signOut, keepEntry, entryUrl, rememberPayment, returningPayment, forgetPayment };
+  return { accountToken, portalToken, reply, portal, portalFile, upload, open, authorize, decline, askAgain, openedByAccess, holder, keepAccount, acceptInvitation, finishReturn, signOut, keepEntry, entryUrl, rememberPayment, returningPayment, forgetPayment };
 }
 
 export type Client = ReturnType<typeof createClient>;
