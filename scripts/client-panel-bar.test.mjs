@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { barEntries, createOptions, destinations, menuItems, readPrefs, writePrefs } from "../src/lib/client/panel-bar.ts";
 import { BASE_ENTRIES, ENDED_ENTRIES } from "../src/lib/client/panel.ts";
 import { readPlace, writePlace } from "../src/lib/client/place.ts";
+import { readPrice, showPrice } from "../src/lib/client/work-parts.ts";
 
 const PARTS = [
   { key: "home", label: "Inicio", icon: "home" },
@@ -79,4 +80,17 @@ test("today has its own address", () => {
   const search = writePlace("", { tab: "today", section: null, request: null, work: null, site: null });
   assert.equal(search, "?tab=today");
   assert.equal(readPlace(search).tab, "today");
+});
+
+test("prices show thousands and keep decimals", () => {
+  assert.equal(showPrice("1200000"), "1.200.000");
+  assert.equal(showPrice("1200.5"), "1.200,5");
+  assert.equal(showPrice("1200."), "1.200,");
+  assert.equal(showPrice(""), "");
+  assert.equal(readPrice("1.200.000"), "1200000");
+  assert.equal(readPrice("1.200,5"), "1200.5");
+  assert.equal(readPrice("1200.5", true), "1200.5");
+  assert.equal(readPrice("1.200", true), "1200");
+  assert.equal(readPrice("1.20"), "120");
+  assert.equal(readPrice("$ 4a5"), "45");
 });

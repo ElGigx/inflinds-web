@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { formatDay } from "@/lib/client/rules";
-import { customerName, dayOf, lineItems, lineProblem, quoteName, STATUS, statusView, sumOf, type Customer, type CustomerPage, type Guard, type Line, type Product, type Quote, type QuotePage } from "@/lib/client/work-parts";
+import { customerName, dayOf, lineItems, lineProblem, quoteName, readPrice, showPrice, STATUS, statusView, sumOf, type Customer, type CustomerPage, type Guard, type Line, type Product, type Quote, type QuotePage } from "@/lib/client/work-parts";
 import { Icon, Loading, Modal, openFile, useResource, type PanelAccess } from "./parts";
 import ViewHead from "./ViewHead";
 import { amount, Back, Failed, failureLine, Split, useSettled } from "./work-shared";
@@ -97,40 +97,71 @@ function Catalog({ access, base, onAdd }: { access: PanelAccess; base: string; o
   );
 }
 
-function CustomerSelect({ access, base, chosen, onPick }: { access: PanelAccess; base: string; chosen: Customer | null; onPick: (customer: Customer | null) => void }) {
+function PriceInput({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  return (
+    <input
+      type="text"
+      inputMode="decimal"
+      autoComplete="off"
+      value={showPrice(value)}
+      onChange={(event) => {
+        const node = event.target;
+        const native = event.nativeEvent as InputEvent;
+        const at = node.selectionStart ?? node.value.length;
+        const text = native.data === "." ? `${node.value.slice(0, at - 1)},${node.value.slice(at)}` : node.value;
+        const next = readPrice(text, native.inputType === "insertFromPaste");
+        const before = text.slice(0, at).replace(/[^\d,]/g, "").length;
+        onChange(next);
+        requestAnimationFrame(() => {
+          const shown = showPrice(next);
+          let index = 0;
+          for (let seen = 0; index < shown.length && seen < before; index += 1) if (shown[index] !== ".") seen += 1;
+          if (document.activeElement === node) node.setSelectionRange(index, index);
+        });
+      }}
+    />
+  );
+}
+
+function CustomerPick({ access, base, onPick }: { access: PanelAccess; base: string; onPick: (customer: Customer) => void }) {
   const [text, setText] = useState("");
   const wanted = useSettled(text.trim());
-  const query = new URLSearchParams({ per_page: String(PAGE), ...(wanted ? { q: wanted } : {}) });
-  const found = useResource<CustomerPage>(access, `${base}/customers?${query}`);
+  const found = useResource<CustomerPage>(access, wanted ? `${base}/customers?${new URLSearchParams({ per_page: "5", q: wanted })}` : null);
   const rows = found.data?.data ?? [];
-  const options = chosen && !rows.some((row) => row.id === chosen.id) ? [chosen, ...rows] : rows;
 
   return (
-    <>
-    <label>
-      Buscar cliente guardado
-      <input
-        type="search"
-        autoComplete="off"
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") event.preventDefault();
-        }}
-      />
-    </label>
-    <label>
-      Cliente guardado
-      <select value={chosen?.id ?? ""} onChange={(event) => onPick(options.find((row) => row.id === Number(event.target.value)) ?? null)}>
-        <option value="">Escribir los datos</option>
-        {options.map((row) => (
-          <option key={row.id} value={row.id}>
-            {customerName(row)}
-          </option>
-        ))}
-      </select>
-    </label>
-    </>
+    <div className="pick">
+      <label>
+        Cliente guardado
+        <input
+          type="search"
+          autoComplete="off"
+          placeholder="Busca por nombre"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") event.preventDefault();
+          }}
+        />
+      </label>
+      {found.error ? <Failed error={found.error} retry={found.reload} /> : null}
+      {rows.length > 0 && text.trim() ? (
+        <ul className="cards" aria-label="Clientes encontrados">
+          {rows.map((row) => (
+            <li key={row.id}>
+              <button type="button" className="row-link" onClick={() => onPick(row)}>
+                <span className="body">
+                  <b>{customerName(row)}</b>
+                  <span className="mute small">{row.phone ?? row.email}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : found.data && wanted ? (
+        <p className="mute small">Ninguno con ese nombre. Escribe los datos abajo.</p>
+      ) : null}
+    </div>
   );
 }
 
@@ -155,6 +186,11 @@ function QuoteForm({ access, base, quote, seed, pickCustomer, onSaved, onCancel 
       <input type={type} maxLength={150} autoComplete="off" value={fields[key]} onChange={(event) => setFields({ ...fields, [key]: event.target.value })} />
     </label>
   );
+
+  const choose = (customer: Customer | null) => {
+    setLead(customer);
+    setFields({ ...fields, customer_name: customer?.name ?? "", customer_company: customer?.company ?? "", customer_phone: customer?.phone ?? "", customer_email: customer?.email ?? "" });
+  };
 
   const change = (at: number, patch: Partial<Line>) => setLines(lines.map((line, index) => (index === at ? { ...line, ...patch } : line)));
 
@@ -181,21 +217,25 @@ function QuoteForm({ access, base, quote, seed, pickCustomer, onSaved, onCancel 
   return (
     <form className="form work-form" onSubmit={(event) => void submit(event)}>
       <h2>{quote ? "Editar cotización" : "Nueva cotización"}</h2>
-      {!quote && pickCustomer ? (
-        <CustomerSelect
-          access={access}
-          base={base}
-          chosen={lead}
-          onPick={(customer) => {
-            setLead(customer);
-            setFields({ ...fields, customer_name: customer?.name ?? "", customer_company: customer?.company ?? "", customer_phone: customer?.phone ?? "", customer_email: customer?.email ?? "" });
-          }}
-        />
-      ) : null}
-      {field("customer_name", "Nombre del cliente")}
-      {field("customer_company", "Empresa")}
-      {field("customer_phone", "Teléfono", "tel")}
-      {field("customer_email", "Correo", "email")}
+      {!quote && lead?.name ? (
+        <div className="chosen">
+          <span>
+            <b>{lead.name}</b>
+            <span className="mute small">{[lead.company, lead.phone, lead.email].filter(Boolean).join(" · ")}</span>
+          </span>
+          <button type="button" className="link" onClick={() => choose(null)}>
+            Cambiar
+          </button>
+        </div>
+      ) : (
+        <>
+          {!quote && pickCustomer ? <CustomerPick access={access} base={base} onPick={choose} /> : null}
+          {field("customer_name", "Nombre del cliente")}
+          {field("customer_company", "Empresa")}
+          {field("customer_phone", "Teléfono", "tel")}
+          {field("customer_email", "Correo", "email")}
+        </>
+      )}
       {saved ? (
         <>
           {lines.length > 0 ? (
@@ -215,7 +255,7 @@ function QuoteForm({ access, base, quote, seed, pickCustomer, onSaved, onCancel 
                     </label>
                     <label>
                       Precio
-                      <input type="number" inputMode="decimal" min="0" step="any" value={line.unit} onChange={(event) => change(at, { unit: event.target.value })} />
+                      <PriceInput value={line.unit} onChange={(unit) => change(at, { unit })} />
                     </label>
                   </div>
                 </li>
@@ -260,6 +300,8 @@ function Detail({ access, base, id, editing, onEditing, onItem, onChanged }: { a
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [asking, setAsking] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [shared, setShared] = useState<{ url: string; sent: boolean | null; copied: boolean } | null>(null);
   const quote = found.data;
   const back = <Back label="Cotizaciones" onClick={() => onItem(null)} />;
 
@@ -308,6 +350,21 @@ function Detail({ access, base, id, editing, onEditing, onItem, onChanged }: { a
   const move = (step: "confirm" | "send") => run(() => access.client.portal(`${base}/quotes/${id}/${step}`, "POST", {}), true);
   const pdf = () => run(async () => openFile(await access.client.portalFile(`${base}/quotes/${id}/pdf`), `cotizacion-${quote.number ?? id}.pdf`), false);
   const state = statusView(quote);
+  const share = (deliver: "email" | null) => {
+    setSharing(false);
+    void run(async () => {
+      const reply = await access.client.portal<{ url: string; delivery: { sent: boolean } | null }>(`${base}/quotes/${id}/share`, "POST", deliver ? { deliver } : {});
+      setShared({ url: reply.url, sent: reply.delivery ? reply.delivery.sent : null, copied: false });
+    }, true);
+  };
+  const copy = async (url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setShared((previous) => (previous ? { ...previous, copied: true } : previous));
+    } catch {
+      setError("No pudimos copiarlo. Selecciona el enlace y cópialo.");
+    }
+  };
 
   return (
     <>
@@ -375,7 +432,41 @@ function Detail({ access, base, id, editing, onEditing, onItem, onChanged }: { a
           <Icon name="file" />
           PDF
         </button>
+        {quote.can?.share ? (
+          <button type="button" className="soft" disabled={busy} onClick={() => setSharing(true)}>
+            <Icon name="send" />
+            Compartir
+          </button>
+        ) : null}
       </div>
+      {quote.can?.share === false && quote.share_reason ? <p className="mute small">{quote.share_reason}</p> : null}
+      {shared ? (
+        <div className="band" role="status">
+          <span>{shared.sent === true ? `Enviada a ${quote.customer_email}.` : shared.sent === false ? "No pudimos enviar el correo. Comparte este enlace:" : "Enlace para tu cliente:"}</span>
+          <span className="share-url">{shared.url}</span>
+          <button type="button" className="link" onClick={() => void copy(shared.url)}>
+            {shared.copied ? "Copiado" : "Copiar enlace"}
+          </button>
+        </div>
+      ) : null}
+      {sharing ? (
+        <Modal title="¿Compartir?" onClose={() => setSharing(false)}>
+          <p>{quote.customer_email ? `El correo le llega a ${quote.customer_email} con un enlace para verla y aceptarla.` : "Se crea un enlace para que tu cliente la vea y la acepte."}</p>
+          <div className="links">
+            {quote.customer_email ? (
+              <button type="button" className="act" onClick={() => share("email")}>
+                Enviar por correo
+              </button>
+            ) : null}
+            <button type="button" className="soft" onClick={() => share(null)}>
+              Solo crear el enlace
+            </button>
+            <button type="button" className="link" onClick={() => setSharing(false)}>
+              Cancelar
+            </button>
+          </div>
+        </Modal>
+      ) : null}
       {asking ? (
         <Modal title="¿Confirmar?" onClose={() => setAsking(false)}>
           <p>Recibe su número y ya no se puede editar.</p>

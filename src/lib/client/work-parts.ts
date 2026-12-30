@@ -7,8 +7,9 @@ export interface Part {
 }
 
 export interface Guard {
-  can?: { create: boolean; edit: boolean };
+  can?: { create: boolean; edit: boolean; share?: boolean };
   reason?: string | null;
+  share_reason?: string | null;
 }
 
 export interface Customer {
@@ -163,4 +164,16 @@ const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toL
 export function matchQuotes(rows: Quote[], text: string): Quote[] {
   const wanted = plain(text.trim());
   return wanted ? rows.filter((row) => plain(`${row.number ?? ""} ${row.customer_name ?? ""} ${row.customer_company ?? ""}`).includes(wanted)) : [];
+}
+
+export function showPrice(raw: string): string {
+  const [whole, decimals] = raw.split(".");
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return decimals === undefined ? grouped : `${grouped},${decimals}`;
+}
+
+export function readPrice(typed: string, pasted = false): string {
+  const text = pasted && /^\s*\d+\.\d{1,2}\s*$/.test(typed) ? typed.replace(".", ",") : typed;
+  const [whole, ...rest] = text.replace(/[^\d,]/g, "").split(",");
+  return rest.length === 0 ? whole : `${whole}.${rest.join("").slice(0, 2)}`;
 }
