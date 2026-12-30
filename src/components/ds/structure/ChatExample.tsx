@@ -12,7 +12,7 @@ const START: Message[] = [
   { who: "me", name: "Yo", text: "Claro, ya la preparo", voice: "0:07" },
   { who: "me", name: "Yo", text: "Te la envío en un momento" },
   { who: "team", name: "Laura, compañera", text: "Yo reviso las existencias" },
-  { who: "note", name: "Nota · solo el equipo", text: "Factura a nombre del local" },
+  { who: "note", name: "Nota · solo tu equipo", text: "Factura a nombre del local" },
   { who: "ai", name: "IA", text: "Hay blanco y blanco hueso. ¿Cuál pongo en la cotización?" },
 ];
 

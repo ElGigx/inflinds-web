@@ -63,7 +63,7 @@ export default function ComposerExample() {
     <div className="space-y-3">
       <div className="flex flex-wrap gap-x-5">
         <Toggle label="Sin saldo" on={empty} onChange={setEmpty} />
-        <Toggle label="Nota interna" on={note} onChange={(on) => { setNote(on); setMenu(null); setStatus(""); setOpen(on); }} />
+        <Toggle label="Nota interna" on={note} onChange={(on) => { setNote(on); setText(""); setMenu(null); setStatus(""); setOpen(on); }} />
       </div>
       <div className="ds-stage flex h-80 flex-col justify-end rounded-2xl p-3" onKeyDown={onKeyDown}>
         <p aria-live="polite" className="mb-auto text-center text-sm font-bold text-ink">
