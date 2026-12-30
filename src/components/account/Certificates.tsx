@@ -520,8 +520,10 @@ export default function Certificates({ access, base, page: found, dues, companie
                       <button type="button" className="row-link" aria-current={shown === row.id ? "true" : undefined} onClick={() => onItem(row.id)}>
                         <span className="body">
                           <b className="clip">{row.recipient_name}</b>
-                          <span className="mute small clip">{[row.achievement_name, row.issuer?.name].filter(Boolean).join(" · ")}</span>
-                          <span className={state.late ? "late small" : state.strong ? "strong small" : "mute small"}>{state.text}</span>
+                          <span className="small clip">
+                            <span className={state.late ? "late" : state.strong ? "strong" : "mute"}>{state.text}</span>
+                            <span className="mute">{[row.achievement_name, row.issuer?.name].filter(Boolean).map((part) => ` · ${part}`).join("")}</span>
+                          </span>
                         </span>
                         <Icon name="next" />
                       </button>
