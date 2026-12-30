@@ -627,7 +627,7 @@ function Detail({ start, back, ...props }: WorkProps & { start: ProjectStart; ba
     close(true);
     props.onTarget(null);
     props.onSpare(text);
-    setNote({ tone: "", text: "Otra persona ya respondió esta etapa. Tu lista no se envió: sigue aquí abajo por si quieres mandarla por el chat." });
+    setNote({ tone: "", text: "Otra persona ya respondió esta etapa. Tu lista no se envió: quedó en el Chat por si quieres mandarla." });
   }
 
   function resend(stage: Stage) {

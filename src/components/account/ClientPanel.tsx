@@ -537,7 +537,6 @@ function Panel(props: PanelProps) {
     if (text) {
       if (flow.started) flow.meet(text);
       else flow.begin(text, true);
-      props.setDraft("");
     }
     props.setTab("requests");
     props.setRequestView({ kind: "new" });
@@ -699,7 +698,7 @@ function Panel(props: PanelProps) {
       ? {
           name: person?.name ?? "",
           products: products(person?.linked ?? []),
-          services: view?.services ?? [],
+          services: ended ? [] : (view?.services ?? []),
           section,
           accountSections: props.accountSections,
           businesses: (businesses ?? []).map((entry) => ({ id: entry.site_id, name: entry.name ?? `Negocio ${entry.site_id}` })),
@@ -717,6 +716,8 @@ function Panel(props: PanelProps) {
   const waits = projectRows.flatMap((start) => waitOf(start, start.project ? (projects.rows[start.project.id]?.project ?? null) : null) ?? []);
   const notices = ended ? attention(view, [], [], []) : attention(view, requestRows, projectRows, waits);
   const entries = navEntries({ ready, ended, closed });
+  const checked = ended ? view !== null : view !== null && requests.data !== null && !requests.error && !starts.loading && !works.loading && !projects.loading && !worksFailed;
+  const unchecked = checked ? null : shared ? "Ahora no podemos revisar tus pagos." : "Todavía no pudimos revisar todo.";
   const soughtText = sought.site === siteId ? sought.text : "";
   const finder =
     canAsk && !section && !asking && !target && !threadPath ? (
@@ -859,9 +860,9 @@ function Panel(props: PanelProps) {
           ) : null}
           {props.returning && (props.returning.siteId === null || props.returning.siteId === siteId) ? <Confirming access={access} base={base} payKey={props.returning.key} onDone={refresh} /> : null}
           {shared && shownTab !== "chat" && shownTab !== "requests" ? null : shownTab === "chat" ? (
-            <div className="list">
+            <div className="list chat">
               <section>
-                <h2>Conversación</h2>
+                <h2 className="sr">Conversación</h2>
                 <Thread key={base} access={access} path={`${base}/messages`} provider={provider} version={props.chatVersion} />
               </section>
             </div>
@@ -972,7 +973,7 @@ function Panel(props: PanelProps) {
       theme={theme}
       menu={menu}
       nav={{ entries, current: section ? null : shownTab, onPick: goTo }}
-      bell={ready && !closed ? <Bell items={notices} onOpen={openTarget} /> : undefined}
+      bell={ready && !closed ? <Bell items={notices} unchecked={unchecked} onOpen={openTarget} /> : undefined}
       dock={composer ?? finder}
     >
       {body}

@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { Attention, AttentionTarget } from "@/lib/client/panel";
 import { Icon, Modal } from "./parts";
 
-export default function Bell({ items, onOpen }: { items: Attention[]; onOpen: (target: AttentionTarget) => void }) {
+export default function Bell({ items, unchecked, onOpen }: { items: Attention[]; unchecked: string | null; onOpen: (target: AttentionTarget) => void }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -19,7 +19,7 @@ export default function Bell({ items, onOpen }: { items: Attention[]; onOpen: (t
       </button>
       {open ? (
         <Modal title="Por atender" anchored onClose={() => setOpen(false)}>
-          {items.length === 0 ? <p className="mute">Nada pendiente de tu parte.</p> : null}
+          {unchecked ? <p className="mute">{unchecked}</p> : items.length === 0 ? <p className="mute">Nada pendiente de tu parte.</p> : null}
           <ul className="notes">
             {items.map((item) => (
               <li key={item.key}>

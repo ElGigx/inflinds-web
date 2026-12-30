@@ -61,6 +61,7 @@
 .cp .services{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;align-content:start}
 .cp .night{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;border-radius:var(--cp-r-card);padding:14px 20px;background:var(--cp-night);color:var(--cp-night-ink)}
 .cp .night .lbl{font-size:15px;color:var(--cp-night-muted)}
+@media(max-width:700px){.cp .night{padding-inline:16px}.cp .home .night .num{font-size:19px}}
 .cp .night .num{font-size:21px;line-height:1.2;white-space:nowrap}
 .cp .night .sum{color:var(--cp-night-hi)}
 .cp .night .link{display:none;color:var(--cp-night-ink)}
@@ -228,7 +229,7 @@ html:has(.cp) {
 }
 
 .cp .send.go{background:var(--cp-action);color:var(--cp-on-action);border-radius:50%}
-.cp:has(.panel-view .act) .send.go{background:var(--cp-chip);color:var(--cp-ink)}
+.cp:has(.panel-view .act:not([hidden] .act)) .send.go{background:var(--cp-chip);color:var(--cp-ink)}
 .cp .top-end{margin-left:auto}
 .cp .bell{position:relative}
 .cp .count{position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--cp-selected);color:var(--cp-on-selected);font:700 12px/18px var(--cp-body);text-align:center}
@@ -245,7 +246,7 @@ html:has(.cp) {
 .cp label.find:focus-within{box-shadow:inset 0 0 0 2px var(--cp-focus)}
 .cp .find input:not([type=checkbox]):not([type=radio]){flex:1;width:0;border:0;outline:0;padding:0;background:none}
 .cp button.ask-new{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:0 18px;border-radius:999px;font:700 16px var(--cp-body);white-space:nowrap;background:var(--cp-action);color:var(--cp-on-action)}
-.cp:has(.panel-view .act) button.ask-new{background:var(--cp-surface);color:var(--cp-ink);box-shadow:inset 0 0 0 1px var(--cp-write-line)}
+.cp:has(.panel-view .act:not([hidden] .act)) button.ask-new{background:var(--cp-surface);color:var(--cp-ink);box-shadow:inset 0 0 0 1px var(--cp-write-line)}
 .cp:has(.subform) .dock:has(.finder){visibility:hidden}
 .cp .found{max-height:40dvh;overflow-y:auto;margin-bottom:8px;border-radius:var(--cp-r-box);background:var(--cp-surface);box-shadow:inset 0 0 0 1px var(--cp-edge)}
 .cp .found button,.cp .notes button,.cp .choose button{display:grid;width:100%;min-height:48px;align-content:center;padding:6px 14px;text-align:left;border-radius:var(--cp-r-field)}
@@ -254,7 +255,8 @@ html:has(.cp) {
 .cp .notes li+li{border-top:1px solid var(--cp-line)}
 .cp .choose button{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .cp .choose button[aria-pressed="true"]{background:var(--cp-selected);color:var(--cp-on-selected);font-weight:700}
-.cp .modal.pop{width:min(360px,100% - 32px)}
+@media(min-width:768px){.cp .modal.pop{width:min(360px,100% - 32px)}}
+.cp .chat{display:flex;flex-direction:column;justify-content:flex-end;min-height:calc(100dvh - var(--top) - var(--navh) - var(--dockh) - 44px)}
 .cp .view-head{display:flex;align-items:center;gap:6px;min-height:48px;margin:6px 0 8px}
 .cp .view-head h2{margin:0;font-size:28px;white-space:nowrap}
 .cp .view-switch{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 6px;font-weight:700;font-size:16px;white-space:nowrap}
@@ -265,7 +267,7 @@ html:has(.cp) {
 .cp .cards{border-radius:var(--cp-r-lg);background:var(--cp-surface);box-shadow:0 0 0 1px var(--cp-edge);margin:1px}
 .cp .cards>li{border-top:1px solid var(--cp-line);padding-inline:14px}
 .cp .cards>li:first-child{border-top:0}
-.cp .row-link{display:flex;align-items:center;gap:10px;width:100%;min-height:64px;text-align:left}
+.cp .row-link{display:flex;align-items:center;gap:10px;width:100%;min-height:64px;padding-block:10px;text-align:left}
 .cp .row-link .body{display:grid;flex:1}
 .cp .row-link .value{font-weight:700;white-space:nowrap}
 .cp .row-link svg.i{width:18px;height:18px;color:var(--cp-muted)}
@@ -284,6 +286,8 @@ html:has(.cp) {
 .cp .view-head h2{font-size:23px}
 .cp .view-switch{font-size:15px}
 .cp button.ask-new{padding:0 12px;font-size:15px}
+.cp .find svg.i{display:none}
+.cp .find input:not([type=checkbox]):not([type=radio]){font-size:15px}
 .cp .top .brand{font-size:23px}
 }
 @media(min-width:768px){
