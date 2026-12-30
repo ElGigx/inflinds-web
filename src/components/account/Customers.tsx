@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { formatDay } from "@/lib/client/rules";
 import { customerAnswers, customerName, dayOf, quoteName, statusView, whatsappLink, type Customer, type CustomerPage, type Guard, type QuotePage } from "@/lib/client/work-parts";
-import { Icon, Loading, More, useResource, type PanelAccess } from "./parts";
+import { Icon, Loading, Modal, More, useResource, type PanelAccess } from "./parts";
+import Photos from "./Photos";
 import ViewHead from "./ViewHead";
 import { Aside, amount, Back, Failed, failureLine, RecordHead, Split, useFrame, useSettled, useWide } from "./work-shared";
 
@@ -114,6 +115,49 @@ function CustomerQuotes({ access, base, id, onOpen }: { access: PanelAccess; bas
   );
 }
 
+function StageFact({ customer, busy, onMove }: { customer: Customer; busy: boolean; onMove: (stage: number) => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        className="stage-fact"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        disabled={busy}
+        onClick={(event) => {
+          event.currentTarget.focus();
+          setOpen(true);
+        }}
+      >
+        <span className="sr">Cambiar etapa: </span>
+        {customer.stage?.name ?? "Sin etapa"}
+        <Icon name="chevron" />
+      </button>
+      {open ? (
+        <Modal title="Etapa" anchored onClose={() => setOpen(false)}>
+          <ul className="choose">
+            {customer.stages?.map((stage) => (
+              <li key={stage.id}>
+                <button
+                  type="button"
+                  aria-pressed={stage.id === customer.stage?.id}
+                  onClick={() => {
+                    setOpen(false);
+                    if (stage.id !== customer.stage?.id) onMove(stage.id);
+                  }}
+                >
+                  {stage.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Modal>
+      ) : null}
+    </>
+  );
+}
+
 function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onOpenQuote, onChanged }: { access: PanelAccess; base: string; id: number; editing: boolean; onEditing: (editing: boolean) => void; onItem: Props["onItem"]; onQuote: Props["onQuote"]; onOpenQuote: Props["onOpenQuote"]; onChanged: () => void }) {
   const found = useResource<Customer & Guard>(access, `${base}/customers/${id}`);
   const [busy, setBusy] = useState(false);
@@ -176,17 +220,18 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onOpenQu
   };
 
   const tucked = desk && talking;
-  const movable = !desk && Boolean(customer.can?.edit) && (customer.stages?.length ?? 0) > 0;
+  const movable = Boolean(customer.can?.edit) && (customer.stages?.length ?? 0) > 0;
+  const photos = customer.photos ?? [];
   const chat = whatsappLink(customer.phone);
-  const facts: [string, string][] = [
+  const facts: [string, ReactNode][] = [
     ...([
+      ["Etapa", movable ? <StageFact key="stage" customer={customer} busy={busy} onMove={(stage) => void move(stage)} /> : customer.stage?.name],
       ["Empresa", customer.company],
       ["Teléfono", customer.phone],
       ["Correo", customer.email],
-      ["Etapa", movable ? null : customer.stage?.name],
       ["Atendido", customer.attended && customer.attended_at ? formatDay(dayOf(customer.attended_at)) : null],
       ["Llegó", customer.created_at ? formatDay(customer.created_at) : null],
-    ].filter((row) => row[1]) as [string, string][]),
+    ].filter((row) => row[1]) as [string, ReactNode][]),
     ...customerAnswers(customer),
   ];
 
@@ -194,7 +239,7 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onOpenQu
     <>
       {back}
       <RecordHead title={customerName(customer)}>
-        {desk && (tucked || customer.can?.edit || onQuote) ? (
+        {tucked || customer.can?.edit ? (
           <More label="Más del cliente">
             {(close) => (
               <ul className="choose">
@@ -213,8 +258,6 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onOpenQu
                 {[
                   tucked && customer.can?.edit && !customer.attended ? { label: "Marcar como atendido", run: () => void attend() } : null,
                   customer.can?.edit ? { label: "Editar", run: () => onEditing(true) } : null,
-                  onQuote ? { label: "Hacer cotización", run: () => onQuote(customer) } : null,
-                  ...(customer.can?.edit ? (customer.stages ?? []).filter((stage) => stage.id !== customer.stage?.id).map((stage) => ({ label: `Pasar a ${stage.name}`, run: () => void move(stage.id) })) : []),
                 ].map((action) =>
                   action ? (
                     <li key={action.label}>
@@ -252,6 +295,25 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onOpenQu
           ) : null}
         </div>
       ) : null}
+      {onQuote || (!tucked && customer.can?.edit && !customer.attended) ? (
+        <div className="links">
+          {onQuote ? (
+            <button type="button" className="act" onClick={() => onQuote(customer)}>
+              Hacer cotización
+            </button>
+          ) : null}
+          {!tucked && customer.can?.edit && !customer.attended ? (
+            <button type="button" className={onQuote ? "soft" : "act"} disabled={busy} onClick={() => void attend()}>
+              Marcar como atendido
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+      {result ? (
+        <p className={result.ok ? "ok" : "error"} role={result.ok ? "status" : "alert"}>
+          {result.text}
+        </p>
+      ) : null}
       {facts.length > 0 ? (
         <dl className="facts">
           {facts.map(([label, value]) => (
@@ -262,41 +324,7 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onOpenQu
           ))}
         </dl>
       ) : null}
-      {movable ? (
-        <label className="stage">
-          Etapa
-          <select value={customer.stage?.id ?? ""} disabled={busy} onChange={(event) => void move(Number(event.target.value))}>
-            {customer.stage ? null : <option value="">Sin etapa</option>}
-            {customer.stages?.map((stage) => (
-              <option key={stage.id} value={stage.id}>
-                {stage.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      ) : null}
-      {result ? (
-        <p className={result.ok ? "ok" : "error"} role={result.ok ? "status" : "alert"}>
-          {result.text}
-        </p>
-      ) : null}
-      <div className="links" hidden={tucked}>
-        {customer.can?.edit && !customer.attended ? (
-          <button type="button" className="act" disabled={busy} onClick={() => void attend()}>
-            Marcar como atendido
-          </button>
-        ) : null}
-        {!desk && customer.can?.edit ? (
-          <button type="button" className="soft" onClick={() => onEditing(true)}>
-            Editar
-          </button>
-        ) : null}
-        {!desk && onQuote ? (
-          <button type="button" className="link" onClick={() => onQuote(customer)}>
-            Hacer cotización
-          </button>
-        ) : null}
-      </div>
+      {photos.length > 0 ? <Photos access={access} base={`${base}/customers/${id}`} photos={photos} /> : null}
       {onOpenQuote ? <CustomerQuotes access={access} base={base} id={id} onOpen={onOpenQuote} /> : null}
     </>
   );

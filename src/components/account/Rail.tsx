@@ -33,7 +33,7 @@ export function RailHead({ theme, open, onToggle }: { theme: PanelTheme; open: b
   );
 }
 
-export function Fly({ id, label, icon, current, children }: { id: string; label: string; icon: ReactNode; current?: boolean; children: (close: () => void) => ReactNode }) {
+export function Fly({ id, label, icon, current, saved, children }: { id: string; label: string; icon: ReactNode; current?: boolean; saved?: { show: () => void; hide: () => void; close: () => void } | null; children: (close: () => void) => ReactNode }) {
   const [open, setOpen] = useState(false);
   const timer = useRef(0);
   const root = useRef<HTMLDivElement>(null);
@@ -65,13 +65,18 @@ export function Fly({ id, label, icon, current, children }: { id: string; label:
     <div
       ref={root}
       className="fly"
-      onMouseEnter={show}
-      onMouseLeave={leave}
+      onMouseEnter={saved ? saved.show : show}
+      onMouseLeave={() => {
+        saved?.hide();
+        leave();
+      }}
       onBlur={(event) => {
         if (!root.current?.contains(event.relatedTarget as Node | null)) leave();
       }}
       onKeyDown={(event) => {
-        if (event.key === "Escape" && open) back();
+        if (event.key !== "Escape") return;
+        saved?.close();
+        if (open) back();
       }}
     >
       <button
@@ -81,9 +86,14 @@ export function Fly({ id, label, icon, current, children }: { id: string; label:
         aria-current={current ? "true" : undefined}
         aria-expanded={open}
         onFocus={() => {
-          if (!skip.current) show();
+          if (skip.current) return;
+          if (saved) saved.show();
+          else show();
         }}
-        onClick={show}
+        onClick={() => {
+          saved?.close();
+          show();
+        }}
       >
         <span className="nav-icon">{icon}</span>
         <span className="nav-label">{label}</span>

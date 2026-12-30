@@ -180,4 +180,19 @@ Load limits passed over, written down: with the three blocks open at rest the co
 
 Captured fields as sent today: the quote form of a delivered site sends type of work, neighbourhood or town, measurements, description and files. It does not send an option or a colour, and the server does not keep the second WhatsApp number. The server keeps the number of files, but the portal customer response does not include the files.
 
-From 768 to 1023 nothing changed: the menu button stays, the short rail shows only the bar sections (no group marks), one list or one record shows at a time and the X returns to the list.
+From 768 to 1023 see the next section.
+
+## Daily actions, form photos and tablet (2026-12-30)
+
+| What there was | Where it is now | Checked |
+|---|---|---|
+| "Hacer cotización" in the record overflow (computer) | The one filled button of the record, phone and computer, when the business quotes | `panel-screens.mjs` client |
+| Stage in the overflow (computer), selector (phone) | The stage fact itself, tapped to change | `panel-screens.mjs` client |
+| "Editar" | Record overflow on every size | `panel-screens.mjs` client |
+| "Marcar como atendido" filled | Soft button next to "Hacer cotización"; still in the overflow while talking | Screenshots |
+| Form photos: only a count | Thumbnails on the record (one strip on a phone), large viewer with arrows and Escape. Server: `GET customers/{lead}/photos/{file}`, same permission as the record, images only | Server tests; panel against a mock |
+| Second WhatsApp number of the form | Kept on the record as "Otro WhatsApp". Not added to `lead_whatsapp_numbers`: a pending row holds back notices for any later lead with that phone | Server test |
+| Menu button from 768 to 1023 | Gone. 72 rail with the group marked: groups and "Mi cuenta" (business, Abrir Merez, products, account, third access, sign out) and "Editar menú" at the bottom | `panel-screens.mjs` client at 768 |
+| Stowed list reachable only with the X | Pointing at or focusing the current access brings it over the content without moving the centre; Escape, its X or leaving closes it | `panel-screens.mjs` client |
+
+Photos sent as PDF or other files are counted in "Archivos adjuntos" but not listed. All panel checks are against mocks: no real server, no real phone.

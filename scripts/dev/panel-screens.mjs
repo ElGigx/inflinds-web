@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { deflateSync } from "node:zlib";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -1051,7 +1052,7 @@ async function active(size) {
     const page = await open({ ...size, search });
     await wait(400);
     const found = await page.evaluate(marks);
-    const expected = width >= 1024 ? [wanted] : ["home", "today"].includes(wanted) ? [wanted] : [];
+    const expected = width >= 768 ? [wanted] : ["home", "today"].includes(wanted) ? [wanted] : [];
     report[`${width} active ${search || "home"}`] = found;
     expect(JSON.stringify(found) === JSON.stringify(expected), `${width} ${search}: marked ${found} instead of ${expected}`);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width} ${search}: horizontal overflow`);
@@ -1213,7 +1214,7 @@ async function edgesOfUse(size) {
 
   const many = await open({ ...size, search: "", reply: (method, path) => (method === "GET" && path === "/me" ? [200, { user: { name: "Ana Prueba", email: "ana@example.test" }, partner: { name: "Inflinds" }, businesses: [{ site_id: 1, name: "Negocio de ejemplo", role: "owner" }, { site_id: 2, name: "Segundo negocio", role: "owner" }] }] : null) });
   await wait(700);
-  if (width < 1024) await many.click('.cp [aria-label="Abrir menú"]');
+  if (width < 768) await many.click('.cp [aria-label="Abrir menú"]');
   else await many.click('.cp [data-group="account"]');
   await wait(400);
   const options = await many.$$eval(".cp .business select", (nodes) => nodes.filter((node) => node.getBoundingClientRect().width > 1).map((node) => node.options.length));
@@ -1254,6 +1255,153 @@ async function touched(size) {
   await wait(700);
   expect(await page.evaluate(() => location.search.includes("tab=customers")), `${size.width} touch: part does not open`);
   expect(!(await page.$(".cp .fly-panel")), `${size.width} touch: panel stays open`);
+  await page.context.close();
+}
+
+const crcOf = (bytes) => {
+  let value = ~0;
+  for (const byte of bytes) {
+    value ^= byte;
+    for (let bit = 0; bit < 8; bit += 1) value = (value >>> 1) ^ (0xedb88320 & -(value & 1));
+  }
+  return ~value >>> 0;
+};
+
+function gradient(from, to) {
+  const width = 640;
+  const height = 480;
+  const chunk = (type, data) => {
+    const body = Buffer.concat([Buffer.from(type), data]);
+    const sized = Buffer.alloc(4);
+    sized.writeUInt32BE(data.length);
+    const sum = Buffer.alloc(4);
+    sum.writeUInt32BE(crcOf(body));
+    return Buffer.concat([sized, body, sum]);
+  };
+  const head = Buffer.alloc(13);
+  head.writeUInt32BE(width, 0);
+  head.writeUInt32BE(height, 4);
+  head.set([8, 2, 0, 0, 0], 8);
+  const rows = Buffer.alloc((width * 3 + 1) * height);
+  for (let y = 0; y < height; y += 1)
+    for (let x = 0; x < width; x += 1) {
+      const mix = (x / width + y / height) / 2;
+      rows.set(from.map((value, at) => Math.round(value + (to[at] - value) * mix)), y * (width * 3 + 1) + 1 + x * 3);
+    }
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", head), chunk("IDAT", deflateSync(rows)), chunk("IEND", Buffer.alloc(0))]);
+}
+
+const PHOTOS = [[[214, 160, 90], [90, 60, 140]], [[60, 120, 170], [220, 220, 200]], [[150, 90, 70], [40, 40, 60]]].map(([from, to]) => gradient(from, to));
+const STAGES = [{ id: 1, name: "Nuevo" }, { id: 2, name: "En conversación" }];
+const CAPTURED = { ...PEOPLE[1], id: 7, stages: STAGES, can, form_data: { service: "Trabajo de prueba", place: "Centro", whatsapp: "+573000000001", phone_is_whatsapp: "false", attachments_count: 3 }, photos: [1, 2, 3].map((id) => ({ id, name: `foto-${id}.png` })) };
+
+const photoReply = (method, path, sent, incoming) => {
+  if (method === "GET" && path === "/businesses/1/customers/7") return [200, CAPTURED];
+  const hit = path.match(/customers\/7\/photos\/(\d)$/);
+  if (!hit) return null;
+  incoming.respond({ status: 200, headers: { "access-control-allow-origin": "*", "access-control-expose-headers": "content-type" }, contentType: "image/png", body: PHOTOS[Number(hit[1]) - 1] });
+  return "done";
+};
+
+async function clientRecord(size, theme) {
+  const tag = `client-${theme}-${size.width}x${size.height}`;
+  const desk = size.width >= 768;
+  const page = await open({ ...size, search: "?tab=customers&i=7", full: true, reply: photoReply });
+  await page.waitForSelector(".cp .form-photos img");
+  await wait(600);
+  await shot(page, tag);
+  const data = report[tag];
+  if (!desk) expect(data.loose <= 8, `${tag}: ${data.loose} controls`);
+  expect(data.filled === 1, `${tag}: ${data.filled} filled`);
+  const seen = await page.evaluate(() => {
+    const shown = (selector) => {
+      const node = document.querySelector(selector);
+      return Boolean(node) && node.getBoundingClientRect().width > 1;
+    };
+    return {
+      primary: [...document.querySelectorAll(".cp .split-detail .act")].map((node) => node.textContent),
+      stage: shown(".cp .stage-fact"),
+      burger: shown(".cp .burger"),
+      rail: Math.round(document.querySelector(".cp .main-nav").getBoundingClientRect().width),
+      groups: [...document.querySelectorAll(".cp [data-group]")].filter((node) => node.getBoundingClientRect().width > 1).map((node) => node.dataset.group),
+      list: shown(".cp .split-list"),
+      terms: [...document.querySelectorAll(".cp .facts dt")].map((node) => node.textContent),
+    };
+  });
+  report[`${tag} seen`] = seen;
+  expect(seen.primary.join() === "Hacer cotización" && seen.stage, `${tag}: daily actions ${JSON.stringify(seen)}`);
+  expect(seen.terms.includes("Otro WhatsApp") && !seen.terms.includes("Phone is whatsapp"), `${tag}: terms ${seen.terms}`);
+  if (desk) expect(!seen.burger && seen.groups.includes("account"), `${tag}: burger ${seen.burger} groups ${seen.groups}`);
+  if (size.width >= 768 && size.width < 1024) expect(seen.rail <= 72 && !seen.list, `${tag}: rail ${seen.rail} list ${seen.list}`);
+
+  if (!desk) {
+    await page.$eval(".cp .form-photos", (node) => node.scrollIntoView({ block: "center" }));
+    await wait(200);
+    await shot(page, `${tag}-thumbs`);
+  }
+  await page.focus(".cp .form-photos button");
+  await page.keyboard.press("Enter");
+  await page.waitForSelector("dialog.viewer[open] img");
+  await page.keyboard.press("ArrowRight");
+  await wait(200);
+  expect(await page.$eval("dialog.viewer p", (node) => node.textContent.trim() === "2 de 3"), `${tag}: arrows`);
+  await shot(page, `${tag}-photo`);
+  await page.keyboard.press("Escape");
+  await wait(300);
+  expect(await page.evaluate(() => !document.querySelector("dialog.viewer") && Boolean(document.activeElement?.closest(".form-photos"))), `${tag}: escape or focus`);
+
+  await page.focus(".cp .stage-fact");
+  await page.keyboard.press("Enter");
+  await page.waitForSelector("dialog[open] .choose");
+  await shot(page, `${tag}-stage`);
+  await clickText(page, "dialog[open] button", "En conversación");
+  expect(page.sent.includes("PATCH /businesses/1/customers/7"), `${tag}: stage not sent`);
+
+  await page.click('.cp [aria-label="Más del cliente"]');
+  await wait(300);
+  const menu = await page.$$eval("dialog[open] .choose button, dialog[open] .choose a", (nodes) => nodes.map((node) => node.textContent));
+  expect(menu.join() === "Editar", `${tag}: menu ${menu}`);
+  await page.keyboard.press("Escape");
+  await wait(300);
+
+  if (desk && !seen.list) {
+    const current = await page.evaluate(() => {
+      const node = [...document.querySelectorAll('.cp .main-nav [aria-current]')].find((one) => one.getBoundingClientRect().width > 1);
+      node?.setAttribute("data-saved", "");
+      return Boolean(node);
+    });
+    expect(current, `${tag}: no current access`);
+    const frameOf = () => page.$eval(".cp .split-detail", (node) => JSON.stringify(node.getBoundingClientRect()));
+    await page.mouse.move(size.width / 2, 300);
+    await wait(300);
+    const before = await frameOf();
+    await page.hover(".cp [data-saved]");
+    await wait(400);
+    expect(Boolean(await page.$(".cp[data-peek]")) && (await page.$eval(".cp .split-list", (node) => node.getBoundingClientRect().width)) >= 200, `${tag}: saved list does not come out`);
+    expect((await frameOf()) === before, `${tag}: centre moved`);
+    await shot(page, `${tag}-saved`);
+    await page.mouse.move(size.width - 100, 300);
+    await wait(500);
+    expect(!(await page.$(".cp[data-peek]")), `${tag}: saved list stays`);
+    await page.focus(".cp [data-saved]");
+    await wait(200);
+    expect(Boolean(await page.$(".cp[data-peek]")), `${tag}: saved list not on focus`);
+    await page.keyboard.press("Escape");
+    await wait(300);
+    expect(!(await page.$(".cp[data-peek]")), `${tag}: escape keeps saved list`);
+  }
+  if (size.width >= 768 && size.width < 1024) {
+    for (const id of seen.groups) {
+      await page.mouse.move(size.width - 100, 300);
+      await wait(300);
+      await page.click(`.cp [data-group="${id}"]`);
+      await wait(300);
+      report[`${tag} ${id}`] = await page.$$eval(".cp .fly-panel :is(button,a,select,label)", (nodes) => nodes.map((node) => node.textContent.trim()).filter(Boolean));
+      expect(Boolean(await page.$(".cp .fly-panel")), `${tag}: group ${id} does not open`);
+      if (id === "account") await shot(page, `${tag}-account`);
+      await page.keyboard.press("Escape");
+    }
+  }
   await page.context.close();
 }
 
@@ -1307,6 +1455,11 @@ try {
       if (size.width >= 1024) await run(`touch ${width}`, () => touched(size));
       if ([375, 768, 1280].includes(width)) await run(`use ${width}`, () => edgesOfUse(size));
     }
+  } else if (SET === "client") {
+    for (const [width, height] of [[375, 667], [320, 640], [768, 1024], [1024, 720], [1280, 720], [1440, 900]]) await run(`client ${width}`, () => clientRecord({ width, height }, "light"));
+    await server.kill();
+    server = await serve(DARK);
+    for (const [width, height] of [[375, 667], [768, 1024], [1280, 720]]) await run(`client dark ${width}`, () => clientRecord({ width, height }, "dark"));
   } else if (SET === "own") {
     await run("own domain", () => themed(SIZES.phone, OWN, "own"));
     await run("own surfaces", () => surfaces(OWN, "own"));

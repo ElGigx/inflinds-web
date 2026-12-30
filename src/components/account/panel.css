@@ -653,13 +653,7 @@ html:has(.cp) {
 .cp .rail-toggle:has(.rail-mark):not(:disabled):is(:hover,:focus-visible) .rail-mark{display:none}
 .cp .rail-toggle:has(.rail-mark):not(:disabled):is(:hover,:focus-visible) .rail-panel{display:grid}
 }
-@media(min-width:1024px){
-.cp.with-nav{--lead:0px}
-.cp.with-nav .burger,.cp.with-nav .top .brand{display:none}
-.cp.with-nav .top{padding-left:calc(var(--side) + 12px)}
-.cp.with-nav .main-nav{display:flex;flex-direction:column;top:0;left:0;bottom:0;z-index:6;padding:6px 10px 12px;border:0;border-radius:0;background:var(--cp-bg)}
-.cp .main-nav .rail-more{display:flex;flex:1;flex-direction:column;gap:2px;min-height:0;margin-top:8px}
-.cp .rail-foot{display:grid;gap:2px;margin-top:auto}
+@media(min-width:768px){
 .cp .main-nav .fly>button{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:44px;padding:0 10px;border-radius:var(--cp-r-field);font-size:15px}
 .cp .main-nav .fly>button[aria-expanded="true"]{background:var(--cp-pick);color:var(--cp-ink)}
 .cp:not(.rail-open) .main-nav .fly>button{justify-content:center;padding:0}
@@ -674,6 +668,9 @@ html:has(.cp) {
 .cp:not(.rail-open) .main-nav .fly-panel .icon-btn,.cp .main-nav .fly-panel .icon-btn{width:44px;justify-content:center;padding:0}
 .cp .fly-panel .menu{height:auto;overflow:visible;padding:0}
 .cp .fly-panel #account-links .item{padding-left:8px}
+}
+@media(min-width:1024px){
+.cp.with-nav{--lead:0px}
 .cp[data-desk] .wrap:has(.split.open){width:var(--blockw);margin:0 auto 0 0}
 .cp[data-desk] .split.open{height:calc(100dvh - var(--top) - 12px)}
 .cp[data-desk] .split.open>.split-list,.cp[data-desk] .split-detail .related,.cp[data-desk][data-talk] .split.open>.split-detail{border-radius:24px;padding:0 12px 12px}
@@ -700,3 +697,34 @@ html:has(.cp) {
 .cp[data-desk] .notices{margin-inline:var(--pad)}
 .cp[data-desk] .split.open{height:calc(100dvh - var(--top) - 12px - var(--noticeh,0px))}
 @media(min-width:768px) and (max-width:1023px){.cp[data-desk][data-talk] .split.open>.split-detail{display:none}.cp[data-desk][data-talk]:has(.split.open) .dock{padding-inline:24px}}
+.cp .facts .stage-fact{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:-10px -8px -8px 0;padding:0 8px;border-radius:var(--cp-r-field);background:var(--cp-tint);color:var(--cp-ink);font-weight:700}
+.cp .facts .stage-fact svg{width:18px;height:18px}
+.cp .choose button[aria-pressed="true"]{font-weight:700;background:var(--cp-pick)}
+.cp .form-photos ul{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.cp .form-photos li button{display:block;border-radius:var(--cp-r-field);min-width:72px;min-height:72px}
+.cp .thumb{display:block;width:72px;height:72px;overflow:hidden;border-radius:var(--cp-r-field);background:var(--cp-tint)}
+.cp .thumb img{width:100%;height:100%;object-fit:cover}
+.cp .viewer{box-sizing:border-box;width:min(960px,100% - 24px);max-width:none;max-height:calc(100dvh - 24px);padding:12px;border:0;border-radius:var(--cp-r-card);background:var(--cp-surface);color:var(--cp-ink)}
+.cp .viewer::backdrop{background:var(--cp-backdrop)}
+.cp .viewer[open]{display:grid;gap:8px}
+.cp .viewer p{margin:0}
+.cp .viewer-head,.cp .viewer-steps{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cp .viewer img{justify-self:center;max-width:100%;max-height:calc(100dvh - 168px);object-fit:contain}
+.cp:has(.viewer[open]){overflow:hidden}
+@media(min-width:768px){
+.cp.with-nav .burger,.cp.with-nav .top .brand{display:none}
+.cp.with-nav .top{padding-left:calc(var(--side) + 12px)}
+.cp.with-nav .main-nav{display:flex;flex-direction:column;top:0;left:0;bottom:0;z-index:6;padding:6px 10px 12px;border:0;border-radius:0;background:var(--cp-bg)}
+.cp .main-nav .rail-more{display:flex;flex:1;flex-direction:column;gap:2px;min-height:0;margin-top:8px}
+.cp .rail-foot{display:grid;gap:2px;margin-top:auto}
+}
+@media(min-width:768px) and (max-width:1023px){
+.cp.with-nav{--lead:0px}
+.cp.with-nav:not(.rail-open){--side:72px}
+.cp.with-nav:not(.rail-open) .main-nav{padding-inline:10px}
+.cp.with-nav .main-nav{overflow-y:auto}
+}
+.cp[data-desk][data-list="off"][data-peek] .split.open>.split-list{display:grid;position:absolute;z-index:5;top:0;bottom:var(--dockh);left:0;width:var(--listw);overflow-y:auto;box-shadow:0 8px 24px var(--cp-backdrop),0 0 0 1px var(--cp-edge)}
+.cp .peek-close{display:none}
+.cp[data-peek] .peek-close{display:grid;justify-self:end;margin-bottom:-12px}
+.cp .fly-panel .menu .item{min-height:44px}

@@ -43,11 +43,12 @@ export interface Frame {
   bringList: () => void;
   openRight: () => void;
   closeRight: () => void;
+  peek: { on: boolean; show: () => void; hide: () => void; close: () => void };
 }
 
 const nothing = () => {};
 
-export const FrameContext = createContext<Frame>({ desk: false, wide: false, list: true, right: "off", talking: false, aside: null, place: "", pin: null, setSplit: nothing, setAside: nothing, setTalking: nothing, bringList: nothing, openRight: nothing, closeRight: nothing });
+export const FrameContext = createContext<Frame>({ desk: false, wide: false, list: true, right: "off", talking: false, aside: null, place: "", pin: null, setSplit: nothing, setAside: nothing, setTalking: nothing, bringList: nothing, openRight: nothing, closeRight: nothing, peek: { on: false, show: nothing, hide: nothing, close: nothing } });
 
 export const useFrame = () => useContext(FrameContext);
 
@@ -95,7 +96,26 @@ export function Split({ open, list, detail, empty }: { open: boolean; list: Reac
   return (
     <HeadContext.Provider value={{ reopen, claim }}>
     <div className={open ? "split open" : "split"}>
-      <div className="split-list" id="split-list">{list}</div>
+      <div
+        className="split-list"
+        id="split-list"
+        onMouseEnter={frame.peek.on ? frame.peek.show : undefined}
+        onMouseLeave={frame.peek.on ? frame.peek.hide : undefined}
+        onFocus={frame.peek.on ? frame.peek.show : undefined}
+        onKeyDown={(event) => {
+          if (frame.peek.on && event.key === "Escape") frame.peek.close();
+        }}
+        onClick={(event) => {
+          if (frame.peek.on && (event.target as HTMLElement).closest(".row-link")) frame.peek.close();
+        }}
+      >
+        {frame.peek.on ? (
+          <button type="button" className="icon-btn peek-close" aria-label="Cerrar lista" onClick={frame.peek.close}>
+            <Icon name="close" />
+          </button>
+        ) : null}
+        {list}
+      </div>
       <div className="split-detail">
         {heads === 0 && reopen ? (
           <div className="record-head">

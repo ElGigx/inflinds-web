@@ -26,6 +26,7 @@ export interface Customer {
   attended_at?: string | null;
   stages?: { id: number; name: string }[];
   form_data?: Record<string, unknown> | null;
+  photos?: { id: number; name: string }[];
   custom_fields?: Record<string, unknown> | null;
 }
 
@@ -212,9 +213,10 @@ const CAPTURE_LABELS: Record<string, string> = {
   measurements: "Medidas",
   message: "Descripción",
   attachments_count: "Archivos adjuntos",
+  whatsapp: "Otro WhatsApp",
 };
 
-const CAPTURE_HIDDEN = /^(utm_|gclid|fbclid|consent|autoriza|channel|campaign|service_slug$)/i;
+const CAPTURE_HIDDEN = /^(utm_|gclid|fbclid|consent|autoriza|channel|campaign|service_slug$|phone_is_whatsapp$)/i;
 
 function answerText(value: unknown): string {
   if (typeof value === "string") return value.trim();

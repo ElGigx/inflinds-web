@@ -716,6 +716,20 @@ function Panel(props: PanelProps) {
   const [split, setSplit] = useState(false);
   const [aside, setAside] = useState<string | null>(null);
   const [talkOpen, setTalking] = useState(false);
+  const [peeked, setPeeked] = useState(false);
+  const peekTimer = useRef(0);
+  const showPeek = useCallback(() => {
+    window.clearTimeout(peekTimer.current);
+    setPeeked(true);
+  }, []);
+  const hidePeek = useCallback(() => {
+    window.clearTimeout(peekTimer.current);
+    peekTimer.current = window.setTimeout(() => setPeeked(false), 180);
+  }, []);
+  const closePeek = useCallback(() => {
+    window.clearTimeout(peekTimer.current);
+    setPeeked(false);
+  }, []);
   const [turn, setTurn] = useState<{ key: string; value: Asked } | null>(null);
   const width = useSyncExternalStore(watchWidth, windowWidth, () => 0);
   const desk = width >= 768;
@@ -1158,6 +1172,7 @@ function Panel(props: PanelProps) {
   const inputs = { width, pinned, hasRight: aside !== null || talking, talking, asked: request };
   const frame = desk && split && listKey ? { ...layout({ ...inputs, railOpen: own.rail }), talking } : null;
   const ask = (value: Asked) => setTurn({ key: recordKey, value });
+  const peek = { on: peeked && Boolean(frame && !frame.list), show: showPeek, hide: hidePeek, close: closePeek };
   const toList = () => {
     ask("list");
     window.requestAnimationFrame(() => (document.querySelector<HTMLElement>(".cp .split-list [aria-current]") ?? document.querySelector<HTMLElement>(".cp .split-list .row-link"))?.focus());
@@ -1182,7 +1197,7 @@ function Panel(props: PanelProps) {
   const dock =
     main || plus ? (
       <div className="dock-row">
-        {tools}
+        {split && !desk ? null : tools}
         <div className="dock-main">{main}</div>
         {plus}
       </div>
@@ -1597,6 +1612,7 @@ function Panel(props: PanelProps) {
     setSplit,
     setAside,
     setTalking,
+    peek,
     bringList: toList,
     openRight: () => ask("right"),
     closeRight: () => ask("closed"),
@@ -1615,6 +1631,7 @@ function Panel(props: PanelProps) {
         onPick: pick,
         rail: { open: own.rail, listed: frame ? frame.list : null, onSave: (open) => prefer({ rail: open }), extras: ended || closed ? [] : extras },
         groups: ended || closed || !ready ? [] : railGroups,
+        peek,
         counts: ended ? undefined : { today: { value: waiting, label: "pendientes", late: overdue }, chat: { value: unread.data?.total ?? 0, label: "sin leer", late: false } },
         third:
           third && reachable.length > 1

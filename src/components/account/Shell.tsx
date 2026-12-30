@@ -35,6 +35,7 @@ export interface NavData {
   third?: { key: PanelTab; onHold: () => void; tip: boolean; onSeen: () => void };
   rail?: { open: boolean; listed: boolean | null; onSave: (open: boolean) => void; extras: { key: string; label: string; icon: Parameters<typeof Icon>[0]["name"]; current: boolean; run: () => void }[] };
   groups?: RailGroup[];
+  peek?: { on: boolean; show: () => void; hide: () => void; close: () => void };
   counts?: Partial<Record<PanelTab, { value: number; label: string; late: boolean }>>;
 }
 
@@ -193,6 +194,18 @@ function Bar({ nav, open, onToggle, theme, menu }: { nav: NavData; open: boolean
   const stop = () => window.clearTimeout(timer.current);
   useEffect(() => stop, []);
   const third = nav.third;
+  const peek = nav.peek;
+  const saved = (current: boolean) =>
+    current && peek
+      ? {
+          onMouseEnter: peek.show,
+          onMouseLeave: peek.hide,
+          onFocus: peek.show,
+          onKeyDownCapture: (event: { key: string }) => {
+            if (event.key === "Escape") peek.close();
+          },
+        }
+      : {};
 
   const hold = (target: HTMLElement) => {
     stop();
@@ -227,6 +240,7 @@ function Bar({ nav, open, onToggle, theme, menu }: { nav: NavData; open: boolean
               <button
                 type="button"
                 data-tab={entry.key}
+                {...saved(nav.current === entry.key)}
                 data-hold={own || undefined}
                 aria-current={nav.current === entry.key ? "page" : undefined}
                 aria-expanded={nav.current === entry.key ? (nav.rail?.listed ?? undefined) : undefined}
@@ -281,7 +295,7 @@ function Bar({ nav, open, onToggle, theme, menu }: { nav: NavData; open: boolean
         })}
         {(nav.rail?.extras ?? []).map((extra) => (
           <li className="rail-extra" key={extra.key}>
-            <button type="button" data-rail={extra.key} aria-current={extra.current ? "page" : undefined} aria-expanded={extra.current ? (nav.rail?.listed ?? undefined) : undefined} onClick={extra.run}>
+            <button type="button" data-rail={extra.key} {...saved(extra.current)} aria-current={extra.current ? "page" : undefined} aria-expanded={extra.current ? (nav.rail?.listed ?? undefined) : undefined} onClick={extra.run}>
               <span className="nav-icon">
                 <Icon name={extra.icon} />
               </span>
@@ -293,7 +307,7 @@ function Bar({ nav, open, onToggle, theme, menu }: { nav: NavData; open: boolean
       {menu ? (
         <div className="rail-more">
           {(nav.groups ?? []).map((group) => (
-            <Fly key={group.key} id={group.key} label={group.label} icon={<Icon name={group.icon} />} current={!menu.section && !(nav.rail?.extras ?? []).some((extra) => extra.current) && group.items.some((item) => item.current)}>
+            <Fly key={group.key} saved={peek && !menu.section && group.items.some((item) => item.current) ? peek : null} id={group.key} label={group.label} icon={<Icon name={group.icon} />} current={!menu.section && !(nav.rail?.extras ?? []).some((extra) => extra.current) && group.items.some((item) => item.current)}>
               {(close) => (
                 <ul className="choose">
                   {group.items.map((item) => (
@@ -392,7 +406,7 @@ export default function Shell({ theme, menu, nav, bell, dock, place, frame, chil
   }, [docked]);
 
   return (
-    <div ref={root} className={entries.length ? (open ? "cp with-nav rail-open" : "cp with-nav") : "cp"} style={{ ...theme.vars, ...(frame ? { "--listw": `${frame.listWidth}px`, "--rightw": `${frame.rightWidth}px`, "--blockw": `${frame.block}px`, "--pad": `${frame.pad}px`, "--cl": `${frame.insetLeft}px`, "--cr": `${frame.insetRight}px` } : {}) } as CSSProperties} data-desk={frame ? "" : undefined} data-list={frame ? (frame.list ? "on" : "off") : undefined} data-right={frame?.right} data-talk={frame?.talking ? "" : undefined}>
+    <div ref={root} className={entries.length ? (open ? "cp with-nav rail-open" : "cp with-nav") : "cp"} style={{ ...theme.vars, ...(frame ? { "--listw": `${frame.listWidth}px`, "--rightw": `${frame.rightWidth}px`, "--blockw": `${frame.block}px`, "--pad": `${frame.pad}px`, "--cl": `${frame.insetLeft}px`, "--cr": `${frame.insetRight}px` } : {}) } as CSSProperties} data-desk={frame ? "" : undefined} data-list={frame ? (frame.list ? "on" : "off") : undefined} data-right={frame?.right} data-peek={frame && !frame.list && nav?.peek?.on ? "" : undefined} data-talk={frame?.talking ? "" : undefined}>
       <header className="top">
         {menu ? (
           <button

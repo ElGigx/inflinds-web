@@ -25,6 +25,7 @@ export interface Layout {
 const GAP = 8;
 const EDGE = 12;
 const RAIL_CLOSED = 64;
+const RAIL_TABLET = 72;
 const RAIL_OPEN = 216;
 const TEXT_MAX = 896;
 const CENTRE_MIN = 600;
@@ -72,7 +73,8 @@ function stowed(narrow: Columns, room: number): Columns {
 
 export function layout(input: LayoutInput): Layout {
   const { railOpen } = input;
-  const spaceFor = (open: boolean) => input.width - (open ? RAIL_OPEN : RAIL_CLOSED) - EDGE;
+  const closed = input.width < 1024 ? RAIL_TABLET : RAIL_CLOSED;
+  const spaceFor = (open: boolean) => input.width - (open ? RAIL_OPEN : closed) - EDGE;
   const room = spaceFor(railOpen);
   let found = columns(input, room);
   if (railOpen && input.asked !== "list") {
