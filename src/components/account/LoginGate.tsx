@@ -125,7 +125,17 @@ export default function LoginGate({ theme, address, active, accountHome }: { the
     return () => window.clearInterval(timer);
   }, [route, address]);
 
-  if (route === "sdk" && !address) return <AccountLogin />;
+  if (route === "sdk" && !address)
+    return (
+      <>
+        {closed ? (
+          <p className="p-6 text-center font-bold text-ink" role="alert">
+            Tu sesión terminó. Entra de nuevo.
+          </p>
+        ) : null}
+        <AccountLogin />
+      </>
+    );
 
   if (invited) {
     return (

@@ -58,6 +58,7 @@ type Tab = PanelTab;
 const PAY_POLL_MS = 4000;
 const PAY_POLL_TRIES = 15;
 const PLACE_KEY = "inflinds.client.place";
+const DRAFT_KEY = "client-panel-draft";
 const WORK_ENTRY: NavEntry = { key: "work", label: "Trabajo", icon: "work" };
 const PREFS_STORE: Store = {
   getItem: (key) => window.localStorage.getItem(key),
@@ -157,6 +158,15 @@ function watchWidth(changed: () => void) {
 
 const GROUP_ICONS = { sell: "money", publish: "globe", run: "box", assist: "chat", service: "service" } as const;
 
+function readDraft(stored: string | null, who: string): string {
+  try {
+    const [owner, words] = JSON.parse(stored ?? "[]") as unknown[];
+    return owner === who && typeof words === "string" ? words : "";
+  } catch {
+    return "";
+  }
+}
+
 export default function ClientPanel({ theme = INFLINDS_THEME, address = false, accountHome = "" }: { theme?: PanelTheme; address?: boolean; accountHome?: string }) {
   const [partner, setPartner] = useState("");
   const entered = useRef(false);
@@ -174,6 +184,10 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
   const [section, setSection] = useState<AccountSection | null>(null);
   const [requestView, setRequestView] = useState<RequestView>({ kind: "list" });
   const [draft, setDraft] = useState("");
+  const written = useRef("");
+  useEffect(() => {
+    written.current = draft;
+  }, [draft]);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
   const [chatVersion, setChatVersion] = useState(0);
@@ -198,6 +212,7 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
   const leave = useCallback((url: string) => {
     const saved = keepPlace(window.location.search, who.current);
     if (saved) window.sessionStorage.setItem(PLACE_KEY, saved);
+    if (who.current !== null && written.current.trim()) window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify([who.current, written.current]));
     window.location.replace(url);
   }, []);
 
@@ -259,7 +274,7 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
     void (async () => {
       const result = await once(client);
       if (!alive) return;
-      if (result.kind === "signin") return leave(address && entered.current ? "/login/?closed=1" : "/login/");
+      if (result.kind === "signin") return leave(entered.current ? "/login/?closed=1" : "/login/");
       if (address && result.kind === "down" && result.status === 0 && entered.current) return leave("/login/?closed=1");
       if (result.kind === "ready") {
         try {
@@ -275,6 +290,9 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
             setRequestView({ kind: "list" });
           }
           who.current = me.user.email;
+          const unsent = readDraft(window.sessionStorage.getItem(DRAFT_KEY), me.user.email);
+          window.sessionStorage.removeItem(DRAFT_KEY);
+          if (unsent) setDraft(unsent);
           const resumed = resumePlace(window.sessionStorage.getItem(PLACE_KEY), me.user.email);
           window.sessionStorage.removeItem(PLACE_KEY);
           if (resumed && writePlace("", { ...readPlace(window.location.search), site: null }) === "") {
@@ -394,6 +412,7 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
 
   async function logout() {
     window.sessionStorage.removeItem(PLACE_KEY);
+    window.sessionStorage.removeItem(DRAFT_KEY);
     await client?.signOut();
     window.location.replace("/login/");
   }
