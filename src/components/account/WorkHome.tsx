@@ -1,7 +1,7 @@
 "use client";
 
 import { formatDay } from "@/lib/client/rules";
-import { customerName, quoteName, type CustomerPage, type QuotePage } from "@/lib/client/work-parts";
+import { customerName, quoteName, statusView, type CustomerPage, type QuotePage } from "@/lib/client/work-parts";
 import { Icon, Loading, useResource, type PanelAccess } from "./parts";
 import { amount, Failed } from "./work-shared";
 
@@ -10,6 +10,7 @@ interface Row {
   title: string;
   detail: string;
   value?: string;
+  late?: boolean;
 }
 
 interface Props {
@@ -46,7 +47,7 @@ function Block({ title, icon, count, rows, empty, onOpen, onAll }: { title: stri
               <button type="button" className="row-link" onClick={() => onOpen(row.id)}>
                 <span className="body">
                   <b>{row.title}</b>
-                  <span className="mute small">{row.detail}</span>
+                  <span className={row.late ? "late small" : "mute small"}>{row.detail}</span>
                 </span>
                 {row.value ? <span className="value">{row.value}</span> : null}
                 <Icon name="next" />
@@ -85,7 +86,11 @@ function Quoted({ access, base, status, title, empty, onOpen, onView }: Pick<Pro
       title={title}
       icon="money"
       count={found.data.counts[status] ?? 0}
-      rows={found.data.data.map((row) => ({ id: row.id, title: quoteName(row), detail: row.number ?? "Sin número", value: amount(row.total) }))}
+      rows={found.data.data.map((row) => {
+        const state = statusView(row);
+        const number = row.number ?? "Sin número";
+        return { id: row.id, title: quoteName(row), detail: state.late ? `${number} · ${state.label}` : number, value: amount(row.total), late: state.late };
+      })}
       empty={empty}
       onOpen={(id) => onOpen("quotes", id)}
       onAll={() => onView("quotes", status)}
