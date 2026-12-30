@@ -37,7 +37,7 @@ export const SHELL_OPTIONS: ShellOptions = {
     { id: "resources", label: "Recursos", icon: "book", href: "/blog/" },
     { id: "account", label: "Cuenta", icon: "user", href: "/login/", phoneOnly: true },
   ],
-  suggestions: ["Precios", "Calcular el IVA", "Tengo una tienda"],
+  suggestions: ["Precios", "Servicios", "Tengo una tienda"],
 };
 
 export function composerInvitation(pathname: string | null | undefined): ComposerInvitation {

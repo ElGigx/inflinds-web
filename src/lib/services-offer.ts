@@ -7,7 +7,6 @@ import { extraPages, plans, renewals } from "./site";
 const SITE_NAMES: Record<string, string> = {
   landing: "Página de aterrizaje",
   ecommerce: "Tienda en línea",
-  personalizado: "Sistema o plataforma a tu medida",
 };
 
 const pesos = (value: number) => `$\u00a0${String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ".")}`;
@@ -32,7 +31,7 @@ export function buildServices(offer: CatalogProduct[], all: CatalogProduct[], li
     const own: ComposerExtra = { ...shared, id: `site:${plan.slug}`, label, price: priceOf(plan.catalogSlug), suffix: "de una vez", note: deliveryNote(plan.slug) };
     if (!range) return [own];
     const quote = range[1] > range[0] ? `${pesos(range[0])} a ${pesos(range[1])}` : `Desde ${pesos(range[0])}`;
-    return [own, { ...shared, id: `site:${plan.slug}:custom`, label: `${label} a la medida`, price: null, quote, note: "El precio y el plazo salen de tu alcance." }];
+    return [own, { ...shared, id: `site:${plan.slug}:custom`, label: `${label} con más alcance`, price: null, quote, note: "El precio y el plazo salen de tu alcance." }];
   });
 
   const pages = extraPages.map(

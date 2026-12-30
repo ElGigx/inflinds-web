@@ -91,7 +91,7 @@ test("other products are oriented and ordinary sentences are not", () => {
 
 test("the services texts promise no invoice, no tax and no billing holder", () => {
   const texts = ["services-offer", "product-guide", "promises", "composer-config"].map((name) => read(`lib/${name}.ts`)).join("\n");
-  assert.doesNotMatch(texts.replace("Calcular el IVA", ""), /factura|\bIVA\b|lo cobra Inflinds|S\.A\.S/i);
+  assert.doesNotMatch(texts, /factura|\bIVA\b|lo cobra Inflinds|S\.A\.S/i);
   assert.doesNotMatch(read("app/page.tsx"), /sin IVA/);
 });
 
