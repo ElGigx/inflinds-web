@@ -94,7 +94,6 @@
 .cp .thread{display:grid;gap:12px}
 .cp .bubble{max-width:min(520px,85%);justify-self:start;padding:12px 16px;border-radius:var(--cp-r-lg);background:var(--cp-surface);box-shadow:0 0 0 1px var(--cp-ring);white-space:pre-wrap;overflow-wrap:anywhere}
 .cp .bubble.mine{justify-self:end;background:var(--cp-own);box-shadow:none}
-.cp .bubble[data-message]{scroll-margin-top:calc(var(--top) + 8px)}
 .cp .said-text.folded{max-height:220px;overflow:hidden;mask-image:linear-gradient(var(--cp-ink) 75%,transparent)}
 .cp .bubble .unfold{display:flex;font-size:15px}
 .cp .to{padding:0 8px 4px;font-size:14px}
@@ -246,8 +245,8 @@ html:has(.cp) {
 .cp .main-nav button[aria-current]{background:var(--cp-selected);color:var(--cp-on-selected)}
 .cp .main-nav button:focus-visible{outline-offset:-3px}
 .cp .seek{display:flex;align-items:center;gap:8px}
-.cp label.find{display:flex;flex:1;align-items:center;gap:8px;min-width:0;min-height:50px;padding:0 6px 0 14px;border-radius:999px;background:var(--cp-surface);box-shadow:inset 0 0 0 1px var(--cp-write-line);font-weight:400;color:var(--cp-muted)}
-.cp label.find:focus-within{box-shadow:inset 0 0 0 2px var(--cp-focus)}
+.cp .find{display:flex;flex:1;align-items:center;gap:8px;min-width:0;min-height:50px;padding:0 6px 0 14px;border-radius:999px;background:var(--cp-surface);box-shadow:inset 0 0 0 1px var(--cp-write-line);font-weight:400;color:var(--cp-muted)}
+.cp .find:focus-within{box-shadow:inset 0 0 0 2px var(--cp-focus)}
 .cp .find input:not([type=checkbox]):not([type=radio]){flex:1;width:0;border:0;outline:0;padding:0;background:none}
 .cp button.ask-new{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:0 18px;border-radius:999px;font:700 16px var(--cp-body);white-space:nowrap;background:var(--cp-action);color:var(--cp-on-action)}
 .cp:has(.panel-view .act:not([hidden] .act)) button.ask-new{background:var(--cp-surface);color:var(--cp-ink);box-shadow:inset 0 0 0 1px var(--cp-write-line)}
@@ -317,6 +316,7 @@ html:has(.cp) {
 @media(max-width:767px){
 .cp:has(.finder.open) :is(.top,.page,.main-nav){visibility:hidden}
 .cp .dock:has(.finder.open){top:0;bottom:0;z-index:10;align-items:flex-start;border:0;overflow-y:auto}
+.cp:has(.finder.open) .finder.open button.ask-new{background:var(--cp-action);color:var(--cp-on-action);box-shadow:none}
 }
 @media(max-width:350px){
 .cp .find .wide{display:none}

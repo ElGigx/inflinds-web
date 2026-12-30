@@ -11,7 +11,11 @@ const CHROME = process.env.CHROME_PATH ?? "C:/Program Files/Google/Chrome/Applic
 const PORT = Number(process.env.SAMPLE_PORT ?? 3392);
 const SITE = `http://localhost:${PORT}`;
 const brands = JSON.parse(readFileSync(new URL("./panel-brands.json", import.meta.url), "utf8"));
-const SIZES = [[1280, 720], [375, 812], [375, 667], [320, 640]];
+const SIZES = [[1280, 720], [768, 1024], [375, 812], [375, 667], [320, 640]];
+const DARK = { brand: { name: "Marca oscura", colors: { brand: "#8ab4ff", ink: "#eef0f4", paper: "#101418", accent: "#ffd80a" } } };
+const ACCOUNT_SCRIPT = process.env.ACCOUNT_SCRIPT ?? "C:/Inflinds3/code/merez-unified-client-entry/packages/sdk/dist/merez-account-1.20.1.js";
+const LONG = Array.from({ length: 16 }, (_, at) => `Renglón ${at + 1}: necesitamos ajustar el texto de la sección de servicios y las fotos.`).join("\n");
+const IDENTITY = { account: { name: "Ana Prueba", email: "ana@example.test", email_verified: true }, services: [{ service: "merez", domain: "panel.example.test" }] };
 const SCREENS = ["home", "requests", "payments", "chat"];
 const OVERLAYS = ["menu", "bell", "view"];
 
@@ -80,19 +84,37 @@ async function fonts(browser, query) {
   return fontSheets.get(query);
 }
 
-async function open(browser, entry, width, height, state) {
-  const page = await browser.newPage();
+async function open(browser, entry, width, height, state, options = {}) {
+  const context = await browser.createBrowserContext();
+  const page = await context.newPage();
+  page.context = context;
+  page.posts = [];
+  page.seen = [];
   page.setDefaultTimeout(15000);
   await page.setViewport({ width, height, deviceScaleFactor: 1 });
   await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
   const data = replies(state);
+  page.data = data;
   await page.setRequestInterception(true);
   page.on("request", (incoming) => {
     const url = new URL(incoming.url());
     const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
+    if (url.pathname.endsWith("/identity/account")) {
+      if (incoming.method() === "OPTIONS") return incoming.respond({ status: 204, headers: cors });
+      return incoming.respond({ status: options.linked ? 200 : 401, headers: cors, contentType: "application/json", body: JSON.stringify(options.linked ? IDENTITY : {}) });
+    }
+    if (url.origin !== SITE && /merez-account[^/]*\.js$/.test(url.pathname)) return incoming.respond({ status: 200, headers: cors, contentType: "text/javascript", body: readFileSync(ACCOUNT_SCRIPT) });
     if (url.pathname.includes("/portal-session")) {
       if (incoming.method() === "OPTIONS") return incoming.respond({ status: 204, headers: cors });
       const path = url.pathname.split("/portal-session")[1];
+      page.seen.push(path);
+      if (incoming.method() === "POST") {
+        const body = JSON.parse(incoming.postData() || "{}");
+        page.posts.push({ path, body });
+        if (path.endsWith("/messages")) data[path].messages.push({ id: 100 + page.posts.length, mine: true, system: false, body: body.body, created_at: "2026-12-30T15:00:00Z" });
+        return incoming.respond({ status: 200, headers: cors, contentType: "application/json", body: "{}" });
+      }
+      if (options.failing && path.startsWith(options.failing.path)) return incoming.respond({ status: options.failing.status, headers: cors, contentType: "application/json", body: "{}" });
       const refused = state === "shared" && ["/businesses/1", "/businesses/1/payments", "/businesses/1/project-starts"].includes(path);
       const status = refused ? 403 : data[path] ? 200 : 404;
       return incoming.respond({ status, headers: cors, contentType: "application/json", body: JSON.stringify(refused ? SHARED : status === 200 ? data[path] : {}) });
@@ -101,10 +123,19 @@ async function open(browser, entry, width, height, state) {
     if (url.origin === SITE || url.protocol === "data:") return incoming.continue();
     return incoming.abort();
   });
-  await page.evaluateOnNewDocument(() => sessionStorage.setItem("merez.portal.inflinds", "sample"));
-  await page.goto(`${SITE}/account/`, { waitUntil: "networkidle0" });
+  await page.evaluateOnNewDocument((linked) => {
+    sessionStorage.setItem("merez.portal.inflinds", "sample");
+    if (linked) {
+      sessionStorage.setItem("merez.account.session", JSON.stringify({ token: "sample" }));
+      sessionStorage.setItem("merez.portal.inflinds.owner", "sample");
+    }
+  }, Boolean(options.linked));
+  await page.goto(`${SITE}/account/${options.search ?? ""}`, { waitUntil: "networkidle0" });
   if (entry?.fonts) await page.addStyleTag({ content: await fonts(browser, entry.fonts) });
-  await page.waitForSelector(".cp .panel-view");
+  await page.waitForSelector(".cp .panel-view").catch(async (failure) => {
+    console.log("stuck", (await page.evaluate(() => document.body.innerText)).slice(0, 400), page.seen.join(" "));
+    throw failure;
+  });
   await page.evaluate(async () => {
     await Promise.all([...document.fonts].map((face) => face.load().catch(() => null)));
     await document.fonts.ready;
@@ -201,6 +232,250 @@ async function sheet(browser, file, title, rows) {
 }
 
 mkdirSync(out, { recursive: true });
+
+const at = (page) => page.evaluate(() => location.search || "(inicio)");
+const title = (page) => page.evaluate(() => [document.querySelector('.cp [data-tab][aria-current]')?.textContent.trim(), document.querySelector(".cp .panel-view h2:not(.sr)")?.textContent.trim()].join(" / "));
+const settle = () => wait(900);
+const clickText = (page, selector, text) => page.evaluate((one, two) => [...document.querySelectorAll(one)].find((node) => node.textContent.trim().startsWith(two))?.click(), selector, text);
+
+async function behaviour(browser) {
+  const card = [];
+  const take = async (page, set, label, width) => {
+    const data = await page.screenshot({ encoding: "base64" });
+    card.push({ set, label, data, show: width >= 768 ? 620 : width === 320 ? 256 : 290 });
+    report[`${set} ${label}`] = await page.evaluate(measure);
+  };
+  const run = async (name, job) => {
+    if (process.env.ONLY && !name.includes(process.env.ONLY)) return;
+    try {
+      await job();
+    } catch (failure) {
+      report[`${name} FAILED`] = String(failure).slice(0, 300);
+    }
+  };
+  let server = await serve(null);
+  for (const [set, width, height] of [["phone", 375, 812], ["desktop", 1280, 720]]) {
+    await run(`${set} addresses`, async () => {
+      const page = await open(browser, null, width, height, "normal");
+      const trail = [await at(page)];
+      for (const tab of ["payments", "requests"]) {
+        await page.click(`.cp [data-tab="${tab}"]`);
+        await settle();
+        trail.push(await at(page));
+      }
+      await page.click(".cp .row-link");
+      await settle();
+      trail.push(await at(page));
+      await page.reload({ waitUntil: "networkidle0" });
+      await settle();
+      trail.push(`reload ${await at(page)} ${await title(page)}`);
+      for (const move of ["goBack", "goBack", "goBack", "goForward", "goForward"]) {
+        await page[move]();
+        await settle();
+        trail.push(`${move} ${await at(page)} ${await title(page)}`);
+      }
+      report[`${set} trail`] = trail;
+      await page.context.close();
+      for (const search of ["?tab=work", "?tab=requests&r=999", "?tab=zzz", "?tab=services", "?tab=profile"]) {
+        const bad = await open(browser, null, width, height, "normal", { search });
+        await wait(1200);
+        report[`${set} invalid ${search}`] = `${await at(bad)} ${await title(bad)} alerts=${await bad.evaluate(() => document.querySelectorAll(".cp [role=alert]").length)}`;
+        await bad.context.close();
+      }
+    });
+    await run(`${set} composer`, async () => {
+      const page = await open(browser, null, width, height, "normal");
+      await take(page, set, "1. Inicio, el campo en pequeño", width);
+      await page.click("#find-open");
+      await page.type("#find", "Quiero cambiar las fotos del equipo.");
+      for (const line of ["También el horario de los sábados.", "Y agregar el número nuevo."]) {
+        await page.keyboard.down("Shift");
+        await page.keyboard.press("Enter");
+        await page.keyboard.up("Shift");
+        await page.type("#find", line);
+      }
+      await wait(300);
+      await take(page, set, "2. Campo abierto, pedido de varias líneas", width);
+      report[`${set} composer open`] = await page.evaluate(() => ({ height: document.querySelector("#find").offsetHeight, headerShown: getComputedStyle(document.querySelector(".cp .top")).visibility, menuShown: getComputedStyle(document.querySelector(".cp .main-nav")).visibility }));
+      await page.keyboard.press("Escape");
+      await wait(300);
+      const closed = await page.evaluate(() => `${document.activeElement?.id} ${document.querySelector("#find-open .draft")?.textContent.split("\n").length}`);
+      await page.click('.cp [data-tab="payments"]');
+      await settle();
+      await page.click("#find-open");
+      report[`${set} composer kept`] = `${closed} | after section change lines=${await page.evaluate(() => document.querySelector("#find").value.split("\n").length)}`;
+      await clickText(page, ".cp .finder button", "Solicitud");
+      await settle();
+      report[`${set} composer asked`] = await page.evaluate(() => `${location.search} ${document.querySelector(".cp .bubble.mine")?.textContent.split("\n").length}`);
+      await take(page, set, "3. El pedido llega completo", width);
+      await page.click('.cp [data-tab="home"]');
+      await settle();
+      await page.click("#find-open");
+      await page.type("#find", "otra cosa distinta");
+      await clickText(page, ".cp .finder button", "Seguir");
+      await settle();
+      report[`${set} seguir`] = await page.evaluate(() => [...document.querySelectorAll(".cp .replies button")].map((node) => node.textContent.trim().slice(0, 30)));
+      await take(page, set, "4. Había un pedido a medias: seguir o empezar", width);
+      await page.context.close();
+    });
+    await run(`${set} chat`, async () => {
+      const page = await open(browser, null, width, height, "normal");
+      const list = page.data["/businesses/1/messages"].messages;
+      list.length = 0;
+      for (let id = 1; id <= 14; id += 1) list.push({ id, mine: id % 2 === 0, system: false, body: `Mensaje de prueba ${id} sobre el sitio.`, created_at: "2026-12-20T14:00:00Z" });
+      await page.click('.cp [data-tab="chat"]');
+      await settle();
+      report[`${set} chat opens at end`] = await page.evaluate(() => Math.round(document.documentElement.scrollHeight - innerHeight - scrollY));
+      await page.evaluate((text) => {
+        const field = document.querySelector("#msg");
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(field, text);
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+      }, LONG);
+      await page.click(".cp .composer .send");
+      await wait(1500);
+      const place = () => page.evaluate(() => {
+        const mine = [...document.querySelectorAll(".cp .bubble.mine")].at(-1);
+        const button = mine.querySelector(".unfold");
+        return { top: Math.round(mine.getBoundingClientRect().top), header: Math.round(document.querySelector(".cp .top").getBoundingClientRect().bottom), height: Math.round(mine.getBoundingClientRect().height), button: button?.textContent, expanded: button?.getAttribute("aria-expanded"), y: Math.round(scrollY) };
+      });
+      report[`${set} chat sent`] = await place();
+      await take(page, set, "5. Chat: lo enviado sube y queda recogido", width);
+      await page.click(".cp .bubble .unfold");
+      await wait(400);
+      report[`${set} chat unfolded`] = await place();
+      await page.click(".cp .bubble .unfold");
+      await wait(400);
+      list.push({ id: 500, mine: false, system: false, body: "Listo, lo revisamos hoy mismo y te contamos.", created_at: "2026-12-30T15:05:00Z" });
+      const before = await page.evaluate(() => Math.round(scrollY));
+      await wait(16000);
+      report[`${set} chat reply arrives`] = { before, after: await page.evaluate(() => Math.round(scrollY)), shown: await page.evaluate(() => document.body.textContent.includes("lo revisamos hoy")) };
+      await take(page, set, "6. La respuesta crece debajo", width);
+      await page.evaluate(() => window.scrollTo(0, 120));
+      list.push({ id: 501, mine: false, system: false, body: "Otra respuesta mientras lees arriba.", created_at: "2026-12-30T15:09:00Z" });
+      await wait(16000);
+      report[`${set} chat reading above`] = await page.evaluate(() => Math.round(scrollY));
+      await page.context.close();
+    });
+    await run(`${set} popovers`, async () => {
+      const page = await open(browser, null, width, height, "normal");
+      for (const [selector, label] of [[".cp .bell", "7. Campana"], [".cp .view-switch", "8. Escoger la vista"]]) {
+        if (selector === ".cp .view-switch") {
+          await page.click('.cp [data-tab="requests"]');
+          await settle();
+          await take(page, set, "9. Solicitudes: se ve que hay terminadas", width);
+        }
+        await page.click(selector);
+        await wait(300);
+        await take(page, set, label, width);
+        const shade = await page.evaluate(() => getComputedStyle(document.querySelector("dialog[open]"), "::backdrop").backgroundColor);
+        await page.mouse.click(5, 5);
+        await wait(300);
+        const outside = await page.evaluate(() => `${document.querySelectorAll("dialog[open]").length} open, focus ${document.activeElement?.className}`);
+        report[`${set} ${label}`] = { ...report[`${set} ${label}`], shade, outside };
+      }
+      await page.context.close();
+    });
+    await run(`${set} done only`, async () => {
+      const page = await open(browser, null, width, height, "normal");
+      page.data["/businesses/1/requests"].requests.splice(0, 2);
+      await page.click('.cp [data-tab="requests"]');
+      await settle();
+      await take(page, set, "10. Cero abiertas y una terminada", width);
+      await clickText(page, ".cp .list button", "Ver 1 terminada");
+      await settle();
+      report[`${set} done shown`] = await page.evaluate(() => [...document.querySelectorAll(".cp .row-link b")].map((node) => node.textContent));
+      await page.context.close();
+    });
+    await run(`${set} work`, async () => {
+      const page = await open(browser, null, width, height, "work");
+      await page.click('.cp [aria-label="Abrir menú"]');
+      await wait(400);
+      await take(page, set, "11. Menú con Trabajo y dos negocios", width);
+      await clickText(page, "dialog[open] .item", "Trabajo");
+      await settle();
+      report[`${set} work address`] = `${await at(page)} where=${await page.evaluate(() => document.querySelector(".cp .top .where")?.textContent)}`;
+      await take(page, set, "12. Trabajo", width);
+      await page.goBack();
+      await settle();
+      report[`${set} work back`] = `${await at(page)} ${await title(page)}`;
+      await page.context.close();
+    });
+    await run(`${set} linked`, async () => {
+      const page = await open(browser, null, width, height, "normal", { linked: true });
+      await page.click('.cp [aria-label="Abrir menú"]');
+      await wait(400);
+      report[`${set} linked menu`] = await page.evaluate(() => [...document.querySelectorAll("dialog[open] .item")].map((node) => `${node.textContent.trim()}${node.href ? ` -> ${node.href}` : ""}`));
+      await take(page, set, "13. Cuenta vinculada: Abrir Merez", width);
+      await page.context.close();
+      for (const [key, label] of [["profile", "14. Perfil"], ["security", "15. Seguridad"]]) {
+        const account = await open(browser, null, width, height, "normal", { linked: true, search: `?tab=${key}` });
+        await wait(3000);
+        report[`${set} ${key} address`] = await at(account);
+        await take(account, set, label, width);
+        await account.context.close();
+      }
+    });
+    for (const [state, label] of [["ended", "16. Vínculo terminado"], ["shared", "17. Ficha compartida"]]) {
+      await run(`${set} ${state}`, async () => {
+        const page = await open(browser, null, width, height, state);
+        await wait(800);
+        report[`${set} ${state} address`] = await at(page);
+        await take(page, set, label, width);
+        await page.context.close();
+      });
+    }
+  }
+  for (const status of [404, 500]) {
+    await run(`request-types ${status}`, async () => {
+      const page = await open(browser, null, 375, 812, "normal", { failing: { path: "/businesses/1/request-types", status }, search: "?tab=requests" });
+      await page.click("#find-open");
+      await page.type("#find", "Necesito una página nueva");
+      await clickText(page, ".cp .finder button", "Solicitud");
+      await settle();
+      await clickText(page, ".cp .reply", "Pedir un trabajo");
+      await settle();
+      report[`request-types ${status}`] = { asked: page.seen.includes("/businesses/1/request-types"), shown: await page.evaluate(() => [...document.querySelectorAll(".cp .turn p, .cp .turn .bubble, .cp .turn h2")].map((node) => node.textContent)) };
+      await page.context.close();
+    });
+  }
+  server.kill();
+  await wait(800);
+  for (const [name, entry] of [["Fusion", brands.fusion], ["Acertar", brands.acertar], ["Marca oscura", DARK]]) {
+    server = await serve(entry.brand);
+    await run(name, async () => {
+      for (const [tab, label] of [["home", "Inicio"], ["chat", "Chat"]]) {
+        const page = await open(browser, entry.file ? entry : null, 375, 812, "normal", { search: tab === "home" ? "" : `?tab=${tab}` });
+        await wait(600);
+        await take(page, "phone", `${name}: ${label}`, 375);
+        await page.context.close();
+      }
+      const page = await open(browser, entry.file ? entry : null, 1280, 720, "normal", { search: "?tab=chat" });
+      await wait(600);
+      await take(page, "desktop", `${name}: Chat`, 1280);
+      await page.context.close();
+    });
+    server.kill();
+    await wait(800);
+  }
+  server = await serve(null);
+  await run("narrow", async () => {
+    const page = await open(browser, null, 320, 640, "normal");
+    report["320 field text"] = await page.evaluate(() => {
+      const node = document.querySelector("#find-open .clip");
+      return { text: [...node.children].find((part) => getComputedStyle(part).display !== "none")?.textContent, scroll: node.scrollWidth, client: node.clientWidth };
+    });
+    await take(page, "phone", "320 de ancho: Inicio", 320);
+    await page.context.close();
+  });
+  server.kill();
+  await wait(800);
+  for (const [set, name, columns] of [["phone", "sheet-phone.png", 5], ["desktop", "sheet-desktop.png", 3]]) {
+    const mine = card.filter((item) => item.set === set);
+    const rows = [];
+    for (let from = 0; from < mine.length; from += columns) rows.push(mine.slice(from, from + columns));
+    if (rows.length) await sheet(browser, name, set === "phone" ? "Teléfono (375 x 812)" : "Computador (1280 x 720)", rows);
+  }
+}
 const report = {};
 const shots = new Map();
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--host-resolver-rules=MAP api.merez.co 127.0.0.1:9"] });
@@ -217,7 +492,7 @@ try {
   for (const name of (process.env.BRANDS ?? "inflinds,fusion").split(",")) {
     const entry = brands[name];
     server = await serve(entry?.brand);
-    for (const [width, height] of SIZES) {
+    for (const [width, height] of SIZES.filter(([w, h]) => !process.env.SIZES || process.env.SIZES.includes(`${w}x${h}`))) {
       for (const state of ["normal", "full", "empty"]) {
         const page = await open(browser, entry, width, height, state);
         for (const tab of SCREENS) {
@@ -238,6 +513,7 @@ try {
           await keep(page, `${name} ${width}x${height} ${state} paying`, width);
           report[`${name} ${width}x${height} keyboard`] = await keyboard(page);
           await show(page, "home");
+          await page.click("#find-open");
           await page.type("#find", "fotos");
           await wait(300);
           await keep(page, `${name} ${width}x${height} ${state} search`, width);
@@ -283,6 +559,7 @@ try {
     page.on("request", (sent) => {
       if (sent.method() === "POST") posts.push(new URL(sent.url()).pathname.split("/portal-session")[1]);
     });
+    await page.click("#find-open");
     await page.type("#find", "zzz nada");
     await page.keyboard.press("Enter");
     await wait(900);
@@ -300,6 +577,7 @@ try {
     await wait(800);
   }
   const pick = (key) => shots.get(key);
+  await behaviour(browser);
   const row = (name, size, items) => items.map((item) => pick(`${name} ${size} normal ${item}`));
   if (shots.has("inflinds 375x812 normal home")) await sheet(browser, "sheet-inflinds-phone.png", "Inflinds, teléfono 375x812", [row("inflinds", "375x812", SCREENS), row("inflinds", "375x812", [...OVERLAYS, "search"])]);
   if (shots.has("inflinds 1280x720 normal home") && shots.has("fusion 375x812 normal home"))

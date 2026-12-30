@@ -351,7 +351,7 @@ export function initials(name: string): string {
 
 export function railLabel(rail: string | null): string {
   if (rail === "wompi") return "En línea";
-  if (rail === "bre-b") return "Transferencia Bre-B";
+  if (rail === "bre-b") return "Transferencia bancaria";
   return rail === "manual" ? "Manual" : (rail ?? "");
 }
 
@@ -364,10 +364,10 @@ export function howToPay(overview: Overview, provider: string): string {
   const lines: string[] = [];
   if (overview.payments) {
     for (const rail of overview.payments) {
-      if (rail.rail === "bre-b" && rail.key) lines.push(`Por transferencia: Bre-B a la llave ${rail.key}${rail.instructions ? ` · ${rail.instructions}` : ""}. Después toca «Ya pagué» y ${provider} lo confirma.`);
+      if (rail.rail === "bre-b" && rail.key) lines.push(`Por transferencia bancaria: a la llave ${rail.key}${rail.instructions ? ` · ${rail.instructions}` : ""}. Después toca «Ya pagué» y ${provider} lo confirma.`);
     }
   } else if (overview.payment?.key) {
-    lines.push(`Transfiere por Bre-B a la llave ${overview.payment.key}${overview.payment.instructions ? ` · ${overview.payment.instructions}` : ""}. Después toca «Ya pagué» y ${provider} lo confirma.`);
+    lines.push(`Haz una transferencia bancaria a la llave ${overview.payment.key}${overview.payment.instructions ? ` · ${overview.payment.instructions}` : ""}. Después toca «Ya pagué» y ${provider} lo confirma.`);
   }
   if (lines.length === 0 && overview.can_pay_online) return "";
   return lines.length > 0 ? lines.join(" ") : `Paga con el medio que acordaste con ${provider} y toca «Ya pagué»: le llega el aviso y lo confirma.`;

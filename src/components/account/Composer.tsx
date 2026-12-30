@@ -103,7 +103,7 @@ export default function Composer({ value, found, askLabel, provider, onChange, o
           <Icon name="close" />
         </button>
       </div>
-      {text ? (
+      {text && (found.length > 0 || !value.includes("\n")) ? (
         <ul className="found" aria-label="Resultados">
           {found.map((row) => (
             <li key={row.key}>

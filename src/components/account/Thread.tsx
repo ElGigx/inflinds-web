@@ -67,19 +67,22 @@ export default function Thread({ access, path, provider, version, chat = false }
       pinned.current = mine;
       waiting.current = false;
     }
-    const node = pinned.current ? list.current?.querySelector<HTMLElement>(`[data-message="${pinned.current}"]`) : null;
-    if (node && room.current && end.current) {
-      room.current.style.height = "0px";
-      const below = end.current.getBoundingClientRect().top - node.getBoundingClientRect().top;
-      const bar = document.querySelector(".cp .top")?.getBoundingClientRect().height ?? 0;
-      const foot = [...document.querySelectorAll(".cp .dock, .cp .main-nav")].reduce((low, part) => {
-        const box = part.getBoundingClientRect();
-        return box.height < window.innerHeight / 2 || part.classList.contains("dock") ? Math.min(low, box.top) : low;
-      }, window.innerHeight);
-      room.current.style.height = `${Math.max(0, foot - bar - below - 16)}px`;
-    }
-    if (own && node) node.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    else if (first && chat && messages.length > 0) end.current?.scrollIntoView({ block: "end" });
+    const frame = requestAnimationFrame(() => {
+      const node = pinned.current ? list.current?.querySelector<HTMLElement>(`[data-message="${pinned.current}"]`) : null;
+      if (node && room.current && end.current) {
+        room.current.style.height = "0px";
+        const below = end.current.getBoundingClientRect().top - node.getBoundingClientRect().top;
+        const bar = document.querySelector(".cp .top")?.getBoundingClientRect().height ?? 0;
+        const foot = [...document.querySelectorAll(".cp .dock, .cp .main-nav")].reduce((low, part) => {
+          const box = part.getBoundingClientRect();
+          return box.height < window.innerHeight / 2 || part.classList.contains("dock") ? Math.min(low, box.top) : low;
+        }, window.innerHeight);
+        room.current.style.height = `${Math.max(0, foot - bar - below - 16)}px`;
+      }
+      if (own && node) node.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      else if (first && chat && messages.length > 0) end.current?.scrollIntoView({ block: "end" });
+    });
+    return () => cancelAnimationFrame(frame);
   }, [messages, version, chat]);
 
   if (messages === null) return error ? <Problem message={error} retry={() => setAttempt((value) => value + 1)} /> : <Loading />;

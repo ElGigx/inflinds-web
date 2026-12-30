@@ -546,6 +546,7 @@ function Panel(props: PanelProps) {
   }, [reloadOverview, reloadRequests, reloadStarts, reloadWorks, reloadProjects]);
 
   const setRequestView = props.setRequestView;
+  const setTab = props.setTab;
   const flow = useRequestTalk(access, base, asking, (id) => {
     refresh();
     setRequestView({ kind: "open", id });
@@ -578,14 +579,23 @@ function Panel(props: PanelProps) {
     refresh();
   };
 
+  const siteInAddress = (businesses?.length ?? 0) > 1 ? siteId : null;
+  const redirect = useCallback(
+    (to: Tab) => {
+      const next = writePlace(window.location.search, { tab: to, section: null, request: null, work: null, site: siteInAddress });
+      window.history.replaceState(null, "", `${window.location.pathname}${next}`);
+      setTab(to);
+    },
+    [setTab, siteInAddress],
+  );
+
   const lostSection = ready && ended && !section && tab !== "payments" && tab !== "requests";
   const lostWork = ready && !section && tab === "work" && !ended && (Boolean(shared) || (!starts.loading && !works.loading && !worksFailed && projectRows.length === 0));
   const lostAccount = ready && section !== null && section !== "security" && !props.signedIn;
-  const setTab = props.setTab;
   useEffect(() => {
-    if (lostSection) setTab("payments");
-    else if (lostWork || lostAccount) setTab("home");
-  }, [lostSection, lostWork, lostAccount, setTab]);
+    if (lostSection) redirect("payments");
+    else if (lostWork || lostAccount) redirect("home");
+  }, [lostSection, lostWork, lostAccount, redirect]);
 
   const openRequest = (id: number) => {
     props.setTab("requests");
@@ -937,7 +947,7 @@ function Panel(props: PanelProps) {
             <Requests
               ended={ended}
               closedToNew={Boolean(shared)}
-              onMissing={goHome}
+              onMissing={() => redirect("home")}
               access={access}
               base={base}
               view={requestView}
