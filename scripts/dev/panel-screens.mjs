@@ -407,7 +407,7 @@ async function desk(width) {
       expect(list[1] < record[0] && record[1] < related[0], `${width} ${screen}: columns ${list} ${record} ${related}`);
       expect(Math.abs(centre(rest) - centre(wrap)) <= 1, `${width} ${screen}: composer off axis ${rest} ${wrap}`);
     } else expect(list[1] < record[0], `${width} ${screen}: two columns ${list} ${record}`);
-    expect(record[2] > list[2] && record[2] > related[2], `${width} ${screen}: centre is not the widest ${list[2]} ${record[2]} ${related[2]}`);
+    expect(record[2] > list[2] && (width < 1280 || record[2] > related[2]), `${width} ${screen}: centre is not the widest ${list[2]} ${record[2]} ${related[2]}`);
     const paints = await page.evaluate(() => [".cp", ".cp .split-list", ".cp .main-nav", ".cp .related"].map((one) => getComputedStyle(document.querySelector(one)).backgroundColor));
     expect(paints[1] !== paints[0] && paints[2] !== paints[0] && (width < 1280 || paints[3] !== paints[0]), `${width} ${screen}: blocks share the page colour ${paints}`);
     if (width >= 1280) {

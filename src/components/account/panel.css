@@ -553,7 +553,7 @@ html:has(.cp) {
 .cp .split-detail .related .row{flex-wrap:wrap}
 .cp:has(.split.open) .dock{border-top:0}
 .cp:has(.split.open) .dock-row{width:min(672px,100% - 2 * var(--col) - 32px)}
-.cp:has(.split.open) .dock-row:has(.finder.open){width:min(928px,100% - 2 * var(--col))}
+.cp:has(.split.open) .dock-row:has(.finder.open){width:min(896px,100% - 2 * var(--col))}
 .cp:has(.split.open) .dock:has(.finder.open.talking){top:var(--top);border:0;background:none;pointer-events:none}
 .cp:has(.split.open) .dock:has(.finder.open.talking) .dock-row{height:100%;pointer-events:auto;background:var(--cp-bg)}
 .cp:has(.split.open) .finder.open.talking{display:flex;flex-direction:column;justify-content:flex-end;height:100%}
