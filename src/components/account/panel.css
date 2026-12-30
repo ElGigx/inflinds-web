@@ -677,3 +677,4 @@ html:has(.cp) {
 }
 @media(min-width:768px){.cp .rail-brand{padding-left:4px;font-size:19px}.cp .rail-brand img.iso{width:20px;height:28px}}
 @media(min-width:1024px){.cp[data-desk] .split.open>.split-list .view-head h2{display:flex;align-items:center;min-height:56px;margin:0}.cp[data-desk] .split.open>.split-list .view-head .pin{align-self:flex-start;margin-top:6px}}
+@media(min-width:1024px){.cp[data-desk][data-talk] .split-detail .record-head{flex-wrap:nowrap}.cp[data-desk][data-talk] .split-detail .record-head h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
