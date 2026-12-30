@@ -713,7 +713,7 @@ async function pending(size) {
   await wait(700);
   await chat.focus(".cp .dock textarea");
   await wait(300);
-  await chat.select(".cp .dock select.mode", "search");
+  await chat.click('.cp .dock .mode input[value="search"]');
   await wait(600);
   expect((await chat.$eval('.cp .main-nav [aria-current="page"]', (node) => node.textContent)).includes("Chat"), `${tag}: search from Chat left Chat`);
   expect((await chat.$$eval(".cp .finder.open textarea", (nodes) => nodes.map((node) => node.placeholder))).join() === "Escribe lo que buscas", `${tag}: search field not shown from Chat`);

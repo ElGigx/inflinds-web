@@ -339,10 +339,20 @@ export default function Composer({ value, found, canAsk, filtering, mode, summon
             <div className="write-row">
               {plus}
               {talk.assistant && talk.mode === "talk" ? (
-                <select className="mode" aria-label="Qué hace este campo" value={mode} onChange={(event) => onMode(event.target.value === "search" ? "search" : "ask")}>
-                  <option value="ask">{talk.assistant.name}</option>
-                  <option value="search">Buscar</option>
-                </select>
+                <fieldset className="mode">
+                  <legend className="sr">Qué hace este campo</legend>
+                  {(
+                    [
+                      ["ask", talk.assistant.name],
+                      ["search", "Buscar"],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <label key={key}>
+                      <input type="radio" name="compose-mode" value={key} checked={mode === key} onChange={() => onMode(key)} />
+                      <span>{label}</span>
+                    </label>
+                  ))}
+                </fieldset>
               ) : (
                 <span className="mode still">Buscar</span>
               )}

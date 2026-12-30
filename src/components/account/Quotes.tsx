@@ -376,33 +376,66 @@ function Detail({ access, base, id, editing, onEditing, onItem, onChanged, onRec
     }
   };
 
-  const actions = (
-    <div className="links">
-      {edit && draft ? (
-        <button type="button" className="act" disabled={busy} onClick={() => setAsking(true)}>
-          Confirmar
-        </button>
-      ) : null}
-      {edit && quote.status === "confirmed" ? (
-        <button type="button" className="act" disabled={busy} onClick={() => void move("send")}>
-          Marcar como enviada
-        </button>
-      ) : null}
-      {edit && draft ? (
-        <button type="button" className="soft" onClick={() => onEditing(true)}>
-          Editar
-        </button>
-      ) : null}
-      <button type="button" className="soft" disabled={busy} onClick={() => void pdf()}>
-        <Icon name="file" />
-        {pdfLabel(quote.pdf)}
+  const primary =
+    edit && draft ? (
+      <button type="button" className="act" disabled={busy} onClick={() => setAsking(true)}>
+        Confirmar
       </button>
-      {quote.can?.share ? (
-        <button type="button" className="soft" disabled={busy} onClick={() => setSharing(true)}>
+    ) : edit && quote.status === "confirmed" ? (
+      <button type="button" className="act" disabled={busy} onClick={() => void move("send")}>
+        Marcar como enviada
+      </button>
+    ) : null;
+  const editButton =
+    edit && draft ? (
+      <button type="button" className="soft" onClick={() => onEditing(true)}>
+        Editar
+      </button>
+    ) : null;
+  const pdfButton = (
+    <button type="button" className="soft" disabled={busy} onClick={() => void pdf()}>
+      <Icon name="file" />
+      {pdfLabel(quote.pdf)}
+    </button>
+  );
+  const shareButton = quote.can?.share ? (
+    <button type="button" className="soft" disabled={busy} onClick={() => setSharing(true)}>
+      <Icon name="send" />
+      Compartir
+    </button>
+  ) : null;
+  const actions = desk ? (
+    <div className="links">
+      {primary}
+      {editButton}
+      {pdfButton}
+      {shareButton}
+    </div>
+  ) : (
+    <div className="links quote-bar">
+      {primary}
+      {quote.can?.share && primary ? (
+        <button type="button" className="icon-btn" aria-label="Compartir" disabled={busy} onClick={() => setSharing(true)}>
           <Icon name="send" />
-          Compartir
         </button>
-      ) : null}
+      ) : (
+        shareButton
+      )}
+      {primary || shareButton ? (
+        <More label="Más acciones">
+          {(close) => (
+            <div className="links" onClick={close}>
+              {editButton}
+              {pdfButton}
+            </div>
+          )}
+        </More>
+      ) : (
+        <>
+          {editButton}
+          {pdfButton}
+        </>
+      )}
     </div>
   );
 
