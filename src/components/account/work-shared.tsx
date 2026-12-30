@@ -45,12 +45,3 @@ export function Back({ label, onClick }: { label: string; onClick: () => void })
     </button>
   );
 }
-
-export function Search({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
-  return (
-    <search className="list-search">
-      <Icon name="search" />
-      <input type="search" aria-label={label} placeholder={label} autoComplete="off" enterKeyHint="search" value={value} onChange={(event) => onChange(event.target.value)} />
-    </search>
-  );
-}

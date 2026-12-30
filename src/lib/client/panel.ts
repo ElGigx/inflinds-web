@@ -3,12 +3,12 @@ import { formatDay, fromCents, money, needsPayment, needsPurchaseOrder, STEP_TEX
 
 import type { Part } from "./work-parts.ts";
 
-export type PanelTab = "home" | "work" | "payments" | "requests" | "chat" | "customers" | "quotes" | "service";
+export type PanelTab = "today" | "home" | "work" | "payments" | "requests" | "chat" | "customers" | "quotes" | "service";
 
 export interface NavEntry {
   key: PanelTab;
   label: string;
-  icon: "home" | "file" | "card" | "chat" | "people" | "money" | "work";
+  icon: "home" | "file" | "card" | "chat" | "people" | "money" | "work" | "sun";
 }
 
 export const BASE_ENTRIES: NavEntry[] = [

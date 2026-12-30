@@ -101,7 +101,6 @@ function Quoted({ access, base, status, title, empty, onOpen, onView }: Pick<Pro
 export default function WorkHome({ access, base, customers, quotes, onOpen, onView }: Props) {
   return (
     <div className="list">
-      <h2 className="today">Hoy</h2>
       {customers ? <Waiting access={access} base={base} onOpen={onOpen} onView={onView} /> : null}
       {quotes ? (
         <>

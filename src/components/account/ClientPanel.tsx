@@ -9,19 +9,23 @@ import { changesProblem, CHANGES_MAX, waitOf } from "@/lib/client/projects";
 import { fileLink } from "@/lib/client/request-types";
 import { joinWorks } from "@/lib/client/works";
 import { keepPlace, readPlace, resumePlace, writePlace, type Place } from "@/lib/client/place";
-import { attention, navEntries, partnerText, searchPanel, type AttentionTarget, type Found, type PanelTab } from "@/lib/client/panel";
+import { attention, inScope, navEntries, partnerText, searchPanel, type AttentionTarget, type Found, type NavEntry, type PanelTab } from "@/lib/client/panel";
+import { barEntries, createOptions, destinations, menuItems, readPrefs, writePrefs, type Prefs, type Store } from "@/lib/client/panel-bar";
 import { activeKey, customerName, matchQuotes, quoteName, readParts, tabAllowed, type Customer, type CustomerPage, type QuotePage } from "@/lib/client/work-parts";
-import { chooseSite, endedText, linkEnded, products, readIncluded, returnedPayment, troubled, type Link, type LinkedService, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
+import { capitalized, chooseSite, endedText, linkEnded, products, readIncluded, returnedPayment, troubled, type Link, type LinkedService, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
 import { ApiError, createClient, type Client, type Outcome, type PendingLink } from "@/lib/client/session";
 import AccountArea from "./AccountArea";
 import Bell from "./Bell";
 import Composer from "./Composer";
+import Conversation from "./Conversation";
 import Customers from "./Customers";
-import Home from "./Home";
+import Home, { Apps, type AppTile } from "./Home";
+import MerezDock from "./MerezDock";
+import Plus from "./Plus";
 import InvitationCard from "./Invitation";
 import { Guest } from "./Outside";
 import { useRequestTalk } from "./NewRequest";
-import { errorText, Icon, Loading, Problem, useResource, type PanelAccess } from "./parts";
+import { errorText, Icon, Loading, Modal, Problem, useResource, type PanelAccess } from "./parts";
 import Payments from "./Payments";
 import Quotes from "./Quotes";
 import Requests, { type RequestView } from "./Requests";
@@ -31,7 +35,7 @@ import { useAssistant } from "./useAssistant";
 import { useSettled } from "./work-shared";
 import VerifyEmail from "./VerifyEmail";
 import Work, { useProjectList, useProjects, type WriteTarget } from "./Work";
-import WorkHome from "./WorkHome";
+import Today from "./Today";
 import "./panel.css";
 
 type Tab = PanelTab;
@@ -39,6 +43,11 @@ type Tab = PanelTab;
 const PAY_POLL_MS = 4000;
 const PAY_POLL_TRIES = 15;
 const PLACE_KEY = "inflinds.client.place";
+const WORK_ENTRY: NavEntry = { key: "work", label: "Trabajo", icon: "work" };
+const PREFS_STORE: Store = {
+  getItem: (key) => window.localStorage.getItem(key),
+  setItem: (key, value) => window.localStorage.setItem(key, value),
+};
 
 interface Person {
   name: string;
@@ -653,10 +662,39 @@ function Panel(props: PanelProps) {
   const holds = (key: Tab) => entries.some((entry) => entry.key === key);
   const custom = holds("customers") || holds("quotes") || holds("service");
   const first = entries[0]?.key;
-  const lostPart = known && !section && first !== undefined && !tabAllowed(entries, shownTab);
+  const daily = shownTab === "today" || shownTab === "home";
+  const lostPart = known && !section && first !== undefined && !daily && !tabAllowed(entries, shownTab);
   useEffect(() => {
-    if (lostPart) redirect(first);
-  }, [lostPart, first, redirect]);
+    if (lostPart) redirect(ended ? first : "home");
+  }, [lostPart, ended, first, redirect]);
+
+  const offeredParts = !ended && !member && !shared && entries.length > 0 && projectRows.length > 0 ? [...entries, WORK_ENTRY] : entries;
+  const reachable = ended ? entries : destinations(offeredParts, member);
+  const owner = `${person?.email ?? ""}:${siteId}`;
+  const [kept, setKept] = useState<{ owner: string; prefs: Prefs } | null>(null);
+  const own: Prefs = kept?.owner === owner ? kept.prefs : readPrefs(PREFS_STORE, person?.email ?? "", siteId);
+  const prefer = (patch: Partial<Prefs>) => {
+    const next = { ...own, ...patch };
+    writePrefs(PREFS_STORE, person?.email ?? "", siteId, next);
+    setKept({ owner, prefs: next });
+  };
+  const bar = barEntries(offeredParts, { ended, member, third: own.third });
+  const third = ended ? undefined : bar[2]?.key;
+  const [choosing, setChoosing] = useState(false);
+  const counted = useResource<CustomerPage>(access, root && holds("customers") ? `${root}/customers?per_page=1` : null);
+  const quoted = useResource<QuotePage>(access, root && holds("quotes") ? `${root}/quotes?per_page=1` : null);
+  const [attached, setAttached] = useState<{ site: number | null; file: File } | null>(null);
+  const file = attached?.site === siteId ? attached.file : null;
+  const [chatWith, setChatWith] = useState<"merez" | "provider">("merez");
+  const [asked, setAsked] = useState("");
+
+  useEffect(() => {
+    if (!file || !asking || flow.busy || flow.ask?.kind !== "question" || flow.ask.question.kind !== "file") return;
+    queueMicrotask(() => {
+      setAttached(null);
+      void flow.attach(file);
+    });
+  }, [file, asking, flow]);
 
   const [lenses, setLenses] = useState<{ site: number | null; customers: string; quotes: string }>({ site: siteId, customers: "", quotes: "" });
   const lens = lenses.site === siteId ? lenses : { site: siteId, customers: "", quotes: "" };
@@ -697,6 +735,7 @@ function Panel(props: PanelProps) {
   };
 
   const toChat = (text: string) => {
+    setChatWith("provider");
     flow.reset();
     props.setRequestView({ kind: "list" });
     props.setTab("chat");
@@ -771,7 +810,10 @@ function Panel(props: PanelProps) {
     newRequest(text);
   }
 
-  const composing = ready && !section && !ended && !closed && (asking || target !== null || threadPath !== null);
+  const talk = useAssistant(access, live, view?.assistant, refresh);
+  const merezOn = tab === "chat" && !section && talk.mode === "talk";
+  const withMerez = merezOn && chatWith === "merez";
+  const composing = ready && !section && !ended && !closed && !withMerez && (asking || target !== null || threadPath !== null);
 
   const hint = asking ? flow.hint : target?.kind === "changes" ? "Un cambio por línea" : target?.kind === "code" ? "Código de 6 números" : target ? (target.format === "text" ? "Escribe la información" : "https://") : threadPath ? "Escribe tu mensaje" : "Escríbenos qué necesitas";
   const limit = asking ? flow.limit : target?.kind === "changes" || (target?.kind === "material" && target.format !== "text") ? CHANGES_MAX : target?.kind === "code" ? 12 : target ? 5000 : 4000;
@@ -798,6 +840,14 @@ function Panel(props: PanelProps) {
         </p>
       ) : null}
       {threadPath && !target ? <p className="to mute small">Para {provider}</p> : null}
+      {asking && file ? (
+        <p className="topup held">
+          <span>{flow.ask?.kind === "note" || flow.ask?.kind === "review" ? `Esta solicitud no recibe archivos: «${file.name}» no se envió. Puedes pegar un enlace.` : `«${file.name}» se adjunta cuando la solicitud lo pida.`}</span>
+          <button type="button" className="link" onClick={() => setAttached(null)}>
+            Quitar
+          </button>
+        </p>
+      ) : null}
       <form className="write" onSubmit={write}>
         <label className="sr" htmlFor="msg">
           {target ? (target.kind === "changes" ? `Tus cambios de ${target.stage.name}` : target.kind === "code" ? `Código para aprobar ${target.stage.name}` : target.label) : hint}
@@ -829,13 +879,17 @@ function Panel(props: PanelProps) {
     props.setTab(key);
     setSeed(null);
     setEdited(null);
+    setSought({ site: siteId, text: "" });
+    setAttached(null);
+    counted.reload();
+    quoted.reload();
     if (key === "requests") props.setRequestView({ kind: "list" });
     if (key === "work" && !target) props.setOpenWork(null);
     if (key !== "chat") refresh();
   };
 
   const showService = (key: string) => {
-    props.setTab("home");
+    goTo("home");
     props.setFocusTarget(`service-${key}`);
   };
 
@@ -849,22 +903,28 @@ function Panel(props: PanelProps) {
   };
 
   const canAsk = ready && !ended && !shared;
-  const quoting = useResource<{ can?: { create: boolean } }>(access, root && holds("quotes") && tab === "customers" ? `${root}/quotes?per_page=1` : null);
-  const canQuote = Boolean(quoting.data?.can?.create);
+  const canQuote = Boolean(quoted.data?.can?.create);
+  const offeredServices = ended || member ? [] : (view?.services ?? []);
+  const items = menuItems(reachable, third, offeredServices, own);
+  const partChoices = reachable.filter((entry) => entry.key !== third).map((entry) => ({ key: entry.key as string, label: entry.label, on: !own.hidden.includes(entry.key) }));
+  const serviceChoices = offeredServices.map((service) => ({ key: service.key, label: service.name, on: own.added.includes(service.key) }));
+  const flip = (list: string[], key: string) => (list.includes(key) ? list.filter((entry) => entry !== key) : [...list, key]);
   const menu: MenuData | null =
     ready || props.signedIn
       ? {
           name: person?.name ?? "",
           products: products(person?.linked ?? []),
-          services: ended || member ? [] : (view?.services ?? []),
           section,
           accountSections: props.accountSections,
           businesses: (businesses ?? []).map((entry) => ({ id: entry.site_id, name: entry.name ?? `Negocio ${entry.site_id}` })),
           siteId,
           onBusiness: props.setSiteId,
-          onAsk: canAsk && !member ? () => newRequest() : null,
-          onPayments: ready && !closed && !member ? () => goTo("payments") : null,
-          onWork: ready && !member && !ended && !shared && projectRows.length > 0 ? () => goTo("work") : null,
+          parts: closed || !ready ? [] : ended ? reachable : items.parts,
+          onPart: goTo,
+          chosen: items.services,
+          choices: closed || ended || !ready ? [] : partChoices.concat(serviceChoices),
+          onToggle: (key) => prefer(reachable.some((entry) => entry.key === key) ? { hidden: flip(own.hidden, key) } : { added: flip(own.added, key) }),
+          onThird: !closed && third && reachable.length > 1 ? () => setChoosing(true) : null,
           onService: showService,
           onAccount: props.openAccount,
           onLogout: props.logout,
@@ -875,7 +935,6 @@ function Panel(props: PanelProps) {
   const notices = ended ? attention(view, [], [], []) : attention(view, requestRows, projectRows, waits);
   const checked = ended ? view !== null : view !== null && requests.data !== null && !requests.error && !starts.loading && !works.loading && !projects.loading && !worksFailed;
   const unchecked = checked ? null : shared ? "Ahora no podemos revisar tus pagos." : "Todavía no pudimos revisar todo.";
-  const talk = useAssistant(access, live, view?.assistant, refresh);
   const soughtText = sought.site === siteId ? sought.text : "";
   const sought_ = useSettled(soughtText.trim());
   const foundCustomers = useResource<CustomerPage>(access, root && holds("customers") && sought_ ? `${root}/customers?per_page=4&q=${encodeURIComponent(sought_)}` : null);
@@ -887,8 +946,8 @@ function Panel(props: PanelProps) {
   const workRows = tab === "quotes" ? [...quoteRows, ...customerRows] : [...customerRows, ...quoteRows];
   const oldRows = member ? [] : searchPanel(soughtText, { services: view?.services ?? [], pending: view?.pending ?? [], requests: requestRows, starts: projectRows });
   const creating = !section && (tab === "customers" || tab === "quotes") && holds(tab) ? tab : null;
-  const canCreate = useResource<{ can?: { create: boolean } }>(access, root && creating ? `${root}/${creating}?per_page=1` : null);
-  const barred = props.item === "new" && canCreate.data?.can?.create === false ? creating : null;
+  const allowedNew = creating === "customers" ? counted.data?.can?.create : creating === "quotes" ? quoted.data?.can?.create : undefined;
+  const barred = props.item === "new" && allowedNew === false ? creating : null;
   const setItem = props.setItem;
   useEffect(() => {
     if (!barred) return;
@@ -897,31 +956,22 @@ function Panel(props: PanelProps) {
     setItem(null);
   }, [barred, siteInAddress, setItem]);
   const writingRecord = !section && (tab === "customers" || tab === "quotes") && (props.item === "new" || editing) && !barred;
-  const create =
-    creating && canCreate.data?.can?.create
-      ? {
-          label: creating === "customers" ? "Cliente" : "Cotización",
-          run: () => {
-            setSeed(null);
-            openRecord(creating, "new");
-          },
-        }
-      : null;
+  const filtering = shownTab === "customers" && !section && props.item === null && holds("customers");
   const finder =
-    ((canAsk && !member) || (ready && custom)) && !section && !asking && !target && !threadPath && !writingRecord ? (
+    ((canAsk && !member) || (ready && custom)) && !asking && !target && !threadPath && !withMerez && !writingRecord ? (
       <Composer
         key={shownTab}
         provider={provider}
         talk={talk}
+        filtering={filtering}
         onChat={(text) => {
-          setSought({ site: siteId, text: "" });
+          setChatWith("provider");
           props.setDraft([props.draft, text].filter(Boolean).join("\n"));
           goTo("chat");
         }}
         value={soughtText}
         found={tab === "customers" || tab === "quotes" ? [...workRows, ...oldRows].slice(0, 4) : [...oldRows, ...workRows].slice(0, 4)}
-        askLabel={member ? null : flow.started ? "Seguir" : "Solicitud"}
-        create={create}
+        canAsk={canAsk && !member}
         onChange={(text) => setSought({ site: siteId, text })}
         onOpen={openTarget}
         onAsk={(text) => {
@@ -929,6 +979,43 @@ function Panel(props: PanelProps) {
           newRequest(text);
         }}
       />
+    ) : undefined;
+
+  const mayAsk = canAsk && !member;
+  const create = createOptions({
+    ask: mayAsk,
+    started: flow.started,
+    quotes: Boolean(ready && !closed && !ended && holds("quotes") && canQuote),
+    customers: Boolean(ready && !closed && !ended && holds("customers") && counted.data?.can?.create),
+  });
+  const plus =
+    ready && !closed && !ended && (create.length > 0 || mayAsk) ? (
+      <Plus
+        create={create}
+        onCreate={(key) => {
+          setSought({ site: siteId, text: "" });
+          if (key === "request") return newRequest();
+          setSeed(null);
+          setEdited(null);
+          openRecord(key === "quote" ? "quotes" : "customers", "new");
+        }}
+        onFile={
+          mayAsk
+            ? (picked) => {
+                setAttached({ site: siteId, file: picked });
+                if (!asking) newRequest();
+              }
+            : null
+        }
+      />
+    ) : null;
+  const main = withMerez ? <MerezDock talk={talk} value={asked} onChange={setAsked} /> : (composer ?? finder);
+  const dock =
+    main || plus ? (
+      <div className="dock-row">
+        <div className="dock-main">{main}</div>
+        {plus}
+      </div>
     ) : undefined;
 
   const verify = (
@@ -941,6 +1028,37 @@ function Panel(props: PanelProps) {
       }}
     />
   );
+
+  const openQuotes = quoted.data ? Object.values(quoted.data.counts).reduce((sum, count) => sum + count, 0) : 0;
+  const tally: Partial<Record<PanelTab, number>> = {
+    customers: counted.data?.total,
+    quotes: openQuotes,
+    requests: requestRows.filter((row) => inScope(row, "open")).length,
+    payments: view?.pending.length,
+    work: projectRows.length,
+  };
+  const apps: AppTile[] = reachable.filter((entry) => entry.key !== third).map((entry) => ({ ...entry, count: tally[entry.key] }));
+  const todayBody =
+    root && known ? (
+      <Today
+        access={access}
+        base={root}
+        overview={member ? null : view}
+        requests={requestRows}
+        starts={projectRows}
+        projects={projects}
+        provider={provider}
+        customers={holds("customers")}
+        quotes={holds("quotes")}
+        onTarget={openTarget}
+        onNew={() => newRequest()}
+        onRecord={openRecord}
+        onView={(to, value) => {
+          goTo(to);
+          setLens(to, value);
+        }}
+      />
+    ) : null;
 
   let body;
   if (section && (props.signedIn || ready)) {
@@ -1027,6 +1145,12 @@ function Panel(props: PanelProps) {
         </button>
       </>
     );
+  } else if (member && root && siteId !== null && first && daily) {
+    body = (
+      <div className="panel-view" id="view" key={root}>
+        {shownTab === "today" ? (todayBody ?? <Loading />) : <Apps apps={apps} onApp={goTo} />}
+      </div>
+    );
   } else if (member && root && siteId !== null && (granted.error || !first || (shownTab !== "customers" && shownTab !== "quotes"))) {
     body = granted.error ? <Problem message={granted.error.message} retry={granted.reload} /> : known && !first ? <p className="mute">Todavía no tienes partes para ver en este panel. Pídeselas al dueño del negocio.</p> : <Loading />;
   } else if (root && siteId !== null && (shownTab === "customers" || shownTab === "quotes") && holds(shownTab)) {
@@ -1046,6 +1170,8 @@ function Panel(props: PanelProps) {
             editing={editing}
             onEditing={(value) => setEdited(value ? recordKey : null)}
             onQuote={holds("quotes") && canQuote ? quoteFor : null}
+            text={soughtText}
+            onClear={() => setSought({ site: siteId, text: "" })}
           />
         ) : (
           <Quotes
@@ -1095,18 +1221,37 @@ function Panel(props: PanelProps) {
               </button>
             </div>
           ) : null}
-          {holds("service") && (shownTab === "requests" || shownTab === "payments" || shownTab === "chat") ? (
+          {holds("service") && shownTab !== third && (shownTab === "requests" || shownTab === "payments" || shownTab === "chat") ? (
             <button type="button" className="back" onClick={() => goTo("service")}>
               <Icon name="back" />
               Mi servicio
             </button>
           ) : null}
           {props.returning && (props.returning.siteId === null || props.returning.siteId === siteId) ? <Confirming access={access} base={base} payKey={props.returning.key} onDone={refresh} /> : null}
+          {shared && shownTab === "home" ? <Apps apps={apps} onApp={goTo} /> : null}
           {shared && shownTab !== "chat" && shownTab !== "requests" ? null : shownTab === "chat" ? (
             <div className="list chat">
+              {merezOn ? (
+                <div className="chat-with" role="group" aria-label="Con quién hablas">
+                  <button type="button" aria-pressed={chatWith === "merez"} onClick={() => setChatWith("merez")}>
+                    {talk.assistant?.name}
+                  </button>
+                  <button type="button" aria-pressed={chatWith === "provider"} onClick={() => setChatWith("provider")}>
+                    {capitalized(provider)}
+                  </button>
+                </div>
+              ) : null}
               <section>
                 <h2 className="sr">Conversación</h2>
-                <Thread key={base} chat access={access} path={`${base}/messages`} provider={provider} version={props.chatVersion} />
+                {withMerez ? (
+                  talk.said.length === 0 && !talk.busy ? (
+                    <p className="mute">Pídele algo a {talk.assistant?.name} abajo, por texto o voz.</p>
+                  ) : (
+                    <Conversation talk={talk} />
+                  )
+                ) : (
+                  <Thread key={base} chat access={access} path={`${base}/messages`} provider={provider} version={props.chatVersion} />
+                )}
               </section>
             </div>
           ) : shownTab === "requests" ? (
@@ -1180,40 +1325,31 @@ function Panel(props: PanelProps) {
             )
           ) : shownTab === "payments" ? (
             <Payments access={access} base={base} siteId={siteId} overview={view} provider={provider} onChange={refresh} />
-          ) : shownTab === "home" && (holds("customers") || holds("quotes")) ? (
-            <WorkHome
-              access={access}
-              base={base}
-              customers={holds("customers")}
-              quotes={holds("quotes")}
-              onOpen={openRecord}
-              onView={(to, value) => {
-                setLens(to, value);
-                goTo(to);
-              }}
-            />
           ) : requests.loading || starts.loading || works.loading || projects.loading ? (
             <Loading />
           ) : (
             <>
               {shownTab === "service" ? <h2 className="today">Mi servicio</h2> : null}
-              <Home
-                access={access}
-                base={base}
-                overview={view}
-                requests={requestRows}
-                starts={projectRows}
-                projects={projects}
-                provider={provider}
-                onPayments={() => props.setTab("payments")}
-                onRequest={openRequest}
-                onNew={() => newRequest()}
-                onWork={openWork}
-                onWorks={() => {
-                  props.setOpenWork(null);
-                  props.setTab("work");
-                }}
-              />
+              {shownTab === "today" ? (
+                todayBody
+              ) : (
+                <Home
+                  access={access}
+                  base={base}
+                  overview={view}
+                  starts={projectRows}
+                  projects={projects}
+                  provider={provider}
+                  apps={shownTab === "home" ? apps : []}
+                  onApp={goTo}
+                  onPayments={() => goTo("payments")}
+                  onWork={openWork}
+                  onWorks={() => {
+                    props.setOpenWork(null);
+                    props.setTab("work");
+                  }}
+                />
+              )}
               {requests.error ? <Problem message={requests.error.message} retry={requests.reload} /> : null}
               {worksFailed || Object.values(projects.rows).some((row) => row.failed) ? <Problem message="No pudimos actualizar tu trabajo." retry={refresh} /> : null}
               {shownTab === "service" ? (
@@ -1249,11 +1385,50 @@ function Panel(props: PanelProps) {
       theme={theme}
       menu={menu}
       place={(businesses?.length ?? 0) > 1 ? (business?.name ?? `Negocio ${siteId}`) : ""}
-      nav={{ entries, current: section ? null : (activeKey(entries, shownTab) as Tab), onPick: goTo }}
+      nav={{
+        entries: bar,
+        current: section ? null : ended ? (activeKey(entries, shownTab) as Tab) : bar.some((entry) => entry.key === shownTab) ? shownTab : "home",
+        onPick: goTo,
+        counts: ended ? undefined : { today: { value: notices.filter((notice) => notice.late).length, label: "vencidos" } },
+        third:
+          third && reachable.length > 1
+            ? {
+                key: third,
+                onHold: () => {
+                  prefer({ tip: true });
+                  setChoosing(true);
+                },
+                tip: known && !section && !own.tip,
+                onSeen: () => prefer({ tip: true }),
+              }
+            : undefined,
+      }}
       bell={ready && !closed && !member ? <Bell items={notices} unchecked={unchecked} onOpen={openTarget} /> : undefined}
-      dock={composer ?? finder}
+      dock={dock}
     >
       {body}
+      {choosing && third ? (
+        <Modal title="Tercer acceso" anchored onClose={() => setChoosing(false)}>
+          <ul className="choose third">
+            {reachable.map((entry) => (
+              <li key={entry.key}>
+                <button
+                  type="button"
+                  data-third={entry.key}
+                  aria-pressed={entry.key === third}
+                  onClick={() => {
+                    prefer({ third: entry.key, tip: true });
+                    setChoosing(false);
+                  }}
+                >
+                  <Icon name={entry.icon} />
+                  <span>{entry.label}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Modal>
+      ) : null}
     </Shell>
   );
 }

@@ -10,15 +10,17 @@ import { Icon } from "./parts";
 export interface MenuData {
   name: string;
   products: Product[];
-  services: Service[];
   section: AccountSection | null;
   accountSections: [AccountSection, string][];
   businesses: { id: number; name: string }[];
   siteId: number | null;
   onBusiness: (id: number) => void;
-  onAsk: (() => void) | null;
-  onPayments: (() => void) | null;
-  onWork: (() => void) | null;
+  parts: NavEntry[];
+  onPart: (key: PanelTab) => void;
+  chosen: Service[];
+  choices: { key: string; label: string; on: boolean }[];
+  onToggle: (key: string) => void;
+  onThird: (() => void) | null;
   onService: (key: string) => void;
   onAccount: (section: AccountSection) => void;
   onLogout: () => void;
@@ -28,10 +30,13 @@ export interface NavData {
   entries: NavEntry[];
   current: PanelTab | null;
   onPick: (key: PanelTab) => void;
+  third?: { key: PanelTab; onHold: () => void; tip: boolean; onSeen: () => void };
+  counts?: Partial<Record<PanelTab, { value: number; label: string }>>;
 }
 
 function Menu({ data, done }: { data: MenuData; done: () => void }) {
   const [open, setOpen] = useState(data.section !== null);
+  const [editing, setEditing] = useState(false);
   const run = (action: () => void) => () => {
     done();
     action();
@@ -46,15 +51,6 @@ function Menu({ data, done }: { data: MenuData; done: () => void }) {
       {label}
     </a>
   );
-  const row = (label: string, icon: "plus" | "card" | "work", action: () => void) => (
-    <button type="button" className="item" onClick={run(action)}>
-      <span className="mark">
-        <Icon name={icon} />
-      </span>
-      {label}
-    </button>
-  );
-
   return (
     <nav className="menu" aria-label="Accesos">
       {data.businesses.length > 1 ? (
@@ -75,10 +71,15 @@ function Menu({ data, done }: { data: MenuData; done: () => void }) {
           </select>
         </label>
       ) : null}
-      {data.onAsk ? row("Pedir algo", "plus", data.onAsk) : null}
-      {data.onPayments ? row("Pagos", "card", data.onPayments) : null}
+      {data.parts.map((part) => (
+        <button type="button" className="item" data-part={part.key} key={part.key} onClick={run(() => data.onPart(part.key))}>
+          <span className="mark">
+            <Icon name={part.icon} />
+          </span>
+          {part.label}
+        </button>
+      ))}
       {merez ? product(merez, "Abrir Merez") : null}
-      {data.onWork ? row("Trabajo", "work", data.onWork) : null}
       <button type="button" className="item" aria-expanded={open} aria-controls="account-links" onClick={() => setOpen((value) => !value)}>
         <span className="avatar" aria-hidden="true">
           {initials(data.name)}
@@ -94,6 +95,13 @@ function Menu({ data, done }: { data: MenuData; done: () => void }) {
             </button>
           </li>
         ))}
+        {data.onThird ? (
+          <li>
+            <button type="button" className="item" onClick={run(data.onThird)}>
+              Acceso de abajo
+            </button>
+          </li>
+        ) : null}
       </ul>
       {others.length > 0 ? (
         <>
@@ -101,10 +109,10 @@ function Menu({ data, done }: { data: MenuData; done: () => void }) {
           {others.map((entry) => product(entry, entry.name))}
         </>
       ) : null}
-      {data.services.length > 0 ? (
+      {data.chosen.length > 0 ? (
         <>
           <h2>Tus servicios</h2>
-          {data.services.map((service) => {
+          {data.chosen.map((service) => {
             const look = serviceLook(service);
             return (
               <button type="button" className="item" key={service.key} onClick={run(() => data.onService(service.key))}>
@@ -115,6 +123,25 @@ function Menu({ data, done }: { data: MenuData; done: () => void }) {
               </button>
             );
           })}
+        </>
+      ) : null}
+      {data.choices.length > 0 ? (
+        <>
+          <button type="button" className="item edit-menu" aria-expanded={editing} onClick={() => setEditing((value) => !value)}>
+            {editing ? "Listo" : "Editar menú"}
+          </button>
+          {editing ? (
+            <ul className="sub choices-menu">
+              {data.choices.map((choice) => (
+                <li key={choice.key}>
+                  <label className="check item">
+                    <input type="checkbox" checked={choice.on} onChange={() => data.onToggle(choice.key)} />
+                    <span className="clip">{choice.label}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </>
       ) : null}
       <div className="account">
@@ -134,6 +161,102 @@ function Brand({ theme }: { theme: PanelTheme }) {
       {logo ? <img className={theme.wordmark ? undefined : "logo"} src={logo} alt={theme.wordmark ? "" : theme.name} onError={() => setBroken(logo)} /> : null}
       {theme.wordmark || !logo ? theme.name : null}
     </span>
+  );
+}
+
+function Bar({ nav }: { nav: NavData }) {
+  const timer = useRef(0);
+  const held = useRef(false);
+  const from = useRef({ x: 0, y: 0 });
+  const stop = () => window.clearTimeout(timer.current);
+  useEffect(() => stop, []);
+  const third = nav.third;
+
+  const hold = (target: HTMLElement) => {
+    stop();
+    if (!third || held.current) return;
+    held.current = true;
+    target.focus();
+    third.onHold();
+  };
+
+  return (
+    <nav className="main-nav" aria-label="Secciones">
+      {third?.tip ? (
+        <div className="tip" role="status">
+          <p>
+            <b>Este acceso lo eliges tú.</b> Déjalo presionado para cambiarlo. Con ratón, clic derecho.
+          </p>
+          <button type="button" className="link" onClick={third.onSeen}>
+            Entendido
+          </button>
+        </div>
+      ) : null}
+      <span id="third-hint" hidden>
+        Déjalo presionado para cambiarlo
+      </span>
+      <ul>
+        {nav.entries.map((entry) => {
+          const own = third?.key === entry.key;
+          const count = nav.counts?.[entry.key];
+          return (
+            <li key={entry.key}>
+              <button
+                type="button"
+                data-tab={entry.key}
+                data-hold={own || undefined}
+                aria-current={nav.current === entry.key ? "page" : undefined}
+                aria-describedby={own ? "third-hint" : undefined}
+                onPointerDown={(event) => {
+                  held.current = false;
+                  if (!own || event.button !== 0) return;
+                  const target = event.currentTarget;
+                  from.current = { x: event.clientX, y: event.clientY };
+                  stop();
+                  timer.current = window.setTimeout(() => hold(target), 500);
+                }}
+                onPointerMove={(event) => {
+                  if (Math.hypot(event.clientX - from.current.x, event.clientY - from.current.y) > 10) stop();
+                }}
+                onPointerUp={stop}
+                onPointerCancel={stop}
+                onContextMenu={(event) => {
+                  if (!own) return;
+                  event.preventDefault();
+                  hold(event.currentTarget);
+                }}
+                onKeyDown={(event) => {
+                  held.current = false;
+                  if (own && event.shiftKey && event.key === "F10") {
+                    event.preventDefault();
+                    hold(event.currentTarget);
+                  }
+                }}
+                onClick={() => {
+                  stop();
+                  if (held.current) {
+                    held.current = false;
+                    return;
+                  }
+                  nav.onPick(entry.key);
+                }}
+              >
+                <span className="nav-icon">
+                  <Icon name={entry.icon} />
+                  {count && count.value > 0 ? (
+                    <span className="nav-count" aria-hidden="true">
+                      {count.value > 99 ? "99+" : count.value}
+                    </span>
+                  ) : null}
+                </span>
+                <span className="nav-label">{entry.label}</span>
+                {count && count.value > 0 ? <span className="sr">{`${count.value} ${count.label}`}</span> : null}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
 
@@ -223,20 +346,7 @@ export default function Shell({ theme, menu, nav, bell, dock, place, children }:
           {dock}
         </div>
       ) : null}
-      {nav && entries.length ? (
-        <nav className="main-nav" aria-label="Secciones">
-          <ul>
-            {entries.map((entry) => (
-              <li key={entry.key}>
-                <button type="button" data-tab={entry.key} aria-current={nav.current === entry.key ? "page" : undefined} onClick={() => nav.onPick(entry.key)}>
-                  <Icon name={entry.icon} />
-                  <span>{entry.label}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      ) : null}
+      {nav && entries.length ? <Bar nav={nav} /> : null}
     </div>
   );
 }

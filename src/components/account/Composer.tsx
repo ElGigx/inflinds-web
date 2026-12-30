@@ -11,8 +11,8 @@ import { useSheet } from "./useSheet";
 interface Props {
   value: string;
   found: Found[];
-  askLabel: string | null;
-  create?: { label: string; run: () => void } | null;
+  canAsk: boolean;
+  filtering: boolean;
   provider: string;
   talk: Talk;
   onChange: (value: string) => void;
@@ -21,7 +21,7 @@ interface Props {
   onChat: (text: string) => void;
 }
 
-export default function Composer({ value, found, askLabel, create = null, provider, talk, onChange, onOpen, onAsk, onChat }: Props) {
+export default function Composer({ value, found, canAsk, filtering, provider, talk, onChange, onOpen, onAsk, onChat }: Props) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
@@ -29,8 +29,8 @@ export default function Composer({ value, found, askLabel, create = null, provid
   const restore = useRef(false);
   const text = value.trim();
   const talking = talk.mode === "talk" && talk.assistant !== null;
-  const asks = Boolean(askLabel) && !create;
-  const title = talking ? `Habla con ${talk.assistant?.name}` : asks ? "Buscar o pedir algo" : "Buscar";
+  const asks = canAsk && !filtering;
+  const title = talking ? `Habla con ${talk.assistant?.name}` : filtering ? "Buscar cliente" : asks ? "Buscar o pedir algo" : "Buscar";
   const topup = talk.mode === "empty" ? talk.assistant : null;
 
   const close = (back: boolean) => {
@@ -116,17 +116,6 @@ export default function Composer({ value, found, askLabel, create = null, provid
               <span className="clip">{title}</span>
             )}
           </button>
-          {create ? (
-            <button type="button" className="ask-new" onClick={create.run}>
-              <Icon name="plus" />
-              {create.label}
-            </button>
-          ) : askLabel ? (
-            <button type="button" className="ask-new" onClick={ask}>
-              <Icon name="plus" />
-              {askLabel}
-            </button>
-          ) : null}
         </div>
       </search>
     );
@@ -151,7 +140,7 @@ export default function Composer({ value, found, askLabel, create = null, provid
             <Icon name="close" />
           </button>
         </div>
-        {text && !(talking && talk.said.length > 0) && (found.length > 0 || (!talking && !value.includes("\n"))) ? (
+        {text && !(talking && talk.said.length > 0) && !filtering && (found.length > 0 || (!talking && !value.includes("\n"))) ? (
           <ul className="found" aria-label="Resultados">
             {found.map((row) => (
               <li key={row.key}>
@@ -221,24 +210,22 @@ export default function Composer({ value, found, askLabel, create = null, provid
               Borrar
             </button>
           ) : null}
-          {askLabel ? (
-            <>
-              <button
-                type="button"
-                className="link"
-                onClick={() => {
-                  close(false);
-                  onChat(text);
-                }}
-              >
-                Ir al chat
-              </button>
-              {talking || create ? (
-                <button type="button" className="link" onClick={ask}>
-                  {askLabel}
-                </button>
-              ) : null}
-            </>
+          {canAsk ? (
+            <button
+              type="button"
+              className="link"
+              onClick={() => {
+                close(false);
+                onChat(text);
+              }}
+            >
+              Ir al chat
+            </button>
+          ) : null}
+          {canAsk && talking && text ? (
+            <button type="button" className="link" onClick={ask}>
+              Pedirlo a {provider}
+            </button>
           ) : null}
         </div>
         {talk.recording && talking ? (
@@ -262,8 +249,7 @@ export default function Composer({ value, found, askLabel, create = null, provid
               maxLength={4000}
               autoComplete="off"
               aria-label={talking ? title : undefined}
-              aria-describedby={asks && !talking ? "find-to" : undefined}
-              placeholder={talking ? title : asks ? "Escribe tu pedido" : "Escribe lo que buscas"}
+              placeholder={talking ? title : asks ? "Busca o escribe tu pedido" : "Escribe lo que buscas"}
               value={value}
               onChange={(event) => onChange(event.target.value)}
               onKeyDown={(event) => {
@@ -271,6 +257,10 @@ export default function Composer({ value, found, askLabel, create = null, provid
                 if (talking) {
                   event.preventDefault();
                   return void say();
+                }
+                if (filtering) {
+                  event.preventDefault();
+                  return close(true);
                 }
                 if (!text || found.length > 0 || !asks || value.includes("\n")) return;
                 event.preventDefault();
@@ -287,30 +277,13 @@ export default function Composer({ value, found, askLabel, create = null, provid
                   <Icon name="mic" />
                 </button>
               )
-            ) : create ? (
-              <button
-                type="button"
-                className="ask-new"
-                onClick={() => {
-                  close(false);
-                  create.run();
-                }}
-              >
-                <Icon name="plus" />
-                {create.label}
-              </button>
-            ) : askLabel ? (
-              <button type="button" className="ask-new" onClick={ask}>
-                <Icon name="plus" />
-                {askLabel}
-              </button>
             ) : null}
           </div>
         )}
-        {asks && !talking ? (
-          <p id="find-to" className="to mute small">
-            Lo que pidas le llega a {provider}.
-          </p>
+        {asks && !talking && text ? (
+          <button type="button" className="soft ask-provider" onClick={ask}>
+            Pedirlo a {provider}
+          </button>
         ) : null}
       </div>
     </search>

@@ -9,6 +9,8 @@ export interface PanelAccess {
 }
 
 const PATHS = {
+  sun: <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" />,
+  clip: <path d="M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.7 4.7L9.5 17a1.7 1.7 0 0 1-2.4-2.4L15 7" />,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
   chevron: <path d="M6 9l6 6 6-6" />,
@@ -137,7 +139,9 @@ export function Modal({ title, onClose, anchored = false, children }: { title: s
     if (node && anchored && opener && window.matchMedia("(min-width: 768px)").matches) {
       const box = opener.getBoundingClientRect();
       node.style.margin = "0";
-      node.style.top = `${Math.max(8, Math.min(box.bottom + 8, window.innerHeight - node.offsetHeight - 8))}px`;
+      const below = box.bottom + 8;
+      const fits = below + node.offsetHeight <= window.innerHeight - 8;
+      node.style.top = `${Math.max(8, fits ? below : box.top - node.offsetHeight - 8)}px`;
       node.style.left = `${Math.max(8, Math.min(box.left, window.innerWidth - node.offsetWidth - 8))}px`;
     }
     heading.current?.focus();

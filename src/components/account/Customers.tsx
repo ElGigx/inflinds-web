@@ -5,7 +5,7 @@ import { formatDay } from "@/lib/client/rules";
 import { customerName, whatsappLink, type Customer, type CustomerPage, type Guard } from "@/lib/client/work-parts";
 import { Icon, Loading, useResource, type PanelAccess } from "./parts";
 import ViewHead from "./ViewHead";
-import { Back, Failed, failureLine, Search, Split, useSettled } from "./work-shared";
+import { Back, Failed, failureLine, Split, useSettled } from "./work-shared";
 
 interface Props {
   access: PanelAccess;
@@ -17,6 +17,8 @@ interface Props {
   onEditing: (editing: boolean) => void;
   editing: boolean;
   onQuote: ((customer: Customer) => void) | null;
+  text: string;
+  onClear: () => void;
 }
 
 const PAGE = 100;
@@ -205,8 +207,7 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onChange
   );
 }
 
-export default function Customers({ access, base, item, view, onView, onItem, editing, onEditing, onQuote }: Props) {
-  const [text, setText] = useState("");
+export default function Customers({ access, base, item, view, onView, onItem, editing, onEditing, onQuote, text, onClear }: Props) {
   const wanted = useSettled(text.trim());
   const all = useResource<CustomerPage>(access, listPath(base, "", ""));
   const narrowed = view !== "" || wanted !== "";
@@ -253,7 +254,13 @@ export default function Customers({ access, base, item, view, onView, onItem, ed
         list={
           <>
             <ViewHead title="Clientes" views={views} view={view} onView={onView} />
-            <Search label="Buscar cliente" value={text} onChange={setText} />
+            {text.trim() ? (
+              <button type="button" className="chip-off" onClick={onClear}>
+                «{text.trim()}»
+                <Icon name="close" />
+                <span className="sr">Quitar búsqueda</span>
+              </button>
+            ) : null}
             {shown.error ? <Failed error={shown.error} retry={shown.reload} /> : null}
             {!rows ? (
               shown.error ? null : <Loading />
