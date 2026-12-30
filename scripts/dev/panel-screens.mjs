@@ -230,6 +230,20 @@ async function tools(size, who, funds) {
   const page = await open({ ...size, who, funds, search: "?tab=quotes" });
   const order = await page.$$eval(".cp .dock-row>*", (nodes) => nodes.map((node) => node.className));
   expect(order[0] === "tools" && order[2] === "plus", `${tag} dock order: ${order.join("|")}`);
+  await shot(page, `${tag}-rest`);
+  await page.click("#find-open");
+  await wait(300);
+  const inside = await page.evaluate(() => ({ outer: [...document.querySelectorAll(".cp .dock-row>:is(.tools,.plus)")].filter((node) => node.getClientRects().length).length, plus: document.querySelectorAll(".cp .finder.open .write .plus").length, mode: document.querySelector(".cp .write-row .mode")?.textContent }));
+  expect(inside.outer === 0 && inside.plus === 1 && Boolean(inside.mode), `${tag}: open composer ${JSON.stringify(inside)}`);
+  await shot(page, `${tag}-open`);
+  await page.click(".cp .finder.open .write .plus");
+  await wait(300);
+  expect(Boolean(await page.$("dialog[open] [data-tools]")), `${tag}: the inner plus has no tools`);
+  await page.keyboard.press("Escape");
+  await wait(300);
+  expect(Boolean(await page.$(".cp .finder.open")), `${tag}: escape in the menu closed the composer`);
+  await page.keyboard.press("Escape");
+  await wait(300);
   await page.click(".cp .tools");
   await wait(300);
   await shot(page, `${tag}-tools`);
@@ -306,9 +320,11 @@ async function crowded(size) {
   const tall = await page.$$eval(".cp .split-list .row-link", (nodes) => Math.max(...nodes.map((node) => node.getBoundingClientRect().height)));
   expect(tall <= 76, `${width}: list rows ${tall} px`);
   await shot(page, `wide-${width}-full`);
-  await page.click(".cp .rail-toggle");
-  await wait(400);
-  expect((await edges(page, ".cp .main-nav"))[2] === 216, `${width}: menu does not open over a record`);
+  if (width < 1280) {
+    await page.click(".cp .rail-toggle");
+    await wait(400);
+    expect((await edges(page, ".cp .main-nav"))[2] === 216, `${width}: menu does not open over a record`);
+  }
   await page.context.close();
 }
 
@@ -391,6 +407,17 @@ async function desk(width) {
       expect(list[1] < record[0] && record[1] < related[0], `${width} ${screen}: columns ${list} ${record} ${related}`);
       expect(Math.abs(centre(rest) - centre(wrap)) <= 1, `${width} ${screen}: composer off axis ${rest} ${wrap}`);
     } else expect(list[1] < record[0], `${width} ${screen}: two columns ${list} ${record}`);
+    expect(record[2] > list[2] && record[2] > related[2], `${width} ${screen}: centre is not the widest ${list[2]} ${record[2]} ${related[2]}`);
+    const paints = await page.evaluate(() => [".cp", ".cp .split-list", ".cp .main-nav", ".cp .related"].map((one) => getComputedStyle(document.querySelector(one)).backgroundColor));
+    expect(paints[1] !== paints[0] && paints[2] !== paints[0] && (width < 1280 || paints[3] !== paints[0]), `${width} ${screen}: blocks share the page colour ${paints}`);
+    if (width >= 1280) {
+      await page.click("#find-open");
+      await wait(300);
+      const centred = await edges(page, ".cp .finder.open");
+      expect(Math.abs(centre(centred) - centre(record)) <= 1 && Math.abs(centred[2] - record[2]) <= 1, `${width} ${screen}: open composer ${centred} vs centre ${record}`);
+      await page.keyboard.press("Escape");
+      await wait(300);
+    }
     await shot(page, `wide-${width}-${screen}`);
     await page.click("#find-open");
     await page.type("#find", "Qué más hay de este cliente");

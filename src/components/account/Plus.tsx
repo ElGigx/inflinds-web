@@ -1,16 +1,19 @@
 "use client";
 
 import { useRef, useState } from "react";
+import type { Tool, ToolSection } from "@/lib/client/composer";
 import type { CreateOption } from "@/lib/client/panel-bar";
 import { FILE_ACCEPT } from "@/lib/client/request-types";
 import { Icon, Modal } from "./parts";
+import { ToolList } from "./Tools";
 
 const ICONS = { request: "file", quote: "money", customer: "people", certificate: "award", company: "building" } as const;
 
-export default function Plus({ create, onCreate, onFile }: { create: CreateOption[]; onCreate: (key: CreateOption["key"]) => void; onFile: ((file: File) => void) | null }) {
+export default function Plus({ create, onCreate, onFile, tools = [], onTool }: { create: CreateOption[]; onCreate: (key: CreateOption["key"]) => void; onFile: ((file: File) => void) | null; tools?: ToolSection[]; onTool?: (tool: Tool) => void }) {
+  const [picking, setPicking] = useState(false);
   const [open, setOpen] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
-  if (create.length === 0 && !onFile) return null;
+  if (create.length === 0 && !onFile && tools.length === 0) return null;
 
   return (
     <>
@@ -22,6 +25,7 @@ export default function Plus({ create, onCreate, onFile }: { create: CreateOptio
         aria-expanded={open}
         onClick={(event) => {
           event.currentTarget.focus();
+          setPicking(false);
           setOpen(true);
         }}
       >
@@ -42,8 +46,27 @@ export default function Plus({ create, onCreate, onFile }: { create: CreateOptio
         />
       ) : null}
       {open ? (
-        <Modal title="Agregar" anchored onClose={() => setOpen(false)}>
-          {create.length > 0 ? (
+        <Modal title={picking ? "Herramientas" : "Agregar"} anchored onClose={() => setOpen(false)}>
+          {picking && onTool ? (
+            <ToolList
+              sections={tools}
+              onPick={(tool) => {
+                setOpen(false);
+                onTool(tool);
+              }}
+            />
+          ) : null}
+          {!picking && tools.length > 0 ? (
+            <ul className="choose">
+              <li>
+                <button type="button" data-tools onClick={() => setPicking(true)}>
+                  <Icon name="sliders" />
+                  <span>Herramientas</span>
+                </button>
+              </li>
+            </ul>
+          ) : null}
+          {!picking && create.length > 0 ? (
             <div className="group">
               <h3>Crear</h3>
               <ul className="choose">
@@ -65,7 +88,7 @@ export default function Plus({ create, onCreate, onFile }: { create: CreateOptio
               </ul>
             </div>
           ) : null}
-          {onFile ? (
+          {!picking && onFile ? (
             <div className="group">
               <h3>Adjuntar</h3>
               <ul className="choose">

@@ -99,3 +99,11 @@ With 40 rows each column scrolls on its own and the record stays in view. A memb
 Screen checks: `node scripts/dev/panel-screens.mjs <out> <puppeteer-core>` after `npm run build`, with `SIZE=phone|short|small|desktop`, or `SET=dark`, `SET=own` (own domain with a local brand), `SET=desk WIDTHS=1024,1280`.
 
 Not built: internal inventory part (server contract in `0ef72eb5`), chat unread counts and files, certificate cost.
+
+## Composer at rest and open, three surfaces (2026-12-30, replaces the layout above where they differ)
+
+At rest, everywhere including Chat: tools button, field with microphone, plus. Open: both outer buttons go away, the single plus sits inside and tools is one of its options. When the person has a balance, a mode selector (assistant or search) shows under the text; without balance only search. Search mode replaces the old "leave search" strip.
+
+With a record open from 1280 the list takes the menu's place: list, centre (widest, composer edges), related. Blocks differ by surface colour, 8 px apart, no dividing lines. On desktop the record closes with an X; "back" is phone only.
+
+Not connected yet: server contract `db86f1cd` (per message proposals, pending top-ups, `charge_not_recorded`).

@@ -453,7 +453,7 @@ html:has(.cp) {
 .cp .chat .talk{max-height:none}
 .cp .chat>section{flex:none}
 @media(max-width:767px){
-.cp .dock:has(.finder.open) .plus{display:none}
+
 .cp .dock:has(.finder.open) .dock-row{height:100%;width:100%}
 .cp .dock:has(.finder.open) .dock-main{align-self:stretch}
 }
@@ -497,7 +497,7 @@ html:has(.cp) {
 .cp .team section>.act,.cp .team section>.form{margin-top:16px}
 .cp .topup.strip{flex-wrap:wrap;padding-block:6px}
 .cp .tools{display:grid;place-items:center;width:52px;height:52px;margin:0 0 3px;border-radius:999px;background:var(--cp-surface);box-shadow:inset 0 0 0 1px var(--cp-write-line);flex:none}
-.cp .dock:has(.finder.open) .tools{display:none}
+
 .cp .composer>.found{max-height:30dvh;margin:0 0 8px}
 .cp .view-head .back-to{margin-left:-10px;flex:none}
 .cp .main-nav .rail-toggle{display:none}
@@ -515,31 +515,64 @@ html:has(.cp) {
 .cp .drawer .item.in-rail{display:none}
 }
 @media(prefers-reduced-motion:reduce){.cp .main-nav{transition:none}}
+.cp .dock:has(.finder.open,.composer.open) .dock-row>:is(.tools,.plus){display:none}
+.cp .seek{display:flex;align-items:center;border-radius:999px;background:var(--cp-surface);box-shadow:inset 0 0 0 1px var(--cp-write-line)}
+.cp .seek .dictate{flex:none;margin-right:4px;border-radius:999px}
+.cp .write.stacked{flex-direction:column;align-items:stretch;gap:4px;padding:8px 8px 8px 16px;border-radius:var(--cp-r-lg)}
+.cp .write-row{display:flex;align-items:center;gap:8px}
+.cp .write-row .space{flex:1}
+.cp .write:not(.stacked) .write-row{flex:none}
+.cp .write:not(.stacked) .write-row .space{display:none}
+.cp .write.stacked .write-row .plus{width:44px;height:44px;margin:0}
+.cp .write-row .mode{min-height:44px;padding:0 8px;border:0;border-radius:var(--cp-r-field);background:var(--cp-tint);color:var(--cp-ink);font:700 15px var(--cp-body)}
+.cp .write-row .mode.still{display:inline-flex;align-items:center;padding:0 12px}
+.cp .split-back .to-close{display:none}
+@media(min-width:768px){
+.cp.with-nav{--lead:8px}
+.cp.with-nav .page{margin-left:calc(var(--side) + var(--lead))}
+.cp.with-nav .dock{left:calc(var(--side) + var(--lead))}
+.cp.with-nav .main-nav{left:8px;bottom:8px;border:0;border-radius:var(--cp-r-card);background:var(--cp-surface)}
+.cp .split-back{justify-self:end;justify-content:center;min-width:44px;min-height:44px}
+.cp .split-back .to-back{display:none}
+.cp .split-back .to-close{display:inline}
+.cp .split-back>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@container (min-width:940px){
+.cp .split.open>.split-list{padding:8px;border-radius:var(--cp-r-card);background:var(--cp-surface)}
+.cp .split.open>.split-list .cards{box-shadow:none}
+}
 @media(min-width:1280px){
-.cp{--col:264px}
-.cp .wrap:has(.split.open){width:min(896px + 2 * var(--col) + 32px,100% - 32px)}
-.cp .split.open{grid-template-columns:var(--col) minmax(0,1fr) var(--col);gap:16px}
-.cp .split.open>.split-detail{grid-column:2 / 4;position:relative;padding-right:calc(var(--col) + 16px);min-height:calc(100dvh - var(--top) - var(--dockh) - 32px)}
-.cp .split-detail .related{position:absolute;top:0;bottom:0;right:0;width:var(--col);overflow-y:auto}
+.cp{--col:320px}
+.cp.with-nav:has(.split.open){--side:0px;--lead:0px}
+.cp.with-nav:has(.split.open) .main-nav{display:none}
+.cp .wrap:has(.split.open){width:min(896px + 2 * var(--col) + 16px,100% - 16px)}
+.cp .split.open{grid-template-columns:var(--col) minmax(0,1fr) var(--col);gap:8px}
+.cp .split.open>.split-detail{grid-column:2 / 4;padding-right:calc(var(--col) + 8px);min-height:calc(100dvh - var(--top) - var(--dockh) - 16px);max-height:calc(100dvh - var(--top) - var(--dockh) - 16px)}
+.cp .split-detail .related{position:absolute;top:0;bottom:0;right:0;width:var(--col);overflow-y:auto;padding:12px;border-radius:var(--cp-r-card);background:var(--cp-surface)}
+.cp .split-detail .related .cards{box-shadow:none}
 .cp .split-detail .related .row{flex-wrap:wrap}
+.cp:has(.split.open) .dock{border-top:0}
 .cp:has(.split.open) .dock-row{width:min(672px,100% - 2 * var(--col) - 32px)}
-.cp:has(.split.open) .dock-row:has(.finder.open){width:min(896px,100% - 2 * var(--col) - 32px)}
+.cp:has(.split.open) .dock-row:has(.finder.open){width:min(928px,100% - 2 * var(--col))}
 .cp:has(.split.open) .dock:has(.finder.open.talking){top:var(--top);border:0;background:none;pointer-events:none}
 .cp:has(.split.open) .dock:has(.finder.open.talking) .dock-row{height:100%;pointer-events:auto;background:var(--cp-bg)}
 .cp:has(.split.open) .finder.open.talking{display:flex;flex-direction:column;justify-content:flex-end;height:100%}
 .cp:has(.split.open) .finder.open.talking .sheet{min-height:0;max-height:100%}
 .cp:has(.split.open) .finder.open.talking .talk{flex:1 1 auto;min-height:0;max-height:none}
-.cp:has(.finder.open.talking) .split.open>.split-detail{grid-column:3;padding-right:0}
+.cp:has(.finder.open.talking) .split.open>.split-detail{grid-column:3;padding:12px;border-radius:var(--cp-r-card);background:var(--cp-surface)}
 .cp:has(.finder.open.talking) .split-detail .related{display:none}
 }
-@media(min-width:1440px){.cp{--col:320px}}
+@media(min-width:1440px){.cp{--col:360px}}
+@media(min-width:1920px){.cp{--col:380px}}
 @media(min-width:768px){
 .cp:not(.rail-open) .main-nav .tip{position:fixed;top:calc(var(--top) + 8px);bottom:auto;left:calc(var(--side) + 16px);right:16px;width:auto;max-width:560px}
 .cp:not(.rail-open):has(.main-nav .tip) .wrap{padding-top:92px}
 }
 .cp .dock-row:has(.tools):has(.plus) .finder:not(.open)>.strip{margin-inline:-60px}
-.cp .dock:has(.finder.open) .plus{display:none}
+
 @media(min-width:768px){
 .cp:not(.rail-open) .main-nav button{position:relative}
 .cp:not(.rail-open) .main-nav button:is(:hover,:focus-visible) .nav-label{left:calc(100% + 8px);top:50%;transform:translateY(-50%);z-index:6;width:max-content;max-width:none;height:auto;overflow:visible;clip-path:none;padding:6px 10px;border-radius:var(--cp-r-field);background:var(--cp-selected);color:var(--cp-on-selected)}
 }
+.cp .seek .find{border:0;background:none;box-shadow:none;outline:0}
+.cp .seek:has(.find:focus-visible){outline:2px solid var(--cp-selected);outline-offset:2px}

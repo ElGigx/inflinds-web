@@ -1,16 +1,18 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { clock } from "@/lib/client/assistant";
 import type { Found } from "@/lib/client/panel";
 import { FoundList } from "./Composer";
 import { Icon } from "./parts";
 import type { Talk } from "./useAssistant";
 
-export default function MerezDock({ talk, value, found, onOpen, onChange }: { talk: Talk; value: string; found: Found[]; onOpen: (target: Found["target"]) => void; onChange: (value: string) => void }) {
+export default function MerezDock({ talk, value, found, plus, onOpen, onChange }: { talk: Talk; plus: ReactNode; value: string; found: Found[]; onOpen: (target: Found["target"]) => void; onChange: (value: string) => void }) {
   const [sending, setSending] = useState(false);
   const name = talk.assistant?.name ?? "Merez";
   const text = value.trim();
+  const [focused, setFocused] = useState(false);
+  const open = focused || talk.recording;
 
   const say = async (event?: FormEvent) => {
     event?.preventDefault();
@@ -22,8 +24,14 @@ export default function MerezDock({ talk, value, found, onOpen, onChange }: { ta
   };
 
   return (
-    <div className="composer">
-      {text ? <FoundList found={found} empty={false} onOpen={onOpen} /> : null}
+    <div
+      className={open ? "composer open" : "composer"}
+      onFocus={() => setFocused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
+      }}
+    >
+      {text && open ? <FoundList found={found} empty={false} onOpen={onOpen} /> : null}
       {talk.error ? (
         <p className="error" role="alert">
           {talk.error}
@@ -53,7 +61,7 @@ export default function MerezDock({ talk, value, found, onOpen, onChange }: { ta
           </button>
         </div>
       ) : (
-        <form className="write" onSubmit={(event) => void say(event)}>
+        <form className={open ? "write stacked" : "write"} onSubmit={(event) => void say(event)}>
           <textarea
             id="msg"
             rows={1}
@@ -68,15 +76,20 @@ export default function MerezDock({ talk, value, found, onOpen, onChange }: { ta
               void say();
             }}
           />
-          {text || sending || !talk.assistant?.voice ? (
-            <button type="submit" className="send go" aria-label="Enviar" disabled={!text || talk.busy}>
-              <Icon name="send" />
-            </button>
-          ) : (
-            <button type="button" className="send go" aria-label="Grabar nota de voz" disabled={talk.busy} onClick={talk.record}>
-              <Icon name="mic" />
-            </button>
-          )}
+          <div className="write-row">
+            {open ? plus : null}
+            <span className="space" />
+            {talk.assistant?.voice && !sending ? (
+              <button type="button" className="icon-btn" aria-label="Grabar nota de voz" disabled={talk.busy} onClick={talk.record}>
+                <Icon name="mic" />
+              </button>
+            ) : null}
+            {open ? (
+              <button type="submit" className="send go" aria-label="Enviar" disabled={!text || talk.busy}>
+                <Icon name="send" />
+              </button>
+            ) : null}
+          </div>
         </form>
       )}
     </div>

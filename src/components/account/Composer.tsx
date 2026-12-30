@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { clock } from "@/lib/client/assistant";
 import type { Found } from "@/lib/client/panel";
 import Conversation from "./Conversation";
@@ -13,7 +13,9 @@ interface Props {
   found: Found[];
   canAsk: boolean;
   filtering: string;
-  searching: boolean;
+  mode: "ask" | "search";
+  summoned: boolean;
+  plus: ReactNode;
   provider: string;
   talk: Talk;
   onChange: (value: string) => void;
@@ -21,7 +23,7 @@ interface Props {
   onAsk: (text: string) => void;
   onChat: (text: string) => void;
   onRecharge: () => void;
-  onStopSearching: () => void;
+  onMode: (mode: "ask" | "search") => void;
 }
 
 export function FoundList({ found, empty, onOpen }: { found: Found[]; empty: boolean; onOpen: (target: Found["target"]) => void }) {
@@ -58,8 +60,10 @@ export function NoBalance({ talk, onRecharge }: { talk: Talk; onRecharge: () => 
   );
 }
 
-export default function Composer({ value, found, canAsk, filtering, searching, provider, talk, onChange, onOpen, onAsk, onChat, onRecharge, onStopSearching }: Props) {
-  const [open, setOpen] = useState(searching);
+export default function Composer({ value, found, canAsk, filtering, mode, summoned, plus, provider, talk, onChange, onOpen, onAsk, onChat, onRecharge, onMode }: Props) {
+  const [open, setOpen] = useState(summoned);
+  const searching = mode === "search";
+  const dictate = useRef(false);
   const root = useRef<HTMLElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -113,6 +117,12 @@ export default function Composer({ value, found, canAsk, filtering, searching, p
     return () => silence.current();
   }, [open]);
 
+  useEffect(() => {
+    if (!open || !dictate.current) return;
+    dictate.current = false;
+    talk.record();
+  });
+
   const typed = useRef(value);
   useEffect(() => {
     typed.current = value;
@@ -136,18 +146,12 @@ export default function Composer({ value, found, canAsk, filtering, searching, p
     onAsk(text);
   };
 
+  const voiced = talking && Boolean(talk.assistant?.voice);
+
   if (!open) {
     return (
       <search className="finder">
-        {searching ? null : <NoBalance talk={talk} onRecharge={onRecharge} />}
-        {searching ? (
-          <p className="topup strip">
-            <span>Buscando en esta pantalla</span>
-            <button type="button" className="link" onClick={onStopSearching}>
-              Salir
-            </button>
-          </p>
-        ) : null}
+        <NoBalance talk={talk} onRecharge={onRecharge} />
         <div className="seek">
           <button ref={trigger} id="find-open" type="button" className="find" aria-expanded={false} onClick={() => setOpen(true)}>
             <Icon name={talking ? "chat" : "search"} />
@@ -155,15 +159,29 @@ export default function Composer({ value, found, canAsk, filtering, searching, p
               <span className="clip draft">{text}</span>
             ) : talking ? (
               <span className="clip">{title}</span>
-            ) : asks && !empty ? (
+            ) : asks && !empty && !searching ? (
               <span className="clip">
                 <span className="wide">{title}</span>
                 <span className="narrow">Buscar o pedir</span>
               </span>
             ) : (
-              <span className="clip">{title}</span>
+              <span className="clip">{searching && !filtering ? "Buscar" : title}</span>
             )}
           </button>
+          {voiced ? (
+            <button
+              type="button"
+              className="icon-btn dictate"
+              aria-label="Grabar nota de voz"
+              disabled={talk.busy}
+              onClick={() => {
+                dictate.current = true;
+                setOpen(true);
+              }}
+            >
+              <Icon name="mic" />
+            </button>
+          ) : null}
         </div>
       </search>
     );
@@ -174,7 +192,7 @@ export default function Composer({ value, found, canAsk, filtering, searching, p
       ref={root}
       className={talking ? "finder open talking" : "finder open"}
       onKeyDown={(event) => {
-        if (event.key !== "Escape") return;
+        if (event.key !== "Escape" || (event.target as HTMLElement).closest("dialog")) return;
         event.preventDefault();
         if (talk.recording) return talk.cancel();
         close(true);
@@ -213,11 +231,6 @@ export default function Composer({ value, found, canAsk, filtering, searching, p
           }}
         />
         <div className="opts">
-          {searching ? (
-            <button type="button" className="link" onClick={onStopSearching}>
-              Salir de la búsqueda
-            </button>
-          ) : null}
           {text ? (
             <button
               type="button"
@@ -271,7 +284,7 @@ export default function Composer({ value, found, canAsk, filtering, searching, p
             </button>
           </div>
         ) : (
-          <div className="write">
+          <div className="write stacked">
             <textarea
               ref={field}
               id="find"
@@ -292,25 +305,37 @@ export default function Composer({ value, found, canAsk, filtering, searching, p
                   event.preventDefault();
                   return close(true);
                 }
+                if (searching) return event.preventDefault();
                 if (!text || found.length > 0 || !asks || value.includes("\n")) return;
                 event.preventDefault();
                 ask();
               }}
             />
-            {talking ? (
-              text || !talk.assistant?.voice ? (
+            <div className="write-row">
+              {plus}
+              {talk.assistant && talk.mode === "talk" ? (
+                <select className="mode" aria-label="Qué hace este campo" value={mode} onChange={(event) => onMode(event.target.value === "search" ? "search" : "ask")}>
+                  <option value="ask">{talk.assistant.name}</option>
+                  <option value="search">Buscar</option>
+                </select>
+              ) : (
+                <span className="mode still">Buscar</span>
+              )}
+              <span className="space" />
+              {voiced ? (
+                <button type="button" className="icon-btn" aria-label="Grabar nota de voz" disabled={talk.busy} onClick={talk.record}>
+                  <Icon name="mic" />
+                </button>
+              ) : null}
+              {talking ? (
                 <button type="button" className="send go" aria-label="Enviar" disabled={!text || talk.busy} onClick={() => void say()}>
                   <Icon name="send" />
                 </button>
-              ) : (
-                <button type="button" className="send go" aria-label="Grabar nota de voz" disabled={talk.busy} onClick={talk.record}>
-                  <Icon name="mic" />
-                </button>
-              )
-            ) : null}
+              ) : null}
+            </div>
           </div>
         )}
-        {asks && !talking && text ? (
+        {asks && !talking && !searching && text ? (
           <button type="button" className="soft ask-provider" onClick={ask}>
             Pedirlo a {provider}
           </button>

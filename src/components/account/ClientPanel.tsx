@@ -923,6 +923,8 @@ function Panel(props: PanelProps) {
   ) : undefined;
 
   const goTo = (key: Tab) => {
+    setMode("ask");
+    setSummon(0);
     if (ready && key !== "today" && key !== "home") countOpening(PREFS_STORE, person?.email ?? "", siteId, key);
     props.setTab(key);
     setSeed(null);
@@ -996,7 +998,8 @@ function Panel(props: PanelProps) {
   const checked = ended ? view !== null : view !== null && requests.data !== null && !requests.error && !starts.loading && !works.loading && !projects.loading && !worksFailed;
   const unchecked = checked ? null : shared ? "Ahora no podemos revisar tus pagos." : "Todavía no pudimos revisar todo.";
   const soughtText = withMerez ? asked : sought.site === siteId ? sought.text : "";
-  const [searchIn, setSearchIn] = useState<Tab | null>(null);
+  const [mode, setMode] = useState<"ask" | "search">("ask");
+  const [summon, setSummon] = useState(0);
   const sought_ = useSettled(soughtText.trim());
   const foundCustomers = useResource<CustomerPage>(access, root && holds("customers") && sought_ ? `${root}/customers?per_page=4&q=${encodeURIComponent(sought_)}` : null);
   const listedQuotes = useResource<QuotePage>(access, root && holds("quotes") && sought_ ? quotesPath(root, "", sought_, 4) : null);
@@ -1026,17 +1029,53 @@ function Panel(props: PanelProps) {
   const writingRecord = recording && (props.item === "new" || editing) && !barred;
   const filters: Partial<Record<Tab, string>> = { customers: "Buscar cliente", quotes: "Buscar cotización", certificates: "Buscar certificado", companies: "Buscar empresa" };
   const filtering = !section && props.item === null && holds(shownTab) ? (filters[shownTab] ?? "") : "";
-  const searching = searchIn === shownTab && Boolean(filtering);
-  const listText = talk.mode === "talk" && talk.assistant !== null && !searching ? "" : soughtText;
+  const listText = talk.mode === "talk" && talk.assistant !== null && mode !== "search" ? "" : soughtText;
+  const pickTool = (tool: Tool) => {
+    setSought({ site: siteId, text: "" });
+    if (tool.kind === "search") {
+      setMode("search");
+      return setSummon((value) => value + 1);
+    }
+    goTo(tool.part);
+    if (tool.part === "payments") setPayScope(tool.view || "due");
+    else if (tool.part === "customers" || tool.part === "quotes" || tool.part === "certificates") setLens(tool.part, tool.view);
+  };
+  const mayAsk = canAsk && !member;
+  const create = createOptions({
+    ask: mayAsk,
+    started: flow.started,
+    quotes: Boolean(ready && !closed && !ended && holds("quotes") && canQuote),
+    customers: Boolean(ready && !closed && !ended && holds("customers") && counted.data?.can?.create),
+    certificates: Boolean(ready && !closed && !ended && holds("certificates") && addCertificate),
+    companies: Boolean(ready && !closed && !ended && companies.data?.can?.create),
+  });
+  const working = Boolean(ready && !closed && !ended);
+  const sections = working ? toolSections({ current: section ? "today" : shownTab, search: filtering, groups: homeGroups(reachable), credits: teamRoot !== null }) : [];
+  const addable = working && (create.length > 0 || mayAsk);
+  const onCreate = (key: (typeof create)[number]["key"]) => {
+    setSought({ site: siteId, text: "" });
+    if (key === "request") return newRequest();
+    setSeed(null);
+    setEdited(null);
+    openRecord(({ quote: "quotes", customer: "customers", certificate: "certificates", company: "companies" } as const)[key], "new");
+  };
+  const onFile = mayAsk
+    ? (picked: File) => {
+        setAttached({ site: siteId, file: picked });
+        if (!asking) newRequest();
+      }
+    : null;
+  const plus = addable ? <Plus create={create} onCreate={onCreate} onFile={onFile} /> : null;
+  const inner = working ? <Plus create={addable ? create : []} onCreate={onCreate} onFile={addable ? onFile : null} tools={sections} onTool={pickTool} /> : null;
+  const tools = <Tools sections={sections} onPick={pickTool} />;
   const finder =
     ((canAsk && !member) || (ready && (custom || talk.assistant !== null))) && !asking && !target && !threadPath && !withMerez && !writingRecord ? (
       <Composer
-        key={`${shownTab}-${searching}`}
-        searching={searching}
-        onStopSearching={() => {
-          setSearchIn(null);
-          setSought({ site: siteId, text: "" });
-        }}
+        key={`${shownTab}-${summon}`}
+        mode={mode}
+        summoned={summon > 0}
+        onMode={setMode}
+        plus={inner}
         provider={provider}
         talk={talk}
         filtering={filtering}
@@ -1058,58 +1097,17 @@ function Panel(props: PanelProps) {
       />
     ) : undefined;
 
-  const mayAsk = canAsk && !member;
-  const create = createOptions({
-    ask: mayAsk,
-    started: flow.started,
-    quotes: Boolean(ready && !closed && !ended && holds("quotes") && canQuote),
-    customers: Boolean(ready && !closed && !ended && holds("customers") && counted.data?.can?.create),
-    certificates: Boolean(ready && !closed && !ended && holds("certificates") && addCertificate),
-    companies: Boolean(ready && !closed && !ended && companies.data?.can?.create),
-  });
-  const plus =
-    ready && !closed && !ended && (create.length > 0 || mayAsk) ? (
-      <Plus
-        create={create}
-        onCreate={(key) => {
-          setSought({ site: siteId, text: "" });
-          if (key === "request") return newRequest();
-          setSeed(null);
-          setEdited(null);
-          openRecord(({ quote: "quotes", customer: "customers", certificate: "certificates", company: "companies" } as const)[key], "new");
-        }}
-        onFile={
-          mayAsk
-            ? (picked) => {
-                setAttached({ site: siteId, file: picked });
-                if (!asking) newRequest();
-              }
-            : null
-        }
-      />
-    ) : null;
   const main = withMerez ? talk.mode === "empty" ? <NoBalance talk={talk} onRecharge={recharge} /> : <MerezDock
         talk={talk}
         value={asked}
         found={found}
+        plus={inner}
         onOpen={(to) => {
           setAsked("");
           openTarget(to);
         }}
         onChange={setAsked}
       /> : (composer ?? finder);
-  const pickTool = (tool: Tool) => {
-    setSought({ site: siteId, text: "" });
-    if (tool.kind === "search") return setSearchIn(shownTab);
-    setSearchIn(null);
-    goTo(tool.part);
-    if (tool.part === "payments") setPayScope(tool.view || "due");
-    else if (tool.part === "customers" || tool.part === "quotes" || tool.part === "certificates") setLens(tool.part, tool.view);
-  };
-  const tools =
-    ready && !closed && !ended ? (
-      <Tools sections={toolSections({ current: section ? "today" : shownTab, search: filtering, groups: homeGroups(reachable), credits: teamRoot !== null })} onPick={pickTool} />
-    ) : null;
   const wide = useSyncExternalStore(watchWide, isWide, () => false);
   const sided = useSyncExternalStore(watchSided, isSided, () => false);
   const recordOpen = !section && props.item !== null && (shownTab === "customers" || shownTab === "quotes" || shownTab === "certificates" || shownTab === "companies");

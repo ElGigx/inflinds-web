@@ -52,8 +52,9 @@ export function Split({ open, list, detail, empty, measure }: { open: boolean; l
 export function Back({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <button type="button" className="back split-back" onClick={onClick}>
-      <Icon name="back" />
-      {label}
+      <Icon name="back" className="to-back" />
+      <Icon name="close" className="to-close" />
+      <span>{label}</span>
     </button>
   );
 }
