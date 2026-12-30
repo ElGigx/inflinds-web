@@ -1,0 +1,128 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Glyph, iconButton } from "./pieces";
+import { useWidth } from "./stage";
+
+export default function DocumentsExample() {
+  const [ref, width] = useWidth();
+  const [open, setOpen] = useState(false);
+  const [more, setMore] = useState(false);
+  const [approved, setApproved] = useState(false);
+  const [changing, setChanging] = useState(false);
+  const card = useRef<HTMLButtonElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const restore = useRef(false);
+  const phone = width > 0 && width < 600;
+  const beside = width >= 720;
+  const state = approved ? "Aprobado" : "Borrador";
+
+  const close = () => {
+    restore.current = true;
+    setMore(false);
+    setOpen(false);
+  };
+  useEffect(() => {
+    if (!restore.current || open) return;
+    restore.current = false;
+    card.current?.focus();
+  }, [open]);
+
+  return (
+    <div ref={ref}>
+      <div
+        className="ds-stage relative flex h-[30rem] gap-2 overflow-hidden rounded-2xl p-3"
+        onKeyDown={(event) => {
+          if (event.key !== "Escape" || !open) return;
+          event.preventDefault();
+          if (more) setMore(false);
+          else close();
+        }}
+      >
+        <div className="flex min-w-0 flex-1 flex-col gap-2" inert={open && !beside && !changing}>
+          <div className="space-y-2">
+            <p className="ds-say ds-say-me ml-auto">Escribe el artículo sobre cómo pintar un muro</p>
+            <p className="ds-say ds-say-ai ml-auto">Listo, revísalo antes de publicar.</p>
+            <button ref={card} type="button" className="block w-full max-w-xs rounded-2xl bg-paper p-4 text-left text-ink" aria-expanded={open} onClick={() => setOpen(true)}>
+              <span className="block text-xs font-bold">{`Artículo · ${state}`}</span>
+              <span className="block font-bold">Cómo pintar un muro</span>
+              <span className="block text-sm underline">Abrir para leer</span>
+            </button>
+          </div>
+          <input ref={field} aria-label="Escribe o pregunta" placeholder={changing ? "¿Qué cambias?" : "Escribe o pregunta"} className="mt-auto h-12 w-full rounded-full bg-paper px-5 text-base text-ink" />
+        </div>
+        {open && (
+          <section
+            aria-label="Documento"
+            data-document={beside ? "beside" : "over"}
+            className={`flex flex-col rounded-3xl bg-paper ${beside ? "w-[360px] flex-none" : phone ? "absolute inset-x-0 top-0 z-10" : "absolute bottom-3 right-3 top-3 z-10 w-[360px] shadow-2xl"}`}
+            style={phone ? { bottom: changing ? 72 : 0 } : undefined}
+          >
+            <div className="flex items-center justify-between gap-2 px-2 pt-2">
+              {phone ? (
+                <button type="button" autoFocus className="flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-bold text-ink" onClick={close}>
+                  <Glyph kind="back" />
+                  Volver
+                </button>
+              ) : (
+                <p className="px-3 text-xs font-bold text-ink">{`Artículo · ${state}`}</p>
+              )}
+              <span className="relative flex">
+                <button type="button" className={iconButton} aria-label="Más acciones" aria-expanded={more} onClick={() => setMore(!more)}>
+                  ⋯
+                </button>
+                {!phone && (
+                  <button type="button" autoFocus className={iconButton} aria-label="Cerrar el documento" onClick={close}>
+                    <Glyph kind="close" />
+                  </button>
+                )}
+                {more && (
+                  <ul className="absolute right-0 top-full z-10 w-48 rounded-2xl bg-paper p-1 shadow-2xl">
+                    {["Editar", "Abrir en su pantalla"].map((item) => (
+                      <li key={item}>
+                        <button type="button" className="flex min-h-11 w-full items-center rounded-xl px-3 text-sm text-ink hover:bg-action/10" onClick={() => setMore(false)}>
+                          {item}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </span>
+            </div>
+            <article className="min-h-0 flex-1 overflow-y-auto px-5 py-2 text-base leading-relaxed text-ink" tabIndex={0} aria-label="Texto del artículo">
+              <p className="font-display text-xl font-extrabold">Cómo pintar un muro</p>
+              <p className="mt-3">Limpia el muro y tapa los huecos con masilla. Espera a que seque antes de lijar.</p>
+              <p className="mt-4">Aplica la primera mano en tiras verticales, sin dejar secar los bordes. La segunda va cuando la primera ya no se pega.</p>
+            </article>
+            <div className="flex flex-wrap items-center gap-2 p-3" role="status">
+              {approved ? (
+                <>
+                  <span className="px-2 text-sm font-bold text-ink">Aprobado</span>
+                  <button type="button" className="min-h-11 rounded-xl px-4 text-sm font-bold text-ink underline" onClick={() => setApproved(false)}>
+                    Deshacer
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button type="button" className="min-h-11 rounded-xl bg-action px-5 text-sm font-bold text-on-action" onClick={() => { setApproved(true); setChanging(false); }}>
+                    Aprobar
+                  </button>
+                  <button
+                    type="button"
+                    className="min-h-11 rounded-xl border border-line px-4 text-sm font-bold text-ink"
+                    onClick={() => {
+                      setChanging(true);
+                      window.setTimeout(() => field.current?.focus(), 0);
+                    }}
+                  >
+                    Pedir cambios
+                  </button>
+                </>
+              )}
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -6,6 +6,13 @@ import { Eyebrow, PrimaryButton } from "@/components/ui";
 import { cop } from "@/lib/format";
 import { ActionSample, BuildSample, ChoiceSample, SwipeSample, TimelineSample, WhichPiece } from "./DsSamples";
 import { AREAS, PRODUCTS } from "@/lib/routes";
+import ComposerExample from "./structure/ComposerExample";
+import ChatExample from "./structure/ChatExample";
+import DocumentsExample from "./structure/DocumentsExample";
+import LauncherExample from "./structure/LauncherExample";
+import ServiceExample from "./structure/ServiceExample";
+import BrandExample from "./structure/BrandExample";
+import { LeaveExample, NoticeStripExample } from "./structure/NoticeExamples";
 import GridsExample from "./structure/GridsExample";
 import ShellExample from "./structure/ShellExample";
 import AuthorsExample from "./structure/AuthorsExample";
@@ -136,6 +143,14 @@ const registry: Record<string, () => ReactNode> = {
   "shell-menu": () => <ShellExample mode="menu" />,
   "shell-app": () => <ShellExample mode="app" />,
   "chat-authors": () => <AuthorsExample />,
+  "composer-states": () => <ComposerExample />,
+  "chat-thread": () => <ChatExample />,
+  "chat-document": () => <DocumentsExample />,
+  "launcher-groups": () => <LauncherExample />,
+  "state-and-service": () => <ServiceExample />,
+  "client-brand-demo": () => <BrandExample />,
+  "notice-strip": () => <NoticeStripExample />,
+  "leave-unsaved": () => <LeaveExample />,
   "quick-views": () => <QuickViewsExample />,
   "list-header": () => <ListHeaderExample />,
   "sketch-build-and-summarize": () => <BuildSample />,

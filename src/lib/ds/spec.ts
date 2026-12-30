@@ -16,6 +16,7 @@ export const FOUNDATION_SPECS: Spec[] = [
           "En una conversación, azul suave es lo que escribo yo y neutro lo que escribe la otra persona. Ese azul no va en botones, estados ni accesos. El azul está aprobado y en construcción.",
           "Verde hoja = lo que hace la IA.",
           "Azul gris = estado. Se lee por la forma y nunca es color de marca.",
+          "El gris azulado tiene dos papeles: estado, una forma pequeña; servicio, una ficha con dibujo y nombre para lo que presta quien te atiende. La ficha de servicio está aprobada y en construcción.",
           "Rojo óxido = lo roto.",
           "Naranja = pagar. Es una señal en el botón, el resumen y el paso del cobro; no rellena el botón.",
           "Azul noche con letra blanca = el valor escogido en un bloque de opciones (selected y on-selected). En oscuro, claro con tinta.",

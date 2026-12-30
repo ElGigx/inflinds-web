@@ -50,6 +50,14 @@ export const AUTHORS_TABLE: Block = {
 };
 
 export const PATTERN_LEADS: Record<string, Block[]> = {
+  composer: [{ type: "example", id: "composer-states", title: "Contraído y abierto", height: 460 }, { type: "table", head: ["Pieza", "Medida"], rows: [["Herramientas, campo y + en reposo", "48 px de alto; contraído, 672 px como máximo"], ["Botones de adentro", "44 px"], ["Abierto", "Comparte bordes con el contenido, 896 px como máximo"], ["Modo", "Fila propia debajo del texto"]] }],
+  chat: [{ type: "example", id: "chat-thread", title: "Conversación", height: 760 }, { type: "table", head: ["Pieza", "Medida"], rows: [["Mensaje", "Hasta 85 % del ancho"], ["Mensaje largo", "Se recoge a 3 líneas y abre con «Ver todo»"], ["Sugerencia", "Burbuja pequeña con borde amarillo; zona táctil de 44 px"], ["Entre mensajes seguidos", "4 px; 12 al cambiar de persona"]] }],
+  "chat-documents": [{ type: "example", id: "chat-document", title: "Leer un documento en el chat", height: 540 }, { type: "table", head: ["Pieza", "Medida"], rows: [["Documento", "360 px de ancho o más"], ["Al lado", "Si la conversación conserva su espacio"], ["Encima", "Si no cabe; con X en computador y Volver en teléfono"], ["1280 px con la lista fija", "Encima; el pin no se apaga"], ["1440 px con la lista fija", "Al lado"]] }],
+  launcher: [{ type: "example", id: "launcher-groups", title: "Accesos agrupados por color", height: 260 }, { type: "table", head: ["Pieza", "Medida"], rows: [["Uno solo de un color", "Ficha suelta"], ["Dos o más", "Carpeta"], ["Fila", "Una sola línea; se desliza"], ["Teléfono", "4 o 5 a la vista"], ["Computador", "6 en la fila"]] }],
+  "status-chips": [{ type: "example", id: "state-and-service", title: "Estado y servicio", height: 420 }, { type: "table", head: ["Pieza", "Medida"], rows: [["Estado", "Forma de 14 px: anillo, medio, lleno o con marca"], ["Servicio", "Ficha de 56 px con dibujo y nombre"]] }],
+  "client-brand": [{ type: "example", id: "client-brand-demo", title: "Dos marcas inventadas, un mismo panel", height: 560 }, { type: "table", head: ["Del cliente", "Igual para todos"], rows: [["Logo", "Estructura y navegación"], ["Tipografía", "Nombres y dibujos"], ["Colores de acción y selección, fondo", "Colores con significado: área, estado, error, persona e IA"], ["Bordes y esquinas", "Compositor y estados"]] }],
+  notifications: [{ type: "example", id: "notice-strip", title: "Una sola franja", height: 240 }, { type: "table", head: ["Pieza", "Medida"], rows: [["Franja", "Una línea"], ["Orden", "Bloqueo, configuración pendiente, notificaciones"], ["Los demás", "«+N»"]] }],
+  confirmations: [{ type: "example", id: "leave-unsaved", title: "Salir con cambios", height: 340 }, { type: "table", head: ["Pieza", "Medida"], rows: [["Botones", "44 px; «Seguir editando» recibe el foco"], ["Computador", "Diálogo centrado"], ["Teléfono", "Hoja inferior"]] }],
   "side-menu": [{ type: "example", id: "shell-menu", title: "Menú lateral y segundo riel", height: 780 }, MEASURES],
   "work-blocks": [{ type: "example", id: "shell-app", title: "Cambiar, hacer y trabajar", height: 780 }, FORMULA, MEASURES, WINDOWS],
   "internal-app": [{ type: "example", id: "shell-app", title: "Aplicación interna", height: 780 }, MEASURES],
@@ -97,6 +105,7 @@ export const GRID_SPEC: Spec = {
           ["Ancho", "1280 o más", "12", "24", "24"],
         ],
       },
+      { type: "p", text: "De 768 a 1023 px el menú queda como un riel de 72 px, con la sección marcada, y se ve una sola lista a la vez." },
       { type: "h", text: "Página: el sitio", id: "page" },
       { type: "list", items: ["12 columnas en un contenedor de 1152 px, centrado.", "Texto corrido de 6 a 8 columnas, máximo 65 letras por línea.", "Dos partes: 7 y 5. Tres tarjetas: 4 cada una.", "En teléfono, una columna; las tarjetas hermanas se deslizan con la siguiente asomando."] },
       { type: "h", text: "Trabajo: paneles y aplicaciones", id: "work" },

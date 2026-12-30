@@ -1,5 +1,47 @@
 [
   {
+    "id": "d132",
+    "date": "2026-12-30",
+    "topic": "Avisos y salir con cambios",
+    "summary": "Una sola franja con «+N» y salir con cambios pregunta, con quedarse como recomendada. Aprobado y en construcción."
+  },
+  {
+    "id": "d131",
+    "date": "2026-12-30",
+    "topic": "Panel con la marca del cliente",
+    "summary": "Del cliente: logo, letra, colores y bordes. Común: estructura y colores con significado. Aprobado y en construcción."
+  },
+  {
+    "id": "d130",
+    "date": "2026-12-30",
+    "topic": "Gris azulado",
+    "summary": "Estado es una forma pequeña; servicio es una ficha con dibujo y nombre. Aprobado y en construcción."
+  },
+  {
+    "id": "d129",
+    "date": "2026-12-30",
+    "topic": "Accesos agrupados por color",
+    "summary": "En paneles de clientes, uno solo es ficha y dos o más son carpeta, en una sola línea. Aprobado y en construcción."
+  },
+  {
+    "id": "d128",
+    "date": "2026-12-30",
+    "topic": "Documentos en el chat",
+    "summary": "Se leen al lado en computador y encima en teléfono, con Aprobar, Pedir cambios y Deshacer. Aprobado y en construcción."
+  },
+  {
+    "id": "d127",
+    "date": "2026-12-30",
+    "topic": "Conversación",
+    "summary": "Lo mío en azul, dictado con micrófono, lo largo se recoge, sugerencias con borde amarillo y sin repetir quién habla. Aprobado y en construcción."
+  },
+  {
+    "id": "d126",
+    "date": "2026-12-30",
+    "topic": "Compositor",
+    "summary": "Contraído en reposo con Herramientas y + afuera; abierto, un solo + y el modo en su fila; igual con y sin saldo. Aprobado y en construcción."
+  },
+  {
     "id": "d125",
     "date": "2026-12-30",
     "topic": "Hoy, Inicio y Chat",

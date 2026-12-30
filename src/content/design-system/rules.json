@@ -286,7 +286,7 @@
     },
     {
       "id": "chat-author-colors",
-      "text": "Dentro de una conversación: azul suave = lo que escribo yo, y solo ahí; neutro = la otra persona (el cliente); amarillo = lo humano del equipo (un compañero, las notas internas, también las mías, con borde discontinuo, Tomar y escribir a mano); verde = la IA. El color nunca va solo: el lado, el nombre o el rótulo «Nota» también lo dicen."
+      "text": "Dentro de una conversación: azul suave = lo que escribo yo, y solo ahí; neutro = la otra persona (el cliente); amarillo = lo humano del equipo (un compañero, las notas internas, también las mías, con borde discontinuo, Tomar y escribir a mano); verde = la IA. El color nunca va solo: el lado, el nombre o el rótulo «Nota» también lo dicen. En la conversación, la nota lleva además fondo amarillo suave. En la conversación, la nota lleva además fondo amarillo suave."
     },
     {
       "id": "side-menu-one-form",

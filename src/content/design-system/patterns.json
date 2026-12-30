@@ -608,7 +608,9 @@
         "Inicio muestra una fila con el número.",
         "/notifications agrupa; la campana muestra los urgentes.",
         "Filas con regla fina (InboxRow), agrupadas en Ahora, Hoy y Cuando puedas.",
-        "Los avisos temporales de Castor (CastorStack) salen arriba a la derecha, bajo la barra superior; en teléfono, arriba bajo la barra. Nunca abajo."
+        "Los avisos temporales de Castor (CastorStack) salen arriba a la derecha, bajo la barra superior; en teléfono, arriba bajo la barra. Nunca abajo.",
+        "Si varios avisos coinciden, una sola franja muestra el de mayor prioridad con su acción y «+N» despliega los demás: bloqueos, después configuración pendiente y al final notificaciones.",
+        "Si varios avisos coinciden, una sola franja muestra el de mayor prioridad con su acción y «+N» despliega los demás: bloqueos, después configuración pendiente y al final notificaciones."
       ],
       "states": [
         "Cargando",
@@ -640,9 +642,9 @@
         "rust-only-broken",
         "one-attention-strip"
       ],
-      "updatedOn": "2026-12-07",
+      "updatedOn": "2026-12-30",
       "status": "live",
-      "statusNote": null,
+      "statusNote": "Las notificaciones están en producción. La franja única con «+N» está aprobada y en construcción en algunos paneles.",
       "area": "panel"
     },
     {
@@ -658,7 +660,13 @@
         "Una tesela por app, con su contador de pendientes (.app-tile__badge) que sale de la misma lectura de Pendientes.",
         "Color de categoría por data-category, igual dentro de la carpeta; cada destino y carpeta tiene un isotipo propio; las apps de Inflinds llevan su isotipo real e insignia WEB o PC.",
         "Las apps salen de apps.ts filtradas por módulos y rol; nunca una lista a mano. Un negocio nuevo ve Chat, Clientes, Sitio, Analítica y Añadir apps.",
-        "Fijar y ordenar: «Ordenar» dentro del ⋯ del saludo, se elige una tesela y se fija o se mueve con botones (también se arrastra con ratón); se guarda en el servidor por persona y por negocio."
+        "Fijar y ordenar: «Ordenar» dentro del ⋯ del saludo, se elige una tesela y se fija o se mueve con botones (también se arrastra con ratón); se guarda en el servidor por persona y por negocio.",
+        "En paneles de clientes, los accesos se agrupan por color: uno solo es ficha; dos o más, carpeta.",
+        "En paneles de clientes la fila de grupos es una sola línea: 4 o 5 a la vista en teléfono, con deslizamiento, y 6 en computador.",
+        "Un panel con muchas aplicaciones no agrupa por color: su Inicio conserva la cuadrícula.",
+        "En paneles de clientes, los accesos se agrupan por color: uno solo es ficha; dos o más, carpeta.",
+        "En paneles de clientes la fila de grupos es una sola línea: 4 o 5 a la vista en teléfono, con deslizamiento, y 6 en computador.",
+        "Un panel con muchas aplicaciones no agrupa por color: su Inicio conserva la cuadrícula."
       ],
       "states": [
         "Sin fijadas: la fila de arriba se llena sola por uso (4 en teléfono, 6 en escritorio) y se omite si todas las apps caben en ella",
@@ -686,45 +694,47 @@
         "sheet-only-on-phone",
         "destination-icon-map"
       ],
-      "updatedOn": "2026-12-24",
+      "updatedOn": "2026-12-30",
       "status": "live",
-      "statusNote": null,
+      "statusNote": "La cuadrícula de aplicaciones está en producción. La agrupación por color en paneles de clientes está aprobada y en construcción.",
       "area": "panel"
     },
     {
       "id": "composer",
       "name": "Compositor y su barra de herramientas",
-      "summary": "La entrada única a Castor, en todo el panel.",
+      "summary": "Una sola entrada para escribir, igual en todas las pantallas: contraída en reposo y completa al tocarla.",
       "whenToUse": [
-        "La entrada única a Castor, en todo el panel."
+        "Un panel o un sitio donde se busca, se pide y se escribe desde abajo."
       ],
       "anatomy": [
-        "Campo de una línea con «+», micrófono y enviar.",
-        "Encima, una sola fila de herramientas que se desliza y nunca envuelve: lo manual primero, en amarillo suave con su ícono; lo de Castor después, con contorno verde.",
-        "Un solo compositor con modos (ComposerDestination, el destino dentro del campo): responder al cliente, nota interna y Castor; una línea de estado («Responde la IA · Tomar») y, si hay, la respuesta sugerida en verde suave con la marca IA.",
-        "Cada herramienta de Castor es un trabajo de la IA que devuelve una propuesta fija sobre el compositor; nada cambia hasta decidir."
+        "Contraído: Herramientas, campo y +. Herramientas y + van fuera del campo.",
+        "Abierto: los de afuera desaparecen. Dentro hay un solo +, con Crear, Adjuntar y Herramientas.",
+        "El modo (buscar o asistente) va en su propia fila, debajo del texto.",
+        "Vacío muestra micrófono; con texto, enviar.",
+        "Con y sin saldo se ve igual en reposo. Sin saldo solo busca, no hay micrófono y dice cómo recargar.",
+        "El destino (cliente, nota o equipo) solo aparece donde cambia a quién le llega.",
+        "Las respuestas sugeridas no van en el compositor: salen dentro de la conversación."
       ],
       "states": [
-        "Expandido",
-        "Plegado a píldora de 44 px al desplazar (solo con el campo vacío)",
-        "Trabajando",
-        "Grabando (VoiceNoteBar)",
-        "Guiado (chips encadenados)",
-        "Nota interna (contorno amarillo discontinuo, Solo tu equipo)",
-        "IA en pausa (sin créditos)",
+        "Contraído",
+        "Abierto y vacío",
+        "Con texto",
+        "Grabando",
+        "Sin saldo",
+        "Nota interna",
         "Propuesta pendiente",
-        "Fallo de la IA"
+        "Fallo del asistente"
       ],
-      "desktop": "Centrado con el contenido; herramientas de 32 px de alto.",
-      "phone": "Fijo abajo con env(safe-area-inset-bottom); herramientas de 44 px de alto en una fila que se desliza.",
+      "desktop": "Centrado. Contraído mide 672 px como máximo; abierto comparte bordes con el contenido, hasta 896.",
+      "phone": "Fijo abajo, respetando el área segura. Herramientas puede quedar solo con su ícono.",
       "accessibility": [
-        "role toolbar recorrible con flechas.",
-        "Cada botón con nombre y sugerencia.",
-        "Enter envía, Escape cancela.",
-        "Publica su altura en --composer-h."
+        "Se abre con clic, Enter o empezando a escribir; recibir el foco no lo abre.",
+        "Escape cierra primero el menú y después el compositor, y devuelve el foco al campo.",
+        "Enter envía y Mayús más Enter baja de línea.",
+        "Cada botón tiene nombre y mide 44 px o más."
       ],
-      "yes": "Una sola fila de herramientas: lo manual en amarillo suave y lo de Castor con contorno verde.",
-      "no": "Dos filas de herramientas, o herramientas que envuelven a una segunda línea.",
+      "yes": "Contraído con Herramientas y + afuera; un solo + al abrirlo.",
+      "no": "Dos botones + distintos, o un compositor que cambia de forma cuando no hay saldo.",
       "components": [
         "FloatingComposer",
         "ScreenToolRow",
@@ -749,9 +759,9 @@
         "ai-paused-manual",
         "ai-failure-block"
       ],
-      "updatedOn": "2026-12-08",
+      "updatedOn": "2026-12-30",
       "status": "live",
-      "statusNote": null,
+      "statusNote": "El compositor está en producción. La forma contraída con Herramientas y + afuera, el modo en su fila y el mismo reposo sin saldo están aprobados y en construcción.",
       "area": "panel"
     },
     {
@@ -763,26 +773,32 @@
       ],
       "anatomy": [
         "Una sola barra compacta arriba: avatar chico, nombre, estado y ⋯; en teléfono empieza con Volver y en computador un panel se cierra con X.",
-        "El resto es la lista de mensajes y sus herramientas.",
-        "La figura grande del personaje aparece solo cuando no hay chat (vacío, modo voz).",
-        "Hilo de Conversaciones (ConversationThread): role=log, tandas rotuladas con la hora (24 h por defecto), cliente a la izquierda, avatar amarillo de inicial para personas y cuadro verde «IA», separadores de día, mensajes del sistema centrados, estado de entrega con «Reintentar», notas de voz con la transcripción primero y «Escuchar».",
-        "Una sola bandeja: gente de fuera primero; las conversaciones con Castor se alcanzan con «Bandeja» en Filtros y se abren en el chat de Castor, sin duplicar la interfaz."
+        "Lo que escribo yo va en azul y a la derecha; la otra persona, neutro y a la izquierda.",
+        "Lo dictado muestra un micrófono pequeño y la duración.",
+        "Un mensaje largo se recoge y se abre con «Ver todo»; el corte no esconde adjuntos.",
+        "Las respuestas sugeridas salen pequeñas, con borde amarillo, del lado de la persona y solo cuando se le pregunta algo.",
+        "En mensajes seguidos de la misma persona no se repite quién habla.",
+        "Al enviar, mi mensaje sube arriba y la respuesta crece debajo; si la persona se desplaza, no se le mueve la pantalla.",
+        "La figura grande del personaje aparece solo cuando no hay chat."
       ],
       "states": [
         "Vacío",
         "Con mensajes",
         "El agente trabaja (una línea tenue)",
         "Decisión pendiente (fija hasta decidir)",
-        "Respuesta larga resumida con «Ver completa»"
+        "Mensaje largo recogido",
+        "Con respuestas sugeridas"
       ],
       "desktop": "En el centro de la pantalla o en el bloque de la derecha, de 256 a 380 px, que se cierra con X.",
       "phone": "Ocupa la pantalla; no es modal porque su compositor vive fuera del panel.",
       "accessibility": [
-        "Lista con aria-live para lo nuevo.",
-        "Quién habla se distingue por lado, nombre o rótulo, no solo por color."
+        "Lista con role log para lo nuevo.",
+        "Quién habla se distingue por lado, nombre o rótulo, no solo por color; donde no se repite, el nombre sigue disponible para el lector de pantalla.",
+        "«Ver todo» es un botón con aria-expanded.",
+        "Cada sugerencia tiene zona táctil de 44 px."
       ],
-      "yes": "Una sola barra compacta arriba, con la figura grande solo cuando no hay chat.",
-      "no": "La figura grande ocupando el lugar de los mensajes.",
+      "yes": "Lo mío en azul, lo largo recogido y sugerencias dentro de la conversación.",
+      "no": "Repetir el nombre en cada mensaje o poner las sugerencias en el compositor.",
       "components": [
         "AssistantChat",
         "ChatBar",
@@ -797,7 +813,46 @@
       ],
       "updatedOn": "2026-12-30",
       "status": "live",
-      "statusNote": "El chat está en producción, con un panel de 320 px. Los colores por autor, el bloque de la derecha y el cierre con X están aprobados y en construcción.",
+      "statusNote": "El chat está en producción, con un panel de 320 px. El mensaje propio en azul, el dictado marcado, lo largo recogido, las sugerencias en burbuja y el cierre con X están aprobados y en construcción.",
+      "area": "panel"
+    },
+    {
+      "id": "chat-documents",
+      "name": "Documentos en el chat",
+      "summary": "Lo que se crea en una conversación se abre ahí mismo para leerlo y aprobarlo.",
+      "whenToUse": [
+        "Un artículo, una cotización o una página que se hizo desde la conversación."
+      ],
+      "anatomy": [
+        "Tarjeta en la conversación con tipo, título y estado.",
+        "El documento se abre en modo lectura.",
+        "Dos acciones a la vista: «Aprobar» y «Pedir cambios», que se escribe o dicta en el compositor.",
+        "Editar y lo demás van en ⋯.",
+        "Lo aprobado se puede deshacer."
+      ],
+      "states": [
+        "Borrador",
+        "Abierto",
+        "Pidiendo cambios",
+        "Aprobado",
+        "Ya no existe o sin permiso: se dice"
+      ],
+      "desktop": "Se lee al lado de la conversación y pide 360 px o más. Si con la lista fija no cabe, sale encima con su X y el pin no se apaga.",
+      "phone": "Ocupa la pantalla encima de la conversación; «Volver» deja la conversación en el mismo punto.",
+      "accessibility": [
+        "La tarjeta es un botón con aria-expanded.",
+        "Escape cierra y devuelve el foco a la tarjeta.",
+        "El texto del documento se puede desplazar con teclado."
+      ],
+      "yes": "Leerlo al lado y decidir sin salir de la conversación.",
+      "no": "Mandar a otra pantalla para leer o abrirlo en una columna de 256 px.",
+      "components": [],
+      "rules": [
+        "touch-44"
+      ],
+      "updatedOn": "2026-12-30",
+      "status": "building",
+      "statusNote": "Aprobado y en construcción: todavía no está así en producción.",
       "area": "panel"
     },
     {
@@ -809,7 +864,11 @@
       ],
       "anatomy": [
         "Etiqueta pequeña, casi cuadrada (.status-chip), con su par -bg y -fg. No es un control.",
-        "O forma: anillo vacío = apagado o propuesta, medio = tomado, lleno = en marcha, con marca = listo."
+        "O forma: anillo vacío = apagado o propuesta, medio = tomado, lleno = en marcha, con marca = listo.",
+        "El gris azulado tiene dos papeles. Estado: una forma pequeña que dice cómo va algo.",
+        "Servicio: una ficha con dibujo y nombre para lo que presta quien te atiende, como el plan, las facturas o la ayuda. Nunca en botones, avisos ni texto.",
+        "El gris azulado tiene dos papeles. Estado: una forma pequeña que dice cómo va algo.",
+        "Servicio: una ficha con dibujo y nombre para lo que presta quien te atiende, como el plan, las facturas o la ayuda. Nunca en botones, avisos ni texto."
       ],
       "states": [
         "neutral",
@@ -840,9 +899,9 @@
         "leaf-only-ai",
         "status-dot-on-exception"
       ],
-      "updatedOn": "2026-12-24",
+      "updatedOn": "2026-12-30",
       "status": "live",
-      "statusNote": null,
+      "statusNote": "Los chips y las formas de estado están en producción. La ficha de servicio está aprobada y en construcción.",
       "area": "panel"
     },
     {
@@ -891,14 +950,16 @@
     {
       "id": "confirmations",
       "name": "Confirmaciones",
-      "summary": "Antes de algo irreversible, que gasta créditos o que llega a un cliente.",
+      "summary": "Antes de algo irreversible, que gasta saldo, que llega a un cliente o que pierde cambios sin guardar.",
       "whenToUse": [
-        "Antes de algo irreversible, que gasta créditos, o que llega a un cliente."
+        "Antes de algo irreversible, que gasta saldo, que llega a un cliente o que pierde cambios sin guardar."
       ],
       "anatomy": [
         "Pregunta concreta como título.",
         "Consecuencia en una línea.",
-        "Dos botones. La opción segura es la primaria y recibe el foco."
+        "Dos botones. La opción segura es la primaria y recibe el foco.",
+        "Salir con cambios pregunta. La acción recomendada es quedarse: «Seguir editando» es la primaria y recibe el foco. Sin cambios, sale sin preguntar.",
+        "Salir con cambios pregunta. La acción recomendada es quedarse: «Seguir editando» es la primaria y recibe el foco. Sin cambios, sale sin preguntar."
       ],
       "states": [
         "Abierto",
@@ -922,9 +983,9 @@
         "sheet-only-on-phone",
         "native-dialog"
       ],
-      "updatedOn": "2026-12-07",
+      "updatedOn": "2026-12-30",
       "status": "live",
-      "statusNote": null,
+      "statusNote": "Las confirmaciones están en producción. La pregunta al salir con cambios está aprobada y en construcción en todas las pantallas.",
       "area": "panel"
     },
     {
@@ -1521,7 +1582,9 @@
         "Riel contraído de 64 px sobre el fondo, sin caja propia.",
         "Marca arriba: al apuntarla o enfocarla se vuelve el botón «Expandir menú».",
         "Riel expandido de 264 px (216 en paneles de clientes), con la marca y el botón «Contraer menú» a su derecha. Se recuerda.",
-        "Segundo riel: caja encima del contenido con el nombre de la sección, sus partes y una X."
+        "Segundo riel: caja encima del contenido con el nombre de la sección, sus partes y una X.",
+        "Expandir el menú nunca se bloquea: si no cabe todo, la lista fija se guarda, sigue saliendo al apuntar y vuelve al contraer.",
+        "De 768 a 1023 px el riel queda en 72 px y se ve una sola lista a la vez."
       ],
       "states": [
         "Contraído",
@@ -1659,6 +1722,40 @@
       "updatedOn": "2026-12-30",
       "status": "building",
       "statusNote": "Reemplaza la disposición anterior de las tres miradas.",
+      "area": "panel"
+    },
+    {
+      "id": "client-brand",
+      "name": "Panel con la marca del cliente",
+      "summary": "Cada panel de cliente lleva su marca sobre una estructura y unos significados comunes.",
+      "whenToUse": [
+        "Un panel que se entrega a un negocio."
+      ],
+      "anatomy": [
+        "Del cliente: logo, letra, colores de acción y selección, fondo, bordes y esquinas. Llegan como datos.",
+        "Común: estructura, navegación, nombres, dibujos, compositor y estados.",
+        "Los colores con significado no se derivan de la marca: área, estado, error, persona e IA.",
+        "El panel es administrativo: no copia la composición del sitio público."
+      ],
+      "states": [
+        "Con marca del cliente",
+        "Sin marca: la base del sistema"
+      ],
+      "desktop": "La misma estructura de panel en todos los negocios.",
+      "phone": "La misma barra, los mismos tres accesos abajo (Hoy, Inicio y Chat) y el mismo compositor.",
+      "accessibility": [
+        "Los colores de la marca se comprueban con contraste AA antes de publicarse.",
+        "Lo vencido se dice con texto, no solo con rojo."
+      ],
+      "yes": "Cambiar logo, letra, colores y esquinas como datos.",
+      "no": "Rediseñar la estructura o teñir los estados con la marca.",
+      "components": [],
+      "rules": [
+        "touch-44"
+      ],
+      "updatedOn": "2026-12-30",
+      "status": "building",
+      "statusNote": "Aprobado y en construcción: todavía no está así en producción.",
       "area": "panel"
     }
   ]
