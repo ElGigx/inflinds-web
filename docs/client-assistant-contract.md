@@ -1,77 +1,62 @@
-# Client panel assistant: server contract
+# Client panel: server contract for Merez, credits, team and work parts
 
-What the panel needs from the server to turn the bottom field into "Habla con Merez". Nothing here exists yet in the portal session. While the server does not send `assistant`, the panel shows no new control and makes no new request.
+Matches `merez-backend` `feat/client-panel-members-2026-12-30` at `53f40d47`. The panel was checked against local mocks with these shapes, not against that server.
 
-All routes live under `/portal-session/businesses/{business}` and use the portal session token. Each one runs with the permissions of that person in that business. Behaviour starts from `AdminChatController`, `AdminChatVoiceController` and `AdminChatVoiceSegmentController` (`/{site}/ai/chat`, `/voice`, `/voice/segments`).
+All routes live under `/portal-session/businesses/{business}` and use the portal session token.
 
 ## Switch
 
-`GET /portal-session/businesses/{business}` adds `overview.assistant`:
+`overview.assistant` (owner) and `GET /panel` `assistant` (member). Absent when the portal assistant is off.
 
-| Field | Type | Meaning |
+| Field | Meaning |
+|---|---|
+| `available`, `name` | "Merez". The panel replaces an empty or internal agent name. |
+| `voice` | Voice notes allowed for this person. |
+| `has_balance` | Decides between talking and searching. |
+| `balance` | Real number for the owner; capped at 1 for a member, never shown. |
+| `recharge_in_panel` | Owner only. Shows "Recargar", which opens Payments, Credits. |
+
+## Assistant
+
+| Route | Panel behaviour |
+|---|---|
+| `GET /assistant/conversation` | `conversation_id`, `messages[{role,text,at,dictated,seconds}]`, `proposals[]`. Read once per business; proposals are drawn after the messages. |
+| `POST /assistant/chat` | `message`, `conversation_id`, `screen{key,id}`. Reply: `reply`, `conversation_id`, `balance`, `has_balance`, `documents`, `proposals`, `options`. |
+| `POST /assistant/voice` | `audio`, `duration_seconds`, `client_note_id`, `conversation_id`, `screen` as JSON text. Reply adds `transcript`, `voice.seconds`. |
+| `POST /assistant/proposals/{id}/apply`, `/dismiss` | `{proposal}`; its `status` is what the panel draws. |
+
+`options` are shown only under the latest reply. After a lost chat reply the panel reads the history before offering the text again. After a lost apply or dismiss the proposal reads "Por confirmar" with "Comprobar".
+
+| Status | `code` | Panel sentence |
 |---|---|---|
-| `available` | boolean | Must be `true` to turn anything on. |
-| `name` | string | Shown name. Always "Merez"; the panel replaces an empty or internal agent name. |
-| `voice` | boolean | Voice notes allowed for this person. |
-| `balance` | number | Credits of the client business, never of the provider. `0` or less means search only. |
-| `topup_url` | string, optional | `https` address to recharge. Without it, "Recargar" opens the chat with the provider. |
+| 402 | `no_credits` | Balance empty, search only. |
+| 403 | `not_applied` | The profile or business rules do not allow it. |
+| 409 | `in_progress` | The voice note is already being processed. |
+| 409 | `not_applied` | The proposal was already resolved. |
+| 429 | `assistant_daily_cap`, `speech_daily_cap` | Daily limit, each with its own sentence. |
+| 502 | `transcription_failed` | Try the note again. |
+| 503 | `ai_unavailable` | Not available for now. |
+| 503 | `in_progress` | Could not confirm; check before repeating. |
+| 422 | `empty_transcript`, `too_long`, `upload_refused` | New or shorter note. |
 
-## Routes
+`GET /assistant/documents/{id}` is used for document cards when the reply lists them. The server sends none today.
 
-### `POST /assistant/chat`
+## Credits (owner)
 
-Body: `message` (required, up to 4000), `conversation_id` (optional), `screen` (optional `{key, id, label}`; the panel does not send it yet).
+`GET /credits`, `GET /credits/entries?page=`, `POST /credits/topups {amount_cop}`, `POST /credits/topups/{id}/checkout {return_url}` answering `{wompi}`, `GET /credits/topups/{id}`, `PUT /credits/auto-recharge {enabled:false}`.
 
-Reply `200` or `201`:
+Presets, minimum and value of a credit come from the server. The panel never turns auto recharge on.
 
-| Field | Type | Meaning |
-|---|---|---|
-| `reply` | string, required | Text of the answer. |
-| `conversation_id` | string | Sent back on the next turn. |
-| `balance` | number | Balance after this turn. |
-| `documents` | array of `{id, title, kind}` | Drawn as document cards. |
-| `proposals` | array of `{id, title, summary, status}` | `status`: `pending`, `applied` or `dismissed`. |
+## Team (owner)
 
-`reply`, `transcript` and the titles and summaries of documents and proposals must never name the internal agent: the panel only cleans `name`.
+`GET /team`, `POST /team {name,email,profile}`, `POST /team/{id}/invitation`, `DELETE /team/{id}`.
 
-The server never applies a change inside this call. Every change comes back as a `pending` proposal. Payments, permanent deletions and access changes are never offered here.
+## Work parts
 
-### `POST /assistant/voice`
+`PATCH /customers/{id} {stage_id}`, `GET /customers/{id}/quotes`, `GET /quotes?q=&status=` with `totals` and `counts` (both ignore `q`), `GET /quotes/{id}/links`, `DELETE /quotes/{id}/links/{link}`, `GET /today` (`total` is the Hoy number), `parts[].group {key,label}` or null.
 
-`multipart/form-data`: `audio` (webm or mp4), `duration_seconds`, `client_note_id` (UUID, makes retries safe), `conversation_id`.
+## Not given by the server
 
-Reply `201`: the chat reply plus `transcript` (string) and `voice.seconds` (number).
-
-### `POST /assistant/voice/segments`
-
-Reserved for long notes, same fields as `/{site}/ai/chat/voice/segments` (`audio`, `note_id`, `seq`). The panel does not call it yet.
-
-### `POST /assistant/proposals/{proposal}/apply` and `/dismiss`
-
-No body. `200` means done. A 4xx means nothing changed. After a lost connection or a 5xx the change may exist: the panel says it could not be confirmed. Both routes should be safe to repeat.
-
-### `GET /assistant/documents/{id}`
-
-The file, with its content type. The panel builds the address from the id and never follows one sent by the server.
-
-## Errors
-
-| Status | `code` | Panel behaviour |
-|---|---|---|
-| 401 | | Sends the person to sign in. |
-| 402 | `no_credits` | Balance becomes 0, search only, offers "Recargar". |
-| 403, 404 | | Generic failure; nothing is retried. |
-| 409 | `in_progress` | "Esa nota ya se está procesando." |
-| 422 | `empty_transcript`, `too_long`, `upload_refused` | Asks for a new or shorter note. |
-| 429 | `speech_daily_cap` | Asks to write instead. |
-| 503 | `ai_unavailable` | Assistant not available for now. |
-
-When the balance runs out the route must answer 402 `no_credits`. Today the voice controller answers an AI budget denial with 503; unless the portal route maps it, the panel will not switch to search.
-
-Error texts from the server are not shown; the panel writes its own from the status and the code.
-
-## Gaps for the server batch
-
-- The conversation lives only while the panel is open; there is no history route.
-- `/{site}/ai/chat` returns `proposed`, `done`, `ui` and `credits`. The portal route has to map them to `proposals`, `documents` and `balance`.
-- No portal route exists today for balance, top up or proposals.
+- History does not say which message a proposal belongs to, nor keeps `options` or documents.
+- No tools list for the composer, so there is no tools button.
+- No way here to resume an unpaid top up.

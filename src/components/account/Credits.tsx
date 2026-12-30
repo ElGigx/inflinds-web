@@ -143,7 +143,7 @@ export default function Credits({ access, base, siteId, onChanged }: { access: P
         <span className="mute">créditos disponibles</span>
       </p>
       <form className="form" onSubmit={(event) => void pay(event)} noValidate>
-        <fieldset className="pick">
+        <fieldset className="amounts">
           <legend>Recargar</legend>
           {credits.presets.map((preset) => (
             <button type="button" key={preset.amount} aria-pressed={chosen === preset.amount} onClick={() => setPicked(preset.amount)}>

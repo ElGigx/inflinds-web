@@ -1082,7 +1082,7 @@ function Panel(props: PanelProps) {
     certificates: (dues.data?.expired.length ?? 0) + (dues.data?.expiring_soon.length ?? 0),
   };
   const lateParts: Partial<Record<PanelTab, boolean>> = { payments: view?.pending.some((row) => row.overdue === true && !row.review), certificates: (dues.data?.expired.length ?? 0) > 0 };
-  const apps: HomeEntry[] = reachable.filter((entry) => member || entry.key !== third).map((entry) => ({ ...entry, count: tally[entry.key], late: lateParts[entry.key] }));
+  const apps: HomeEntry[] = reachable.filter((entry) => entry.key !== (member ? "chat" : third)).map((entry) => ({ ...entry, count: tally[entry.key], late: lateParts[entry.key] }));
   const [paired, setPaired] = useState<{ owner: string; pair: string[] } | null>(null);
   const appKeys = known ? homeGroups(apps).flatMap((group) => group.items.map((entry) => entry.key as string)) : [];
   const pairDue = appKeys.length > 6 && paired?.owner !== owner;

@@ -101,7 +101,7 @@ export default function Team({ access, base }: { access: PanelAccess; base: stri
               Correo
               <input name="email" type="email" maxLength={191} autoComplete="off" required />
             </label>
-            <fieldset className="pick">
+            <fieldset className="amounts">
               <legend>Qué podrá hacer</legend>
               {team.profiles.map((option) => (
                 <button type="button" key={option.key} aria-pressed={profile === option.key} onClick={() => setProfile(option.key)}>

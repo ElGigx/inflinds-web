@@ -57,3 +57,22 @@ Where every capability of the previous panel (3c2d752) lives now.
 State colours stay as small shapes. All area colours are the same for every client.
 
 Not checked: real server (multipart edit with `_method=PATCH`, limits, credit cost), a real phone, `?account=`, a specific `w`, the client own domain, purchase order, materials and review on Today. `scripts/dev/panel-sample.mjs` still samples the old tabs.
+
+## Merez, credits, team and new routes (2026-12-30)
+
+All checked against local mocks with the server's shapes, not a real server or a real payment.
+
+| Capability | Where now | Checked |
+|---|---|---|
+| Ask Merez, voice note, confirm and dismiss | Composer sheet and Chat, owner and member | Chrome; a real microphone was not used |
+| Conversation on return, dictation mark, suggested replies | Chat and composer sheet | Chrome |
+| Without balance: search and ask the provider as before | Strip "Sin saldo para Merez" with "Recargar" (owner) or "Pídele la recarga al dueño" | Chrome |
+| Balance, top up with Wompi, return state, movements, turn auto recharge off | Payments, view "Créditos" (owner) | Chrome up to the checkout address and back |
+| Invite, resend, remove | Menu, account, "Equipo" (owner) | Chrome for the screen; unit tests for reading |
+| Stage, attended date, customer quotes | Customer record | Chrome |
+| Quote search and totals by status | Composer field on Cotizaciones | Chrome |
+| Quote links and revoke | Quote record | Chrome |
+| Hoy number | From `/today` | Chrome |
+| Folder name from the Merez app | Home, "Documentos" | Unit test and Chrome |
+| Customers isotype | Merez `app-customers` | Chrome |
+| Third access notice | Home only, with room below the content | Chrome |

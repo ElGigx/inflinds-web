@@ -24,7 +24,7 @@ const IDENTITY = {
   sessions: [{ id: 1, current: true, device: "Chrome en este equipo", last_used_at: "2026-12-30T12:00:00Z", created_at: "2026-12-30T12:00:00Z" }],
   services: [{ service: "merez", name: "Merez", domain: "panel.example.test", linked_at: "2026-05-01T12:00:00Z", last_used_at: "2026-12-30T12:00:00Z" }],
 };
-const SCREENS = ["home", "requests", "payments", "chat"];
+const SCREENS = ["today", "home", "chat", "requests", "payments"];
 const OVERLAYS = ["menu", "bell", "view"];
 
 const request = (id, title, status, price) => ({ id, title, kind: "change", status, quoted_price_cop: price, quote_detail: null, has_quote_document: false });
@@ -153,7 +153,11 @@ async function open(browser, entry, width, height, state, options = {}) {
 }
 
 async function show(page, tab) {
-  await page.click(`.cp [data-tab="${tab}"]`);
+  if (await page.$(`.cp [data-tab="${tab}"]`)) await page.click(`.cp [data-tab="${tab}"]`);
+  else {
+    await page.goto(`${SITE}/account/${tab === "home" ? "" : `?tab=${tab}`}`, { waitUntil: "networkidle0" });
+    await page.waitForSelector(".cp .panel-view");
+  }
   await wait(400);
   await page.evaluate(() => {
     document.activeElement?.blur();
@@ -267,7 +271,7 @@ async function behaviour(browser) {
       const page = await open(browser, null, width, height, "normal");
       const trail = [await at(page)];
       for (const tab of ["payments", "requests"]) {
-        await page.click(`.cp [data-tab="${tab}"]`);
+        await show(page, tab);
         await settle();
         trail.push(await at(page));
       }
@@ -308,7 +312,7 @@ async function behaviour(browser) {
       await page.keyboard.press("Escape");
       await wait(300);
       const closed = await page.evaluate(() => `${document.activeElement?.id} ${document.querySelector("#find-open .draft")?.textContent.split("\n").length}`);
-      await page.click('.cp [data-tab="payments"]');
+      await show(page, "payments");
       await settle();
       await page.click("#find-open");
       report[`${set} composer kept`] = `${closed} | after section change lines=${await page.evaluate(() => document.querySelector("#find").value.split("\n").length)}`;
@@ -316,7 +320,7 @@ async function behaviour(browser) {
       await settle();
       report[`${set} composer asked`] = await page.evaluate(() => `${location.search} ${document.querySelector(".cp .bubble.mine")?.textContent.split("\n").length}`);
       await take(page, set, "3. El pedido llega completo", width);
-      await page.click('.cp [data-tab="home"]');
+      await show(page, "home");
       await settle();
       await page.click("#find-open");
       await page.type("#find", "otra cosa distinta");
@@ -331,7 +335,7 @@ async function behaviour(browser) {
       const list = page.data["/businesses/1/messages"].messages;
       list.length = 0;
       for (let id = 1; id <= 14; id += 1) list.push({ id, mine: id % 2 === 0, system: false, body: `Mensaje de prueba ${id} sobre el sitio.`, created_at: "2026-12-20T14:00:00Z" });
-      await page.click('.cp [data-tab="chat"]');
+      await show(page, "chat");
       await settle();
       report[`${set} chat opens at end`] = await page.evaluate(() => Math.round(document.documentElement.scrollHeight - innerHeight - scrollY));
       list.push({ id: 90, mine: false, system: false, body: "Llega sin que hayas enviado nada.", created_at: "2026-12-30T14:00:00Z" });
@@ -374,7 +378,7 @@ async function behaviour(browser) {
       const page = await open(browser, null, width, height, "normal");
       for (const [selector, label] of [[".cp .bell", "7. Campana"], [".cp .view-switch", "8. Escoger la vista"]]) {
         if (selector === ".cp .view-switch") {
-          await page.click('.cp [data-tab="requests"]');
+          await show(page, "requests");
           await settle();
           await take(page, set, "9. Solicitudes: se ve que hay terminadas", width);
         }
@@ -392,7 +396,7 @@ async function behaviour(browser) {
     await run(`${set} done only`, async () => {
       const page = await open(browser, null, width, height, "normal");
       page.data["/businesses/1/requests"].requests.splice(0, 2);
-      await page.click('.cp [data-tab="requests"]');
+      await show(page, "requests");
       await settle();
       await take(page, set, "10. Cero abiertas y una terminada", width);
       await clickText(page, ".cp .list button", "Ver 1 terminada");
