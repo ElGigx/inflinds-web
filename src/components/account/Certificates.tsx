@@ -24,6 +24,7 @@ import {
   type Permit,
 } from "@/lib/client/certificates";
 import { ApiError } from "@/lib/client/session";
+import CertificateBatch from "./CertificateBatch";
 import { More, Icon, Loading, useResource, type PanelAccess } from "./parts";
 import ViewHead from "./ViewHead";
 import { Back, RecordHead, useFrame, Failed, failureLine, Split, useWide } from "./work-shared";
@@ -138,7 +139,7 @@ function FileField({ file, onFile, room }: { file: File | null; onFile: (file: F
   );
 }
 
-function NewCertificate({ access, base, page, companies, courses, onDone, onCancel }: { access: PanelAccess; base: string; page: CertificatePage; companies: Company[]; courses: string[]; onDone: (id: number) => void; onCancel: () => void }) {
+function NewCertificate({ access, base, page, companies, courses, onDone, onCancel, onMany }: { access: PanelAccess; base: string; page: CertificatePage; companies: Company[]; courses: string[]; onDone: (id: number) => void; onCancel: () => void; onMany: () => void }) {
   const mayUpload = Boolean(page.can?.upload);
   const mayIssue = Boolean(page.can?.create);
   const [draft, setDraft] = useState(() => draftOf(null, today(), mayUpload ? "uploaded" : "issued"));
@@ -215,6 +216,11 @@ function NewCertificate({ access, base, page, companies, courses, onDone, onCanc
       <p className="mute small">
         Paso {step + 1} de 3 · {STEPS[step]}
       </p>
+      {step === 0 && mayUpload ? (
+        <button type="button" className="link" onClick={onMany}>
+          Subir varios a la vez
+        </button>
+      ) : null}
       {step === 0 ? <Who draft={draft} set={set} companies={companies} courses={courses} /> : null}
       {step === 1 ? (
         <>
@@ -476,6 +482,7 @@ function Detail({ access, base, id, dues, companies, courses, room, editing, onE
 
 export default function Certificates({ access, base, page: found, dues, companies, item, onItem, view, onView, editing, onEditing, text, onClear, onChanged }: Props) {
   const wide = useWide();
+  const [many, setMany] = useState(false);
   const page = found.data;
   if (found.error) return <Failed error={found.error} retry={found.reload} />;
   if (!page) return <Loading />;
@@ -483,6 +490,24 @@ export default function Certificates({ access, base, page: found, dues, companie
   const courses = [...new Set(page.data.map((row) => row.achievement_name))].slice(0, 30);
   const rows = matchCertificates(view ? page.data.filter((row) => statusOf(row.id, dues) === view) : page.data, text);
   const mayAdd = Boolean(page.can?.create || page.can?.upload);
+
+  if (many && page.can?.upload)
+    return (
+      <div className="list">
+        <CertificateBatch
+          access={access}
+          base={base}
+          page={page}
+          companies={companies}
+          today={today()}
+          onChanged={onChanged}
+          onClose={() => {
+            setMany(false);
+            onItem(null);
+          }}
+        />
+      </div>
+    );
 
   if (item === "new" && mayAdd)
     return (
@@ -493,6 +518,7 @@ export default function Certificates({ access, base, page: found, dues, companie
           page={page}
           companies={companies}
           courses={courses}
+          onMany={() => setMany(true)}
           onCancel={() => onItem(null)}
           onDone={(id) => {
             onChanged();
@@ -513,6 +539,11 @@ export default function Certificates({ access, base, page: found, dues, companie
         list={
           <>
             <ViewHead title="Certificados" views={certificateViews(page.counts)} view={view} onView={onView} />
+            {page.can?.upload ? (
+              <button type="button" className="link" onClick={() => setMany(true)}>
+                Subir varios
+              </button>
+            ) : null}
             {text.trim() ? (
               <button type="button" className="chip-off" onClick={onClear}>
                 «{text.trim()}»
