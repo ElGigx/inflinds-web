@@ -524,15 +524,16 @@ html:has(.cp) {
 .cp .write:not(.stacked) .write-row{flex:none}
 .cp .write:not(.stacked) .write-row .space{display:none}
 .cp .write.stacked .write-row .plus{width:44px;height:44px;margin:0}
-.cp .write-row .mode{min-height:44px;padding:0 8px;border:0;border-radius:var(--cp-r-field);background:var(--cp-tint);color:var(--cp-ink);font:700 15px var(--cp-body)}
+.cp .write-row .mode{width:auto;flex:none;min-height:44px;padding:0 8px;border:0;border-radius:var(--cp-r-field);background:var(--cp-tint);color:var(--cp-ink);font:700 15px var(--cp-body)}
 .cp .write-row .mode.still{display:inline-flex;align-items:center;padding:0 12px}
 .cp .split-back .to-close{display:none}
+.cp .drawer .item.hidden-nav{display:none}
 @media(min-width:768px){
 .cp.with-nav{--lead:8px}
 .cp.with-nav .page{margin-left:calc(var(--side) + var(--lead))}
 .cp.with-nav .dock{left:calc(var(--side) + var(--lead))}
 .cp.with-nav .main-nav{left:8px;bottom:8px;border:0;border-radius:var(--cp-r-card);background:var(--cp-surface)}
-.cp .split-back{justify-self:end;justify-content:center;min-width:44px;min-height:44px}
+.cp .split-back{justify-self:end;margin-left:auto;justify-content:center;min-width:44px;min-height:44px}
 .cp .split-back .to-back{display:none}
 .cp .split-back .to-close{display:inline}
 .cp .split-back>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -545,6 +546,8 @@ html:has(.cp) {
 .cp{--col:320px}
 .cp.with-nav:has(.split.open){--side:0px;--lead:0px}
 .cp.with-nav:has(.split.open) .main-nav{display:none}
+.cp.with-nav:has(.split.open) .drawer :is(.item.hidden-nav,.item.in-rail){display:flex}
+.cp:has(.split.open) .dock:has(.finder.open.talking) .dock-main{height:100%;min-height:0}
 .cp .wrap:has(.split.open){width:min(896px + 2 * var(--col) + 16px,100% - 16px)}
 .cp .split.open{grid-template-columns:var(--col) minmax(0,1fr) var(--col);gap:8px}
 .cp .split.open>.split-detail{grid-column:2 / 4;padding-right:calc(var(--col) + 8px);min-height:calc(100dvh - var(--top) - var(--dockh) - 16px);max-height:calc(100dvh - var(--top) - var(--dockh) - 16px)}

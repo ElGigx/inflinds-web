@@ -1,18 +1,28 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { clock } from "@/lib/client/assistant";
 import type { Found } from "@/lib/client/panel";
 import { FoundList } from "./Composer";
 import { Icon } from "./parts";
 import type { Talk } from "./useAssistant";
 
-export default function MerezDock({ talk, value, found, plus, onOpen, onChange }: { talk: Talk; plus: ReactNode; value: string; found: Found[]; onOpen: (target: Found["target"]) => void; onChange: (value: string) => void }) {
+export default function MerezDock({ talk, value, found, plus, onSearch, onOpen, onChange }: { talk: Talk; plus: ReactNode; onSearch: () => void; value: string; found: Found[]; onOpen: (target: Found["target"]) => void; onChange: (value: string) => void }) {
   const [sending, setSending] = useState(false);
   const name = talk.assistant?.name ?? "Merez";
   const text = value.trim();
   const [focused, setFocused] = useState(false);
   const open = focused || talk.recording;
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!focused) return;
+    const outside = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setFocused(false);
+    };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [focused]);
 
   const say = async (event?: FormEvent) => {
     event?.preventDefault();
@@ -25,10 +35,12 @@ export default function MerezDock({ talk, value, found, plus, onOpen, onChange }
 
   return (
     <div
+      ref={root}
       className={open ? "composer open" : "composer"}
       onFocus={() => setFocused(true)}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
+        const next = event.relatedTarget as Node | null;
+        if (next && !event.currentTarget.contains(next)) setFocused(false);
       }}
     >
       {text && open ? <FoundList found={found} empty={false} onOpen={onOpen} /> : null}
@@ -78,6 +90,12 @@ export default function MerezDock({ talk, value, found, plus, onOpen, onChange }
           />
           <div className="write-row">
             {open ? plus : null}
+            {open ? (
+              <select className="mode" aria-label="Qué hace este campo" value="ask" onChange={onSearch}>
+                <option value="ask">{name}</option>
+                <option value="search">Buscar</option>
+              </select>
+            ) : null}
             <span className="space" />
             {talk.assistant?.voice && !sending ? (
               <button type="button" className="icon-btn" aria-label="Grabar nota de voz" disabled={talk.busy} onClick={talk.record}>

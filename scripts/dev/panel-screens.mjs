@@ -352,6 +352,39 @@ async function added(size) {
   await page.context.close();
 }
 
+async function chatting(size) {
+  const tag = `${size.width}x${size.height}`;
+  const page = await open({ ...size, search: "?tab=chat" });
+  await wait(600);
+  await shot(page, `${tag}-chat-rest`);
+  await page.focus("#msg");
+  await wait(300);
+  const inside = await page.evaluate(() => ({ outer: [...document.querySelectorAll(".cp .dock-row>:is(.tools,.plus)")].filter((node) => node.getClientRects().length).length, plus: document.querySelectorAll(".cp .composer.open .write .plus").length, mode: Boolean(document.querySelector(".cp .composer.open .mode")) }));
+  expect(inside.outer === 0 && inside.plus === 1 && inside.mode, `${tag}: open chat composer ${JSON.stringify(inside)}`);
+  await shot(page, `${tag}-chat-open`);
+  await page.context.close();
+}
+
+async function picking(size) {
+  const tag = `${size.width}x${size.height}`;
+  const page = await open({ ...size, search: "?tab=quotes" });
+  await wait(400);
+  for (const kind of ["tool", "create"]) {
+    await page.click("#find-open");
+    await wait(300);
+    await page.click(".cp .finder.open .write .plus");
+    await wait(300);
+    if (kind === "tool") {
+      await page.click("dialog[open] [data-tools]");
+      await wait(200);
+      await page.click('dialog[open] [data-tool="quotes:draft"]');
+    } else await clickText(page, "dialog[open] button", "Cotización");
+    await wait(600);
+    expect(!(await page.$(".cp .finder.open")), `${tag}: composer stays open after a ${kind}`);
+  }
+  await page.context.close();
+}
+
 async function themed(size, origin, label) {
   for (const [screen, search] of [["today", "?tab=today"], ["team", "?account=team"], ["credits", "?tab=payments"], ["quotes", "?tab=quotes"]]) {
     const page = await open({ ...size, origin, search });
@@ -365,6 +398,17 @@ async function themed(size, origin, label) {
     await shot(page, `${label}-${size.width}-${screen}`);
     await page.context.close();
   }
+}
+
+async function surfaces(origin, label) {
+  const page = await open({ width: 1280, height: 720, origin, search: "?tab=customers&i=7" });
+  await page.waitForSelector(".cp .related");
+  await wait(400);
+  const paints = await page.evaluate(() => [".cp", ".cp .split-list", ".cp .related"].map((one) => getComputedStyle(document.querySelector(one)).backgroundColor));
+  report[`${label} surfaces`] = paints;
+  expect(paints[1] !== paints[0] && paints[2] !== paints[0], `${label}: blocks share the page colour ${paints}`);
+  await shot(page, `${label}-1280-record`);
+  await page.context.close();
 }
 
 const edges = (page, selector) => page.$eval(selector, (node) => {
@@ -419,6 +463,14 @@ async function desk(width) {
       await wait(300);
     }
     await shot(page, `wide-${width}-${screen}`);
+    if (width >= 1280) {
+      await page.click('.cp [aria-label="Abrir menú"]');
+      await wait(300);
+      const reach = await page.$$eval("dialog[open] [data-nav]", (nodes) => nodes.filter((node) => node.getClientRects().length).length);
+      expect(reach >= 3, `${width} ${screen}: menu reaches ${reach} main entries`);
+      await page.keyboard.press("Escape");
+      await wait(300);
+    }
     await page.click("#find-open");
     await page.type("#find", "Qué más hay de este cliente");
     await page.click('.cp .finder [aria-label="Enviar"]');
@@ -428,6 +480,17 @@ async function desk(width) {
       const side = await edges(page, ".cp .split-detail>:not(.related):not(.back)");
       const still = await edges(page, ".cp .dock-row");
       expect(talk[1] <= side[0] + 1, `${width} ${screen}: conversation covers the record ${talk} ${side}`);
+      for (const more of [1, 2, 3, 4, 5]) {
+        await page.type("#find", `Otra pregunta ${more}`);
+        await page.click('.cp .finder [aria-label="Enviar"]');
+        await wait(700);
+      }
+      const hit = await page.evaluate(() => {
+        const button = document.querySelector('.cp .finder.open [aria-label="Cerrar"]');
+        const box = button.getBoundingClientRect();
+        return box.top >= 56 && button.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
+      });
+      expect(hit, `${width} ${screen}: close button of the conversation is out of reach`);
       const shown = await page.$$eval(".cp .split-list, .cp .split-detail", (nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().height)));
       expect(shown.every((height) => height > 150), `${width} ${screen}: list or record collapsed while talking ${shown}`);
       expect(Math.abs(centre(still) - centre(wrap)) <= 1, `${width} ${screen}: composer jumps ${still}`);
@@ -462,15 +525,18 @@ try {
   };
   if (SET === "dark") {
     await run("dark phone", () => themed(SIZES.phone, SITE, "dark"));
+    await run("dark surfaces", () => surfaces(SITE, "dark"));
     await run("dark desktop", () => themed(SIZES.desktop, SITE, "dark"));
   } else if (SET === "desk") {
     for (const width of (process.env.WIDTHS ?? "1024,1280").split(",").map(Number)) {
       await run(`desk ${width}`, () => desk(width));
       await run(`crowded ${width}`, () => crowded({ width, height: 720 }));
       await run(`added ${width}`, () => added({ width, height: 720 }));
+      await run(`chat ${width}`, () => chatting({ width, height: 720 }));
     }
   } else if (SET === "own") {
     await run("own domain", () => themed(SIZES.phone, OWN, "own"));
+    await run("own surfaces", () => surfaces(OWN, "own"));
   } else {
     const size = SIZES[process.env.SIZE ?? "phone"];
     for (const [who, funds] of [["owner", true], ["owner", false], ["member", true], ["member", false]]) {
@@ -482,6 +548,10 @@ try {
       await run(`team ${funds}`, () => team(size, funds));
     }
     await run("clear day", () => allClear(size));
+    if (size.width < 768) {
+      await run("chat", () => chatting(size));
+      await run("picking", () => picking(size));
+    }
   }
 } finally {
   await browser?.close();

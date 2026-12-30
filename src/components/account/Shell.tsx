@@ -35,7 +35,7 @@ export interface NavData {
   counts?: Partial<Record<PanelTab, { value: number; label: string; late: boolean }>>;
 }
 
-function Menu({ data, railed, done }: { data: MenuData; railed: Set<string>; done: () => void }) {
+function Menu({ data, railed, nav, done }: { data: MenuData; railed: Set<string>; nav: NavData | null; done: () => void }) {
   const [open, setOpen] = useState(data.section !== null);
   const [editing, setEditing] = useState(false);
   const run = (action: () => void) => () => {
@@ -72,6 +72,14 @@ function Menu({ data, railed, done }: { data: MenuData; railed: Set<string>; don
           </select>
         </label>
       ) : null}
+      {nav?.entries.map((entry) => (
+        <button type="button" className="item hidden-nav" data-nav={entry.key} key={entry.key} aria-current={nav.current === entry.key ? "page" : undefined} onClick={run(() => nav.onPick(entry.key))}>
+          <span className="mark">
+            <Icon name={entry.icon} />
+          </span>
+          {entry.label}
+        </button>
+      ))}
       {data.parts.map((part) => (
         <button type="button" className={railed.has(part.key) ? "item in-rail" : "item"} data-part={part.key} key={part.key} onClick={run(() => data.onPart(part.key))}>
           <span className="mark">
@@ -368,7 +376,7 @@ export default function Shell({ theme, menu, nav, bell, dock, place, children }:
               <Icon name="close" />
             </button>
           </div>
-          <Menu data={menu} railed={railed} done={() => dialog.current?.close()} />
+          <Menu data={menu} railed={railed} nav={nav ?? null} done={() => dialog.current?.close()} />
         </dialog>
       ) : null}
       <div className="page">

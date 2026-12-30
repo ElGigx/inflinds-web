@@ -1000,6 +1000,7 @@ function Panel(props: PanelProps) {
   const soughtText = withMerez ? asked : sought.site === siteId ? sought.text : "";
   const [mode, setMode] = useState<"ask" | "search">("ask");
   const [summon, setSummon] = useState(0);
+  const [picked, setPicked] = useState(0);
   const sought_ = useSettled(soughtText.trim());
   const foundCustomers = useResource<CustomerPage>(access, root && holds("customers") && sought_ ? `${root}/customers?per_page=4&q=${encodeURIComponent(sought_)}` : null);
   const listedQuotes = useResource<QuotePage>(access, root && holds("quotes") && sought_ ? quotesPath(root, "", sought_, 4) : null);
@@ -1036,6 +1037,8 @@ function Panel(props: PanelProps) {
       setMode("search");
       return setSummon((value) => value + 1);
     }
+    setSummon(0);
+    setPicked((value) => value + 1);
     goTo(tool.part);
     if (tool.part === "payments") setPayScope(tool.view || "due");
     else if (tool.part === "customers" || tool.part === "quotes" || tool.part === "certificates") setLens(tool.part, tool.view);
@@ -1054,6 +1057,8 @@ function Panel(props: PanelProps) {
   const addable = working && (create.length > 0 || mayAsk);
   const onCreate = (key: (typeof create)[number]["key"]) => {
     setSought({ site: siteId, text: "" });
+    setSummon(0);
+    setPicked((value) => value + 1);
     if (key === "request") return newRequest();
     setSeed(null);
     setEdited(null);
@@ -1071,7 +1076,7 @@ function Panel(props: PanelProps) {
   const finder =
     ((canAsk && !member) || (ready && (custom || talk.assistant !== null))) && !asking && !target && !threadPath && !withMerez && !writingRecord ? (
       <Composer
-        key={`${shownTab}-${summon}`}
+        key={`${shownTab}-${summon}-${picked}`}
         mode={mode}
         summoned={summon > 0}
         onMode={setMode}
@@ -1102,6 +1107,11 @@ function Panel(props: PanelProps) {
         value={asked}
         found={found}
         plus={inner}
+        onSearch={() => {
+          goTo("home");
+          setMode("search");
+          setSummon((value) => value + 1);
+        }}
         onOpen={(to) => {
           setAsked("");
           openTarget(to);
