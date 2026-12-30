@@ -96,10 +96,17 @@ export default function MerezDock({ talk, value, found, plus, onSearch, onOpen, 
           <div className="write-row">
             {open ? plus : null}
             {open ? (
-              <select className="mode" aria-label="Qué hace este campo" value="ask" onChange={onSearch}>
-                <option value="ask">{name}</option>
-                <option value="search">Buscar</option>
-              </select>
+              <fieldset className="mode">
+                <legend className="sr">Qué hace este campo</legend>
+                <label>
+                  <input type="radio" name="dock-mode" value="ask" checked onChange={() => {}} />
+                  <span>{name}</span>
+                </label>
+                <label>
+                  <input type="radio" name="dock-mode" value="search" checked={false} onChange={onSearch} />
+                  <span>Buscar</span>
+                </label>
+              </fieldset>
             ) : null}
             <span className="space" />
             {talk.assistant?.voice && !sending && !(open && text) ? (
