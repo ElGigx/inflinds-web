@@ -298,7 +298,7 @@ function Sheet({ access, base, id, editing, onEditing, onItem, onQuote, onOpenQu
       {onQuote || (!tucked && customer.can?.edit && !customer.attended) ? (
         <div className="links">
           {onQuote ? (
-            <button type="button" className="act" onClick={() => onQuote(customer)}>
+            <button type="button" className={tucked ? "soft" : "act"} onClick={() => onQuote(customer)}>
               Hacer cotización
             </button>
           ) : null}

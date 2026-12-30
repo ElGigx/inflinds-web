@@ -874,7 +874,8 @@ async function entries(size) {
   expect((await second.evaluate(() => location.search)).includes("tab=requests"), `${tag}: request not opened`);
   await second.context.close();
   const third = await start();
-  await pickFrom(third, "Más del cliente", "Hacer cotización");
+  await clickText(third, ".cp .split-detail button", "Hacer cotización");
+  await wait(500);
   expect((await third.evaluate(() => location.search)).includes("tab=quotes"), `${tag}: quote not opened`);
   await third.context.close();
 }
