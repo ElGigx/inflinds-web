@@ -32,6 +32,8 @@ Reply `200` or `201`:
 | `documents` | array of `{id, title, kind}` | Drawn as document cards. |
 | `proposals` | array of `{id, title, summary, status}` | `status`: `pending`, `applied` or `dismissed`. |
 
+`reply`, `transcript` and the titles and summaries of documents and proposals must never name the internal agent: the panel only cleans `name`.
+
 The server never applies a change inside this call. Every change comes back as a `pending` proposal. Payments, permanent deletions and access changes are never offered here.
 
 ### `POST /assistant/voice`
@@ -46,7 +48,7 @@ Reserved for long notes, same fields as `/{site}/ai/chat/voice/segments` (`audio
 
 ### `POST /assistant/proposals/{proposal}/apply` and `/dismiss`
 
-No body. `200` means done. Any error means nothing changed.
+No body. `200` means done. A 4xx means nothing changed. After a lost connection or a 5xx the change may exist: the panel says it could not be confirmed. Both routes should be safe to repeat.
 
 ### `GET /assistant/documents/{id}`
 
@@ -63,6 +65,8 @@ The file, with its content type. The panel builds the address from the id and ne
 | 422 | `empty_transcript`, `too_long`, `upload_refused` | Asks for a new or shorter note. |
 | 429 | `speech_daily_cap` | Asks to write instead. |
 | 503 | `ai_unavailable` | Assistant not available for now. |
+
+When the balance runs out the route must answer 402 `no_credits`. Today the voice controller answers an AI budget denial with 503; unless the portal route maps it, the panel will not switch to search.
 
 Error texts from the server are not shown; the panel writes its own from the status and the code.
 

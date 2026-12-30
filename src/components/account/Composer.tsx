@@ -72,9 +72,17 @@ export default function Composer({ value, found, askLabel, provider, talk, onCha
     return () => silence.current();
   }, [open]);
 
+  const typed = useRef(value);
+  useEffect(() => {
+    typed.current = value;
+  });
+
   const say = async () => {
     if (!text || talk.busy) return;
-    if (await talk.send(text)) onChange("");
+    const sent = text;
+    typed.current = "";
+    onChange("");
+    if (!(await talk.send(sent)) && !typed.current) onChange(sent);
   };
 
   const dismiss = (back: boolean) => {
@@ -136,7 +144,7 @@ export default function Composer({ value, found, askLabel, provider, talk, onCha
             <Icon name="close" />
           </button>
         </div>
-        {text && (found.length > 0 || (!talking && !value.includes("\n"))) ? (
+        {text && !(talking && talk.said.length > 0) && (found.length > 0 || (!talking && !value.includes("\n"))) ? (
           <ul className="found" aria-label="Resultados">
             {found.map((row) => (
               <li key={row.key}>
@@ -155,10 +163,21 @@ export default function Composer({ value, found, askLabel, provider, talk, onCha
             {found.length === 0 ? <li className="mute small none">Sin resultados.</li> : null}
           </ul>
         ) : null}
-        {talking ? <Conversation talk={talk} /> : null}
+        {talk.mode !== "off" ? <Conversation talk={talk} /> : null}
         {talk.error && talk.mode !== "off" ? (
           <p className="error" role="alert">
             {talk.error}
+          </p>
+        ) : null}
+        {talk.unsent && talk.mode === "talk" ? (
+          <p className="topup">
+            <span>Tu nota de voz no se envió.</span>
+            <button type="button" className="link" disabled={talk.busy} onClick={talk.discard}>
+              Descartar
+            </button>
+            <button type="button" className="link" disabled={talk.busy} onClick={talk.retry}>
+              Reintentar
+            </button>
           </p>
         ) : null}
         {topup ? (

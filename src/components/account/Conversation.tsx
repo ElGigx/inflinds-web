@@ -1,9 +1,25 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { clock } from "@/lib/client/assistant";
+import Bubble from "./Bubble";
 import { Icon } from "./parts";
 import type { Talk } from "./useAssistant";
+
+function Said({ entry, name, children }: { entry: Talk["said"][number]; name: string; children: ReactNode }) {
+  if (entry.mine)
+    return (
+      <Bubble id={-entry.key} className="bubble mine" note="Tú">
+        {children}
+      </Bubble>
+    );
+  return (
+    <li className="bubble">
+      {children}
+      <span>{name}</span>
+    </li>
+  );
+}
 
 export default function Conversation({ talk }: { talk: Talk }) {
   const end = useRef<HTMLLIElement>(null);
@@ -14,10 +30,12 @@ export default function Conversation({ talk }: { talk: Talk }) {
 
   if (talk.said.length === 0 && !talk.busy) return null;
 
+  const several = talk.said.flatMap((entry) => entry.turn?.proposals ?? []).filter((proposal) => proposal.status === "pending").length > 1;
+
   return (
     <ul className="talk" aria-live="polite" aria-label={`Conversación con ${talk.assistant?.name ?? "Merez"}`}>
       {talk.said.map((entry) => (
-        <li key={entry.key} className={entry.mine ? "bubble mine" : "bubble"}>
+        <Said key={entry.key} entry={entry} name={talk.assistant?.name ?? "Merez"}>
           {entry.seconds !== null ? (
             <span className="spoken">
               <Icon name="mic" />
@@ -42,7 +60,7 @@ export default function Conversation({ talk }: { talk: Talk }) {
                   <button type="button" className="link" disabled={talk.busy} onClick={() => talk.decide(proposal, false)}>
                     Cancelar
                   </button>
-                  <button type="button" className="act" disabled={talk.busy} onClick={() => talk.decide(proposal, true)}>
+                  <button type="button" className={several ? "soft" : "act"} disabled={talk.busy} onClick={() => talk.decide(proposal, true)}>
                     Confirmar
                   </button>
                 </div>
@@ -51,7 +69,7 @@ export default function Conversation({ talk }: { talk: Talk }) {
               )}
             </div>
           ))}
-        </li>
+        </Said>
       ))}
       <li ref={end} className="mute small" role="status">
         {talk.busy ? "Un momento…" : ""}

@@ -538,10 +538,12 @@ try {
             await page.keyboard.press("Escape");
             await wait(300);
           }
-          await show(page, "payments");
-          await page.click(".cp .page .row .link");
+          const told = await open(browser, entry, width, height, "transfer");
+          await show(told, "payments");
+          await told.click(".cp .page .row .link");
           await wait(300);
-          await keep(page, `${name} ${width}x${height} ${state} paying`, width);
+          await keep(told, `${name} ${width}x${height} ${state} paying`, width);
+          await told.context.close();
           report[`${name} ${width}x${height} keyboard`] = await keyboard(page);
           await show(page, "home");
           await page.click("#find-open");

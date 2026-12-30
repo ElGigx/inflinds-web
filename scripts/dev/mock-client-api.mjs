@@ -144,10 +144,10 @@ function fresh(name) {
       ? []
       : overdue
         ? [{ key: "c1", concept: "Cuidado del sitio web, mes anterior", amount_cop: 180000, due_on: day(-6), overdue: true }]
-        : name === "due"
+        : name === "due" || name === "transfer"
           ? [{ key: "c1", concept: "Cuidado del sitio web", amount_cop: 180000, due_on: day(5) }]
           : [],
-    paid: empty ? [] : [{ key: "p1", concept: "Cuidado del sitio web", amount_cop: 180000, paid_at: day(-21), rail: "bre-b", receipt_id: 301, receipt_number: "A-0042" }],
+    paid: empty ? [] : [{ key: "p1", concept: "Cuidado del sitio web", amount_cop: 180000, paid_at: day(-21), rail: "wompi", receipt_id: 301, receipt_number: "A-0042" }],
     rows: name === "ended"
       ? [{ id: 3, title: "Rediseño de la página de inicio", kind: "work", status: "accepted", quoted_price_cop: 640800, quote_detail: null, has_quote_document: true, updated_at: day(-60) }]
       : empty
@@ -363,11 +363,8 @@ function portal(method, path, url, body, token, res) {
         conversation_id: 1,
         services: state.services,
         pending: state.pending,
-        payment: { method: "bre-b", key: "llave-de-prueba", instructions: null },
-        payments: [
-          { rail: "wompi", kind: "gateway" },
-          { rail: "bre-b", kind: "transfer", key: "llave-de-prueba", instructions: null },
-        ],
+        payment: state.name === "transfer" ? { method: "bre-b", key: "llave-de-prueba", instructions: null } : null,
+        payments: [{ rail: "wompi", kind: "gateway" }, ...(state.name === "transfer" ? [{ rail: "bre-b", kind: "transfer", key: "llave-de-prueba", instructions: null }] : [])],
         can_pay_online: true,
         since: "2026-02-01",
         ...(state.name.startsWith("assistant") ? { assistant: { available: true, name: "Merez", voice: true, balance: state.name === "assistantempty" ? 0 : 120 } } : {}),

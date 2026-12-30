@@ -24,6 +24,9 @@ export interface Talk {
   recording: boolean;
   seconds: number;
   send: (text: string) => Promise<boolean>;
+  unsent: boolean;
+  retry: () => void;
+  discard: () => void;
   record: () => void;
   stop: () => void;
   cancel: () => void;
@@ -37,7 +40,10 @@ export function useAssistant(access: PanelAccess, base: string | null, value: un
   const [error, setError] = useState("");
   const [recording, setRecording] = useState(false);
   const [seconds, setSeconds] = useState(0);
-  const [spent, setSpent] = useState<{ base: string | null; balance: number | null }>({ base, balance: null });
+  const [spent, setSpent] = useState<{ value: unknown; balance: number } | null>(null);
+  const [unsent, setUnsent] = useState<FormData | null>(null);
+  const attempt = useRef(0);
+  const latest = useRef(value);
   const [owner, setOwner] = useState(base);
   const conversation = useRef<string | null>(null);
   const recorder = useRef<MediaRecorder | null>(null);
@@ -50,6 +56,7 @@ export function useAssistant(access: PanelAccess, base: string | null, value: un
     setOwner(base);
     setSaid([]);
     setError("");
+    setUnsent(null);
   }
 
   const stop = () => {
@@ -57,9 +64,14 @@ export function useAssistant(access: PanelAccess, base: string | null, value: un
     if (recorder.current?.state === "recording") recorder.current.stop();
   };
   const cancel = () => {
+    attempt.current += 1;
     keep.current = false;
     if (recorder.current?.state === "recording") recorder.current.stop();
   };
+
+  useEffect(() => {
+    latest.current = value;
+  });
 
   useEffect(() => {
     current.current = base;
@@ -79,12 +91,14 @@ export function useAssistant(access: PanelAccess, base: string | null, value: un
   }, [recording]);
 
   const read = readAssistant(value);
-  const assistant = read && spent.base === base && spent.balance !== null ? { ...read, balance: Math.min(read.balance, spent.balance) } : read;
+  const assistant = read && spent && spent.value === value ? { ...read, balance: spent.balance } : read;
 
   const add = (entry: Omit<Said, "key">) => {
     const key = (count.current += 1);
     setSaid((previous) => [...previous, { ...entry, key }]);
+    return key;
   };
+  const drop = (key: number | null) => setSaid((previous) => previous.filter((entry) => entry.key !== key));
 
   async function ask(path: string, body: Record<string, unknown> | FormData, typed: string): Promise<boolean> {
     if (working.current || !base) return false;
@@ -92,20 +106,24 @@ export function useAssistant(access: PanelAccess, base: string | null, value: un
     const from = base;
     setBusy(true);
     setError("");
+    setUnsent(null);
+    const mine = typed ? add({ mine: true, text: typed, seconds: null, turn: null }) : null;
     try {
       const turn = readTurn(await access.client.portal(`${from}${path}`, "POST", body));
       if (current.current !== from) return false;
       if (!turn) throw new ApiError(502, "");
       conversation.current = turn.conversation ?? conversation.current;
-      if (turn.balance !== null) setSpent({ base: from, balance: turn.balance });
-      add({ mine: true, text: typed || turn.transcript, seconds: typed ? null : (turn.seconds ?? 0), turn: null });
+      if (turn.balance !== null) setSpent({ value: latest.current, balance: turn.balance });
+      if (!typed) add({ mine: true, text: turn.transcript, seconds: turn.seconds ?? 0, turn: null });
       add({ mine: false, text: turn.reply, seconds: null, turn });
       changed();
       return true;
     } catch (failure) {
       if (failure instanceof ApiError && failure.status === 401) access.authLost();
       else if (current.current === from) {
-        if (failure instanceof ApiError && (failure.status === 402 || failure.data.code === "no_credits")) setSpent({ base: from, balance: 0 });
+        drop(mine);
+        if (body instanceof FormData) setUnsent(body);
+        if (failure instanceof ApiError && (failure.status === 402 || failure.data.code === "no_credits")) setSpent({ value: latest.current, balance: 0 });
         setError(assistantError(failure instanceof ApiError ? failure.status : 0, failure instanceof ApiError ? failure.data : {}));
       }
       return false;
@@ -120,10 +138,12 @@ export function useAssistant(access: PanelAccess, base: string | null, value: un
   async function record() {
     if (recorder.current?.state === "recording" || working.current) return;
     setError("");
+    setUnsent(null);
     const from = current.current;
+    const mine = (attempt.current += 1);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { noiseSuppression: true, echoCancellation: true, autoGainControl: true } });
-      if (current.current !== from) return stream.getTracks().forEach((track) => track.stop());
+      if (current.current !== from || attempt.current !== mine) return stream.getTracks().forEach((track) => track.stop());
       const media = new MediaRecorder(stream);
       const parts: Blob[] = [];
       const started = Date.now();
@@ -161,8 +181,9 @@ export function useAssistant(access: PanelAccess, base: string | null, value: un
       setSaid((previous) => previous.map((entry) => (entry.turn ? { ...entry, turn: { ...entry.turn, proposals: entry.turn.proposals.map((row) => (row.id === proposal.id ? { ...row, status } : row)) } } : entry)));
       changed();
     } catch (failure) {
-      if (failure instanceof ApiError && failure.status === 401) access.authLost();
-      else setError("No pudimos hacer ese cambio. No quedó hecho.");
+      const status = failure instanceof ApiError ? failure.status : 0;
+      if (status === 401) access.authLost();
+      else setError(status === 0 || status >= 500 ? "No pudimos confirmar si quedó hecho. Revísalo antes de repetirlo." : "No pudimos hacer ese cambio. No quedó hecho.");
     } finally {
       working.current = false;
       setBusy(false);
@@ -187,6 +208,14 @@ export function useAssistant(access: PanelAccess, base: string | null, value: un
     recording,
     seconds,
     send: (text) => ask("/assistant/chat", { message: text, ...thread() }, text),
+    unsent: unsent !== null,
+    retry: () => {
+      if (unsent) void ask("/assistant/voice", unsent, "");
+    },
+    discard: () => {
+      setUnsent(null);
+      setError("");
+    },
     record: () => void record(),
     stop,
     cancel,
