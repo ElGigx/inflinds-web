@@ -304,7 +304,7 @@ export const planIncludes = "Todos los planes incluyen: acompañamiento, segurid
 
 export const pricingReasons: { icon: string; title: string; desc: string }[] = [
   { icon: "trending", title: "Más que un producto: crecimiento.", desc: "Estrategia, tecnología y diseño para tus objetivos." },
-  { icon: "zap", title: "Automatizamos para que ahorres tiempo.", desc: "Menos procesos manuales, más productividad." },
+  { icon: "zap", title: "Automatizamos para que ahorres tiempo y dinero.", desc: "Menos procesos manuales, más productividad." },
   { icon: "sparkles", title: "IA y datos para decidir mejor.", desc: "Tu información, a tu favor." },
   { icon: "users", title: "Te acompañamos en cada etapa.", desc: "No te dejamos solo tras el lanzamiento." },
 ];

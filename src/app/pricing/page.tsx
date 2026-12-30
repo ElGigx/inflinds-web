@@ -148,7 +148,10 @@ export default async function PricingPage() {
             <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0" />
             {planIncludes}
           </p>
-          <ul className="mt-12 grid gap-x-8 gap-y-6 border-t border-line pt-10 sm:grid-cols-2">
+          <h2 className="mt-12 border-t border-line pt-10 font-display text-xl font-extrabold text-ink">
+            ¿Por qué nuestros precios son una inversión inteligente?
+          </h2>
+          <ul className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2">
             {pricingReasons.map((reason) => (
               <li key={reason.icon} className="flex items-start gap-4">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-paper text-magenta-text">
