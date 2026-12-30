@@ -140,8 +140,8 @@ All against mocks. Not built: more than one file per message.
 | Loose list and related buttons above the record | One header line in the record (list button when the list is stowed, name, related button, overflow) with the X at the top right | Screenshots, heads alignment check at 1280 |
 | Stage and arrow in the 240 list | Omitted in a narrow list; the record shows the stage | Names not cut, `panel-screens.mjs` |
 | Credit amounts in a selector | One block of radio options; a selector again above four presets | Screenshot |
-| Record actions while talking | Customer: overflow menu (call, WhatsApp, attended, edit, quote, stages) | Screenshot; menu entries not clicked |
-| "Borrar", "Ir al chat", "Pedirlo a Inflinds" loose | Overflow menu of the composer sheet | Screenshot; menu entries not clicked |
+| Record actions while talking | Customer: overflow menu (call, WhatsApp, attended, edit, quote, stages) | `panel-screens.mjs` more clicks them (call, WhatsApp and attended not clicked) |
+| "Borrar", "Ir al chat", "Pedirlo a Inflinds" loose | Overflow menu of the composer sheet | `panel-screens.mjs` more clicks them (call, WhatsApp and attended not clicked) |
 | "Buscar" from Chat did nothing | Opens the search field; closing it returns to the conversation | `panel-screens.mjs` more |
 | Inventory not built | Part `inventory` (run): list, levels, search from the field, in, out, correction with reason, movements, "Uso interno" for the owner | Unit tests and `panel-screens.mjs` more against a mock |
 | Pin from "Editar menú", 409 on top up, certificate 503, send and open a provider file | Unchanged | `panel-screens.mjs` more |
