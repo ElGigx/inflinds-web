@@ -11,7 +11,7 @@ import { fileLink } from "@/lib/client/request-types";
 import { joinWorks } from "@/lib/client/works";
 import { keepPlace, readPlace, resumePlace, writePlace, type Place } from "@/lib/client/place";
 import { attention, inScope, navEntries, partnerText, searchPanel, type AttentionTarget, type Found, type NavEntry, type PanelTab } from "@/lib/client/panel";
-import { barEntries, createOptions, destinations, menuItems, readPrefs, writePrefs, type Prefs, type Store } from "@/lib/client/panel-bar";
+import { barEntries, countOpening, createOptions, dailyPair, destinations, homeGroups, menuItems, readPrefs, writePrefs, type HomeEntry, type Prefs, type Store } from "@/lib/client/panel-bar";
 import { activeKey, customerName, matchQuotes, quoteName, readParts, tabAllowed, type Customer, type CustomerPage, type QuotePage } from "@/lib/client/work-parts";
 import { capitalized, chooseSite, endedText, linkEnded, products, readIncluded, returnedPayment, troubled, type Link, type LinkedService, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
 import { ApiError, createClient, type Client, type Outcome, type PendingLink } from "@/lib/client/session";
@@ -22,7 +22,8 @@ import Companies from "./Companies";
 import Composer from "./Composer";
 import Conversation from "./Conversation";
 import Customers from "./Customers";
-import Home, { Apps, type AppTile } from "./Home";
+import Home from "./Home";
+import HomeApps from "./HomeApps";
 import MerezDock from "./MerezDock";
 import Plus from "./Plus";
 import InvitationCard from "./Invitation";
@@ -891,6 +892,7 @@ function Panel(props: PanelProps) {
   ) : undefined;
 
   const goTo = (key: Tab) => {
+    if (ready && key !== "today" && key !== "home") countOpening(PREFS_STORE, person?.email ?? "", siteId, key);
     props.setTab(key);
     setSeed(null);
     setEdited(null);
@@ -1067,7 +1069,18 @@ function Panel(props: PanelProps) {
     certificates: certificates.data?.data.length,
     companies: companies.data?.data.length,
   };
-  const apps: AppTile[] = reachable.filter((entry) => entry.key !== third).map((entry) => ({ ...entry, count: tally[entry.key] }));
+  const lateParts: Partial<Record<PanelTab, boolean>> = { payments: view?.pending.some((row) => row.overdue === true && !row.review), certificates: (dues.data?.expired.length ?? 0) > 0 };
+  const apps: HomeEntry[] = reachable.filter((entry) => member || entry.key !== third).map((entry) => ({ ...entry, count: tally[entry.key], late: lateParts[entry.key] }));
+  const [paired, setPaired] = useState<{ owner: string; pair: string[] } | null>(null);
+  const appKeys = known ? homeGroups(apps).flatMap((group) => group.items.map((entry) => entry.key as string)) : [];
+  const pairDue = appKeys.length > 6 && paired?.owner !== owner;
+  const appList = appKeys.join();
+  useEffect(() => {
+    if (!pairDue) return;
+    const pair = dailyPair(PREFS_STORE, person?.email ?? "", siteId, new Date().toLocaleDateString("sv"), appList.split(","));
+    queueMicrotask(() => setPaired({ owner, pair }));
+  }, [pairDue, appList, owner, person?.email, siteId]);
+  const pair = paired?.owner === owner ? paired.pair : [];
   const todayBody =
     root && known ? (
       <Today
@@ -1183,7 +1196,7 @@ function Panel(props: PanelProps) {
   } else if (member && root && siteId !== null && first && daily) {
     body = (
       <div className="panel-view" id="view" key={root}>
-        {shownTab === "today" ? (todayBody ?? <Loading />) : <Apps apps={apps} onApp={goTo} />}
+        {shownTab === "today" ? (todayBody ?? <Loading />) : <HomeApps apps={apps} pair={pair} onApp={goTo} />}
       </div>
     );
   } else if (member && root && siteId !== null && (granted.error || !first || !["customers", "quotes", "certificates", "companies"].includes(shownTab))) {
@@ -1286,7 +1299,7 @@ function Panel(props: PanelProps) {
             </button>
           ) : null}
           {props.returning && (props.returning.siteId === null || props.returning.siteId === siteId) ? <Confirming access={access} base={base} payKey={props.returning.key} onDone={refresh} /> : null}
-          {shared && shownTab === "home" ? <Apps apps={apps} onApp={goTo} /> : null}
+          {shared && shownTab === "home" ? <HomeApps apps={apps} pair={pair} onApp={goTo} /> : null}
           {shared && shownTab !== "chat" && shownTab !== "requests" ? null : shownTab === "chat" ? (
             <div className="list chat">
               {merezOn ? (
@@ -1398,6 +1411,7 @@ function Panel(props: PanelProps) {
                   projects={projects}
                   provider={provider}
                   apps={shownTab === "home" ? apps : []}
+                  pair={pair}
                   onApp={goTo}
                   onPayments={() => goTo("payments")}
                   onWork={openWork}

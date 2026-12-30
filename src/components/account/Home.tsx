@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { inProgress } from "@/lib/client/projects";
-import type { NavEntry, PanelTab } from "@/lib/client/panel";
+import type { PanelTab } from "@/lib/client/panel";
+import type { HomeEntry } from "@/lib/client/panel-bar";
 import { shortDay } from "@/lib/client/certificates";
 import { formatDay, INTERVALS, money, nextCharge, renewal, type Overview, type ProjectStart, type Service } from "@/lib/client/rules";
 import { serviceLook } from "@/lib/client/panel";
+import HomeApps from "./HomeApps";
 import { actionError, Icon, useResource, type PanelAccess } from "./parts";
 import { rowText, type Projects } from "./Work";
 
@@ -89,32 +91,7 @@ function serviceLine(service: Service): { text: string; late: boolean } {
   return { text: [INTERVALS[service.interval], when].filter(Boolean).join(" · "), late };
 }
 
-export interface AppTile extends NavEntry {
-  count?: number;
-}
-
-const AREAS: Partial<Record<PanelTab, string>> = { customers: "sell", quotes: "sell", work: "run" };
-
-export function Apps({ apps, onApp }: { apps: AppTile[]; onApp: (key: PanelTab) => void }) {
-  if (apps.length === 0) return null;
-  return (
-    <ul className="apps" aria-label="Accesos">
-      {apps.map((app) => (
-        <li key={app.key}>
-          <button type="button" data-app={app.key} onClick={() => onApp(app.key)}>
-            <span className={`app-icon area-${app.area ?? AREAS[app.key] ?? "none"}`}>
-              <Icon name={app.icon} />
-              {app.count ? <span className="app-count">{app.count > 99 ? "99+" : app.count}</span> : null}
-            </span>
-            <span>{app.label}</span>
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-export default function Home({ access, base, overview, starts, projects, provider, apps, onApp, onPayments, onWork, onWorks }: { access: PanelAccess; base: string; overview: Overview; starts: ProjectStart[]; projects: Projects; provider: string; apps: AppTile[]; onApp: (key: PanelTab) => void; onPayments: () => void; onWork: (id: number) => void; onWorks: () => void }) {
+export default function Home({ access, base, overview, starts, projects, provider, apps, pair, onApp, onPayments, onWork, onWorks }: { access: PanelAccess; base: string; overview: Overview; starts: ProjectStart[]; projects: Projects; provider: string; apps: HomeEntry[]; pair: string[]; onApp: (key: PanelTab) => void; onPayments: () => void; onWork: (id: number) => void; onWorks: () => void }) {
   const detail = (start: ProjectStart) => (start.project ? (projects.rows[start.project.id]?.project ?? null) : null);
   const running = starts.find((start) => inProgress(detail(start)));
   const others = starts.filter((start) => start.id !== running?.id && (detail(start)?.status ?? start.project?.status) !== "cancelled");
@@ -124,7 +101,7 @@ export default function Home({ access, base, overview, starts, projects, provide
     <div className="home">
       {apps.length > 0 ? (
         <div className="first">
-          <Apps apps={apps} onApp={onApp} />
+          <HomeApps apps={apps} pair={pair} onApp={onApp} />
         </div>
       ) : null}
       {charge ? (
