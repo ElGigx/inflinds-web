@@ -47,7 +47,7 @@ const HISTORY = {
 
 const MANY = Array.from({ length: 40 }, (_, at) => at + 1);
 
-function answer(path, query, who, funds, clear, full, only) {
+function answer(path, query, who, funds, clear, full, only, topups = []) {
   const parts = only ? PARTS.filter((part) => only.includes(part.key)) : PARTS;
   const owner = who === "owner";
   const assistant = { available: true, name: "Merez", voice: true, balance: funds ? 1240 : 0, has_balance: funds, recharge_in_panel: owner };
@@ -75,7 +75,10 @@ function answer(path, query, who, funds, clear, full, only) {
     "/businesses/1/requests": { requests: [] },
     "/businesses/1/project-starts": { data: [] },
     "/businesses/1/payments": { payments: [] },
-    "/businesses/1/messages": { messages: [] },
+    "/businesses/1/messages": { messages: [{ id: 1, mine: false, system: false, body: "Te comparto el archivo.", created_at: day(-1), attachment: { id: 3, name: "propuesta.pdf", mime: "application/pdf", bytes: 2000 } }], unread: 1 },
+    "/businesses/1/messages/unread": { chat: 2, requests: [], total: 2 },
+    "/businesses/1/messages/read": { unread: 0 },
+    "/businesses/1/credits/topups/pending": { data: topups },
     "/businesses/1/assistant/conversation": HISTORY,
     "/businesses/1/assistant/chat": { reply: "Listo.", conversation_id: "c1", balance: assistant.balance, has_balance: funds, documents: [], proposals: [], options: [] },
     "/businesses/1/credits": { balance: assistant.balance, credit_cop: 20, topup_min: 20000, presets: [20000, 50000, 100000, 200000].map((amount) => ({ amount_cop: amount, credits: amount / 20 })), auto_recharge: null },
@@ -108,7 +111,7 @@ async function serve(theme) {
 
 let browser;
 
-async function open({ width, height, who = "owner", funds = true, search = "", clear = false, full = false, only, origin = SITE }) {
+async function open({ width, height, who = "owner", funds = true, search = "", clear = false, full = false, only, origin = SITE, topups }) {
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
   page.context = context;
@@ -127,7 +130,7 @@ async function open({ width, height, who = "owner", funds = true, search = "", c
       if (incoming.method() === "OPTIONS") return incoming.respond({ status: 204, headers: cors });
       const path = url.pathname.split("/portal-session")[1];
       if (incoming.method() !== "GET") page.sent.push(`${incoming.method()} ${path}`);
-      const body = answer(path, url.searchParams, who, funds, clear, full, only);
+      const body = answer(path, url.searchParams, who, funds, clear, full, only, topups);
       return body ? json(200, body) : json(404, {});
     }
     if (url.pathname.includes("/identity/")) return json(incoming.method() === "OPTIONS" ? 204 : 401, {});
@@ -558,6 +561,35 @@ async function desk(width) {
   await page.context.close();
 }
 
+async function contract(size) {
+  const tag = `${size.width}x${size.height}`;
+  for (const [payable, label] of [[true, "Seguir con el pago"], [false, "Tu pago se está confirmando"]]) {
+    const page = await open({ ...size, search: "?tab=payments", topups: [{ id: 9, amount_cop: 20000, payable }] });
+    await page.click(".cp .view-switch");
+    await wait(300);
+    await clickText(page, "dialog[open] button", "Créditos");
+    await wait(700);
+    const text = await page.$eval(".cp .panel-view", (node) => node.textContent);
+    expect(text.includes(label) && (payable || !text.includes("Pagar con Wompi")), `${tag} top up ${payable}: ${text.slice(0, 160)}`);
+    await shot(page, `${tag}-topup-${payable}`);
+    await page.context.close();
+  }
+  const chat = await open({ ...size, search: "?tab=chat" });
+  await wait(600);
+  await clickText(chat, ".cp .chat-with button", "Inflinds");
+  await wait(900);
+  expect(Boolean(await chat.$(".cp .thread .card-doc")), `${tag}: attachment of the provider not shown`);
+  expect(chat.sent.includes("POST /businesses/1/messages/read"), `${tag}: chat not marked read ${chat.sent}`);
+  expect((await chat.$eval('.cp .main-nav [data-tab="chat"]', (node) => node.textContent)).includes("sin leer"), `${tag}: no unread count`);
+  await shot(chat, `${tag}-provider-chat`);
+  await chat.context.close();
+  const bare = await open({ ...size, funds: false, search: "?tab=quotes" });
+  await bare.click("#find-open");
+  await wait(400);
+  expect((await bare.$$(".cp .finder .talk")).length === 0, `${tag}: search without balance shows the conversation`);
+  await bare.context.close();
+}
+
 const SIZES = { phone: { width: 375, height: 812 }, short: { width: 375, height: 667 }, small: { width: 320, height: 640 }, desktop: { width: 1280, height: 720 } };
 
 mkdirSync(out, { recursive: true });
@@ -596,6 +628,7 @@ try {
       await run(`team ${funds}`, () => team(size, funds));
     }
     await run("clear day", () => allClear(size));
+    await run("contract", () => contract(size));
     if (size.width < 768) {
       await run("chat", () => chatting(size));
       await run("picking", () => picking(size));
