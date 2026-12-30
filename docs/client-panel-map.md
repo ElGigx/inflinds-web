@@ -210,3 +210,17 @@ Real server with a local MySQL 8 database, simulated mail, payment and AI. Entry
 | Form PDFs counted and not listed | Listed with the photos under "Archivos adjuntos", same permission |
 | Desktop customer record with two button rows | One row; "Marcar como atendido" in the overflow when the business quotes |
 | Pointed list with the X on its own line | One header: name, pin, X, with the soft shadow of the second rail |
+
+## Team permissions, certificate batches and fixes (2026-12-30)
+
+| Capability | Where | Checked |
+|---|---|---|
+| Change what a team member can do | Account, "Equipo", open the person, "Cambiar permisos" (owner). Server: `PATCH team/{user}` with `profile`; audit `site.member_profile_changed` | Server tests; real server, local |
+| Upload several certificates | "Subir varios" on the list and on step 1 of a new one. 20 per batch, one request and one stable key per file, shared data or a pasted sheet, total cost before confirming | Unit tests, MySQL double send, real server, local |
+| Quote actions on a phone | One row: main action, share, "Más acciones" | See the screenshots of the batch |
+| Recharge movement | Reads "Recarga · $ 20.000"; stored entries unchanged | Server test |
+| Ended session | Sign in page says "Tu sesión terminó"; unsent text comes back for the same person | Real server with the account widget off |
+
+Screen check limits that follow newer decisions: the phone customer record has 9 controls (limit 8) because "Herramientas" stays outside the resting composer (R24b); on computer "Marcar como atendido" lives in the record menu when the business quotes.
+
+Known: the portal acceptance link lasts 14 days by default and a quote 15 days from issue, so the link ends one day earlier. It is a default, not a time zone, and was not changed.
