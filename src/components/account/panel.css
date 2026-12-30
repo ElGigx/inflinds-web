@@ -738,3 +738,15 @@ html:has(.cp) {
 .cp .peek-close{display:none}
 .cp[data-peek] .peek-close{display:grid;order:-1;align-self:flex-start;margin-top:6px}.cp[data-desk][data-peek] .split.open>.split-list .view-head h2{flex-basis:calc(100% - 112px)}
 .cp .fly-panel .menu .item{min-height:44px}
+.cp .team .row .body.open{display:grid;text-align:left}
+.cp .can-list{display:grid;gap:4px;margin:4px 0 12px}
+.cp .profile-options{display:grid;gap:4px;border:0;padding:6px;border-radius:var(--cp-r-box);background:var(--cp-tint)}
+.cp .profile-options label{display:block;position:relative;cursor:pointer}
+.cp .profile-options input{position:absolute;opacity:0;pointer-events:none}
+.cp .profile-options label>span{display:grid;min-height:48px;align-content:center;padding:8px 12px;border-radius:var(--cp-r-field)}
+.cp .profile-options input:checked+span{background:var(--cp-selected);color:var(--cp-on-selected)}
+.cp .profile-options input:focus-visible+span{outline:2px solid var(--cp-ink);outline-offset:2px}
+.cp .batch summary{min-height:44px;display:list-item;align-content:center;cursor:pointer;font-weight:700}
+.cp .batch details>.form{padding-top:8px}
+.cp .batch .batch-row{padding:4px 14px 14px}
+.cp .batch .row .body{display:grid}

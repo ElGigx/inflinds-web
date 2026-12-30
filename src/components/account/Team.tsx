@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { invitationText, readTeam, type Member } from "@/lib/client/team";
+import { abilityLine, invitationText, readTeam, type Member } from "@/lib/client/team";
 import { actionError, Icon, Loading, Modal, useResource, type PanelAccess } from "./parts";
 import ViewHead from "./ViewHead";
 import { Failed } from "./work-shared";
@@ -12,6 +12,8 @@ export default function Team({ access, base, onBack }: { access: PanelAccess; ba
   const [leaving, setLeaving] = useState<Member | null>(null);
   const [chosen, setChosen] = useState<Member | null>(null);
   const [profile, setProfile] = useState("");
+  const [changing, setChanging] = useState<Member | null>(null);
+  const [next, setNext] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -68,13 +70,22 @@ export default function Team({ access, base, onBack }: { access: PanelAccess; ba
           <ul className="cards">
             {team.members.map((member) => (
               <li className="row" key={member.id}>
-                <div className="body">
-                  <div className="clip">
+                <button
+                  type="button"
+                  className="body open"
+                  aria-haspopup="dialog"
+                  disabled={busy}
+                  onClick={(event) => {
+                    event.currentTarget.focus();
+                    setChosen(member);
+                  }}
+                >
+                  <span className="clip">
                     <b>{member.name}</b>
                     {member.invitation ? <span className="small strong"> · {invitationText(member.invitation)}</span> : null}
-                  </div>
-                  <div className="mute small clip">{[member.role, member.email].filter(Boolean).join(" · ")}</div>
-                </div>
+                  </span>
+                  <span className="mute small clip">{[member.role, member.email].filter(Boolean).join(" · ")}</span>
+                </button>
                 <button
                   type="button"
                   className="icon-btn"
@@ -129,7 +140,25 @@ export default function Team({ access, base, onBack }: { access: PanelAccess; ba
       </section>
       {chosen ? (
         <Modal title={chosen.name} anchored onClose={() => setChosen(null)}>
+          <p className="mute small">{chosen.role || "Permisos a la medida"}</p>
+          <ul className="can-list">
+            {chosen.abilities.length ? chosen.abilities.map((ability) => <li key={ability.label}>{abilityLine(ability)}</li>) : <li>No ve ninguna parte de este panel.</li>}
+          </ul>
           <ul className="choose">
+            {team.change && team.profiles.length ? (
+              <li>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNext(chosen.profile);
+                    setChanging(chosen);
+                    setChosen(null);
+                  }}
+                >
+                  <span>Cambiar permisos</span>
+                </button>
+              </li>
+            ) : null}
             {chosen.invitation ? (
               <li>
                 <button
@@ -156,6 +185,40 @@ export default function Team({ access, base, onBack }: { access: PanelAccess; ba
               </button>
             </li>
           </ul>
+        </Modal>
+      ) : null}
+      {changing ? (
+        <Modal title={`Permisos de ${changing.name}`} onClose={() => setChanging(null)}>
+          <form
+            className="form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const member = changing;
+              setChanging(null);
+              void run(() => access.client.portal(`${base}/team/${member.id}`, "PATCH", { profile: next }), `Permisos de ${member.name} actualizados.`);
+            }}
+          >
+            <fieldset className="profile-options">
+              <legend className="sr">Qué podrá hacer</legend>
+              {team.profiles.map((option) => (
+                <label key={option.key}>
+                  <input type="radio" name="profile" value={option.key} checked={next === option.key} onChange={() => setNext(option.key)} />
+                  <span>
+                    <b>{option.label}</b>
+                    <span className="small">{option.abilities.map(abilityLine).join(" · ")}</span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+            <div className="links">
+              <button type="submit" className="act" disabled={busy || !next || next === changing.profile}>
+                Guardar permisos
+              </button>
+              <button type="button" className="link" onClick={() => setChanging(null)}>
+                Cancelar
+              </button>
+            </div>
+          </form>
         </Modal>
       ) : null}
       {leaving ? (
