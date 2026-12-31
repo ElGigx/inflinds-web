@@ -1,3 +1,4 @@
+import patternsFile from "@/content/design-system/patterns.json";
 import type { Block, DsPage } from "@/lib/ds/model";
 
 type Spec = Omit<DsPage, "section">;
@@ -66,6 +67,8 @@ export const PATTERN_LEADS: Record<string, Block[]> = {
   "human-vs-ai": [{ type: "example", id: "chat-authors", title: "Quién habla en una conversación", height: 420 }, AUTHORS_TABLE],
 };
 
+const workBlocks = patternsFile.patterns.find((pattern) => pattern.id === "work-blocks")!;
+
 export const GRID_SPEC: Spec = {
   id: "grid",
   title: "Grillas y espaciado",
@@ -94,6 +97,8 @@ export const GRID_SPEC: Spec = {
           ["space-20", "80", "Secciones del sitio"],
         ],
       },
+      { type: "list", items: [`Entre bloques de trabajo, 8 px (space-2). ${workBlocks.summary}`, "Entre secciones de una pantalla, 32 px (space-8)."] },
+      { type: "links", items: [{ label: workBlocks.name, href: `/design-system/panel-patterns/${workBlocks.id}/`, text: "Qué va en cada bloque de trabajo." }] },
       { type: "h", text: "Tramos", id: "breakpoints" },
       {
         type: "table",

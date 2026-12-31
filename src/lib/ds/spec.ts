@@ -1,4 +1,6 @@
-import type { DsPage } from "@/lib/ds/model";
+import rulesFile from "@/content/design-system/rules.json";
+import patternsFile from "@/content/design-system/patterns.json";
+import type { Block, DsPage } from "@/lib/ds/model";
 
 type Spec = Omit<DsPage, "section">;
 
@@ -170,6 +172,18 @@ export const FOUNDATION_SPECS: Spec[] = [
   },
 ];
 
+function aiButtonBlocks(): Block[] {
+  const cost = rulesFile.foundation.find((rule) => rule.startsWith("Un botón verde"));
+  const pattern = patternsFile.patterns.find((item) => item.id === "human-vs-ai");
+  if (!cost || !pattern) throw new Error("The rule of the AI button is missing");
+  return [
+    { type: "h", text: "Botón de la IA", id: "ai-button" },
+    { type: "p", text: cost },
+    { type: "rules", ids: ["actor-colors", "leaf-only-ai", "one-fill-per-kind"] },
+    { type: "links", items: [{ label: pattern.name, href: `/design-system/panel-patterns/${pattern.id}/`, text: pattern.summary }] },
+  ];
+}
+
 export const COMPONENT_SPECS: Spec[] = [
   {
     id: "buttons",
@@ -180,6 +194,7 @@ export const COMPONENT_SPECS: Spec[] = [
         { type: "example", id: "buttons", title: "Botones", height: 180 },
         { type: "yesno", yes: "El degradado es la acción de empezar (entrar, registrarse, empezar), también en el encabezado. La principal que no es de empezar va en tinta y la secundaria como texto subrayado.", no: "Dos botones llenos juntos, un botón ovalado con borde o un botón de pagar relleno de naranja." },
         { type: "p", text: "Estado: aprobado. Algunos sitios todavía muestran la secundaria como botón con borde." },
+        ...aiButtonBlocks(),
       ],
       behavior: [{ type: "list", items: ["Al pasar con ratón cambia el tono; al pulsar se hunde un poco.", "El botón de la cabecera pinta el degradado de la casa y no se apaga cuando el contenido trae otro."] }],
       code: [{ type: "code", text: "<PrimaryButton href=\"/contact/\">Hablemos</PrimaryButton>\n<a className=\"link-text\" href=\"/pricing/\">Ver precios</a>" }, { type: "p", text: "El degradado va de cta-from (#D40385) a cta-to (#C2410C) y el texto es blanco." }],

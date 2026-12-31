@@ -69,7 +69,7 @@ function blockLines(block: Block): string[] {
     case "code":
       return [block.text];
     case "links":
-      return block.items.map((item) => `- ${item.label}: ${item.href}. ${item.text}`);
+      return block.items.map((item) => `- ${item.label}: ${item.href.startsWith("/") ? BASE : ""}${item.href}. ${item.text}`);
     case "rules":
       return block.ids.length ? [`Reglas: ${block.ids.join(", ")}`] : [];
     case "tokens":

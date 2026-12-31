@@ -8,8 +8,6 @@ const base = "https://inflinds.com";
 const limit = 6144;
 
 const oversize = {
-  "foundations/color": { max: 23000, reason: "split the token tables into color-tokens (meaning, status, category) and color-roles (roles, anchors)" },
-  "foundations/rules": { max: 18500, reason: "split the rule list by theme: layers, navigation, lists, chat" },
   news: { max: 14000, reason: "split the decisions by month" },
   "foundations/isotypes": { max: 10000, reason: "split the catalog of isotypes from construction and color" },
   "panel-patterns/composer": { max: 7800, reason: "split behavior and accessibility from use" },
@@ -18,6 +16,7 @@ const oversize = {
   "identity/visual": { max: 7200, reason: "split color and logo from motion, music and panel" },
 };
 
+const warnSize = process.argv.includes("--warn-size");
 const failures = [];
 const fail = (message) => failures.push(message);
 
@@ -120,26 +119,55 @@ const linksIn = (text) => [...text.matchAll(/\]\(([^)\s]+)\)/g)].map((match) => 
 
 for (const url of linksIn(llms)) checkLink("llms.txt", url);
 
+const llmsBytes = Buffer.byteLength(llms, "utf8");
+const oversized = (message) => (warnSize ? console.warn(`check:markdown: warning, ${message}`) : fail(message));
+if (llmsBytes > limit) oversized(`llms.txt: ${llmsBytes} bytes, ceiling ${limit}`);
+
+const markdownRoot = join(app, "design-system", "markdown");
+const published = readdirSync(markdownRoot, { recursive: true })
+  .map((file) => String(file).replaceAll("\\", "/"))
+  .filter((file) => file.endsWith(".md.body"))
+  .map((file) => file.slice(0, -".md.body".length));
+const namesIn = (text) => linksIn(text).filter((url) => url.startsWith(`${base}/design-system/`) && url.endsWith(".md")).map((url) => url.slice(`${base}/design-system/`.length, -3));
+const reached = new Set();
+const queue = namesIn(llms);
+while (queue.length > 0) {
+  const name = queue.pop();
+  if (reached.has(name) || !existsSync(markdownPath(name))) continue;
+  reached.add(name);
+  queue.push(...namesIn(readFileSync(markdownPath(name), "utf8")));
+}
+for (const name of published) if (!reached.has(name)) fail(`${name}: cannot be reached from llms.txt`);
+
 const rules = JSON.parse(readFileSync(join(root, "src", "content", "design-system", "rules.json"), "utf8")).rules;
 const privateWords = /\bmiguel\b|gigx|inflinds3|c[oó]ndor|\bADR\b|wompi|deepseek|openai/i;
 const pages = builtPages();
 const sizes = [];
 
+function checkFile(name, markdown) {
+  const target = served(`/design-system/${name}.md`);
+  if (!existsSync(join(app, `${target}.body`))) fail(`${name}: its .md address is rewritten to ${target}, which is not built`);
+  const bytes = Buffer.byteLength(markdown, "utf8");
+  const ceiling = oversize[name]?.max ?? limit;
+  if (bytes > ceiling) oversized(`${name}: ${bytes} bytes, ceiling ${ceiling}`);
+  if (/<svg|<img|data:image/i.test(markdown.replace(/```[\s\S]*?```/g, ""))) fail(`${name}: carries an image`);
+  if (privateWords.test(markdown)) fail(`${name}: carries a private word`);
+  for (const url of linksIn(markdown)) checkLink(name, url);
+  return bytes;
+}
+
 for (const name of pages) {
-  if (!llms.includes(`${base}/design-system/${name}.md)`)) fail(`${name}: llms.txt does not link its .md`);
   if (!existsSync(markdownPath(name))) {
     fail(`${name}: has no .md`);
     continue;
   }
-  const target = served(`/design-system/${name}.md`);
-  if (!existsSync(join(app, `${target}.body`))) fail(`${name}: its .md address is rewritten to ${target}, which is not built`);
-  const markdown = readFileSync(markdownPath(name), "utf8");
+  const own = readFileSync(markdownPath(name), "utf8");
+  const parts = published.filter((other) => namesIn(own).includes(other) && other.startsWith(`${name}-`));
+  const texts = parts.map((part) => readFileSync(markdownPath(part), "utf8"));
+  parts.forEach((part, index) => sizes.push({ name: part, html: 0, bytes: checkFile(part, texts[index]) }));
+  const markdown = [own, ...texts].join("\n");
   const html = readFileSync(htmlPath(htmlName(name)), "utf8");
-  const bytes = Buffer.byteLength(markdown, "utf8");
-  sizes.push({ name, html: Buffer.byteLength(html, "utf8"), bytes });
-
-  const ceiling = oversize[name]?.max ?? limit;
-  if (bytes > ceiling) fail(`${name}: ${bytes} bytes, ceiling ${ceiling}`);
+  sizes.push({ name, html: Buffer.byteLength(html, "utf8"), bytes: checkFile(name, own) });
 
   const alternate = html.match(/<link[^>]+type="text\/markdown"[^>]*>/)?.[0] ?? "";
   if (!alternate.includes(`href="${base}/design-system/${name}.md"`)) fail(`${name}: the HTML does not announce its .md`);
@@ -155,9 +183,6 @@ for (const name of pages) {
     if (labels.has(fragment) || redrawn.some((pattern) => pattern.test(fragment))) continue;
     if (!folded.includes(fragment.toLowerCase())) fail(`${name}: missing text «${fragment.slice(0, 90)}»`);
   }
-  if (/<svg|<img|data:image/i.test(markdown.replace(/```[\s\S]*?```/g, ""))) fail(`${name}: carries an image`);
-  if (privateWords.test(markdown)) fail(`${name}: carries a private word`);
-  for (const url of linksIn(markdown)) checkLink(name, url);
 }
 
 for (const name of Object.keys(oversize)) {
@@ -173,4 +198,4 @@ if (failures.length > 0) {
   process.exit(1);
 }
 const total = (key) => sizes.reduce((sum, size) => sum + size[key], 0);
-console.log(`check:markdown: ${sizes.length} pages, ${total("html")} bytes of HTML, ${total("bytes")} bytes of Markdown, ${Object.keys(oversize).length} size exceptions`);
+console.log(`check:markdown: ${sizes.length} files, ${total("html")} bytes of HTML, ${total("bytes")} bytes of Markdown, ${Object.keys(oversize).length} size exceptions`);

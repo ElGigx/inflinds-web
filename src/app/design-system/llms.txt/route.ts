@@ -6,6 +6,19 @@ export const dynamic = "force-static";
 
 const BASE = "https://inflinds.com";
 
+const MOST_USED = [
+  "foundations/color",
+  "foundations/grid",
+  "foundations/typography",
+  "foundations/rules",
+  "components/buttons",
+  "components/which-piece",
+  "panel-patterns/sheet-modal",
+  "panel-patterns/list-page",
+  "panel-patterns/composer",
+  "panel-patterns/human-vs-ai",
+];
+
 export function GET() {
   const lines = [
     "# Sistema de diseño de Inflinds",
@@ -13,7 +26,7 @@ export function GET() {
     "> La base común de Inflinds, Merez, Learn y Llévalo: fundamentos, componentes y patrones de panel y de sitio. Cada página tiene pestañas Uso, Comportamiento, Código y Accesibilidad, con direcciones estables.",
     "",
     "## Para empezar",
-    "- Abre solo la página que necesitas: cada enlace terminado en .md es esa página en texto corto. La misma página con ejemplos vivos: quita .md y termina en /.",
+    "- Abre solo la página que necesitas: cada enlace terminado en .md es esa página en texto corto. Cada .md termina con el enlace a su página completa, con ejemplos vivos.",
     `- [Todo en un solo archivo](${BASE}/design-system/llms-full.txt): método, reglas, patrones y tokens completos en texto plano.`,
     "",
     "## Sistemas de cada producto",
@@ -26,11 +39,13 @@ export function GET() {
     `- [Índice de búsqueda](${BASE}/design-system/search-index.json)`,
     `- [Novedades](${BASE}/design-system/news.md): decisiones fechadas.`,
   ];
-  for (const section of SECTIONS) {
-    const pages = PAGES.filter((page) => page.section === section.key);
-    const link = sectionMarkdownHref(section.key);
-    lines.push("", `## ${section.label}`, `- [${section.label}](${BASE}${link}): ${section.blurb}`);
-    for (const page of pages) lines.push(`- [${page.title}](${BASE}${markdownHref(page)}): ${page.summary}`);
+  lines.push("", "## Secciones", "Cada índice enlaza todas sus páginas.");
+  for (const section of SECTIONS) lines.push(`- [${section.label}](${BASE}${sectionMarkdownHref(section.key)}): ${section.blurb}`);
+  lines.push("", "## Lo más usado");
+  for (const key of MOST_USED) {
+    const page = PAGES.find((item) => `${item.section}/${item.id}` === key);
+    if (!page) throw new Error(`Unknown page ${key}`);
+    lines.push(`- [${page.title}](${BASE}${markdownHref(page)}): ${page.summary.split(/[:.;]/)[0]}.`);
   }
   const latest = newsEntries()[0];
   if (latest) lines.push("", `Última novedad: ${latest.date}, ${latest.topic}.`);

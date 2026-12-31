@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/check-account-integrity.mjs && node scripts/content-dates.mjs && node node_modules/next/dist/bin/next build",
+    "build": "node scripts/check-account-integrity.mjs && node scripts/content-dates.mjs && node node_modules/next/dist/bin/next build && node scripts/check-ds-markdown.mjs --warn-size",
     "start": "next start",
     "lint": "eslint",
     "check:links": "node scripts/check-link-paths.mjs",

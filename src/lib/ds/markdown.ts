@@ -27,6 +27,7 @@ import { isotypeLines } from "@/lib/ds/llms";
 import { PRODUCTS_SUMMARY, RELATION, productLines } from "@/lib/ds/products";
 import { RESOURCES_SUMMARY, RESOURCE_FILES } from "@/lib/ds/resources";
 import * as start from "@/lib/ds/start";
+import { partsOf, type PagePart, type PartContent } from "@/lib/ds/parts";
 import { AREAS } from "@/lib/routes";
 
 const BASE = "https://inflinds.com";
@@ -123,7 +124,10 @@ function blockLines(block: Block, page: DsPage): string[] {
     case "code":
       return ["```", block.text, "```"];
     case "links":
-      return block.items.map((item) => `- [${item.label}](${absolute(item.href)}): ${item.text}`);
+      return block.items.map((item) => {
+        const target = PAGES.find((other) => pageHref(other) === item.href);
+        return `- [${item.label}](${absolute(target ? markdownHref(target) : item.href)}): ${item.text}`;
+      });
     case "rules":
       return ruleLines(block.ids, pageHref(page));
     case "ruleList":
@@ -190,7 +194,38 @@ function finish(lines: string[]): string {
   return `${lines.join("\n").replace(/\n{3,}/g, "\n\n").trim()}\n`;
 }
 
+function partHref(page: DsPage, part: PagePart): string {
+  return `/design-system/${page.section}/${page.id}-${part.id}.md`;
+}
+
+function partMarkdown(page: DsPage, part: PagePart): string {
+  const seen = new Set<string>();
+  const lines = [`# ${page.title}: ${part.title}`];
+  if (page.id === "rules") lines.push("", `Enlace directo de cada regla: ${BASE}${pageHref(page)}#rule-<id>`, "");
+  else lines.push("", part.summary, "");
+  const content: PartContent[] = part.content(page);
+  if (content.every((item): item is Block => item.type !== "lines")) lines.push(...tabLines(content, page, seen));
+  else for (const item of content) lines.push(...(item.type === "lines" ? item.lines : blockLines(item, page)));
+  lines.push("", "---", `${freshness(page)} Índice: ${BASE}${markdownHref(page)} · Página completa: ${BASE}${pageHref(page)}`);
+  return finish(lines);
+}
+
 export function pageMarkdown(page: DsPage): string {
+  const parts = partsOf(page);
+  if (parts.length) {
+    return finish([
+      `# ${page.title}`,
+      "",
+      page.summary,
+      "",
+      "Esta página va en partes. Abre solo la que necesitas.",
+      "",
+      ...parts.map((part) => `- [${part.title}](${BASE}${partHref(page, part)}): ${part.summary}`),
+      "",
+      "---",
+      `${freshness(page)} Página completa: ${BASE}${pageHref(page)}`,
+    ]);
+  }
   const seen = new Set<string>();
   const lines = [`# ${page.title}`, "", page.summary];
   if (page.status) lines.push("", `**${STATUS_LABELS[page.status]}.** ${page.statusNote ?? ""}`.trim());
@@ -276,5 +311,6 @@ export function markdownFiles(): { path: string[]; body: () => string }[] {
     { path: ["start.md"], body: startMarkdown },
     ...[...MARKDOWN_SECTIONS, "news" as const].map((key) => ({ path: [`${key}.md`], body: () => sectionMarkdown(key) })),
     ...PAGES.map((page) => ({ path: [page.section, `${page.id}.md`], body: () => pageMarkdown(page) })),
+    ...PAGES.flatMap((page) => partsOf(page).map((part) => ({ path: [page.section, `${page.id}-${part.id}.md`], body: () => partMarkdown(page, part) }))),
   ];
 }
