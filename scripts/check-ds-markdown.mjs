@@ -23,9 +23,11 @@ const fail = (message) => failures.push(message);
 const llmsFile = join(app, "design-system", "llms.txt.body");
 if (!existsSync(llmsFile)) {
   console.error("check:markdown: build the site first");
-  for (const folder of [".next", ".next/server", ".next/server/app", ".next/server/app/design-system"]) {
+  const hits = readdirSync(join(root, ".next"), { recursive: true }).map(String).filter((file) => /llms\.txt|foundations[\\/]+color/.test(file));
+  console.error(`check:markdown: hits ${hits.slice(0, 40).join(" ")}`);
+  for (const folder of [".next/output", ".next/server/route-cache", ".next/server/app/design-system/llms.txt", ".next/server/app/design-system/(app)"]) {
     const path = join(root, folder);
-    console.error(`check:markdown: ${folder} -> ${existsSync(path) ? readdirSync(path).slice(0, 40).join(" ") : "missing"}`);
+    console.error(`check:markdown: ${folder} -> ${existsSync(path) ? readdirSync(path).slice(0, 30).join(" ") : "missing"}`);
   }
   process.exit(1);
 }
