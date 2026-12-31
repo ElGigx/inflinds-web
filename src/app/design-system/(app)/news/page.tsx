@@ -5,7 +5,7 @@ import { newsEntries } from "@/lib/ds/model";
 export const metadata: Metadata = {
   title: "Novedades · Sistema de diseño",
   description: "Decisiones fechadas de la base común: qué cambió en cómo se ve y cómo se comporta.",
-  alternates: { canonical: "/design-system/news/" },
+  alternates: { canonical: "/design-system/news/", types: { "text/markdown": "/design-system/news.md" } },
 };
 
 export default function NewsPage() {

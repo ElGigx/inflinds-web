@@ -1,24 +1,13 @@
 import type { Metadata } from "next";
 import { PageHead } from "../PageHead";
 import { sourceInfo } from "@/lib/ds/model";
+import { RESOURCES_SUMMARY, RESOURCE_FILES } from "@/lib/ds/resources";
 
 export const metadata: Metadata = {
   title: "Recursos · Sistema de diseño",
   description: "Tokens y patrones en JSON, llms.txt, índice de búsqueda y logos de Inflinds.",
-  alternates: { canonical: "/design-system/resources/" },
+  alternates: { canonical: "/design-system/resources/", types: { "text/markdown": "/design-system/resources.md" } },
 };
-
-const FILES = [
-  ["Todo para una IA", "/design-system/llms-full.txt", "Método, reglas, patrones y tokens completos en un solo texto plano."],
-  ["Tokens", "/design-system/tokens.json", "Roles de color, familias, tipografía y forma, en claro y oscuro."],
-  ["Patrones", "/design-system/patterns.json", "Los patrones de panel y las reglas que los gobiernan."],
-  ["Índice de búsqueda", "/design-system/search-index.json", "Todas las páginas, tokens y reglas con su dirección estable."],
-  ["llms.txt", "/design-system/llms.txt", "Resumen para agentes de IA con enlaces a cada página."],
-  ["Logo de Inflinds", "/brand/logo.svg", "Versión para fondo claro."],
-  ["Logo de Inflinds en blanco", "/brand/logo-blanco.svg", "Versión para fondo noche."],
-  ["Ícono", "/brand/favicon.svg", "Ícono del estudio."],
-  ["Mapa del sitio", "/sitemap.xml", "Incluye cada página de este sistema."],
-];
 
 export default function ResourcesPage() {
   const info = sourceInfo();
@@ -27,10 +16,10 @@ export default function ResourcesPage() {
       <PageHead
         trail={[{ label: "Sistema de diseño", href: "/design-system/" }, { label: "Recursos" }]}
         title="Recursos"
-        summary="Todo lo que sirve a una persona, a un socio o a un agente para usar esta base."
+        summary={RESOURCES_SUMMARY}
       />
       <ul className="divide-y divide-line rounded-2xl border border-line">
-        {FILES.map(([name, href, what]) => (
+        {RESOURCE_FILES.map(([name, href, what]) => (
           <li key={href} className="flex flex-wrap items-baseline justify-between gap-2 p-4">
             <span>
               <a href={href} className="font-bold text-ink-900 underline decoration-human-line decoration-2 underline-offset-4">

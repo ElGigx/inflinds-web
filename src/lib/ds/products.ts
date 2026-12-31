@@ -4,6 +4,8 @@ export type ProductSystem = { key: string; name: string; href: string; only: str
 
 export const RELATION = "Lo común vive en Inflinds; lo único de cada negocio, en su propio sistema.";
 
+export const PRODUCTS_SUMMARY = "Cada producto documenta solo lo muy suyo y enlaza a esta base sin duplicarla.";
+
 export const MEREZ_AGENTS: SystemLink = {
   label: "Agentes: Castor y Colibrí",
   href: "https://www.merez.co/design-system/agents/",

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHead, PatternsTabs } from "../PageHead";
+import { sectionMarkdownHref } from "@/lib/ds/markdown";
 import { SECTIONS, STATUS_LABELS, pageHref, pagesOf, type SectionKey } from "@/lib/ds/model";
 
 const LISTED: SectionKey[] = ["identity", "method", "foundations", "components", "panel-patterns", "site-patterns"];
@@ -14,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ section: 
   const { section } = await params;
   const def = SECTIONS.find((item) => item.key === section);
   if (!def) return {};
-  return { title: `${def.label} · Sistema de diseño`, description: def.blurb, alternates: { canonical: def.href } };
+  return { title: `${def.label} · Sistema de diseño`, description: def.blurb, alternates: { canonical: def.href, types: { "text/markdown": sectionMarkdownHref(def.key) } } };
 }
 
 export default async function SectionPage({ params }: { params: Promise<{ section: string }> }) {

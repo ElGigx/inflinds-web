@@ -28,7 +28,7 @@ function bullets(items: string[], ordered = false): string[] {
   return items.map((item, index) => `${ordered ? `${index + 1}.` : "-"} ${item}`);
 }
 
-function isotypeLines(part: IsotypePart): string[] {
+export function isotypeLines(part: IsotypePart): string[] {
   const { construction, colors } = ISOTYPES;
   switch (part) {
     case "kinds":

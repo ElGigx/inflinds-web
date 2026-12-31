@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { PageHead } from "../PageHead";
-import { PRODUCT_SYSTEMS, RELATION } from "@/lib/ds/products";
+import { PRODUCTS_SUMMARY, PRODUCT_SYSTEMS, RELATION } from "@/lib/ds/products";
 import { PRODUCTS } from "@/lib/routes";
 
 export const metadata: Metadata = {
   title: "Productos · Sistema de diseño",
   description: "Lo específico de cada producto. Las reglas comunes viven aquí y no se copian.",
-  alternates: { canonical: "/design-system/products/" },
+  alternates: { canonical: "/design-system/products/", types: { "text/markdown": "/design-system/products.md" } },
 };
 
 export default function ProductsSystemPage() {
@@ -16,7 +16,7 @@ export default function ProductsSystemPage() {
       <PageHead
         trail={[{ label: "Sistema de diseño", href: "/design-system/" }, { label: "Productos" }]}
         title="Productos"
-        summary="Cada producto documenta solo lo muy suyo y enlaza a esta base sin duplicarla."
+        summary={PRODUCTS_SUMMARY}
       />
       <p className="mb-6 max-w-2xl text-lg text-ink">{RELATION}</p>
       <ul className="grid gap-4 sm:grid-cols-2">

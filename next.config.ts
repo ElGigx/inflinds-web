@@ -14,6 +14,16 @@ const nextConfig: NextConfig = {
       { source: "/account/:path*", headers: frame },
     ];
   },
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: "/design-system/:file.md", destination: "/design-system/markdown/:file.md" },
+        { source: "/design-system/:section/:file.md", destination: "/design-system/markdown/:section/:file.md" },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async redirects() {
     return [
     { source: "/herramientas/cobro-por-tiempo/", destination: "/apps/time-billing/", statusCode: 301 },

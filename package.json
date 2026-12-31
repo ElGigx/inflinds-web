@@ -11,6 +11,7 @@
     "sync:ui": "node scripts/sync-ui.mjs",
     "check:ui-sync": "node scripts/sync-ui.mjs --check",
     "check:llms": "node scripts/check-llms-full.mjs",
+    "check:markdown": "node scripts/check-ds-markdown.mjs",
     "test": "node --test \"scripts/*.test.mjs\""
   },
   "dependencies": {
