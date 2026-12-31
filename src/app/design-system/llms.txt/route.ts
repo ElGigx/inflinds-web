@@ -28,7 +28,7 @@ export function GET() {
   ];
   for (const section of SECTIONS) {
     const pages = PAGES.filter((page) => page.section === section.key);
-    const link = section.key === "start" ? section.href : sectionMarkdownHref(section.key);
+    const link = sectionMarkdownHref(section.key);
     lines.push("", `## ${section.label}`, `- [${section.label}](${BASE}${link}): ${section.blurb}`);
     for (const page of pages) lines.push(`- [${page.title}](${BASE}${markdownHref(page)}): ${page.summary}`);
   }

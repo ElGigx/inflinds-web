@@ -26,6 +26,8 @@ import { IDENTITY, anchorHex, brandColors, identityLines, roleColors, type Ident
 import { isotypeLines } from "@/lib/ds/llms";
 import { PRODUCTS_SUMMARY, RELATION, productLines } from "@/lib/ds/products";
 import { RESOURCES_SUMMARY, RESOURCE_FILES } from "@/lib/ds/resources";
+import * as start from "@/lib/ds/start";
+import { AREAS } from "@/lib/routes";
 
 const BASE = "https://inflinds.com";
 
@@ -98,6 +100,10 @@ function catalogLines(): string[] {
 
 function markLines(part: IsotypePart): string[] {
   if (part === "catalog") return catalogLines();
+  if (part === "palette") {
+    const value = (amount: number) => String(amount).replace(".", ",");
+    return [...isotypeLines(part), ...ISOTYPES.colors.steps.map((step) => `- Escalón ${step.step}: L ${value(step.lightness)} · C ${value(step.chroma)}`)];
+  }
   if (part === "sizes") return ["Tamaños de prueba: 64, 32 y 24 px."];
   return isotypeLines(part);
 }
@@ -215,8 +221,59 @@ export function sectionMarkdown(key: SectionKey | "news"): string {
   return finish(lines);
 }
 
+function yesNo(yes: string, no: string): string[] {
+  return ["", `**Sí:** ${yes}`, "", `**No:** ${no}`];
+}
+
+export function startMarkdown(): string {
+  return finish([
+    `# ${start.START_TITLE}`,
+    "",
+    start.START_SUMMARY,
+    "",
+    `${start.START_AI} [inflinds.com/design-system/llms-full.txt](${BASE}/design-system/llms-full.txt). Índice de páginas sueltas: ${BASE}/design-system/llms.txt`,
+    "",
+    "## Secciones",
+    ...SECTIONS.filter((section) => section.key !== "start").map((section) => `- [${section.label}](${BASE}${sectionMarkdownHref(section.key)}): ${section.blurb}`),
+    "",
+    `## ${start.BRIDGE_TITLE}`,
+    ...start.BRIDGE.map(([title, text]) => `- ${title}: ${text}`),
+    "",
+    "## Novedades",
+    ...newsEntries().slice(0, 3).map((entry) => `- ${entry.date} · ${entry.topic}`),
+    `- [Todas](${BASE}${sectionMarkdownHref("news")})`,
+    "",
+    "## Navegación: cinco áreas, cinco niveles",
+    start.NAV_INTRO,
+    "",
+    "### Las cinco áreas",
+    start.NAV_AREAS,
+    ...AREAS.map((area) => `- ${area.label} (${area.href}): ${area.blurb}`),
+    "",
+    "### Barra inferior (solo teléfono)",
+    ...yesNo(`${start.TABBAR_YES} ${start.TABBAR_CODE}.`, start.TABBAR_NO),
+    "",
+    "### Fila de sección (N2, solo teléfono)",
+    ...yesNo(start.SECTION_ROW_YES, start.SECTION_ROW_NO),
+    "",
+    "### Pestañas con línea (N4)",
+    ...yesNo(start.UNDERLINE_YES, start.UNDERLINE_NO),
+    "",
+    "### Los cinco niveles",
+    ...start.LEVELS.map(([code, name, text]) => `- ${code} ${name}: ${text}`),
+    "",
+    "### Vocabulario",
+    ...start.VOCABULARY.map(([term, text]) => `- ${term}: ${text}`),
+    ...yesNo(start.WORDS_YES, start.WORDS_NO),
+    "",
+    "---",
+    `${freshness()} Página completa: ${BASE}/design-system/`,
+  ]);
+}
+
 export function markdownFiles(): { path: string[]; body: () => string }[] {
   return [
+    { path: ["start.md"], body: startMarkdown },
     ...[...MARKDOWN_SECTIONS, "news" as const].map((key) => ({ path: [`${key}.md`], body: () => sectionMarkdown(key) })),
     ...PAGES.map((page) => ({ path: [page.section, `${page.id}.md`], body: () => pageMarkdown(page) })),
   ];

@@ -3,21 +3,13 @@ import Link from "next/link";
 import { PageHead } from "./PageHead";
 import NavigationSection from "./NavigationSection";
 import { SECTIONS, newsEntries } from "@/lib/ds/model";
+import { BRIDGE, BRIDGE_TITLE, START_AI, START_SUMMARY, START_TITLE } from "@/lib/ds/start";
 
 export const metadata: Metadata = {
   title: "Sistema de diseño",
   description: "La base común de Inflinds, Merez, Learn y Llévalo: fundamentos, componentes y patrones de panel y de sitio, con ejemplos vivos.",
-  alternates: { canonical: "/design-system/" },
+  alternates: { canonical: "/design-system/", types: { "text/markdown": "/design-system/start.md" } },
 };
-
-const bridge = [
-  ["Raleway 800 y Lato", "Titulares, cifras y marcas en Raleway ExtraBold; lectura en Lato; lo técnico en mono. El 900 no existe."],
-  ["Tinta para actuar", "Los botones y las pestañas activas son de tinta. El degradado es para entrar, registrarse o empezar."],
-  ["Amarillo = lo humano", "Relleno amarillo; sobre claro, la línea y el texto usan su tono mostaza oscuro."],
-  ["Un solo juego de íconos", "Trazo 1,5, heredan el color del texto."],
-  ["Tarjetas planas", "Regla fina; si son enlace, suben 2 px con la sombra de capa."],
-  ["Poco movimiento, con motivo", "Tres tiempos, una curva y un solo bloque de movimiento reducido."],
-];
 
 export default function StartPage() {
   const latest = newsEntries().slice(0, 3);
@@ -25,11 +17,11 @@ export default function StartPage() {
     <>
       <PageHead
         trail={[{ label: "Sistema de diseño" }]}
-        title="Una base, cuatro productos"
-        summary="Inflinds, Merez, Learn y Llévalo comparten los mismos fundamentos, componentes y patrones. Esta página se pinta con la misma base que explica."
+        title={START_TITLE}
+        summary={START_SUMMARY}
       />
       <p className="mb-6 text-sm text-ink">
-        Para trabajar con una IA, dale esta dirección:{" "}
+        {START_AI}{" "}
         <a href="/design-system/llms-full.txt" className="break-all font-bold underline decoration-human-line decoration-2 underline-offset-4">
           inflinds.com/design-system/llms-full.txt
         </a>
@@ -46,9 +38,9 @@ export default function StartPage() {
       </ul>
 
       <section className="mt-14" aria-labelledby="puente">
-        <h2 id="puente" className="font-display text-2xl font-extrabold text-ink">Lo que los hace la misma marca</h2>
+        <h2 id="puente" className="font-display text-2xl font-extrabold text-ink">{BRIDGE_TITLE}</h2>
         <ol className="mt-5 grid gap-3 sm:grid-cols-2">
-          {bridge.map(([title, text], index) => (
+          {BRIDGE.map(([title, text], index) => (
             <li key={title} className="flex gap-4 rounded-2xl border border-line bg-paper p-4">
               <span className="font-display text-3xl font-extrabold leading-none text-figure">{index + 1}</span>
               <span>

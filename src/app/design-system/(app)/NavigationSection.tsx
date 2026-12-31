@@ -1,24 +1,7 @@
 import Icon from "@/components/Icon";
 import { Container, SectionHeading } from "@/components/ui";
-import { APP_TYPES, AREAS, TOOL_SECTIONS } from "@/lib/routes";
-
-const levels = [
-  ["N1", "Área", "Productos · Herramientas · Servicios · Blog · Cuenta. En escritorio, el megamenú del encabezado: cada área abre un panel con sus secciones y Cuenta es el botón de la derecha. En teléfono, la barra inferior. El logo es el Inicio."],
-  ["N2", "Sección", "Dentro de un área. En escritorio vive dentro del panel del megamenú (Herramientas gratis, Apps, Quién está detrás, Bitácora…). En teléfono, una fila deslizable que nunca se apila; cada opción tiene su propia dirección."],
-  ["N3", "Pantalla", "Una lista o una ficha: la herramienta gratis, la app, el producto, el artículo."],
-  ["N4", "Pestañas arriba", "Dentro de una ficha o pantalla, en la zona de cabecera: pestañas con una línea bajo la activa, en escritorio y en teléfono. Nunca pastillas, ni pestañas dentro de pestañas."],
-  ["N5", "Capa", "No es navegación: entrar con la cuenta, ver un precio completo. Hoja inferior solo en teléfono; diálogo centrado en escritorio. Una capa nunca abre otra capa."],
-];
-
-const vocabulary = [
-  ["Productos", "Merez, Learn y Llévalo. Cada uno vive en su propio sitio; aquí se resume y se enlaza."],
-  ["Herramientas", "Lo que se usa ya para una necesidad. Incluye las herramientas gratis y las apps."],
-  ["Herramientas gratis", "Las de un solo uso: se abren, se usan y se cierran. Se nombran por lo que hacen. Viven en /tools/."],
-  ["Apps", `Lo pequeño que guarda estado. Siempre con tipo: ${APP_TYPES.web.toLowerCase()} o ${APP_TYPES.desktop.toLowerCase()}. Viven en /apps/.`],
-  ["Servicios", "Construir a medida. Incluye «Quién está detrás» y Contacto."],
-  ["Blog y Guías", "Artículos, la categoría Guías y la bitácora. Las guías no son un área aparte."],
-  ["Cuenta", "La Cuenta Inflinds: entrar, ver o vincular."],
-];
+import { AREAS, TOOL_SECTIONS } from "@/lib/routes";
+import { LEVELS, VOCABULARY, NAV_INTRO, NAV_AREAS, TABBAR_YES, TABBAR_CODE, TABBAR_NO, SECTION_ROW_YES, SECTION_ROW_NO, UNDERLINE_YES, UNDERLINE_NO, WORDS_YES, WORDS_NO } from "@/lib/ds/start";
 
 export default function NavigationSection() {
   return (
@@ -27,14 +10,14 @@ export default function NavigationSection() {
         <SectionHeading
           eyebrow="Navegación"
           title={<span id="navegacion">Cinco áreas, cinco niveles</span>}
-          intro="El menú es el mismo en todo el sitio. Lo que ves abajo se pinta con los componentes reales de la barra."
+          intro={NAV_INTRO}
         />
 
         <div className="mt-10 grid gap-5 lg:grid-cols-2">
           <article className="rounded-3xl border border-line bg-paper p-6">
             <h3 className="font-display font-extrabold text-xl text-ink">Las cinco áreas</h3>
             <p className="mt-2 text-sm text-slate">
-              Escritorio: megamenú. Cada área abre un panel con el estilo de tarjeta noche del encabezado: Productos (Merez, Learn, Llévalo), Herramientas (gratis y apps), Servicios (servicios, quién está detrás, contacto) y Blog (artículos, guías, bitácora, autores).
+              {NAV_AREAS}
             </p>
             <ul className="mt-4 divide-y divide-line">
               {AREAS.map((area) => (
@@ -65,7 +48,7 @@ export default function NavigationSection() {
               </ul>
             </div>
             <p className="mt-4 text-sm text-slate">
-              <strong>Sí:</strong> cinco destinos, icono y nombre, mínimo 44 px de alto, margen de seguridad inferior respetado, el activo con <code>aria-current</code>. <strong>No:</strong> un sexto destino ni un menú que se abre encima.
+              <strong>Sí:</strong> {TABBAR_YES} <code>{TABBAR_CODE}</code>. <strong>No:</strong> {TABBAR_NO}
             </p>
             <h3 className="mt-6 font-display font-extrabold text-xl text-ink">Fila de sección (N2, solo teléfono)</h3>
             <ul className="option-row mt-3">
@@ -78,7 +61,7 @@ export default function NavigationSection() {
               ))}
             </ul>
             <p className="mt-3 text-sm text-slate">
-              <strong>Sí:</strong> una fila que se desliza, una opción activa, solo por debajo de 1024 px. <strong>No:</strong> opciones apiladas en teléfono, ni esta fila en escritorio.
+              <strong>Sí:</strong> {SECTION_ROW_YES} <strong>No:</strong> {SECTION_ROW_NO}
             </p>
             <h3 className="mt-6 font-display font-extrabold text-xl text-ink">Pestañas con línea (N4)</h3>
             <ul className="underline-tabs mt-3">
@@ -86,14 +69,14 @@ export default function NavigationSection() {
               <li><span className="underline-tab">Precio</span></li>
             </ul>
             <p className="mt-3 text-sm text-slate">
-              <strong>Sí:</strong> una línea bajo la pestaña activa, cada una con su dirección. <strong>No:</strong> pastillas para cambiar de sección.
+              <strong>Sí:</strong> {UNDERLINE_YES} <strong>No:</strong> {UNDERLINE_NO}
             </p>
           </article>
         </div>
 
         <h3 className="mt-12 font-display font-extrabold text-xl text-ink">Los cinco niveles</h3>
         <dl className="mt-4 divide-y divide-line rounded-3xl border border-line bg-paper">
-          {levels.map(([code, name, text]) => (
+          {LEVELS.map(([code, name, text]) => (
             <div key={code} className="grid gap-1 p-5 md:grid-cols-[4rem_10rem_1fr] md:gap-4">
               <dt className="font-display text-2xl font-extrabold text-brand-600 dark:text-brand-300">{code}</dt>
               <dd className="font-display font-extrabold text-ink">{name}</dd>
@@ -104,7 +87,7 @@ export default function NavigationSection() {
 
         <h3 className="mt-12 font-display font-extrabold text-xl text-ink">Vocabulario</h3>
         <dl className="mt-4 divide-y divide-line rounded-3xl border border-line bg-paper">
-          {vocabulary.map(([term, text]) => (
+          {VOCABULARY.map(([term, text]) => (
             <div key={term} className="grid gap-1 p-5 md:grid-cols-[12rem_1fr] md:gap-4">
               <dt className="font-display font-extrabold text-ink">{term}</dt>
               <dd className="text-slate leading-relaxed">{text}</dd>
@@ -112,7 +95,7 @@ export default function NavigationSection() {
           ))}
         </dl>
         <p className="mt-4 text-sm text-slate">
-          <strong>Sí:</strong> «herramienta gratis» y «app web» o «app de escritorio». <strong>No:</strong> otras etiquetas para lo mismo.
+          <strong>Sí:</strong> {WORDS_YES} <strong>No:</strong> {WORDS_NO}
         </p>
       </Container>
     </section>

@@ -45,6 +45,7 @@ function builtPages() {
   const folder = join(app, "design-system");
   const sections = ["identity", "method", "foundations", "components", "panel-patterns", "site-patterns"];
   return [
+    "start",
     ...sections,
     "products",
     "resources",
@@ -65,6 +66,8 @@ const decode = (text) =>
   });
 const squash = (text) => text.replace(/\s+/g, " ").trim();
 
+const htmlName = (name) => (name === "start" ? "design-system" : `design-system/${name}`);
+
 function visibleFragments(html) {
   const start = html.indexOf("mx-auto max-w-4xl");
   const end = html.indexOf('<nav aria-label="Navegación del sistema de diseño"');
@@ -74,7 +77,8 @@ function visibleFragments(html) {
     .replace(/<div class="underline-tabs[^"]*" role="navigation"[\s\S]*?<\/div>/g, "")
     .replace(/<!--[\s\S]*?-->/g, "")
     .replace(/<(script|style|svg|nav|button|figure|iframe)\b[\s\S]*?<\/\1>/g, "")
-    .replace(/<dl\b[\s\S]*?<\/dl>/g, "")
+    .replace(/<dl class="divide-y divide-line rounded-xl[\s\S]*?<\/dl>/g, "")
+    .replace(/<ul class="(option-row|underline-tabs)[\s\S]*?<\/ul>/g, "")
     .replace(/<a [^>]*class="link-sales[^"]*"[\s\S]*?<\/a>/g, "");
   return content
     .split(/<\/?(?:li|p|td|th|tr|pre|h[1-6]|div|ul|ol|table|thead|tbody|section|header|main|span|time|a|strong|dt|dd)\b[^>]*>/)
@@ -130,7 +134,7 @@ for (const name of pages) {
   const target = served(`/design-system/${name}.md`);
   if (!existsSync(join(app, `${target}.body`))) fail(`${name}: its .md address is rewritten to ${target}, which is not built`);
   const markdown = readFileSync(markdownPath(name), "utf8");
-  const html = readFileSync(htmlPath(`design-system/${name}`), "utf8");
+  const html = readFileSync(htmlPath(htmlName(name)), "utf8");
   const bytes = Buffer.byteLength(markdown, "utf8");
   sizes.push({ name, html: Buffer.byteLength(html, "utf8"), bytes });
 
