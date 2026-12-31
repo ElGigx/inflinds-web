@@ -3,7 +3,17 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const app = join(root, ".next", "server", "app");
+const layouts = [
+  { folder: join(root, ".next", "server", "app"), body: ".body", html: ".html" },
+  { folder: join(root, ".next", "output", "functions"), body: ".prerender-fallback.body", html: ".prerender-fallback.html" },
+];
+const layout = layouts.find((item) => existsSync(join(item.folder, "design-system", `llms.txt${item.body}`)));
+if (!layout) {
+  console.error("check:markdown: build the site first");
+  process.exit(1);
+}
+const app = layout.folder;
+const bodyPath = (route) => join(app, `${route}${layout.body}`);
 const base = "https://inflinds.com";
 const limit = 6144;
 
@@ -20,21 +30,10 @@ const warnSize = process.argv.includes("--warn-size");
 const failures = [];
 const fail = (message) => failures.push(message);
 
-const llmsFile = join(app, "design-system", "llms.txt.body");
-if (!existsSync(llmsFile)) {
-  console.error("check:markdown: build the site first");
-  const hits = readdirSync(join(root, ".next"), { recursive: true }).map(String).filter((file) => /llms\.txt|foundations[\\/]+color/.test(file));
-  console.error(`check:markdown: hits ${hits.slice(0, 40).join(" ")}`);
-  for (const folder of [".next/output", ".next/server/route-cache", ".next/server/app/design-system/llms.txt", ".next/server/app/design-system/(app)"]) {
-    const path = join(root, folder);
-    console.error(`check:markdown: ${folder} -> ${existsSync(path) ? readdirSync(path).slice(0, 30).join(" ") : "missing"}`);
-  }
-  process.exit(1);
-}
-const llms = readFileSync(llmsFile, "utf8");
+const llms = readFileSync(bodyPath("design-system/llms.txt"), "utf8");
 
-const markdownPath = (name) => join(app, "design-system", "markdown", `${name}.md.body`);
-const htmlPath = (path) => join(app, `${path.replace(/^\/|\/$/g, "")}.html`);
+const markdownPath = (name) => bodyPath(`design-system/markdown/${name}.md`);
+const htmlPath = (path) => join(app, `${path.replace(/^\/|\/$/g, "")}${layout.html}`);
 
 const manifest = JSON.parse(readFileSync(join(root, ".next", "routes-manifest.json"), "utf8"));
 function served(address) {
@@ -57,8 +56,8 @@ function builtPages() {
     "news",
     ...sections.flatMap((section) =>
       readdirSync(join(folder, section))
-        .filter((file) => file.endsWith(".html"))
-        .map((file) => `${section}/${file.slice(0, -5)}`),
+        .filter((file) => file.endsWith(layout.html))
+        .map((file) => `${section}/${file.slice(0, -layout.html.length)}`),
     ),
   ];
 }
@@ -116,7 +115,7 @@ function checkLink(from, url) {
   let found;
   if (path.startsWith("/design-system/") && path.endsWith(".md")) found = existsSync(markdownPath(path.slice("/design-system/".length, -3)));
   else if (path.endsWith("/")) found = existsSync(htmlPath(path));
-  else found = existsSync(join(app, `${path}.body`)) || existsSync(join(root, "public", path));
+  else found = existsSync(bodyPath(path)) || existsSync(join(root, "public", path));
   if (!found) fail(`${from}: broken link ${url}`);
   else if (anchor && path.endsWith("/") && !hasAnchor(path, anchor)) fail(`${from}: missing anchor ${url}`);
 }
@@ -132,8 +131,8 @@ if (llmsBytes > limit) oversized(`llms.txt: ${llmsBytes} bytes, ceiling ${limit}
 const markdownRoot = join(app, "design-system", "markdown");
 const published = readdirSync(markdownRoot, { recursive: true })
   .map((file) => String(file).replaceAll("\\", "/"))
-  .filter((file) => file.endsWith(".md.body"))
-  .map((file) => file.slice(0, -".md.body".length));
+  .filter((file) => file.endsWith(`.md${layout.body}`))
+  .map((file) => file.slice(0, -`.md${layout.body}`.length));
 const namesIn = (text) => linksIn(text).filter((url) => url.startsWith(`${base}/design-system/`) && url.endsWith(".md")).map((url) => url.slice(`${base}/design-system/`.length, -3));
 const reached = new Set();
 const queue = namesIn(llms);
@@ -152,7 +151,7 @@ const sizes = [];
 
 function checkFile(name, markdown) {
   const target = served(`/design-system/${name}.md`);
-  if (!existsSync(join(app, `${target}.body`))) fail(`${name}: its .md address is rewritten to ${target}, which is not built`);
+  if (!existsSync(bodyPath(target))) fail(`${name}: its .md address is rewritten to ${target}, which is not built`);
   const bytes = Buffer.byteLength(markdown, "utf8");
   const ceiling = oversize[name]?.max ?? limit;
   if (bytes > ceiling) oversized(`${name}: ${bytes} bytes, ceiling ${ceiling}`);
