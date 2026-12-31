@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { clock } from "@/lib/client/assistant";
+import { clock, dictationNote } from "@/lib/client/assistant";
 import type { Found } from "@/lib/client/panel";
 import { FoundList } from "./Composer";
 import { Icon } from "./parts";
@@ -67,7 +67,7 @@ export default function MerezDock({ talk, value, found, plus, onSearch, onOpen, 
       ) : null}
       {talk.assistant?.voice && talk.assistant.dictation ? (
         <p className="mute small" data-cost="dictation">
-          Dictar gasta {talk.assistant.dictation} {talk.assistant.dictation === 1 ? "crédito" : "créditos"} por minuto.
+          {dictationNote(talk.assistant.dictation)}
         </p>
       ) : null}
       {talk.recording ? (

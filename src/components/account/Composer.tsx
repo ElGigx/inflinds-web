@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { clock } from "@/lib/client/assistant";
+import { clock, dictationNote } from "@/lib/client/assistant";
 import type { Found } from "@/lib/client/panel";
 import Conversation from "./Conversation";
 import { useFrame } from "./work-shared";
@@ -295,6 +295,11 @@ export default function Composer({ value, found, canAsk, filtering, mode, summon
               onOpen(target);
             }}
           />
+        ) : null}
+        {voiced && talk.assistant?.dictation ? (
+          <p className="mute small" data-cost="dictation">
+            {dictationNote(talk.assistant.dictation)}
+          </p>
         ) : null}
         {talk.recording && talking ? (
           <div className="write recording">

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { assistantError, assistantMode, clock, readAssistant, readTurn } from "../src/lib/client/assistant.ts";
+import { assistantError, assistantMode, clock, dictationNote, readAssistant, readTurn } from "../src/lib/client/assistant.ts";
 
 const on = { available: true, name: "Merez", voice: true, balance: 120 };
 
@@ -53,4 +53,6 @@ test("the price of dictating shows only when the server sends one", () => {
   assert.equal(readAssistant(on).dictation, undefined);
   assert.equal(readAssistant({ ...on, voice_dictation: { credits_per_minute: 0 } }).dictation, undefined);
   assert.equal(readAssistant({ ...on, voice_dictation: { credits_per_minute: 2 } }).dictation, 2);
+  assert.equal(dictationNote(1), "Dictar gasta 1 crédito por minuto.");
+  assert.equal(dictationNote(2), "Dictar gasta 2 créditos por minuto.");
 });

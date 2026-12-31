@@ -66,6 +66,8 @@ export function readAssistant(value: unknown): Assistant | null {
   return { ...(dictation > 0 ? { dictation } : {}), name: name === "" || /castor/i.test(name) ? NAME : name, voice: data.voice === true, balance, has, recharge: data.recharge_in_panel === true, topup: /^https:\/\/[^\s@]+$/.test(topup) ? topup : null, change: amount(data.change_credits) ?? 0 };
 }
 
+export const dictationNote = (credits: number): string => `Dictar gasta ${credits} ${credits === 1 ? "crédito" : "créditos"} por minuto.`;
+
 export function assistantMode(assistant: Assistant | null): AssistantMode {
   if (!assistant) return "off";
   return assistant.has ? "talk" : "empty";
