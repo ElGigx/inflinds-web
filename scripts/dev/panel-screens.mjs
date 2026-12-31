@@ -431,10 +431,10 @@ async function team(size, funds) {
   const page = await open({ ...size, funds, search: "?account=team" });
   await page.waitForSelector(".cp .team li");
   const rows = await page.$$eval(".cp .team li", (nodes) => nodes.map((node) => ({ height: node.getBoundingClientRect().height, buttons: node.querySelectorAll("button").length })));
-  expect(rows.every((row) => row.height <= 76 && row.buttons === 1), `${tag} team rows: ${JSON.stringify(rows)}`);
+  expect(rows.every((row) => row.height <= 76 && row.buttons === 2), `${tag} team rows: ${JSON.stringify(rows)}`);
   expect((await page.$$(".cp .account-root .back, .cp .team .back")).length === 0, `${tag} team: second back row`);
   await shot(page, `${tag}-team`);
-  await page.click(".cp .team li button");
+  await page.click(".cp .team li .icon-btn");
   await wait(300);
   await clickText(page, "dialog[open] button", "Quitar del equipo");
   await page.keyboard.press("Escape");
