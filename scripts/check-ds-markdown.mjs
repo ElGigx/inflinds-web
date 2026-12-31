@@ -115,7 +115,7 @@ function checkLink(from, url) {
   let found;
   if (path.startsWith("/design-system/") && path.endsWith(".md")) found = existsSync(markdownPath(path.slice("/design-system/".length, -3)));
   else if (path.endsWith("/")) found = existsSync(htmlPath(path));
-  else found = existsSync(bodyPath(path)) || existsSync(join(root, "public", path));
+  else found = [bodyPath(path), join(root, "public", path), join(root, ".next", "server", "app", path)].some((file) => existsSync(file));
   if (!found) fail(`${from}: broken link ${url}`);
   else if (anchor && path.endsWith("/") && !hasAnchor(path, anchor)) fail(`${from}: missing anchor ${url}`);
 }
