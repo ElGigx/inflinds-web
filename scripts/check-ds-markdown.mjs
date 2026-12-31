@@ -23,6 +23,10 @@ const fail = (message) => failures.push(message);
 const llmsFile = join(app, "design-system", "llms.txt.body");
 if (!existsSync(llmsFile)) {
   console.error("check:markdown: build the site first");
+  for (const folder of [".next", ".next/server", ".next/server/app", ".next/server/app/design-system"]) {
+    const path = join(root, folder);
+    console.error(`check:markdown: ${folder} -> ${existsSync(path) ? readdirSync(path).slice(0, 40).join(" ") : "missing"}`);
+  }
   process.exit(1);
 }
 const llms = readFileSync(llmsFile, "utf8");
