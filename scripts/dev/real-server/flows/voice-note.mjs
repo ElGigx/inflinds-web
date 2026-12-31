@@ -10,7 +10,7 @@ await run("voice-note", async ({ open, expect, note }) => {
   await click(page, ".cp button", "Grabar nota de voz");
   await wait(3000);
   note(`recording: ${(await page.$$eval(".cp button", (nodes) => nodes.filter((node) => node.getClientRects().length).map((node) => node.getAttribute("aria-label") || node.textContent.trim()))).filter(Boolean).slice(-6).join(" · ")}`);
-  await click(page, ".cp button", "Enviar");
+  await click(page, ".cp button", "Detener y enviar");
   await wait(5000);
   const seen = await text(page);
   expect(seen.includes("Nota de voz simulada"), "the dictated text is not in the chat");

@@ -46,6 +46,10 @@ $app->booted(function ($app) {
                 $steps = [['id' => 'p1', 'tool' => 'quotes.search', 'arguments' => ['query' => 'Persona']]];
             }
 
+            if (preg_match('/certificado/iu', $message)) {
+                $steps = [['id' => 'p1', 'tool' => 'certifications.list', 'arguments' => []]];
+            }
+
             return App\Ai\AiPlan::fromArray(['steps' => $steps], (string) Illuminate\Support\Str::uuid());
         }
 
