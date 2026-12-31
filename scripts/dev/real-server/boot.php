@@ -13,6 +13,9 @@ if (($connection['database'] ?? '') !== 'merez_client_panel_qa' || ($connection[
     fwrite(STDERR, "refusing: only the local QA database is allowed\n");
     exit(1);
 }
+if ($clock = (string) getenv('QA_NOW')) {
+    Illuminate\Support\Carbon::setTestNow(Illuminate\Support\Carbon::parse($clock)->utc());
+}
 Illuminate\Support\Facades\Http::preventStrayRequests();
 Illuminate\Support\Facades\Http::fake(fn () => Illuminate\Support\Facades\Http::response(['data' => []], 200));
 

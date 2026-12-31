@@ -13,12 +13,19 @@ define('LARAVEL_START', microtime(true));
 require $root.'/vendor/autoload.php';
 $app = require $root.'/bootstrap/app.php';
 $app->booted(function ($app) {
+    if ($clock = (string) getenv('QA_NOW')) {
+        Illuminate\Support\Carbon::setTestNow(Illuminate\Support\Carbon::parse($clock)->utc());
+    }
     Illuminate\Support\Facades\Http::preventStrayRequests();
     Illuminate\Support\Facades\Http::fake(function ($request) {
         error_log('FAKE '.$request->method().' '.$request->url());
 
         if (preg_match('#/transactions/([\w-]+)$#', $request->url(), $match) && is_file($file = getenv('REAL_SERVER_WORK').'/tx/'.$match[1].'.json')) {
             return Illuminate\Support\Facades\Http::response(['data' => json_decode(file_get_contents($file), true)], 200);
+        }
+
+        if (str_contains($request->url(), '/audio/transcriptions')) {
+            return Illuminate\Support\Facades\Http::response(['text' => 'Nota de voz simulada'], 200);
         }
 
         return Illuminate\Support\Facades\Http::response(['data' => []], 200);
@@ -34,6 +41,10 @@ $app->booted(function ($app) {
         public function plan(App\Ai\SiteContext $context, string $message, array $history = [], string $capabilities = '', string $threadSummary = '', array $observed = []): App\Ai\AiPlan
         {
             $steps = preg_match('/(crea|anota)/iu', $message) ? [['id' => 'p1', 'tool' => 'crm.create_lead', 'arguments' => ['name' => 'Rosa de prueba', 'phone' => '3000000009']]] : [];
+
+            if (preg_match('/cotizaci/iu', $message)) {
+                $steps = [['id' => 'p1', 'tool' => 'quotes.search', 'arguments' => ['query' => 'Persona']]];
+            }
 
             return App\Ai\AiPlan::fromArray(['steps' => $steps], (string) Illuminate\Support\Str::uuid());
         }
