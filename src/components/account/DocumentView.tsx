@@ -180,7 +180,7 @@ export default function DocumentView({ viewing, access, base, onClose }: { viewi
             </button>
           </>
         ) : null}
-        {framed ? <iframe src={stage.url} title={card.title} /> : null}
+        {framed ? <iframe src={`${stage.url}#navpanes=0`} title={card.title} /> : null}
         {inline ? <img src={stage.url} alt={card.title} /> : null}
         {stage.at === "ready" && !framed && !inline ? <p>Este navegador no muestra el archivo aquí. Descárgalo para verlo.</p> : null}
       </div>
