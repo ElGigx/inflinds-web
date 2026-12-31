@@ -35,7 +35,7 @@ const layer = (page) =>
 const shot = (page, name) => page.screenshot({ path: join(WORK, `${name}.png`) });
 
 await run("assistant-document", async ({ width, open, expect, note }) => {
-  php("quote.php");
+  for (let made = 0; made < Number(process.env.QUOTES_TO_MAKE ?? 6); made += 1) php("quote.php");
   const close = width < 768 ? "Volver" : "Cerrar";
   for (const [who, search, question, kind] of [["duena", "?tab=quotes", "Muéstrame las cotizaciones", "quote"], ["certificados", "", "Muéstrame los certificados", "certificate"]]) {
     const page = await open(who, search);
@@ -48,7 +48,12 @@ await run("assistant-document", async ({ width, open, expect, note }) => {
     }
     if (await page.$("#find")) await page.type("#find", "borrador");
     await shot(page, `${kind}-list-${width}`);
-    await click(page, ".cp button.card-doc", "Ver documento");
+    const cards = await page.$$eval(".cp .talk li", (bubbles) => [...(bubbles.filter((bubble) => bubble.querySelector(".card-doc")).at(-1)?.querySelectorAll("button.card-doc") ?? [])].map((node) => node.innerText.replaceAll("\n", " | ")));
+    const all = await page.$eval(".cp .doc-all", (node) => node.textContent).catch(() => "");
+    note(`${kind}: ${cards.length} cards «${cards[0]}» ${all}`);
+    expect(cards.length <= 3, `${kind}: more than three cards`);
+    if (kind === "quote") expect(/^Ver las \d+$|^Ver todas$/.test(all) && !cards[0].includes("Cotización"), `${kind}: list shape «${all}»`);
+    await page.click(".cp button.card-doc");
     await wait(2000);
     let seen = await layer(page);
     expect(seen, `${kind}: nothing opened over the chat`);
@@ -72,12 +77,30 @@ await run("assistant-document", async ({ width, open, expect, note }) => {
     expect(seen.overflow <= 0, `${kind}: horizontal overflow ${seen.overflow}`);
     if (width < 768) expect(seen.width === width, `${kind}: not full screen, ${seen.width}`);
     note(`${kind}: ${page.calls.filter((line) => line.includes("/assistant/documents/") || line.includes("/pdf") || line.includes("certifi")).join(" | ")}`);
+    if (seen.frame) {
+      await page.click("dialog.doc-view iframe");
+      await wait(400);
+      expect((await layer(page)).inside && (await page.evaluate(() => document.activeElement?.tagName)) !== "IFRAME", `${kind}: the focus stayed in the viewer`);
+    }
     await page.keyboard.press("Escape");
     await wait(600);
     expect(!(await layer(page)), `${kind}: Escape did not close`);
     const after = await page.evaluate(() => ({ focus: document.activeElement?.className, typed: document.querySelector("#find")?.value, cards: document.querySelectorAll(".cp button.card-doc").length }));
     expect(after.focus === "card-doc", `${kind}: focus went to «${after.focus}»`);
     expect(after.typed === "borrador" && after.cards > 0, `${kind}: the conversation changed ${JSON.stringify(after)}`);
+    const address = page.url();
+    await page.click(".cp button.card-doc");
+    await wait(1500);
+    await page.evaluate(() => window.history.back());
+    await wait(900);
+    const backed = await page.evaluate(() => ({ open: Boolean(document.querySelector("dialog.doc-view[open]")), cards: document.querySelectorAll(".cp button.card-doc").length, typed: document.querySelector("#find")?.value }));
+    expect(!backed.open && backed.cards > 0 && backed.typed === "borrador" && page.url() === address, `${kind}: back changed more than the document ${JSON.stringify(backed)}`);
+    if (kind === "quote" && (await page.$(".cp .doc-all"))) {
+      await page.click(".cp .doc-all");
+      await wait(1500);
+      expect(page.url().includes("quotes") && (await text(page)).includes("Cotizaciones"), `${kind}: «Ver las» did not open the list ${page.url()}`);
+      await shot(page, `${kind}-all-${width}`);
+    }
   }
   const page = await open("auxiliar", "");
   const reply = await ask(page, "Muéstrame las cotizaciones");

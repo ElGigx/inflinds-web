@@ -15,6 +15,7 @@ import { keepPlace, readPlace, resumePlace, writePlace, type Place } from "@/lib
 import { attention, navEntries, partnerText, searchNames, searchPanel, serviceLook, type AttentionTarget, type Found, type NavEntry, type PanelTab } from "@/lib/client/panel";
 import { areaOf, barEntries, countOpening, createOptions, dailyRank, destinations, homeGroups, menuItems, readPrefs, writePrefs, type HomeEntry, type Prefs, type Store } from "@/lib/client/panel-bar";
 import { activeKey, customerName, quoteName, quotesPath, readParts, tabAllowed, type Customer, type CustomerPage, type QuotePage } from "@/lib/client/work-parts";
+import { underDocument } from "@/lib/client/documents";
 import { capitalized, chooseSite, endedText, linkEnded, products, readIncluded, returnedPayment, troubled, type Link, type LinkedService, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
 import { ApiError, createClient, type Client, type Outcome, type PendingLink } from "@/lib/client/session";
 import AccountArea from "./AccountArea";
@@ -381,6 +382,7 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
 
   useEffect(() => {
     const back = () => {
+      if (underDocument()) return;
       const place = readPlace(window.location.search);
       goPlace(place);
       setTarget(null);

@@ -107,8 +107,10 @@ export default function DocumentView({ viewing, access, base, onClose }: { viewi
     }
     heading.current?.focus();
     if (window.history.state?.documentLayer !== card.key) window.history.pushState({ ...window.history.state, documentLayer: card.key }, "");
-    const leave = () => {
-      if (window.history.state?.documentLayer !== card.key) close.current();
+    const leave = (event: PopStateEvent) => {
+      if (window.history.state?.documentLayer === card.key) return;
+      event.stopImmediatePropagation();
+      close.current();
     };
     let reclaiming = 0;
     const reclaim = () => {
@@ -122,13 +124,13 @@ export default function DocumentView({ viewing, access, base, onClose }: { viewi
       event.stopPropagation();
       shut();
     };
-    window.addEventListener("popstate", leave);
+    window.addEventListener("popstate", leave, true);
     window.addEventListener("keydown", escape, true);
     window.addEventListener("blur", reclaim);
     return () => {
       window.clearTimeout(reclaiming);
       window.removeEventListener("blur", reclaim);
-      window.removeEventListener("popstate", leave);
+      window.removeEventListener("popstate", leave, true);
       window.removeEventListener("keydown", escape, true);
       node?.close();
       if (opener.isConnected) opener.focus();

@@ -8,6 +8,7 @@ import { useFrame } from "./work-shared";
 import { Icon, More } from "./parts";
 import type { Talk } from "./useAssistant";
 import { useSheet } from "./useSheet";
+import { underDocument } from "@/lib/client/documents";
 
 interface Props {
   noticed?: boolean;
@@ -99,9 +100,11 @@ export default function Composer({ value, found, canAsk, filtering, mode, summon
     if (!open) return;
     const outside = (event: PointerEvent) => {
       if (talking && root.current?.closest(".cp[data-desk]")) return;
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
+      if (!underDocument() && !root.current?.contains(event.target as Node)) setOpen(false);
     };
-    const back = () => setOpen(false);
+    const back = () => {
+      if (!underDocument()) setOpen(false);
+    };
     document.addEventListener("pointerdown", outside);
     window.addEventListener("popstate", back);
     return () => {

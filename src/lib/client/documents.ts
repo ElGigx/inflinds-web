@@ -1,6 +1,7 @@
 import type { Document } from "./assistant";
 
 export const LARGE_FILE = 8 * 1024 * 1024;
+export const underDocument = (): boolean => document.querySelector("dialog.doc-view[open]") !== null;
 
 const KINDS: Record<string, string> = { quote: "Cotización", certificate: "Certificado" };
 const ALL: Record<string, { counted: string; open: string }> = { quote: { counted: "Ver las", open: "Ver todas" }, certificate: { counted: "Ver los", open: "Ver todos" } };
