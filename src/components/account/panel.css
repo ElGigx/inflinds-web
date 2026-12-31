@@ -758,3 +758,21 @@ html:has(.cp) {
 .cp .batch details>.form{padding-top:8px}
 .cp .batch .batch-row{padding:4px 14px 14px}
 .cp .batch .row .body{display:grid}
+.cp .card-doc small{grid-column:2;color:var(--cp-muted)}
+.cp div.card-doc{box-sizing:border-box}
+.cp .doc-view{box-sizing:border-box;width:min(720px,100% - 32px);height:min(760px,100dvh - 32px);max-width:100%;max-height:100%;margin:auto;padding:0;border:0;border-radius:var(--cp-r-card);background:var(--cp-surface);color:var(--cp-ink);overflow:hidden;overscroll-behavior:contain;box-shadow:0 8px 32px var(--cp-backdrop)}
+.cp .doc-view::backdrop{background:var(--cp-backdrop)}
+.cp .doc-view[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.cp .doc-view.side{position:fixed;z-index:40;top:8px;bottom:8px;right:8px;left:var(--doc-left);width:auto;height:auto;margin:0;box-shadow:0 0 0 1px var(--cp-ring)}
+.cp .doc-head{display:flex;align-items:center;gap:8px;padding:8px 12px;box-shadow:0 1px 0 var(--cp-ring)}
+.cp .doc-head div{flex:1;min-width:0}
+.cp .doc-head h2{margin:0;font-size:1.05rem;overflow-wrap:anywhere}
+.cp .doc-head h2:focus{outline:none}
+.cp .doc-head p{margin:0}
+.cp .doc-head button,.cp .doc-foot button,.cp .doc-foot a,.cp .doc-body button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}
+.cp .doc-body{display:grid;align-content:center;justify-items:center;gap:12px;min-height:0;overflow:auto;padding:16px;text-align:center}
+.cp .doc-body.shown{padding:0;align-content:stretch;justify-items:stretch}
+.cp .doc-body iframe{width:100%;height:100%;border:0}
+.cp .doc-body img{display:block;max-width:100%;max-height:100%;margin:auto;object-fit:contain}
+.cp .doc-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:10px 12px;box-shadow:0 -1px 0 var(--cp-ring)}
+@media (max-width:767px){.cp .doc-view{width:100%;height:100dvh;border-radius:0}}

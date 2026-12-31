@@ -55,7 +55,14 @@ $app->booted(function ($app) {
 
         public function portalReply(App\Ai\SiteContext $context, string $message, array $outcomes, array $history = [], string $capabilities = '', string $threadSummary = ''): string
         {
-            return $outcomes === [] ? 'Respuesta simulada.' : 'Dejé la propuesta lista para que la confirmes.';
+            $seen = array_column($outcomes, 'outcome');
+
+            return match (true) {
+                $outcomes === [] => 'Respuesta simulada.',
+                in_array('rejected', $seen, true) => 'No tienes acceso a eso en este negocio. Pídeselo al dueño.',
+                in_array('proposed', $seen, true) => 'Dejé la propuesta lista para que la confirmes.',
+                default => 'Esto encontré.',
+            };
         }
 
         public function summarize(App\Ai\SiteContext $context, string $prior, array $turns): string

@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useRef } from "react";
 import { clock } from "@/lib/client/assistant";
+import { documentMeta } from "@/lib/client/documents";
 import Bubble from "./Bubble";
 import { Icon } from "./parts";
 import type { Talk } from "./useAssistant";
@@ -34,13 +35,25 @@ export default function Conversation({ talk }: { talk: Talk }) {
               </span>
             ) : null}
             {entry.text ? <div>{entry.text}</div> : null}
-            {documents.map((document) => (
-              <button type="button" className="card-doc" key={document.id} onClick={() => talk.open(document.id)}>
-                <Icon name="file" />
-                <b>{document.title}</b>
-                <span>Ver documento</span>
-              </button>
-            ))}
+            {documents.map((document) => {
+              const inside = (
+                <>
+                  <Icon name="file" />
+                  <b>{document.title}</b>
+                  {documentMeta(document) ? <small>{documentMeta(document)}</small> : null}
+                </>
+              );
+              return document.key ? (
+                <button type="button" className="card-doc" key={document.key} onClick={(event) => talk.open(document, event.currentTarget)}>
+                  {inside}
+                  <span>Ver documento</span>
+                </button>
+              ) : (
+                <div className="card-doc" key={`${document.kind}-${document.id}`}>
+                  {inside}
+                </div>
+              );
+            })}
           </>
         );
         return (

@@ -43,3 +43,14 @@ test("errors speak plainly and never mention the server", () => {
   assert.match(assistantError(503, {}), /no está disponible/i);
   assert.equal(clock(65), "1:05");
 });
+
+test("a document card keeps its type, date, state and the key that opens it", () => {
+  const turn = readTurn({ reply: "Listo", documents: [{ id: 3, type: "quote", title: "COT-3", status: "confirmed", date: "2026-12-30", key: `quote-3-${"a".repeat(32)}` }, { id: 4, type: "article", title: "Entrada", key: "../x" }] });
+  assert.deepEqual(turn.documents, [{ id: 3, title: "COT-3", kind: "quote", status: "Confirmada", date: "2026-12-30", key: `quote-3-${"a".repeat(32)}` }, { id: 4, title: "Entrada", kind: "article" }]);
+});
+
+test("the price of dictating shows only when the server sends one", () => {
+  assert.equal(readAssistant(on).dictation, undefined);
+  assert.equal(readAssistant({ ...on, voice_dictation: { credits_per_minute: 0 } }).dictation, undefined);
+  assert.equal(readAssistant({ ...on, voice_dictation: { credits_per_minute: 2 } }).dictation, 2);
+});

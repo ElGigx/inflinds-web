@@ -88,3 +88,31 @@ foreach (['Nuevo', 'En conversación', 'Ganado'] as $position => $name) {
 }
 Modules\Certifications\Models\Issuer::forceCreate(['site_id' => $b->id, 'name' => 'Escuela de muestra', 'nit' => '900000000']);
 app(CreditLedger::class)->topUp($b->fresh(), 500);
+
+$page = function (string ...$lines) {
+    $body = 'BT /F1 22 Tf 40 340 Td 30 TL';
+    foreach ($lines as $line) {
+        $body .= ' ('.iconv('UTF-8', 'Windows-1252', $line).') Tj T*';
+    }
+    $body .= ' ET';
+    $objects = ['<</Type/Catalog/Pages 2 0 R>>', '<</Type/Pages/Kids[3 0 R]/Count 1>>', '<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 400]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>', '<</Length '.strlen($body).">>\nstream\n{$body}\nendstream", '<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>'];
+    $out = "%PDF-1.4\n";
+    $at = [];
+    foreach ($objects as $i => $object) {
+        $at[] = strlen($out);
+        $out .= ($i + 1)." 0 obj\n{$object}\nendobj\n";
+    }
+    $start = strlen($out);
+    $out .= "xref\n0 ".(count($objects) + 1)."\n0000000000 65535 f \n".implode('', array_map(fn ($offset) => sprintf("%010d 00000 n \n", $offset), $at));
+
+    return $out.'trailer<</Size '.(count($objects) + 1)."/Root 1 0 R>>\nstartxref\n{$start}\n%%EOF\n";
+};
+foreach (['Curso de alturas' => 'Persona de muestra', 'Curso de soldadura' => 'Otra persona de muestra'] as $course => $who) {
+    $path = "sitios/{$b->id}/certificados/".Illuminate\Support\Str::slug($course).'.pdf';
+    Storage::disk('local')->put($path, $bytes = $page('CERTIFICADO', $course, $who));
+    $file = SiteFile::forceCreate(['site_id' => $b->id, 'disk' => 'local', 'path' => $path, 'name' => basename($path), 'mime' => 'application/pdf', 'bytes' => strlen($bytes)]);
+    Modules\Certifications\Models\Certificate::forceCreate(['site_id' => $b->id, 'source' => 'uploaded', 'file_id' => $file->id, 'document_number' => 'M-'.$file->id, 'recipient_name' => $who, 'achievement_name' => $course, 'issued_at' => now()->subDays(10)->toDateString(), 'access_code' => 'MUESTRA'.$file->id, 'verification_token' => Illuminate\Support\Str::random(40)]);
+}
+$sample = Modules\Quotes\Models\Quote::forceCreate(['site_id' => $a->id, 'customer_name' => 'Persona interesada', 'valid_for_days' => 15]);
+$sample->items()->create(['description' => 'Cubierta de muestra', 'quantity' => 1, 'unit_price' => 350000, 'subtotal' => 350000]);
+$sample->forceFill(['status' => 'confirmed', 'number' => 'MUESTRA-'.$sample->id, 'subtotal' => 350000, 'total' => 350000])->save();

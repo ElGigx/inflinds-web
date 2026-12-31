@@ -6,6 +6,7 @@ export interface Assistant {
   recharge: boolean;
   topup: string | null;
   change: number;
+  dictation?: number;
 }
 
 export type AssistantMode = "off" | "talk" | "empty";
@@ -14,6 +15,9 @@ export interface Document {
   id: number;
   title: string;
   kind: string;
+  key?: string;
+  status?: string;
+  date?: string;
 }
 
 export interface Proposal {
@@ -43,6 +47,7 @@ export interface History {
 }
 
 const NAME = "Merez";
+const STATES: Record<string, string> = { draft: "Borrador", confirmed: "Confirmada", sent: "Enviada", accepted: "Aceptada", rejected: "Rechazada", valid: "Vigente", expired: "Vencido" };
 
 const record = (value: unknown): Record<string, unknown> => (value && typeof value === "object" ? (value as Record<string, unknown>) : {});
 const words = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
@@ -57,7 +62,8 @@ export function readAssistant(value: unknown): Assistant | null {
   const name = words(data.name);
   const topup = words(data.topup_url);
   const has = typeof data.has_balance === "boolean" ? data.has_balance : balance > 0;
-  return { name: name === "" || /castor/i.test(name) ? NAME : name, voice: data.voice === true, balance, has, recharge: data.recharge_in_panel === true, topup: /^https:\/\/[^\s@]+$/.test(topup) ? topup : null, change: amount(data.change_credits) ?? 0 };
+  const dictation = amount(record(data.voice_dictation).credits_per_minute) ?? 0;
+  return { ...(dictation > 0 ? { dictation } : {}), name: name === "" || /castor/i.test(name) ? NAME : name, voice: data.voice === true, balance, has, recharge: data.recharge_in_panel === true, topup: /^https:\/\/[^\s@]+$/.test(topup) ? topup : null, change: amount(data.change_credits) ?? 0 };
 }
 
 export function assistantMode(assistant: Assistant | null): AssistantMode {
@@ -85,7 +91,11 @@ export function readTurn(value: unknown): Turn | null {
 function documentsOf(value: unknown): Turn["documents"] {
   return list(value).flatMap((row) => {
     const key = id(row.id);
-    return key && words(row.title) ? [{ id: key, title: words(row.title), kind: words(row.kind) }] : [];
+    if (!key || !words(row.title)) return [];
+    const opens = words(row.key);
+    const status = STATES[words(row.status)];
+    const date = words(row.date);
+    return [{ id: key, title: words(row.title), kind: words(row.type) || words(row.kind), ...(status ? { status } : {}), ...(date ? { date } : {}), ...(/^[a-z]+-\d+-[a-f0-9]{32}$/.test(opens) ? { key: opens } : {}) }];
   });
 }
 

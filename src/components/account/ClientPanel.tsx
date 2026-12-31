@@ -28,6 +28,7 @@ import Tools from "./Tools";
 import { isPinned, railExtras } from "@/lib/client/panel-bar";
 import { mergeFound, toolSections, type Tool } from "@/lib/client/composer";
 import Conversation from "./Conversation";
+import DocumentView from "./DocumentView";
 import Customers from "./Customers";
 import Home from "./Home";
 import HomeApps from "./HomeApps";
@@ -1692,6 +1693,7 @@ function Panel(props: PanelProps) {
     >
       <Notices items={strip} />
       {body}
+      {talk.viewing && root ? <DocumentView key={talk.viewing.document.key} viewing={talk.viewing} access={access} base={member ? root : (live ?? root)} onClose={talk.close} /> : null}
       {choosing && third ? (
         <Modal title="Tercer acceso" anchored onClose={() => setChoosing(false)}>
           <ul className="choose third">

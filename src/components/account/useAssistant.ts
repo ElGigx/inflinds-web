@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { assistantError, assistantMode, reachedServer, readAssistant, readHistory, readProposal, readTurn, type Assistant, type AssistantMode, type History, type Proposal, type Turn } from "@/lib/client/assistant";
 import { ApiError } from "@/lib/client/session";
-import { openFile, type PanelAccess } from "./parts";
+import type { Document } from "@/lib/client/assistant";
+import type { Viewing } from "./DocumentView";
+import type { PanelAccess } from "./parts";
 
 const MAX_SECONDS = 600;
 
@@ -31,7 +33,9 @@ export interface Talk {
   stop: () => void;
   cancel: () => void;
   decide: (proposal: Proposal, apply: boolean) => void;
-  open: (id: number) => void;
+  viewing: Viewing | null;
+  open: (document: Document, opener: HTMLElement) => void;
+  close: () => void;
   check: () => void;
 }
 
@@ -63,6 +67,7 @@ export function useAssistant(access: PanelAccess, base: string | null, value: un
   const [seconds, setSeconds] = useState(0);
   const [spent, setSpent] = useState<{ value: unknown; balance: number; has: boolean } | null>(null);
   const [unsent, setUnsent] = useState<FormData | null>(null);
+  const [viewing, setViewing] = useState<Viewing | null>(null);
   const attempt = useRef(0);
   const latest = useRef(value);
   const [owner, setOwner] = useState(base);
@@ -79,6 +84,7 @@ export function useAssistant(access: PanelAccess, base: string | null, value: un
     setSaid([]);
     setError("");
     setUnsent(null);
+    setViewing(null);
   }
 
   const stop = () => {
@@ -277,13 +283,12 @@ export function useAssistant(access: PanelAccess, base: string | null, value: un
     }
   }
 
-  async function open(id: number) {
-    setError("");
-    try {
-      await openFile(await access.client.portalFile(`${base}/assistant/documents/${id}`), "documento.pdf");
-    } catch {
-      setError("No pudimos abrir el documento.");
-    }
+  function open(document: Document, opener: HTMLElement) {
+    if (!document.key) return;
+    const talk = opener.closest(".talk")?.getBoundingClientRect();
+    const left = talk ? Math.ceil(talk.right) + 12 : 0;
+    const side = talk && window.matchMedia("(min-width: 768px)").matches && window.innerWidth - left - 8 >= 360 ? left : null;
+    setViewing({ document, opener, side });
   }
 
   return {
@@ -307,7 +312,9 @@ export function useAssistant(access: PanelAccess, base: string | null, value: un
     stop,
     cancel,
     decide: (proposal, apply) => void decide(proposal, apply),
-    open: (id) => void open(id),
+    viewing,
+    open,
+    close: () => setViewing(null),
     check: () => void check(),
   };
 }

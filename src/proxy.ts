@@ -29,7 +29,7 @@ export function proxy(request: NextRequest) {
     "img-src 'self' data: blob: https://media.merez.co",
     "font-src 'self' data:",
     `connect-src 'self' ${api} ${TURNSTILE}${dev ? " ws: http://127.0.0.1:* http://localhost:*" : ""}`,
-    `frame-src ${TURNSTILE}`,
+    `frame-src blob: ${TURNSTILE}`,
     "object-src 'none'",
     "base-uri 'none'",
     `form-action 'self' ${api} https://accounts.google.com`,

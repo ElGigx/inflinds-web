@@ -65,6 +65,11 @@ export default function MerezDock({ talk, value, found, plus, onSearch, onOpen, 
           Cada consulta o cambio que {name} prepara o confirma gasta {talk.assistant.change} créditos.
         </p>
       ) : null}
+      {talk.assistant?.voice && talk.assistant.dictation ? (
+        <p className="mute small" data-cost="dictation">
+          Dictar gasta {talk.assistant.dictation} {talk.assistant.dictation === 1 ? "crédito" : "créditos"} por minuto.
+        </p>
+      ) : null}
       {talk.recording ? (
         <div className="write recording">
           <button type="button" className="icon-btn" aria-label="Cancelar audio" onClick={talk.cancel}>
