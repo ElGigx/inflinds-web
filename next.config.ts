@@ -17,8 +17,8 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return {
       beforeFiles: [
-        { source: "/design-system/:file.md", destination: "/design-system/markdown/:file.md" },
         { source: "/design-system/:section/:file.md", destination: "/design-system/markdown/:section/:file.md" },
+        { source: "/design-system/:file.md", destination: "/design-system/markdown/:file.md" },
       ],
       afterFiles: [],
       fallback: [],

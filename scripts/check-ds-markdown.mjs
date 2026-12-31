@@ -31,6 +31,16 @@ const llms = readFileSync(llmsFile, "utf8");
 const markdownPath = (name) => join(app, "design-system", "markdown", `${name}.md.body`);
 const htmlPath = (path) => join(app, `${path.replace(/^\/|\/$/g, "")}.html`);
 
+const manifest = JSON.parse(readFileSync(join(root, ".next", "routes-manifest.json"), "utf8"));
+function served(address) {
+  return manifest.rewrites.beforeFiles.reduce((url, rewrite) => {
+    const found = url.match(new RegExp(rewrite.regex));
+    if (!found) return url;
+    const names = [...rewrite.source.matchAll(/:(\w+)/g)].map((match) => match[1]);
+    return rewrite.destination.replace(/:(\w+)/g, (_, name) => found[names.indexOf(name) + 1]);
+  }, address);
+}
+
 function builtPages() {
   const folder = join(app, "design-system");
   const sections = ["identity", "method", "foundations", "components", "panel-patterns", "site-patterns"];
@@ -117,6 +127,8 @@ for (const name of pages) {
     fail(`${name}: has no .md`);
     continue;
   }
+  const target = served(`/design-system/${name}.md`);
+  if (!existsSync(join(app, `${target}.body`))) fail(`${name}: its .md address is rewritten to ${target}, which is not built`);
   const markdown = readFileSync(markdownPath(name), "utf8");
   const html = readFileSync(htmlPath(`design-system/${name}`), "utf8");
   const bytes = Buffer.byteLength(markdown, "utf8");
