@@ -198,13 +198,14 @@ export default function Team({ access, base, onBack }: { access: PanelAccess; ba
               void run(() => access.client.portal(`${base}/team/${member.id}`, "PATCH", { profile: next }), `Permisos de ${member.name} actualizados.`);
             }}
           >
+            <p className="mute small">Hoy tiene: {changing.role || "permisos a la medida"}</p>
             <fieldset className="profile-options">
               <legend className="sr">Qué podrá hacer</legend>
               {team.profiles.map((option) => (
                 <label key={option.key}>
                   <input type="radio" name="profile" value={option.key} checked={next === option.key} onChange={() => setNext(option.key)} />
                   <span>
-                    <b>{option.label}</b>
+                    <b>{option.key === changing.profile ? `${option.label} · la de hoy` : option.label}</b>
                     <span className="small">{option.abilities.map(abilityLine).join(" · ")}</span>
                   </span>
                 </label>

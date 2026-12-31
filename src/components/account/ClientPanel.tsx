@@ -158,13 +158,14 @@ function watchWidth(changed: () => void) {
 
 const GROUP_ICONS = { sell: "money", publish: "globe", run: "box", assist: "chat", service: "service" } as const;
 
-function readDraft(stored: string | null, who: string): string {
+function readDraft(stored: string | null, who: string): { chat: string; field: string } {
   try {
-    const [owner, words] = JSON.parse(stored ?? "[]") as unknown[];
-    return owner === who && typeof words === "string" ? words : "";
+    const [owner, chat, field] = JSON.parse(stored ?? "[]") as unknown[];
+    if (owner === who) return { chat: typeof chat === "string" ? chat : "", field: typeof field === "string" ? field : "" };
   } catch {
-    return "";
+    return { chat: "", field: "" };
   }
+  return { chat: "", field: "" };
 }
 
 export default function ClientPanel({ theme = INFLINDS_THEME, address = false, accountHome = "" }: { theme?: PanelTheme; address?: boolean; accountHome?: string }) {
@@ -185,6 +186,11 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
   const [requestView, setRequestView] = useState<RequestView>({ kind: "list" });
   const [draft, setDraft] = useState("");
   const written = useRef("");
+  const typed = useRef("");
+  const keepTyped = useCallback((text: string) => {
+    typed.current = text;
+  }, []);
+  const [carried, setCarried] = useState("");
   useEffect(() => {
     written.current = draft;
   }, [draft]);
@@ -212,7 +218,7 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
   const leave = useCallback((url: string) => {
     const saved = keepPlace(window.location.search, who.current);
     if (saved) window.sessionStorage.setItem(PLACE_KEY, saved);
-    if (who.current !== null && written.current.trim()) window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify([who.current, written.current]));
+    if (who.current !== null && (written.current.trim() || typed.current.trim())) window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify([who.current, written.current, typed.current]));
     window.location.replace(url);
   }, []);
 
@@ -283,6 +289,8 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
           const paying = client.returningPayment();
           if (who.current !== null && who.current !== me.user.email) {
             setDraft("");
+            setCarried("");
+            typed.current = "";
             setAims({});
             setTarget(null);
             setOpenWork(null);
@@ -292,7 +300,11 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
           who.current = me.user.email;
           const unsent = readDraft(window.sessionStorage.getItem(DRAFT_KEY), me.user.email);
           window.sessionStorage.removeItem(DRAFT_KEY);
-          if (unsent) setDraft(unsent);
+          if (unsent.chat) setDraft(unsent.chat);
+          if (unsent.field) {
+            typed.current = unsent.field;
+            setCarried(unsent.field);
+          }
           const resumed = resumePlace(window.sessionStorage.getItem(PLACE_KEY), me.user.email);
           window.sessionStorage.removeItem(PLACE_KEY);
           if (resumed && writePlace("", { ...readPlace(window.location.search), site: null }) === "") {
@@ -486,6 +498,8 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
       setRequestView={setRequestView}
       draft={draft}
       setDraft={setDraft}
+      carried={carried}
+      keepTyped={keepTyped}
       sending={sending}
       setSending={setSending}
       sendError={sendError}
@@ -507,6 +521,8 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
 }
 
 interface PanelProps {
+  carried: string;
+  keepTyped: (text: string) => void;
   theme: PanelTheme;
   central: string | null;
   access: PanelAccess;
@@ -633,7 +649,7 @@ function Panel(props: PanelProps) {
   const projects = useProjects(access, live, projectIds);
   const openRow = projectRows.length === 1 ? projectRows[0] : projectRows.find((work) => work.id === props.openWork);
   const workLoading = works.rows === null && !openRow ? projects.loading : Boolean(openRow?.project && !projects.rows[openRow.project.id]);
-  const [sought, setSought] = useState<{ site: number | null; text: string }>({ site: siteId, text: "" });
+  const [sought, setSought] = useState<{ site: number | null; text: string }>({ site: siteId, text: props.carried });
   const [changes, setChanges] = useState<string | null>(null);
   const writing = useRef(false);
   const approveWith = useRef<((code: string) => void) | null>(null);
@@ -769,7 +785,7 @@ function Panel(props: PanelProps) {
   const [attached, setAttached] = useState<{ site: number | null; file: File } | null>(null);
   const file = attached?.site === siteId ? attached.file : null;
   const [chatWith, setChatWith] = useState<"merez" | "provider">("merez");
-  const [asked, setAsked] = useState("");
+  const [asked, setAsked] = useState(props.carried);
 
   useEffect(() => {
     if (!file || !asking || flow.busy || flow.ask?.kind !== "question" || flow.ask.question.kind !== "file") return;
@@ -1059,6 +1075,8 @@ function Panel(props: PanelProps) {
   const checked = ended ? view !== null : view !== null && requests.data !== null && !requests.error && !starts.loading && !works.loading && !projects.loading && !worksFailed;
   const unchecked = checked ? null : shared ? "Ahora no podemos revisar tus pagos." : "Todavía no pudimos revisar todo.";
   const soughtText = withMerez ? asked : sought.site === siteId ? sought.text : "";
+  const { keepTyped } = props;
+  useEffect(() => keepTyped(soughtText), [keepTyped, soughtText]);
   const [mode, setMode] = useState<"ask" | "search">("ask");
   const [summon, setSummon] = useState(0);
   const [picked, setPicked] = useState(0);

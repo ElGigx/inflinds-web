@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { applyShared, batchCost, BATCH_LIMIT, editable, failureKind, newRow, pasteSheet, repeated, roomProblem, rowProblem, unsent, type BatchRow, type Shared } from "@/lib/client/certificate-batch";
+import { applyShared, batchCost, BATCH_LIMIT, confirmDuplicate, editable, failureKind, newRow, pasteSheet, repeated, roomProblem, rowProblem, unsent, type BatchRow, type Shared } from "@/lib/client/certificate-batch";
 import { roomLeft, shortDay, type CertificatePage, type Company } from "@/lib/client/certificates";
 import { ApiError } from "@/lib/client/session";
 import type { PanelAccess } from "./parts";
@@ -56,7 +56,7 @@ export default function CertificateBatch({ access, base, page, companies, today,
   const room = roomLeft(page.storage);
 
   const patch = (key: string, change: Partial<BatchRow>) => setRows((current) => current.map((row) => (row.key === key ? { ...row, ...change } : row)));
-  const edit = (key: string, change: Partial<BatchRow>) => patch(key, { ...change, state: "ready", error: "" });
+  const edit = (key: string, change: Partial<BatchRow>) => patch(key, { ...change, state: "ready", error: "", duplicate: false, confirm: false });
 
   function choose(files: FileList | null) {
     const chosen = Array.from(files ?? []);
@@ -96,6 +96,7 @@ export default function CertificateBatch({ access, base, page, companies, today,
       const values = { document_number: row.document_number.trim(), recipient_name: row.recipient_name.trim(), achievement_name: row.achievement_name.trim(), issuer_id: row.issuer_id, issued_at: row.issued_at, expires_at: row.expires_at, source: "uploaded", client_request_id: row.key };
       for (const [name, value] of Object.entries(values)) data.set(name, value);
       data.set("file", row.file);
+      if (row.confirm) data.set("confirm_duplicate", "1");
       try {
         await access.client.upload(`${base}/certificates`, data, () => {});
         made += 1;
@@ -104,7 +105,7 @@ export default function CertificateBatch({ access, base, page, companies, today,
         const known = failure instanceof ApiError ? failure : null;
         const kind = failureKind(known?.status ?? 0, known?.data.code);
         const told = typeof known?.data.message === "string" && known.status < 500 && known.status !== 401 && known.status !== 429 ? known.data.message : failureLine(access, failure);
-        patch(row.key, { state: kind.state, error: kind.state === "unsure" ? "No sabemos si quedó guardado. Reintenta: no se crea ni se cobra dos veces." : told });
+        patch(row.key, { state: kind.state, duplicate: known?.data.code === "duplicate_file", error: kind.state === "unsure" ? "No sabemos si quedó guardado. Reintenta: no se crea ni se cobra dos veces." : told });
         if (kind.stop) {
           setNote(`Paramos en ${row.file.name}. ${told}`);
           break;
@@ -114,6 +115,15 @@ export default function CertificateBatch({ access, base, page, companies, today,
     if (made) onChanged();
     sending.current = false;
     setBusy(false);
+  }
+
+  function another() {
+    setRows([]);
+    setSheet("");
+    setReview(false);
+    setSent(false);
+    setNote("");
+    setOpen(null);
   }
 
   const status = (row: BatchRow) => ({ ready: "Pendiente", sending: "Subiendo…", done: "Emitido", failed: "Falló", unsure: "Sin confirmar" })[row.state];
@@ -209,6 +219,11 @@ export default function CertificateBatch({ access, base, page, companies, today,
                   <span className="mute small clip">{[row.document_number, row.achievement_name, row.expires_at ? `Vence ${shortDay(row.expires_at)}` : "Sin vencimiento"].join(" · ")}</span>
                   {repeats.has(row.key) && editable(row) ? <span className="small strong">{repeats.get(row.key)}</span> : null}
                   {row.error ? <span className="late small">{row.error}</span> : null}
+                  {row.duplicate && !busy ? (
+                    <button type="button" className="link" onClick={() => setRows((current) => confirmDuplicate(current, row.key))}>
+                      Es otro certificado: subirlo
+                    </button>
+                  ) : null}
                 </span>
                 {sent ? <span className="small strong">{status(row)}</span> : null}
               </li>
@@ -250,9 +265,20 @@ export default function CertificateBatch({ access, base, page, companies, today,
             ) : null}
           </>
         ) : null}
-        <button type="button" className="link" disabled={busy} onClick={() => (review && !sent ? setReview(false) : onClose())}>
-          {sent && !pending.length ? "Listo" : review && !sent ? "Atrás" : "Cerrar"}
-        </button>
+        {sent && !busy && !pending.length ? (
+          <>
+            <button type="button" className="act" onClick={onClose}>
+              Listo
+            </button>
+            <button type="button" className="soft" onClick={another}>
+              Subir otra tanda
+            </button>
+          </>
+        ) : (
+          <button type="button" className="link" disabled={busy} onClick={() => (review && !sent ? setReview(false) : onClose())}>
+            {review && !sent ? "Atrás" : "Cerrar"}
+          </button>
+        )}
       </div>
     </div>
   );

@@ -224,3 +224,12 @@ Real server with a local MySQL 8 database, simulated mail, payment and AI. Entry
 Screen check limits that follow newer decisions: the phone customer record has 9 controls (limit 8) because "Herramientas" stays outside the resting composer (R24b); on computer "Marcar como atendido" lives in the record menu when the business quotes.
 
 Known: the portal acceptance link lasts 14 days by default and a quote 15 days from issue, so the link ends one day earlier. It is a default, not a time zone, and was not changed.
+
+## Dates and leftovers (2026-12-30)
+
+| Capability | Where | Checked |
+|---|---|---|
+| Same certificate file again | Server answers `duplicate_file` before charging; the batch row and the single form ask to confirm | `panel-screens.mjs` changed (batch, mock); single form not exercised in the browser |
+| End of a batch | "Listo" (filled) and "Subir otra tanda" | `panel-screens.mjs` changed |
+| Current permissions | "Hoy tiene" line and the current profile marked | `panel-screens.mjs` changed, 375 and 1280 |
+| Text after a session ends | The composer field and the provider chat field return to the same person only | `panel-screens.mjs` changed (composer, mock) |

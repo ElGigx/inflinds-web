@@ -249,6 +249,102 @@ const clickText = async (page, selector, text) => {
   expect(done, `missing ${selector} «${text}»`);
   await wait(350);
 };
+async function ended(size, who) {
+  const tag = `${size.width} session ended ${who}`;
+  let over = false;
+  let email = null;
+  const page = await open({
+    ...size,
+    reply: (method, path) => {
+      if (over) return [401, { message: "Sesión vencida" }];
+      if (path === "/me" && email) return [200, { ...answer("/me", new URLSearchParams(), "owner", true), user: { name: "Otra Persona", email } }];
+      return null;
+    },
+  });
+  await page.click("#find-open");
+  over = true;
+  await page.type("#find", "Texto sin enviar");
+  over = true;
+  await page.waitForFunction(() => location.pathname.startsWith("/login"), { timeout: 8000 });
+  over = false;
+  email = who === "other" ? "otra@example.test" : null;
+  await page.goto(`${SITE}/account/`, { waitUntil: "networkidle0" });
+  await page.waitForSelector(".cp .main-nav button");
+  await wait(600);
+  await page.waitForSelector("#find-open");
+  await page.click("#find-open");
+  await page.waitForSelector("#find");
+  await wait(600);
+  const text = await page.$eval("#find", (node) => node.value);
+  report[tag] = text;
+  expect(text === (who === "same" ? "Texto sin enviar" : ""), `${tag}: field «${text}»`);
+  await page.context.close();
+}
+
+async function batch(size) {
+  const tag = `${size.width} batch`;
+  let sent = 0;
+  const page = await open({
+    ...size,
+    search: "?tab=certificates&i=new",
+    reply: (method, path) => {
+      if (method !== "POST" || path !== "/businesses/1/certificates") return null;
+      sent += 1;
+      if (sent === 2) return [409, { code: "duplicate_file", message: "Este archivo ya está en el certificado de Ana (documento 1001)." }];
+      return [201, { id: sent }];
+    },
+  });
+  await clickText(page, ".cp button", "Subir varios");
+  const sample = join(out, "batch.pdf");
+  writeFileSync(sample, "%PDF-1.4");
+  const second = join(out, "batch-2.pdf");
+  writeFileSync(second, "%PDF-1.4");
+  await (await page.$(".cp .batch input[type=file]")).uploadFile(sample, second);
+  await wait(300);
+  await clickText(page, ".cp .batch summary", "Pegar desde una hoja");
+  await page.type(".cp .batch textarea", "1001;Ana;Alturas\n1002;Luis;Alturas");
+  await clickText(page, ".cp .batch button", "Llenar");
+  await clickText(page, ".cp .batch button", "Revisar");
+  await clickText(page, ".cp .batch button", "Emitir");
+  await wait(600);
+  await shot(page, `${tag}-duplicate`);
+  await clickText(page, ".cp .batch button", "Es otro certificado");
+  await clickText(page, ".cp .batch button", "Reintentar");
+  await wait(600);
+  const data = await shot(page, `${tag}-done`);
+  const ends = await page.$$eval(".cp .batch .links button", (nodes) => nodes.map((node) => `${node.textContent.trim()}:${node.className}`));
+  expect(ends.join() === "Listo:act,Subir otra tanda:soft", `${tag}: ends ${ends}`);
+  await clickText(page, ".cp .batch button", "Subir otra tanda");
+  expect(Boolean(await page.$(".cp .batch input[type=file]")) && !(await page.$(".cp .batch .cards li")), `${tag}: another batch not empty`);
+  await page.context.close();
+}
+
+async function permits(size) {
+  const tag = `${size.width} permissions`;
+  const abilities = [{ label: "Cotizaciones", write: true }];
+  const page = await open({
+    ...size,
+    search: "?account=team",
+    reply: (method, path) => (path === "/businesses/1/team" ? [200, { members: [{ id: 3, name: "Persona Uno", email: "uno@example.test", profile: "seller", profile_label: "Ventas", invitation: null }], profiles: [{ key: "operator", label: "Operación", abilities }, { key: "seller", label: "Ventas", abilities }], limit: 20, used: 2, can: { invite: false }, can_change: true, reason: "Para invitar a más personas, escríbenos." }] : null),
+  });
+  await page.waitForSelector(".cp .team .row");
+  const gaps = await page.evaluate(() => {
+    const boxes = [...document.querySelectorAll(".cp .team section > :not(.view-head)")].map((node) => node.getBoundingClientRect());
+    return boxes.slice(1).map((box, at) => Math.round(box.top - boxes[at].bottom));
+  });
+  report[`${tag} gaps`] = gaps;
+  expect(gaps.every((gap) => gap >= 8), `${tag}: gaps ${gaps}`);
+  await shot(page, `${size.width}-team`);
+  await page.click(".cp .team .row .icon-btn");
+  await wait(300);
+  await clickText(page, "dialog[open] button", "Cambiar permisos");
+  const marked = await page.$$eval("dialog[open] input[type=radio]", (nodes) => nodes.filter((node) => node.checked).map((node) => `${node.value}:${getComputedStyle(node.nextElementSibling).backgroundColor}`));
+  report[`${tag} marked`] = marked;
+  expect(marked.length === 1 && marked[0].startsWith("seller:") && !marked[0].endsWith("rgba(0, 0, 0, 0)"), `${tag}: marked ${marked}`);
+  await shot(page, `${size.width}-permissions`);
+  await page.context.close();
+}
+
 const limits = (tag, data) => expect(data.loose <= 10 && data.sizes <= 5, `${tag}: ${data.loose} controls, sizes ${data.sizeList}`);
 const found = (page) => page.$$eval(".cp .found b", (nodes) => nodes.map((node) => node.textContent));
 const asked = (page) => page.sent.filter((line) => line.includes("/assistant/chat")).length;
@@ -1479,7 +1575,16 @@ try {
         for (const [screen, search] of [["quotes", "?tab=quotes&i=1"], ["inventory", "?tab=inventory&i=1"]]) await run(`talk ${screen} ${width}`, () => talk(size, search, screen));
         await run(`entries ${width}`, () => entries(size));
       } else await run(`pending ${width}`, () => pending(size));
+      for (const who of ["same", "other"]) await run(`ended ${width} ${who}`, () => ended(size, who));
+      await run(`batch ${width}`, () => batch(size));
+      await run(`permits ${width}`, () => permits(size));
     }
+  } else if (SET === "changed") {
+    const size = SIZES.phone;
+    for (const who of ["same", "other"]) await run(`ended ${who}`, () => ended(size, who));
+    await run("batch", () => batch(size));
+    await run("permits", () => permits(size));
+    await run("permits desk", () => permits(SIZES.desktop));
   } else if (SET === "polish") {
     for (const width of (process.env.WIDTHS ?? "320,375,376,768,1024,1280,1440,1920").split(",").map(Number)) {
       const size = width === 320 ? { width, height: 640 } : width === 376 ? { width: 375, height: 667 } : width === 375 ? { width, height: 812 } : { width, height: width === 1920 ? 1000 : 720 };

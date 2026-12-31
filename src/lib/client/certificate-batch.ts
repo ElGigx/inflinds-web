@@ -9,7 +9,11 @@ export interface BatchRow extends Draft {
   file: File;
   state: RowState;
   error: string;
+  duplicate?: boolean;
+  confirm?: boolean;
 }
+
+export const confirmDuplicate = (rows: BatchRow[], key: string): BatchRow[] => rows.map((row) => (row.key === key ? { ...row, state: "ready", error: "", duplicate: false, confirm: true } : row));
 
 export type Shared = Partial<Pick<Draft, "achievement_name" | "issuer_id" | "issued_at" | "expires_at">>;
 

@@ -149,6 +149,7 @@ function NewCertificate({ access, base, page, companies, courses, onDone, onCanc
   const [share, setShare] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [unsure, setUnsure] = useState(false);
+  const [duplicate, setDuplicate] = useState(false);
   const [requestId] = useState(() => globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`);
   const set = (patch: Partial<Draft>) => setDraft((current) => ({ ...current, ...patch }));
   const uploading = draft.source === "uploaded";
@@ -179,13 +180,16 @@ function NewCertificate({ access, base, page, companies, courses, onDone, onCanc
       let saved: Certificate;
       if (uploading && file) {
         setShare(0);
-        saved = await access.client.upload<Certificate>(`${base}/certificates`, formData(values, file), setShare);
+        const sent = formData(values, file);
+        if (duplicate) sent.set("confirm_duplicate", "1");
+        saved = await access.client.upload<Certificate>(`${base}/certificates`, sent, setShare);
       } else saved = await access.client.portal<Certificate>(`${base}/certificates`, "POST", values);
       onDone(saved.id);
     } catch (failure) {
       const uncharged = failure instanceof ApiError && failure.data.code === "charge_not_recorded";
       const lost = !uncharged && failure instanceof ApiError && (failure.status === 0 || failure.status >= 500);
       setUnsure(lost);
+      setDuplicate(failure instanceof ApiError && failure.data.code === "duplicate_file");
       setError(lost ? `${failureLine(access, failure)} Lo que escribiste sigue aquí; antes de enviarlo otra vez revisamos si quedó guardado.` : uncharged ? "No pudimos registrar el cobro y no se creó nada. Intenta de nuevo." : failureLine(access, failure));
       setBusy(false);
       setShare(null);
@@ -268,7 +272,7 @@ function NewCertificate({ access, base, page, companies, courses, onDone, onCanc
       ) : null}
       <div className="links">
         <button type="submit" className="act" disabled={busy}>
-          {step < 2 ? "Seguir" : "Emitir certificado"}
+          {step < 2 ? "Seguir" : duplicate ? "Es otro certificado: emitirlo" : "Emitir certificado"}
         </button>
         <button type="button" className="link" disabled={busy} onClick={() => (step === 0 ? onCancel() : (setError(""), setStep(step - 1)))}>
           {step === 0 ? "Cancelar" : "Atrás"}

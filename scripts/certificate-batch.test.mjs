@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { applyShared, batchCost, failureKind, newRow, pasteSheet, repeated, roomProblem, rowProblem, sheetDay, unsent } from "../src/lib/client/certificate-batch.ts";
+import { applyShared, batchCost, failureKind, newRow, pasteSheet, repeated, roomProblem, rowProblem, sheetDay, unsent, confirmDuplicate } from "../src/lib/client/certificate-batch.ts";
 
 const file = (name, size = 100) => ({ name, size, type: "application/pdf" });
 const rows = () => [newRow(file("uno.pdf"), "a", "2026-12-30"), newRow(file("dos.pdf", 300), "b", "2026-12-30")];
@@ -37,4 +37,12 @@ test("a failure says whether the batch goes on", () => {
   assert.deepEqual(failureKind(402, undefined), { state: "failed", stop: true });
   assert.deepEqual(failureKind(0, undefined), { state: "unsure", stop: true });
   assert.deepEqual(failureKind(503, "charge_not_recorded"), { state: "failed", stop: true });
+});
+
+test("a file already on a certificate asks to be confirmed and goes again with the confirmation", () => {
+  const [first, second] = rows();
+  const told = [{ ...first, state: "failed", duplicate: true, error: "Ya está" }, second];
+  const next = confirmDuplicate(told, "a");
+  assert.deepEqual([next[0].state, next[0].confirm, next[0].duplicate, next[0].error], ["ready", true, false, ""]);
+  assert.equal(next[1], second);
 });
