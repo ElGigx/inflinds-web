@@ -35,6 +35,7 @@ export interface Talk {
   decide: (proposal: Proposal, apply: boolean) => void;
   viewing: Viewing | null;
   open: (document: Document, opener: HTMLElement) => void;
+  seeAll?: (kind: string, state: string) => void;
   close: () => void;
   check: () => void;
 }

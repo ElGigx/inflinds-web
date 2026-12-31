@@ -207,6 +207,18 @@ function Bar({ nav, open, onToggle, theme, menu }: { nav: NavData; open: boolean
         }
       : {};
 
+  const tipped = Boolean(third?.tip);
+  const seen = useRef(third?.onSeen);
+  useEffect(() => {
+    seen.current = third?.onSeen;
+  });
+  useEffect(() => {
+    if (!tipped) return;
+    const gone = () => seen.current?.();
+    document.addEventListener("pointerdown", gone, { capture: true, once: true });
+    return () => document.removeEventListener("pointerdown", gone, { capture: true });
+  }, [tipped]);
+
   const hold = (target: HTMLElement) => {
     stop();
     if (!third || held.current) return;

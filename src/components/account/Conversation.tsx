@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useRef } from "react";
 import { clock } from "@/lib/client/assistant";
-import { documentMeta } from "@/lib/client/documents";
+import { businessDay, cardLines, shelf } from "@/lib/client/documents";
 import Bubble from "./Bubble";
 import { Icon } from "./parts";
 import type { Talk } from "./useAssistant";
@@ -24,6 +24,8 @@ export default function Conversation({ talk }: { talk: Talk }) {
       {talk.said.map((entry) => {
         const who = <span className="sr">{entry.mine ? "Tú" : name}</span>;
         const documents = entry.turn?.documents ?? [];
+        const { shown, more, mixed } = shelf(documents);
+        const repeat = { kind: documents.length === 1 || mixed.kind, status: documents.length === 1 || mixed.status };
         const said = entry.seconds !== null || Boolean(entry.text) || documents.length > 0;
         const body = (
           <>
@@ -35,18 +37,20 @@ export default function Conversation({ talk }: { talk: Talk }) {
               </span>
             ) : null}
             {entry.text ? <div>{entry.text}</div> : null}
-            {documents.map((document) => {
+            {shown.map((document) => {
+              const card = cardLines(document, repeat, businessDay());
               const inside = (
                 <>
                   <Icon name="file" />
-                  <b>{document.title}</b>
-                  {documentMeta(document) ? <small>{documentMeta(document)}</small> : null}
+                  <b>{card.title}</b>
+                  {card.lines.map((line) => (
+                    <small key={line}>{line}</small>
+                  ))}
                 </>
               );
               return document.key ? (
                 <button type="button" className="card-doc" key={document.key} onClick={(event) => talk.open(document, event.currentTarget)}>
                   {inside}
-                  <span>Ver documento</span>
                 </button>
               ) : (
                 <div className="card-doc" key={`${document.kind}-${document.id}`}>
@@ -54,6 +58,11 @@ export default function Conversation({ talk }: { talk: Talk }) {
                 </div>
               );
             })}
+            {more && talk.seeAll ? (
+              <button type="button" className="link doc-all" onClick={() => talk.seeAll?.(more.kind, more.state)}>
+                {more.label}
+              </button>
+            ) : null}
           </>
         );
         return (

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { Document } from "@/lib/client/assistant";
-import { documentMeta, fileSize, LARGE_FILE } from "@/lib/client/documents";
+import { businessDay, cardLines, fileSize, LARGE_FILE } from "@/lib/client/documents";
 import { ApiError } from "@/lib/client/session";
 import { pdfLabel, pdfNote, type Quote } from "@/lib/client/work-parts";
 import { Icon, type PanelAccess } from "./parts";
@@ -28,6 +28,7 @@ export default function DocumentView({ viewing, access, base, onClose }: { viewi
   const [phone] = useState(() => window.matchMedia("(max-width: 767px)").matches);
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const frame = useRef<HTMLIFrameElement>(null);
   const made = useRef("");
   const run = useRef(0);
   const close = useRef(onClose);
@@ -93,6 +94,11 @@ export default function DocumentView({ viewing, access, base, onClose }: { viewi
     made.current = "";
   }, []);
 
+  const shut = useCallback(() => {
+    if (window.history.state?.documentLayer === card.key) window.history.back();
+    else close.current();
+  }, [card.key]);
+
   useLayoutEffect(() => {
     const node = dialog.current;
     if (node && !node.open) {
@@ -100,23 +106,36 @@ export default function DocumentView({ viewing, access, base, onClose }: { viewi
       else node.show();
     }
     heading.current?.focus();
-    const leave = () => close.current();
+    if (window.history.state?.documentLayer !== card.key) window.history.pushState({ ...window.history.state, documentLayer: card.key }, "");
+    const leave = () => {
+      if (window.history.state?.documentLayer !== card.key) close.current();
+    };
+    let reclaiming = 0;
+    const reclaim = () => {
+      reclaiming = window.setTimeout(() => {
+        if (document.activeElement === frame.current) heading.current?.focus();
+      }, 0);
+    };
     const escape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       event.preventDefault();
       event.stopPropagation();
-      close.current();
+      shut();
     };
     window.addEventListener("popstate", leave);
     window.addEventListener("keydown", escape, true);
+    window.addEventListener("blur", reclaim);
     return () => {
+      window.clearTimeout(reclaiming);
+      window.removeEventListener("blur", reclaim);
       window.removeEventListener("popstate", leave);
       window.removeEventListener("keydown", escape, true);
       node?.close();
       if (opener.isConnected) opener.focus();
     };
-  }, [side, opener]);
+  }, [side, opener, card.key, shut]);
 
+  const said = cardLines(card, { kind: true, status: true }, businessDay());
   const file = stage.at === "ready" || stage.at === "large" ? stage : null;
   const shareable = file !== null && typeof navigator.canShare === "function" && navigator.canShare({ files: [file.file] });
   const inline = stage.at === "ready" && stage.file.type.startsWith("image/");
@@ -130,24 +149,24 @@ export default function DocumentView({ viewing, access, base, onClose }: { viewi
       aria-labelledby="doc-title"
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+        shut();
       }}
     >
       <div className="doc-head">
         {phone ? (
-          <button type="button" className="back" onClick={onClose}>
+          <button type="button" className="back" onClick={shut}>
             <Icon name="back" />
             Volver
           </button>
         ) : null}
         <div>
           <h2 id="doc-title" ref={heading} tabIndex={-1}>
-            {card.title}
+            {said.title}
           </h2>
-          <p className="mute small">{documentMeta(card)}</p>
+          {phone ? null : <p className="mute small">{said.lines.join(" · ")}</p>}
         </div>
         {phone ? null : (
-          <button type="button" className="icon-btn" aria-label="Cerrar" onClick={onClose}>
+          <button type="button" className="icon-btn" aria-label="Cerrar" onClick={shut}>
             <Icon name="close" />
           </button>
         )}
@@ -180,7 +199,7 @@ export default function DocumentView({ viewing, access, base, onClose }: { viewi
             </button>
           </>
         ) : null}
-        {framed ? <iframe src={`${stage.url}#navpanes=0`} title={card.title} /> : null}
+        {framed ? <iframe ref={frame} tabIndex={-1} src={`${stage.url}#toolbar=0&navpanes=0&view=FitH`} title={said.title} /> : null}
         {inline ? <img src={stage.url} alt={card.title} /> : null}
         {stage.at === "ready" && !framed && !inline ? <p>Este navegador no muestra el archivo aquí. Descárgalo para verlo.</p> : null}
       </div>
@@ -189,6 +208,11 @@ export default function DocumentView({ viewing, access, base, onClose }: { viewi
           {shareable ? (
             <button type="button" className="soft" onClick={() => void navigator.share({ files: [file.file] }).catch(() => undefined)}>
               Compartir
+            </button>
+          ) : null}
+          {framed ? (
+            <button type="button" className="soft" onClick={() => frame.current?.contentWindow?.print()}>
+              Imprimir
             </button>
           ) : null}
           <a className="act" href={file.url} download={file.file.name}>

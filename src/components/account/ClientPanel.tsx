@@ -919,7 +919,15 @@ function Panel(props: PanelProps) {
     newRequest(text);
   }
 
-  const talk = useAssistant(access, member ? root : live, member ? granted.data?.assistant : view?.assistant, refresh, section ? null : { key: shownTab, ...(typeof props.item === "number" ? { id: props.item } : {}) });
+  const spoken = useAssistant(access, member ? root : live, member ? granted.data?.assistant : view?.assistant, refresh, section ? null : { key: shownTab, ...(typeof props.item === "number" ? { id: props.item } : {}) });
+  const talk = {
+    ...spoken,
+    seeAll: (kind: string, state: string) => {
+      const list = kind === "quote" ? "quotes" : "certificates";
+      goTo(list);
+      setLens(list, state);
+    },
+  };
   const merezOn = tab === "chat" && !section && talk.assistant !== null && (member || talk.mode === "talk" || talk.said.length > 0);
   const withMerez = merezOn && (member || chatWith === "merez");
   const [payScope, setPayScope] = useState(() => (returningTopUp(window.localStorage) ? "credits" : "due"));

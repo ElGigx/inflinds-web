@@ -17,7 +17,13 @@ export interface Document {
   kind: string;
   key?: string;
   status?: string;
+  state?: string;
   date?: string;
+  customer?: string;
+  total?: number;
+  person?: string;
+  course?: string;
+  expires?: string;
 }
 
 export interface Proposal {
@@ -97,7 +103,9 @@ function documentsOf(value: unknown): Turn["documents"] {
     const opens = words(row.key);
     const status = STATES[words(row.status)];
     const date = words(row.date);
-    return [{ id: key, title: words(row.title), kind: words(row.type) || words(row.kind), ...(status ? { status } : {}), ...(date ? { date } : {}), ...(/^[a-z]+-\d+-[a-f0-9]{32}$/.test(opens) ? { key: opens } : {}) }];
+    const total = amount(row.total);
+    const said = Object.fromEntries(["customer", "person", "course", "expires"].flatMap((name) => (words(row[name]) ? [[name, words(row[name])]] : [])));
+    return [{ id: key, title: words(row.title), kind: words(row.type) || words(row.kind), ...(status ? { status, state: words(row.status) } : {}), ...(date ? { date } : {}), ...said, ...(total !== null ? { total } : {}), ...(/^[a-z]+-\d+-[a-f0-9]{32}$/.test(opens) ? { key: opens } : {}) }];
   });
 }
 

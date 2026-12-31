@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { assistantError, assistantMode, clock, dictationNote, readAssistant, readTurn } from "../src/lib/client/assistant.ts";
+import { cardLines, shelf } from "../src/lib/client/documents.ts";
 
 const on = { available: true, name: "Merez", voice: true, balance: 120 };
 
@@ -46,7 +47,7 @@ test("errors speak plainly and never mention the server", () => {
 
 test("a document card keeps its type, date, state and the key that opens it", () => {
   const turn = readTurn({ reply: "Listo", documents: [{ id: 3, type: "quote", title: "COT-3", status: "confirmed", date: "2026-12-30", key: `quote-3-${"a".repeat(32)}` }, { id: 4, type: "article", title: "Entrada", key: "../x" }] });
-  assert.deepEqual(turn.documents, [{ id: 3, title: "COT-3", kind: "quote", status: "Confirmada", date: "2026-12-30", key: `quote-3-${"a".repeat(32)}` }, { id: 4, title: "Entrada", kind: "article" }]);
+  assert.deepEqual(turn.documents, [{ id: 3, title: "COT-3", kind: "quote", status: "Confirmada", state: "confirmed", date: "2026-12-30", key: `quote-3-${"a".repeat(32)}` }, { id: 4, title: "Entrada", kind: "article" }]);
 });
 
 test("the price of dictating shows only when the server sends one", () => {
@@ -55,4 +56,25 @@ test("the price of dictating shows only when the server sends one", () => {
   assert.equal(readAssistant({ ...on, voice_dictation: { credits_per_minute: 2 } }).dictation, 2);
   assert.equal(dictationNote(1), "Dictar gasta 1 crédito por minuto.");
   assert.equal(dictationNote(2), "Dictar gasta 2 créditos por minuto.");
+});
+
+test("a document card says who and how much, or who, what and until when", () => {
+  const turn = readTurn({
+    reply: "Listo",
+    documents: [
+      { id: 1, type: "quote", title: "COT-1", status: "confirmed", date: "2026-12-30", customer: "Persona Ejemplo", total: 50000 },
+      { id: 2, type: "certificate", title: "Curso · Persona", status: "valid", date: "2026-12-30", person: "Persona Ejemplo", course: "Curso de muestra", expires: "2027-03-02" },
+    ],
+  });
+  assert.deepEqual(cardLines(turn.documents[0], { kind: false, status: false }, "2026-12-30"), { title: "COT-1", lines: ["Persona Ejemplo · $ 50.000", "30 dic"] });
+  assert.deepEqual(cardLines(turn.documents[0], { kind: true, status: true }, "2027-01-02"), { title: "COT-1", lines: ["Persona Ejemplo · $ 50.000", "Cotización · Confirmada · 30 dic 2026"] });
+  assert.deepEqual(cardLines(turn.documents[1], { kind: false, status: false }, "2026-12-30"), { title: "Persona Ejemplo", lines: ["Curso de muestra", "Vence 2 mar 2027"] });
+});
+
+test("a long list shows three and names how many there are", () => {
+  const quotes = Array.from({ length: 7 }, (_, at) => ({ id: at + 1, kind: "quote", state: "confirmed", status: "Confirmada", title: `COT-${at}` }));
+  assert.deepEqual(shelf(quotes), { shown: quotes.slice(0, 3), more: { label: "Ver las 7", kind: "quote", state: "confirmed" }, mixed: { kind: false, status: false } });
+  assert.equal(shelf(quotes.slice(0, 3)).more, null);
+  const certificates = Array.from({ length: 8 }, (_, at) => ({ id: at + 1, kind: "certificate", state: at ? "valid" : "expired", status: "", title: "x" }));
+  assert.deepEqual(shelf(certificates).more, { label: "Ver todos", kind: "certificate", state: "" });
 });
