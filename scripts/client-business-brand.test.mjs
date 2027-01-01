@@ -76,3 +76,9 @@ test("while the business is unknown the header shows no name or logo of anyone",
   assert.equal(theme.logo, null);
   assert.equal(theme.wordmark, false);
 });
+
+test("a brand without a color that reads on the dark card uses its light ink for the amount", () => {
+  const theme = businessTheme(base, payload({ color: "#14213d", colors: { brand: "#14213d", ink: "#101828", paper: "#ffffff" } }), null);
+  assert.equal(theme.vars["night-hi"] ?? theme.vars["--cp-night-hi"], theme.vars["night-ink"] ?? theme.vars["--cp-night-ink"]);
+  assert.ok(theme.vars["night-hi"] ?? theme.vars["--cp-night-hi"]);
+});

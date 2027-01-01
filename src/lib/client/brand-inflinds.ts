@@ -93,7 +93,7 @@ export function panelTheme(source: string | undefined, served: Record<string, st
 }
 
 function allowedLogo(url: string | null): string | null {
-  return url && (url.startsWith("/") || url.startsWith(`${MEDIA_ORIGIN}/`)) ? url : null;
+  return url && (/^\/(?![/\\])/.test(url) || url.startsWith(`${MEDIA_ORIGIN}/`)) ? url : null;
 }
 
 export function businessTheme(base: PanelTheme, payload: unknown, name: string | null, served: Record<string, string> = {}): PanelTheme {

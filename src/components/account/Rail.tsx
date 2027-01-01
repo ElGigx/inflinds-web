@@ -20,7 +20,7 @@ export function RailHead({ theme, open, onToggle }: { theme: PanelTheme; open: b
   return (
     <div className="rail-head">
       {open ? (
-        <span className="rail-brand">
+        <span className={theme.wordmark ? "rail-brand" : "rail-brand own"}>
           {logo ? <img key={logo} className={theme.wordmark ? "iso" : undefined} src={logo} alt={theme.wordmark ? "" : theme.name} onError={() => setBroken(logo)} /> : null}
           {theme.wordmark || !logo ? <span className="clip">{theme.name}</span> : null}
         </span>

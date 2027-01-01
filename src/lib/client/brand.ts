@@ -234,7 +234,7 @@ export function brandTheme(payload: unknown, provider = "tu proveedor", served: 
     night,
     "night-ink": nightInk,
     "night-muted": readable(mix(nightInk, night, 0.2), [night], 4.5),
-    "night-hi": [accent, main].find((color) => contrast(color, night) >= 4.5) ?? readable(accent, [night], 4.5),
+    "night-hi": [accent, main].find((color) => contrast(color, night) >= 4.5) ?? nightInk,
     ...SYSTEM_VARS,
     selected,
     "on-selected": textOn(selected, surface),
