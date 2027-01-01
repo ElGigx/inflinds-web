@@ -1328,9 +1328,9 @@ function Panel(props: PanelProps) {
   const apps: HomeEntry[] = reachable.filter((entry) => (trade ? isTrade(entry.key) : true) && entry.key !== (member ? "chat" : third)).map((entry) => ({ ...entry, count: tally[entry.key], late: lateParts[entry.key] }));
   if (!trade && !member && teamRoot !== null && apps.some((entry) => entry.key === "payments")) apps.push({ key: "credits" as PanelTab, label: "Créditos", icon: "money" });
   const openApp = (key: PanelTab) => {
-    if ((key as string) !== "credits") return goTo(key);
-    goTo("payments");
-    setPayScope("credits");
+    const credits = (key as string) === "credits";
+    if (credits || key === "payments") setPayScope(credits ? "credits" : "due");
+    goTo(credits ? "payments" : key);
   };
   const [paired, setPaired] = useState<{ owner: string; pair: string[] } | null>(null);
   const appKeys = known ? homeGroups(apps).flatMap((group) => group.items.map((entry) => entry.key as string)) : [];
