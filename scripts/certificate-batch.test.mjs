@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { applyShared, batchCost, failureKind, newRow, pasteSheet, repeated, roomProblem, rowProblem, sheetDay, unsent, confirmDuplicate, judge, sendable, sheetLines, sheetText } from "../src/lib/client/certificate-batch.ts";
+import { applyShared, batchCost, failureKind, newRow, pasteSheet, repeated, roomProblem, rowProblem, sheetDay, unsent, confirmDuplicate, judge, sendable, sheetLines, sheetText, settle } from "../src/lib/client/certificate-batch.ts";
 
 const file = (name, size = 100) => ({ name, size, type: "application/pdf" });
 const rows = () => [newRow(file("uno.pdf"), "a", "2026-12-30"), newRow(file("dos.pdf", 300), "b", "2026-12-30")];
@@ -81,4 +81,24 @@ test("importing the same sheet again sends nothing unless a row is opted in", ()
   assert.equal(sendable(judge([{ ...filled[0], another: true }, filled[1]], saved, issuing)).length, 1);
   assert.equal(sendable(judge([{ ...filled[0], state: "unsure" }], saved, issuing)).length, 1);
   assert.deepEqual(failureKind(403, undefined), { state: "failed", stop: true });
+});
+
+test("a repeat stays out after its twin was sent", () => {
+  const [first, second] = pasteSheet(rows(), "uno.pdf;1;Ana;Curso;30/12/2026\ndos.pdf;1;Ana;Curso;30/12/2026").rows;
+  assert.equal(sendable(judge([{ ...first, state: "done" }, second], [], issuing)).length, 0);
+});
+
+test("editing one field keeps the errors of the others", () => {
+  const [row] = pasteSheet(rows(), "uno.pdf;1;Ana;Curso;01/12/2026;31/02/2027;Otra", companies).rows;
+  const named = settle(row, { recipient_name: "Eva" });
+  assert.deepEqual(Object.keys(named.issues), ["expires_at", "issuer_id"]);
+  assert.deepEqual(Object.keys(settle(named, { expires_at: "" }).issues), ["issuer_id"]);
+  assert.deepEqual(Object.keys(applyShared([named], { issuer_id: "7" })[0].issues), ["expires_at"]);
+});
+
+test("headings still count with trailing cells, unknown ones are said and a missing date is warned", () => {
+  const out = pasteSheet(rows(), "nombre;documento;Fecha de emisión\nAna;1;01/12/2026;\nEva;2;01/12/2026;");
+  assert.deepEqual([out.rows[0].recipient_name, out.rows[0].document_number], ["Ana", "1"]);
+  assert.match(out.dropped[0].reason, /Fecha de emisión/);
+  assert.match(out.rows[0].warn, /no trae la expedición: queda 30\/12\/2026/);
 });

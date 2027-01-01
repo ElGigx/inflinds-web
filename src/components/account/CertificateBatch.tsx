@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import { applyShared, batchCost, BATCH_LIMIT, confirmDuplicate, editable, failureKind, judge, newRow, pasteSheet, roomProblem, rowProblem, sendable, sheetText, unsent, type BatchRow, type Dropped, type Level, type Shared } from "@/lib/client/certificate-batch";
+import { applyShared, batchCost, BATCH_LIMIT, confirmDuplicate, editable, failureKind, judge, newRow, pasteSheet, roomProblem, rowProblem, sendable, settle, sheetText, unsent, type BatchRow, type Dropped, type Level, type Shared } from "@/lib/client/certificate-batch";
 import { roomLeft, shortDay, type CertificatePage, type Company } from "@/lib/client/certificates";
 import { ApiError } from "@/lib/client/session";
 import type { PanelAccess } from "./parts";
@@ -42,7 +42,7 @@ function Summary({ row, reason, children }: { row: BatchRow; reason?: string; ch
   return (
     <span className="body">
       <b className="clip">{row.recipient_name || row.file.name}</b>
-      <span className="mute small clip">{[row.document_number, row.achievement_name, row.expires_at ? `Vence ${shortDay(row.expires_at)}` : "Sin vencimiento"].filter(Boolean).join(" · ")}</span>
+      <span className="mute small">{[row.document_number, row.achievement_name, row.issued_at ? `Expedido ${shortDay(row.issued_at)}` : "", row.expires_at ? `Vence ${shortDay(row.expires_at)}` : "Sin vencimiento"].filter(Boolean).join(" · ")}</span>
       <span className="mute small clip">{row.file.name}</span>
       {reason ? <span className="small strong">{reason}</span> : null}
       {children}
@@ -71,7 +71,7 @@ export default function CertificateBatch({ access, base, page, companies, today,
   const room = roomLeft(page.storage);
 
   const patch = (key: string, change: Partial<BatchRow>) => setRows((current) => current.map((row) => (row.key === key ? { ...row, ...change } : row)));
-  const edit = (key: string, change: Partial<BatchRow>) => patch(key, { ...change, state: "ready", error: "", duplicate: false, confirm: false, issue: "", warn: "", another: false });
+  const edit = (key: string, change: Partial<BatchRow>) => setRows((current) => current.map((row) => (row.key === key ? settle(row, { ...change, state: "ready", error: "", duplicate: false, confirm: false, warn: "", another: false }) : row)));
 
   function choose(files: FileList | null) {
     const chosen = Array.from(files ?? []);
@@ -235,6 +235,16 @@ export default function CertificateBatch({ access, base, page, companies, today,
                           <Field label="Expedición" type="date" value={row.issued_at} onChange={(issued_at) => edit(row.key, { issued_at })} />
                           <Field label="Vencimiento" type="date" value={row.expires_at} onChange={(expires_at) => edit(row.key, { expires_at })} />
                         </div>
+                        {row.issues?.expires_at ? (
+                          <button type="button" className="link" onClick={() => edit(row.key, { expires_at: "" })}>
+                            Dejar sin vencimiento
+                          </button>
+                        ) : null}
+                        {row.issues?.issuer_id ? (
+                          <button type="button" className="link" onClick={() => edit(row.key, { issuer_id: "" })}>
+                            Dejar sin empresa
+                          </button>
+                        ) : null}
                         <button type="button" className="link" onClick={() => setRows(rows.filter((other) => other.key !== row.key))}>
                           Quitar de la tanda
                         </button>

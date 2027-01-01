@@ -11,12 +11,21 @@ export interface BatchRow extends Draft {
   error: string;
   duplicate?: boolean;
   confirm?: boolean;
-  issue?: string;
+  issues?: Issues;
   warn?: string;
   another?: boolean;
 }
 
 export const confirmDuplicate = (rows: BatchRow[], key: string): BatchRow[] => rows.map((row) => (row.key === key ? { ...row, state: "ready", error: "", duplicate: false, confirm: true } : row));
+
+export type Issues = Partial<Record<"issued_at" | "expires_at" | "issuer_id" | "match", string>>;
+
+export function settle(row: BatchRow, change: Partial<BatchRow>): BatchRow {
+  const issues = { ...row.issues };
+  for (const field of ["issued_at", "expires_at", "issuer_id"] as const) if (field in change) delete issues[field];
+  if ("document_number" in change || "recipient_name" in change) delete issues.match;
+  return { ...row, ...change, issues };
+}
 
 export type Shared = Partial<Pick<Draft, "achievement_name" | "issuer_id" | "issued_at" | "expires_at">>;
 
@@ -123,11 +132,21 @@ function companyOf(value: string, companies: Company[]): Company | undefined {
 
 export function pasteSheet(rows: BatchRow[], text: string, companies: Company[] = []): SheetResult {
   const lines = sheetLines(text);
+  const dropped: Dropped[] = [];
   let columns: (Column | undefined)[] | null = null;
-  const titled = (lines[0]?.cells ?? []).map((title) => HEADINGS.find(([pattern]) => pattern.test(plain(title)))?.[1]);
-  if (titled.filter(Boolean).length > 1 || /^(archivo|documento|numero|cedula)$/.test(plain(lines[0]?.cells[0] ?? ""))) {
-    lines.shift();
-    if (titled.filter(Boolean).length > 1 && lines.every(({ cells }) => cells.length <= titled.length)) columns = titled;
+  const titles = lines[0]?.cells ?? [];
+  const titled = titles.map((title) => HEADINGS.find(([pattern]) => pattern.test(plain(title)))?.[1]);
+  const known = titled.filter(Boolean).length;
+  if (known > 1 || /^(archivo|documento|numero|cedula)$/.test(plain(titles[0] ?? ""))) {
+    const heading = lines.shift()!;
+    const filled = titles.filter(Boolean).length;
+    const inOrder = [ORDER, ["file", ...ORDER] as Column[]].some((order) => filled === known && titled.slice(0, known).every((column, at) => column === order[at]));
+    if (known > 1 && !inOrder) {
+      columns = titled;
+      titles.forEach((title, at) => {
+        if (title && !titled[at]) dropped.push({ line: heading.line, reason: `No reconocimos la columna «${title}»: no se usó.` });
+      });
+    }
   }
   const names = new Map<string, string[]>();
   for (const row of rows) names.set(plain(row.file.name), [...(names.get(plain(row.file.name)) ?? []), row.key]);
@@ -135,7 +154,6 @@ export function pasteSheet(rows: BatchRow[], text: string, companies: Company[] 
   const order: (Column | undefined)[] = columns ?? (byName ? ["file", ...ORDER] : ORDER);
   const open = rows.filter(editable);
   const patches = new Map<string, Partial<BatchRow>>();
-  const dropped: Dropped[] = [];
   let badDates = 0;
   lines.forEach(({ line, cells }, at) => {
     const values: Partial<Record<Column, string>> = {};
@@ -148,56 +166,55 @@ export function pasteSheet(rows: BatchRow[], text: string, companies: Company[] 
       return;
     }
     if (patches.has(keys[0])) {
-      patches.set(keys[0], { ...patches.get(keys[0]), issue: "La hoja trae dos filas para este archivo." });
+      patches.set(keys[0], { ...patches.get(keys[0]), issues: { ...patches.get(keys[0])?.issues, match: "La hoja trae dos filas para este archivo." } });
       dropped.push({ line, reason: `Segunda fila para «${values.file ?? ""}».` });
       return;
     }
-    const issues: string[] = [];
+    const issues: Issues = {};
     const warnings: string[] = [];
     const patch: Partial<BatchRow> = {};
     for (const field of ["document_number", "recipient_name", "achievement_name"] as const) if (values[field]) patch[field] = values[field];
     for (const [field, label] of [["issued_at", "expedición"], ["expires_at", "vencimiento"]] as const) {
       const value = values[field];
-      if (value === undefined) continue;
-      if (!value) {
-        if (field === "issued_at") warnings.push("La hoja no trae la expedición: queda la que ya tenía.");
-        continue;
-      }
+      if (!value) continue;
       const day = sheetDay(value);
       patch[field] = day ?? "";
       if (!day) {
         badDates += 1;
-        issues.push(`La fecha de ${label} «${value}» no se entendió: usa día/mes/año.`);
+        issues[field] = `La fecha de ${label} «${value}» no se entendió: usa día/mes/año.`;
       }
     }
+    if (!values.issued_at) warnings.push("missing-issue-date");
     if (values.company) {
       const company = companyOf(values.company, companies);
       patch.issuer_id = company ? String(company.id) : "";
-      if (!company) issues.push(`No encontramos la empresa «${values.company}».`);
+      if (!company) issues.issuer_id = `No encontramos la empresa «${values.company}».`;
     }
     if (!byName) {
-      if (lines.length !== open.length) issues.push(`La hoja trae ${lines.length} filas y hay ${open.length} archivos: no se sabe cuál es cuál.`);
+      if (lines.length !== open.length) issues.match = `La hoja trae ${lines.length} filas y hay ${open.length} archivos: no se sabe cuál es cuál.`;
       else warnings.push("Se llenó por el orden: comprueba que sea su archivo.");
-    } else if (keys.length > 1) issues.push("Hay dos archivos con este nombre.");
-    patches.set(keys[0], { ...patch, issue: issues.join(" "), warn: warnings.join(" ") });
+    } else if (keys.length > 1) issues.match = "Hay dos archivos con este nombre.";
+    patches.set(keys[0], { ...patch, issues, warn: warnings.join(" ") });
   });
   let filled = 0;
   const next = rows.map((row) => {
     const patch = patches.get(row.key);
     if (!patch || !editable(row)) return row;
     filled += 1;
-    return { ...row, ...patch, state: "ready" as const, error: "", duplicate: false, another: false };
+    const issued = (patch.issued_at ?? row.issued_at).split("-").reverse().join("/");
+    const warn = patch.warn?.replace("missing-issue-date", `La hoja no trae la expedición: queda ${issued}.`);
+    return { ...row, ...patch, warn, state: "ready" as const, error: "", duplicate: false, another: false };
   });
   return { rows: next, filled, badDates, dropped };
 }
 
 export function applyShared(rows: BatchRow[], shared: Shared): BatchRow[] {
   const patch = Object.fromEntries(Object.entries(shared).filter(([, value]) => value)) as Shared;
-  return rows.map((row) => (editable(row) ? { ...row, ...patch } : row));
+  return rows.map((row) => (editable(row) ? settle(row, patch) : row));
 }
 
 export function rowProblem(row: BatchRow, issuing: Issuing | undefined): string | null {
-  return row.issue || (certificateProblem(row) ?? lengthProblem(row) ?? missingField(row, issuing) ?? uploadProblem(row.file, issuing?.max_file_bytes));
+  return Object.values(row.issues ?? {}).join(" ") || (certificateProblem(row) ?? lengthProblem(row) ?? missingField(row, issuing) ?? uploadProblem(row.file, issuing?.max_file_bytes));
 }
 
 function lengthProblem(row: BatchRow): string | null {
@@ -213,10 +230,11 @@ export function repeated(rows: BatchRow[], saved: Certificate[]): Map<string, st
   const found = new Map<string, string>();
   const before = new Set(saved.map(identity));
   const seen = new Set<string>();
-  for (const row of unsent(rows)) {
+  for (const row of [...rows].sort((one, two) => Number(two.state === "done") - Number(one.state === "done"))) {
     if (!row.document_number.trim() || !row.achievement_name.trim()) continue;
     const mark = identity(row);
-    if (before.has(mark)) found.set(row.key, "Ya hay un certificado con este documento, certificación y fecha.");
+    if (row.state === "done") seen.add(mark);
+    else if (before.has(mark)) found.set(row.key, "Ya hay un certificado con este documento, certificación y fecha.");
     else if (seen.has(mark)) found.set(row.key, "Está repetido en esta tanda.");
     seen.add(mark);
   }
