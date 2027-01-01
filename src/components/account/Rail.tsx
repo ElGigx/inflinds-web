@@ -15,12 +15,14 @@ const GRACE = 180;
 
 export function RailHead({ theme, open, onToggle }: { theme: PanelTheme; open: boolean; onToggle: () => void }) {
   const label = open ? "Contraer menú" : "Expandir menú";
+  const [broken, setBroken] = useState("");
+  const logo = theme.logo === broken ? null : theme.logo;
   return (
     <div className="rail-head">
       {open ? (
         <span className="rail-brand">
-          {theme.logo ? <img className={theme.wordmark ? "iso" : undefined} src={theme.logo} alt={theme.wordmark ? "" : theme.name} /> : null}
-          {theme.wordmark || !theme.logo ? <span className="clip">{theme.name}</span> : null}
+          {logo ? <img key={logo} className={theme.wordmark ? "iso" : undefined} src={logo} alt={theme.wordmark ? "" : theme.name} onError={() => setBroken(logo)} /> : null}
+          {theme.wordmark || !logo ? <span className="clip">{theme.name}</span> : null}
         </span>
       ) : null}
       <button type="button" className="rail-toggle" aria-expanded={open} aria-label={label} title={label} onClick={onToggle}>

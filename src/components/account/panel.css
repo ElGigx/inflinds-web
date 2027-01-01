@@ -349,6 +349,8 @@ html:has(.cp) {
 .cp .finder.open .found{max-height:30dvh;margin:0}
 .cp .top .where{font-size:14px;font-weight:700;color:var(--cp-muted)}
 .cp .top .brand{flex:none}
+.cp .top .brand.own{flex:0 1 auto}
+.cp .top :is(.burger,.top-end){flex:none}
 @media(min-width:768px){.cp .modal.pop::backdrop{background:transparent}.cp .modal.pop{box-shadow:0 0 0 1px var(--cp-edge),0 8px 24px color-mix(in srgb,var(--cp-ink) 18%,transparent)}}
 @media(max-width:767px){
 .cp:has(.finder.open) :is(.top,.main-nav){visibility:hidden}
@@ -730,6 +732,7 @@ html:has(.cp) {
 @media(min-width:768px){
 .cp.with-nav .burger,.cp.with-nav .top .brand{display:none}
 .cp.with-nav .top{padding-left:calc(var(--side) + 12px)}
+.cp.with-nav:not(.rail-open) .top .brand.own{display:inline-flex}
 .cp.with-nav .main-nav{display:flex;flex-direction:column;top:0;left:0;bottom:0;z-index:6;padding:6px 10px 12px;border:0;border-radius:0;background:var(--cp-bg)}
 .cp .main-nav .rail-more{display:flex;flex:1;flex-direction:column;gap:2px;min-height:0;margin-top:8px}
 .cp .rail-foot{display:grid;gap:2px;margin-top:auto}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import ClientPanel from "@/components/account/ClientPanel";
 import { POPUP_FIT } from "@/lib/account-popup";
+import { BRAND_FONTS } from "@/lib/client/brand-fonts";
 import { panelHost } from "@/lib/client/panel-host";
 import { ACCOUNT_HOME } from "@/lib/merez";
 
@@ -20,7 +21,7 @@ export default async function AccountPage() {
   return (
     <>
       <style>{HIDE_CHROME + POPUP_FIT}</style>
-      <ClientPanel theme={theme} address={client} accountHome={ACCOUNT_HOME} />
+      <ClientPanel theme={theme} fonts={BRAND_FONTS} address={client} accountHome={ACCOUNT_HOME} />
     </>
   );
 }

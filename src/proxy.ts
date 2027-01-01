@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import accountScript from "@/lib/account-script.json";
+import { MEDIA_ORIGIN } from "@/lib/client/brand";
 
 const TURNSTILE = "https://challenges.cloudflare.com";
 
@@ -26,7 +27,7 @@ export function proxy(request: NextRequest) {
     "default-src 'self'",
     `script-src ${sources.join(" ")}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https://media.merez.co",
+    `img-src 'self' data: blob: ${MEDIA_ORIGIN}`,
     "font-src 'self' data:",
     `connect-src 'self' ${api} ${TURNSTILE}${dev ? " ws: http://127.0.0.1:* http://localhost:*" : ""}`,
     `frame-src blob: ${TURNSTILE}`,

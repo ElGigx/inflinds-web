@@ -170,9 +170,9 @@ function Brand({ theme }: { theme: PanelTheme }) {
   const [broken, setBroken] = useState("");
   const logo = theme.logo === broken ? null : theme.logo;
   return (
-    <span className="brand">
-      {logo ? <img className={theme.wordmark ? undefined : "logo"} src={logo} alt={theme.wordmark ? "" : theme.name} onError={() => setBroken(logo)} /> : null}
-      {theme.wordmark || !logo ? theme.name : null}
+    <span className={theme.wordmark ? "brand" : "brand own"}>
+      {logo ? <img key={logo} className={theme.wordmark ? undefined : "logo"} src={logo} alt={theme.wordmark ? "" : theme.name} onError={() => setBroken(logo)} /> : null}
+      {theme.wordmark ? theme.name : logo || !theme.name ? null : <span className="clip">{theme.name}</span>}
     </span>
   );
 }

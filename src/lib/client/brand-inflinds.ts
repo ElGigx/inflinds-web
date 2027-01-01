@@ -1,4 +1,4 @@
-import { brandTheme, SYSTEM_VARS, themeVars, type PanelTheme } from "./brand.ts";
+import { brandTheme, MEDIA_ORIGIN, readBrand, SYSTEM_VARS, themeVars, type PanelTheme } from "./brand.ts";
 
 export const INFLINDS_THEME: PanelTheme = {
   name: "Inflinds",
@@ -90,6 +90,21 @@ export function panelTheme(source: string | undefined, served: Record<string, st
   } catch {
     return brandTheme(null);
   }
+}
+
+function allowedLogo(url: string | null): string | null {
+  return url && (url.startsWith("/") || url.startsWith(`${MEDIA_ORIGIN}/`)) ? url : null;
+}
+
+export function businessTheme(base: PanelTheme, payload: unknown, name: string | null, served: Record<string, string> = {}): PanelTheme {
+  const brand = readBrand(payload);
+  const colored = brand.color !== null || brand.action_color !== null;
+  const themed = colored ? brandTheme(payload, base.provider, served) : base;
+  return { ...themed, name: brand.name ?? name ?? "Tu cuenta", provider: base.provider, logo: allowedLogo(colored ? themed.logo : brand.logo.url), wordmark: false };
+}
+
+export function waitingTheme(base: PanelTheme): PanelTheme {
+  return { ...base, name: "", logo: null, wordmark: false };
 }
 
 export function foreignHost(home: string): boolean {

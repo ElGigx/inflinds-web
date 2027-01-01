@@ -7,7 +7,7 @@ import { readAssistant } from "@/lib/client/assistant";
 import { returningTopUp } from "@/lib/client/credits";
 import { accountSection, captured, classifyAccount, withoutEntryParams, type AccountSection } from "@/lib/client/entry";
 import type { PanelTheme } from "@/lib/client/brand";
-import { INFLINDS_THEME } from "@/lib/client/brand-inflinds";
+import { businessTheme, INFLINDS_THEME, waitingTheme } from "@/lib/client/brand-inflinds";
 import { changesProblem, CHANGES_MAX, waitOf } from "@/lib/client/projects";
 import { fileLink } from "@/lib/client/request-types";
 import { joinWorks } from "@/lib/client/works";
@@ -79,6 +79,7 @@ interface Business {
   name: string | null;
   link?: Link | null;
   role?: string;
+  brand?: unknown;
 }
 
 let opening: Promise<Outcome> | null = null;
@@ -170,7 +171,7 @@ function readDraft(stored: string | null, who: string): { chat: string; field: s
   return { chat: "", field: "" };
 }
 
-export default function ClientPanel({ theme = INFLINDS_THEME, address = false, accountHome = "" }: { theme?: PanelTheme; address?: boolean; accountHome?: string }) {
+export default function ClientPanel({ theme = INFLINDS_THEME, fonts, address = false, accountHome = "" }: { theme?: PanelTheme; fonts?: Record<string, string>; address?: boolean; accountHome?: string }) {
   const [partner, setPartner] = useState("");
   const entered = useRef(false);
   const [client, setClient] = useState<Client | null>(null);
@@ -417,7 +418,7 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
 
   if (!client) {
     return (
-      <Shell theme={theme} menu={null}>
+      <Shell theme={!address && theme.wordmark ? waitingTheme(theme) : theme} menu={null}>
         <Loading />
       </Shell>
     );
@@ -451,6 +452,7 @@ export default function ClientPanel({ theme = INFLINDS_THEME, address = false, a
     <Panel
       key={portalUser?.email ?? ""}
       theme={partner ? { ...theme, provider: partner } : theme}
+      fonts={fonts}
       central={address ? accountHome : null}
       access={access}
       signer={portalUser?.name ?? ""}
@@ -527,6 +529,7 @@ interface PanelProps {
   carried: string;
   keepTyped: (text: string) => void;
   theme: PanelTheme;
+  fonts?: Record<string, string>;
   central: string | null;
   access: PanelAccess;
   signer: string;
@@ -621,8 +624,9 @@ function Consent({ access, pending, resolve, logout }: { access: PanelAccess; pe
 }
 
 function Panel(props: PanelProps) {
-  const { access, outcome, person, businesses, siteId, tab, section, requestView, theme } = props;
-  const provider = theme.provider;
+  const { access, outcome, person, businesses, siteId, tab, section, requestView } = props;
+  const host = props.theme;
+  const provider = host.provider;
   const [confirmed, setConfirmed] = useState(0);
   const currentSite = useRef(siteId);
   useEffect(() => {
@@ -1244,6 +1248,15 @@ function Panel(props: PanelProps) {
       return { key: String(item.key), label: item.label, icon: item.icon, current: !section && shownTab === item.key, run: () => (service ? showService(service.key) : pick(item.key as Tab)) };
     }),
   }));
+  const swappable = props.central === null && host.wordmark;
+  const opened = outcome === null || outcome.kind === "ready";
+  const theme = !swappable
+    ? host
+    : !outcome && !props.bootError && businesses === null
+      ? waitingTheme(host)
+      : opened && business?.brand
+        ? businessTheme(host, business.brand, business.name, props.fonts)
+        : host;
   const dock =
     main || plus ? (
       <div className="dock-row">
@@ -1676,7 +1689,7 @@ function Panel(props: PanelProps) {
       frame={frame}
       theme={theme}
       menu={menu}
-      place={(businesses?.length ?? 0) > 1 ? (business?.name ?? `Negocio ${siteId}`) : ""}
+      place={theme === host && (businesses?.length ?? 0) > 1 ? (business?.name ?? `Negocio ${siteId}`) : ""}
       nav={{
         entries: bar,
         current: section ? null : ended ? (activeKey(entries, shownTab) as Tab) : bar.some((entry) => entry.key === shownTab) ? shownTab : null,

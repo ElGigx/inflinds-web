@@ -19,6 +19,8 @@ export interface PanelTheme {
   vars: Record<string, string>;
 }
 
+export const MEDIA_ORIGIN = "https://media.merez.co";
+
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
 const FAMILY = /^[a-z][a-z0-9]*(?:[ -][a-z0-9]+){0,7}$/i;
 const SYSTEM = 'system-ui, -apple-system, "Segoe UI", sans-serif';
