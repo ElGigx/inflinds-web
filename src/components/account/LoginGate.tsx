@@ -16,7 +16,7 @@ let finishing: Promise<Outcome> | null = null;
 
 function ClientEntry({ theme, client, accountHome, message, closed, active, reached }: { theme: PanelTheme; client: Client | null; accountHome: string; message: string; closed: boolean; active: boolean; reached: boolean }) {
   const [busy, setBusy] = useState(false);
-  const note = message || (closed ? "Tu sesión en esta dirección se cerró. Entra de nuevo; si no puedes, escribe a quien te atiende." : "");
+  const note = message || (closed && active ? "Tu sesión en esta dirección se cerró. Entra de nuevo; si no puedes, escribe a quien te atiende." : "");
 
   useEffect(() => {
     const restore = () => setBusy(false);
@@ -49,7 +49,7 @@ function ClientEntry({ theme, client, accountHome, message, closed, active, reac
             </button>
           </>
         ) : reached ? (
-          <p className="mute">Esta dirección no tiene un panel activo en este momento.</p>
+          <p className="mute">Esta dirección no tiene un panel activo en este momento. Escribe a quien te atiende.</p>
         ) : (
           <>
             <p className="mute">No hubo respuesta. Espera un momento e inténtalo de nuevo.</p>
