@@ -14,7 +14,7 @@ const WATCH_MS = 200;
 
 let finishing: Promise<Outcome> | null = null;
 
-function ClientEntry({ theme, client, accountHome, message, closed, active }: { theme: PanelTheme; client: Client | null; accountHome: string; message: string; closed: boolean; active: boolean }) {
+function ClientEntry({ theme, client, accountHome, message, closed, active, reached }: { theme: PanelTheme; client: Client | null; accountHome: string; message: string; closed: boolean; active: boolean; reached: boolean }) {
   const [busy, setBusy] = useState(false);
   const note = message || (closed ? "Tu sesión en esta dirección se cerró. Entra de nuevo; si no puedes, escribe a quien te atiende." : "");
 
@@ -32,7 +32,7 @@ function ClientEntry({ theme, client, accountHome, message, closed, active }: { 
             <span>{note}</span>
           </p>
         ) : null}
-        <h1>{active ? "Entra a tu cuenta" : "Sin panel activo"}</h1>
+        <h1>{active ? "Entra a tu cuenta" : reached ? "Sin panel activo" : "No pudimos cargar tu panel"}</h1>
         {active ? (
           <>
             <p className="mute">Confirmas quién eres en la Cuenta Inflinds y vuelves aquí.</p>
@@ -48,15 +48,22 @@ function ClientEntry({ theme, client, accountHome, message, closed, active }: { 
               Entrar
             </button>
           </>
-        ) : (
+        ) : reached ? (
           <p className="mute">Esta dirección no tiene un panel activo en este momento.</p>
+        ) : (
+          <>
+            <p className="mute">No hubo respuesta. Espera un momento e inténtalo de nuevo.</p>
+            <button type="button" className="act" onClick={() => window.location.reload()}>
+              Intentar de nuevo
+            </button>
+          </>
         )}
       </div>
     </Shell>
   );
 }
 
-export default function LoginGate({ theme, address, active, accountHome }: { theme: PanelTheme; address: boolean; active: boolean; accountHome: string }) {
+export default function LoginGate({ theme, address, active, reached, accountHome }: { theme: PanelTheme; address: boolean; active: boolean; reached: boolean; accountHome: string }) {
   const [route, setRoute] = useState<LoginRoute | null>(null);
   const [message, setMessage] = useState("");
   const [local, setLocal] = useState<Client | null>(null);
@@ -157,7 +164,7 @@ export default function LoginGate({ theme, address, active, accountHome }: { the
   }
 
   if (address && (route === "sdk" || message)) {
-    return <ClientEntry theme={theme} client={local} accountHome={accountHome} message={message} closed={closed} active={active} />;
+    return <ClientEntry theme={theme} client={local} accountHome={accountHome} message={message} closed={closed} active={active} reached={reached} />;
   }
 
   if (address) {

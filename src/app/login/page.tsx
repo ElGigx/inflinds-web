@@ -16,11 +16,11 @@ export const dynamic = "force-dynamic";
 const HIDE_CHROME = "[data-site-chrome]{display:none!important}main{min-height:100dvh}";
 
 export default async function LoginPage() {
-  const { theme, client, active } = await panelHost();
+  const { theme, client, active, reached } = await panelHost();
   return (
     <>
       <style>{HIDE_CHROME + POPUP_FIT}</style>
-      <LoginGate theme={theme} address={client} active={active} accountHome={ACCOUNT_HOME} />
+      <LoginGate theme={theme} address={client} active={active} reached={reached} accountHome={ACCOUNT_HOME} />
     </>
   );
 }

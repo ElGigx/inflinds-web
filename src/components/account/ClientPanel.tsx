@@ -13,7 +13,7 @@ import { fileLink } from "@/lib/client/request-types";
 import { joinWorks } from "@/lib/client/works";
 import { keepPlace, readPlace, resumePlace, writePlace, type Place } from "@/lib/client/place";
 import { attention, navEntries, partnerText, searchNames, searchPanel, serviceLook, type AttentionTarget, type Found, type NavEntry, type PanelTab } from "@/lib/client/panel";
-import { areaOf, barEntries, countOpening, createOptions, dailyRank, destinations, homeGroups, menuItems, readPrefs, writePrefs, type HomeEntry, type Prefs, type Store } from "@/lib/client/panel-bar";
+import { areaOf, barEntries, countOpening, createOptions, dailyRank, destinations, homeGroups, menuItems, onlyService, readPrefs, writePrefs, type HomeEntry, type Prefs, type Store } from "@/lib/client/panel-bar";
 import { activeKey, customerName, quoteName, quotesPath, readParts, tabAllowed, type Customer, type CustomerPage, type QuotePage } from "@/lib/client/work-parts";
 import { underDocument } from "@/lib/client/documents";
 import { capitalized, chooseSite, endedText, linkEnded, products, readIncluded, returnedPayment, troubled, type Link, type LinkedService, type Overview, type ProjectStart, type RequestRow } from "@/lib/client/rules";
@@ -1273,7 +1273,7 @@ function Panel(props: PanelProps) {
     ...railExtras(reachable, bar.map((entry) => entry.key), own.added).map((entry) => ({ key: entry.key as string, label: entry.label, icon: entry.icon, current: shownTab === entry.key && !section, run: () => pick(entry.key) })),
     ...items.services.map((service) => ({ key: service.key, label: service.name, icon: serviceLook(service).icon, current: false, run: () => showService(service.key) })),
   ];
-  const railGroups = homeGroups([
+  const grouped = homeGroups([
     ...items.parts,
     ...items.services.map((service) => ({ key: service.key, label: service.name, icon: serviceLook(service).icon, area: serviceLook(service).area })),
   ] as HomeEntry[]).map((group) => ({
@@ -1285,6 +1285,7 @@ function Panel(props: PanelProps) {
       return { key: String(item.key), label: item.label, icon: item.icon, current: !section && shownTab === item.key, run: () => (service ? showService(service.key) : pick(item.key as Tab)) };
     }),
   }));
+  const railGroups = onlyService(grouped) ? grouped[0].items.map((item) => ({ key: item.key, label: item.label, icon: item.icon, items: [item] })) : grouped;
   const swappable = props.central === null && host.wordmark;
   const opened = outcome === null || outcome.kind === "ready";
   const theme = !swappable
@@ -1325,6 +1326,12 @@ function Panel(props: PanelProps) {
   };
   const lateParts: Partial<Record<PanelTab, boolean>> = { payments: view?.pending.some((row) => row.overdue === true && !row.review), certificates: (dues.data?.expired.length ?? 0) > 0 };
   const apps: HomeEntry[] = reachable.filter((entry) => (trade ? isTrade(entry.key) : true) && entry.key !== (member ? "chat" : third)).map((entry) => ({ ...entry, count: tally[entry.key], late: lateParts[entry.key] }));
+  if (!trade && !member && teamRoot !== null && apps.some((entry) => entry.key === "payments")) apps.push({ key: "credits" as PanelTab, label: "Créditos", icon: "money" });
+  const openApp = (key: PanelTab) => {
+    if ((key as string) !== "credits") return goTo(key);
+    goTo("payments");
+    setPayScope("credits");
+  };
   const [paired, setPaired] = useState<{ owner: string; pair: string[] } | null>(null);
   const appKeys = known ? homeGroups(apps).flatMap((group) => group.items.map((entry) => entry.key as string)) : [];
   const pairDue = appKeys.length > 6 && paired?.owner !== owner;
@@ -1402,7 +1409,7 @@ function Panel(props: PanelProps) {
           pair={pair}
           lead={lead}
           area={certificatesArea}
-          onApp={goTo}
+          onApp={openApp}
           onNew={onCreate}
           may={{ certificate: Boolean(addCertificate), quote: canQuote, customer: Boolean(counted.data?.can?.create) }}
           onSearch={() => {
@@ -1531,7 +1538,7 @@ function Panel(props: PanelProps) {
   } else if (member && root && siteId !== null && first && daily) {
     body = (
       <div className="panel-view" id="view" key={root}>
-        {shownTab === "today" ? (todayBody ?? <Loading />) : <HomeApps apps={apps} pair={pair} onApp={goTo} />}
+        {shownTab === "today" ? (todayBody ?? <Loading />) : <HomeApps apps={apps} pair={pair} onApp={openApp} />}
       </div>
     );
   } else if (member && root && siteId !== null && (granted.error || !first || !LISTS.includes(shownTab))) {
@@ -1620,7 +1627,7 @@ function Panel(props: PanelProps) {
             </button>
           ) : null}
           {props.returning && (props.returning.siteId === null || props.returning.siteId === siteId) ? <Confirming access={access} base={base} payKey={props.returning.key} onDone={refresh} /> : null}
-          {shared && shownTab === "home" ? <HomeApps apps={apps} pair={pair} onApp={goTo} /> : null}
+          {shared && shownTab === "home" ? <HomeApps apps={apps} pair={pair} onApp={openApp} /> : null}
           {shared && shownTab !== "chat" && shownTab !== "requests" ? null : shownTab === "chat" ? (
             <div className="list chat">
               {merezOn ? (
@@ -1754,7 +1761,7 @@ function Panel(props: PanelProps) {
                     provider={provider}
                     apps={[]}
                     pair={pair}
-                    onApp={goTo}
+                    onApp={openApp}
                     onPayments={() => goTo("payments")}
                     onWork={openWork}
                     onWorks={() => {
@@ -1776,7 +1783,7 @@ function Panel(props: PanelProps) {
                   provider={provider}
                   apps={shownTab === "home" ? apps : []}
                   pair={pair}
-                  onApp={goTo}
+                  onApp={openApp}
                   onPayments={() => goTo("payments")}
                   onWork={openWork}
                   onWorks={() => {

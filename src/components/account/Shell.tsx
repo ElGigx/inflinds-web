@@ -318,7 +318,14 @@ function Bar({ nav, open, onToggle, theme, menu }: { nav: NavData; open: boolean
       </ul>
       {menu ? (
         <div className="rail-more">
-          {(nav.groups ?? []).map((group) => (
+          {(nav.groups ?? []).map((group) => group.items.length === 1 ? (
+            <button key={group.key} type="button" className="fly-direct" data-group={group.key} data-fly={group.items[0].key} aria-current={!menu.section && group.items[0].current ? "page" : undefined} onClick={group.items[0].run}>
+              <span className="nav-icon">
+                <Icon name={group.items[0].icon} />
+              </span>
+              <span className="nav-label">{group.items[0].label}</span>
+            </button>
+          ) : (
             <Fly key={group.key} saved={peek && !menu.section && group.items.some((item) => item.current) ? peek : null} id={group.key} label={group.label} icon={<Icon name={group.icon} />} current={!menu.section && !(nav.rail?.extras ?? []).some((extra) => extra.current) && group.items.some((item) => item.current)}>
               {(close) => (
                 <ul className="choose">

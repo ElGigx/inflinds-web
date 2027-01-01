@@ -132,7 +132,13 @@ export function homeGroups(entries: HomeEntry[]): HomeGroup[] {
 }
 
 const inOrder = (entries: HomeEntry[]) => homeGroups(entries).flatMap((group) => group.items);
-const folded = (entries: HomeEntry[]): HomeSlot[] => homeGroups(entries).map((group) => (group.items.length === 1 ? { entry: group.items[0] } : { group }));
+export const onlyService = (groups: { key: string }[]): boolean => groups.length === 1 && groups[0].key === "service";
+
+function folded(entries: HomeEntry[]): HomeSlot[] {
+  const groups = homeGroups(entries);
+  const loose = onlyService(groups);
+  return groups.flatMap((group): HomeSlot[] => (loose || group.items.length === 1 ? group.items.map((entry) => ({ entry })) : [{ group }]));
+}
 
 export function sixFit(width: number): boolean {
   return width >= WIDE_PLACES * 88 + (WIDE_PLACES - 1) * 8;

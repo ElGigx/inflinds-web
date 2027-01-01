@@ -675,13 +675,13 @@ html:has(.cp) {
 .cp .rail-toggle:has(.rail-mark):not(:disabled):is(:hover,:focus-visible) .rail-panel{display:grid}
 }
 @media(min-width:768px){
-.cp .main-nav .fly>button{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:44px;padding:0 10px;border-radius:var(--cp-r-field);font-size:15px}
+.cp .main-nav .fly>button,.cp .main-nav .rail-more>.fly-direct{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:44px;padding:0 10px;border-radius:var(--cp-r-field);font-size:15px}
 .cp .main-nav .fly>button[aria-expanded="true"]{background:var(--cp-pick);color:var(--cp-ink)}
-.cp:not(.rail-open) .main-nav .fly>button{justify-content:center;padding:0}
+.cp:not(.rail-open) .main-nav .fly>button,.cp:not(.rail-open) .main-nav .rail-more>.fly-direct{justify-content:center;padding:0}
 .cp .fly .avatar{width:28px;height:28px;font-size:12px}
 .cp .fly-panel{position:fixed;left:var(--side);top:var(--top);bottom:12px;z-index:7;display:flex;flex-direction:column;gap:4px;width:264px;overflow-y:auto;padding:0 12px 12px;border-radius:24px;background:var(--cp-surface);box-shadow:0 0 0 1px var(--cp-edge),0 4px 12px color-mix(in srgb,var(--cp-ink) 8%,transparent)}
-.cp:not(.rail-open) .main-nav .fly>button .nav-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;transform:none;left:auto;top:auto}
-.cp .main-nav .fly>button[aria-current]{background:var(--cp-selected);color:var(--cp-on-selected)}
+.cp:not(.rail-open) .main-nav .fly>button .nav-label,.cp:not(.rail-open) .main-nav .rail-more>.fly-direct .nav-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;transform:none;left:auto;top:auto}
+.cp .main-nav .fly>button[aria-current],.cp .main-nav .rail-more>.fly-direct[aria-current]{background:var(--cp-selected);color:var(--cp-on-selected)}
 .cp .fly-head{display:flex;align-items:center;justify-content:space-between;min-height:56px;padding-left:8px}
 .cp .fly-head h2{margin:0;font-size:20px}
 .cp .main-nav .fly-panel ul{display:grid;grid-auto-flow:row;grid-auto-columns:auto;gap:2px;padding:0;margin:0;list-style:none;background:none;box-shadow:none}

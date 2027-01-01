@@ -82,9 +82,9 @@ export function TradeHome({ access, base, apps, pair, lead, area, certificates, 
     body = (
       <>
         <Action label="Nuevo certificado" onRun={may.certificate && onNew ? () => onNew("certificate") : null} />
-        <button type="button" className="soft lead-search" onClick={onSearch}>
+        <button type="button" className="soft lead-search" aria-label="Buscar certificado por documento, nombre o código" onClick={onSearch}>
           <Icon name="search" />
-          Buscar por documento, nombre o código
+          Buscar certificado
         </button>
         {certificates.error ? (
           <Failed error={certificates.error} retry={certificates.reload} />

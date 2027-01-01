@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import accountScript from "@/lib/account-script.json";
 import { MEDIA_ORIGIN } from "@/lib/client/brand";
+import { ownHost } from "@/lib/client/brand-inflinds";
+import { ACCOUNT_HOME } from "@/lib/merez";
 
 const TURNSTILE = "https://challenges.cloudflare.com";
 
@@ -12,7 +14,14 @@ function origin(value: string | undefined, fallback: string): string {
   }
 }
 
+const PANEL_PATHS = /^\/(login|account|auth\/google\/done)(\/|$)/;
+
 export function proxy(request: NextRequest) {
+  if (!PANEL_PATHS.test(request.nextUrl.pathname)) {
+    if (ownHost(request.headers.get("host") ?? "", ACCOUNT_HOME)) return NextResponse.next();
+    return NextResponse.redirect(new URL("/login/", `${request.headers.get("x-forwarded-proto") ?? "https"}://${request.headers.get("host")}`), 307);
+  }
+
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const dev = process.env.NODE_ENV === "development";
   const api = origin(process.env.NEXT_PUBLIC_MEREZ_API_URL, "https://api.merez.co");
@@ -49,5 +58,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/login/:path*", "/account/:path*", "/auth/google/done/:path*"],
+  matcher: ["/login/:path*", "/account/:path*", "/auth/google/done/:path*", { source: "/((?!_next/|.*\\.[a-zA-Z0-9]+$).*)", missing: [{ type: "host", value: "inflinds.com" }, { type: "host", value: "www.inflinds.com" }] }],
 };
