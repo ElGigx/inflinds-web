@@ -1254,7 +1254,7 @@ function Panel(props: PanelProps) {
     ? host
     : !outcome && !props.bootError && businesses === null
       ? waitingTheme(host)
-      : opened && business?.brand
+      : opened && business
         ? businessTheme(host, business.brand, business.name, props.fonts)
         : host;
   const dock =
