@@ -1758,6 +1758,23 @@ async function portal(size) {
   }
 }
 
+async function ownLink(size) {
+  const address = "https://panel.negocio.test/";
+  for (const [who, panel_url] of [["member", address], ["owner", address], ["member", null]]) {
+    const base = sample(SELLER_PARTS, {});
+    const me = { user: { name: "Ana Prueba", email: "ana@example.test" }, partner: { name: "Inflinds" }, businesses: [{ site_id: 1, name: "Negocio de ejemplo", role: who, panel_url }] };
+    const page = await open({ ...size, who, origin: SITE, ready: ".cp .panel-view, .cp [role=status]", reply: (method, path) => (path === "/me" ? [200, me] : base(method, path)) });
+    await wait(900);
+    const label = `${size.width} link ${who} ${panel_url ? "on" : "off"}`;
+    const found = await page.$$eval(".cp a", (nodes) => nodes.filter((node) => node.textContent.trim() === "Abrir mi panel").map((node) => ({ href: node.href, height: node.getBoundingClientRect().height })));
+    expect(found.length === (panel_url ? 1 : 0) && found.every((link) => link.href === address && link.height >= 44), `${label}: links ${JSON.stringify(found)}`);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${label}: overflow`);
+    report[label] = found;
+    await shot(page, `${size.width}-link-${who}-${panel_url ? "on" : "off"}`);
+    await page.context.close();
+  }
+}
+
 async function academy(size) {
   let page = await visit(size, ACADEMY_ORIGIN, ACADEMY_PARTS);
   await shot(page, `${size.width}-academy-home`);
@@ -1889,6 +1906,8 @@ try {
     await run("dark phone", () => themed(SIZES.phone, OWN, "dark"));
     await run("dark surfaces", () => surfaces(OWN, "dark"));
     await run("dark desktop", () => themed(SIZES.desktop, OWN, "dark"));
+  } else if (SET === "link") {
+    for (const size of [SIZES.phone, { width: 1280, height: 720 }]) await run(`link ${size.width}`, () => ownLink(size));
   } else if (SET === "rail") {
     for (const width of (process.env.WIDTHS ?? "1024,1280,1440,1920").split(",").map(Number)) await run(`rail ${width}`, () => rail({ width, height: width === 1920 ? 1000 : 720 }));
   } else if (SET === "desk") {

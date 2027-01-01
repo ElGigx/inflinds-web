@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { matchCertificates } from "../src/lib/client/certificates.ts";
 import { navEntries } from "../src/lib/client/panel.ts";
 import { barEntries, createOptions, destinations } from "../src/lib/client/panel-bar.ts";
-import { isTrade, leadPart, providerDue, providerLine, scopeParts, tradeMenu } from "../src/lib/client/panel-mode.ts";
+import { isTrade, leadPart, panelAddress, providerDue, providerLine, scopeParts, tradeMenu } from "../src/lib/client/panel-mode.ts";
 import { readParts, tabAllowed } from "../src/lib/client/work-parts.ts";
 
 const part = (key, position) => ({ key, label: key, area: null, position });
@@ -86,4 +86,9 @@ test("certificates are found by access code", () => {
 
 test("without trade permissions nothing of the trade can be created", () => {
   assert.deepEqual(createOptions({ ask: true, started: false, quotes: false, customers: false }).map((row) => row.key), ["request"]);
+});
+
+test("the portal only links to an https panel address", () => {
+  assert.equal(panelAddress("https://panel.negocio.test/"), "https://panel.negocio.test/");
+  for (const value of [null, undefined, "", "panel.negocio.test", "http://panel.negocio.test/", "javascript:alert(1)", "//panel.negocio.test/", 7]) assert.equal(panelAddress(value), null);
 });

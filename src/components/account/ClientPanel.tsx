@@ -55,7 +55,7 @@ import Work, { useProjectList, useProjects, type WriteTarget } from "./Work";
 import Today from "./Today";
 import ServiceLinks from "./ServiceLinks";
 import { TradeHome, TradeToday } from "./Trade";
-import { inService, isTrade, leadPart, providerDue, scopeParts, tradeMenu } from "@/lib/client/panel-mode";
+import { inService, isTrade, leadPart, providerDue, panelAddress, scopeParts, tradeMenu } from "@/lib/client/panel-mode";
 import "./panel.css";
 
 type Tab = PanelTab;
@@ -83,6 +83,7 @@ interface Business {
   link?: Link | null;
   role?: string;
   brand?: unknown;
+  panel_url?: unknown;
 }
 
 let opening: Promise<Outcome> | null = null;
@@ -731,6 +732,7 @@ function Panel(props: PanelProps) {
   const closed = Boolean(shared) && props.central !== null;
   const served = ended || shared ? null : readParts(member ? granted.data?.panel : view?.panel);
   const scope = scopeParts(served, { address: props.central !== null, member });
+  const ownPanel = props.central === null && !ended && !shared ? panelAddress(business?.panel_url) : null;
   const assisted = member && !scope.cut && readAssistant(granted.data?.assistant) !== null;
   const parts = assisted && scope.parts ? [...scope.parts, { key: "chat" as const, label: "Chat", position: scope.parts.length + 1 }] : scope.parts;
   const entries = navEntries({ ready, ended, closed, parts: member ? (parts ?? []) : parts });
@@ -1512,7 +1514,20 @@ function Panel(props: PanelProps) {
       </>
     );
   } else if (member && root && siteId !== null && scope.cut) {
-    body = (
+    body = ownPanel ? (
+      <div className="list">
+        <section>
+          <p className="mute" role="status">
+            Tu panel está en el sitio de tu negocio.
+          </p>
+          <div className="links">
+            <a className="act" href={ownPanel}>
+              Abrir mi panel
+            </a>
+          </div>
+        </section>
+      </div>
+    ) : (
       <p className="mute" role="status">
         Tu panel está en el sitio de tu negocio.
       </p>
@@ -1867,6 +1882,13 @@ function Panel(props: PanelProps) {
       dock={dock}
     >
       <Notices items={strip} />
+      {ownPanel && ready && !member && !section && shownTab === "home" ? (
+        <div className="links">
+          <a className="soft" href={ownPanel}>
+            Abrir mi panel
+          </a>
+        </div>
+      ) : null}
       {body}
       {talk.viewing && root ? <DocumentView key={talk.viewing.document.key} viewing={talk.viewing} access={access} base={member ? root : (live ?? root)} onClose={talk.close} /> : null}
       {choosing && third ? (

@@ -16,6 +16,12 @@ export interface Scope {
   cut: boolean;
 }
 
+export function panelAddress(value: unknown): string | null {
+  if (typeof value !== "string" || !URL.canParse(value)) return null;
+  const url = new URL(value);
+  return url.protocol === "https:" ? url.href : null;
+}
+
 export const isTrade = (key: string): boolean => (TRADE as string[]).includes(key);
 
 export function scopeParts(served: Part[] | null, { address, member }: { address: boolean; member: boolean }): Scope {
