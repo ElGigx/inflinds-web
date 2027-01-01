@@ -32,8 +32,8 @@ async function addressBrand(host: string): Promise<unknown> {
 
 export const panelHost = cache(async (): Promise<PanelHost> => {
   const sample = process.env.PANEL_BRAND;
-  if (sample) return { theme: panelTheme(sample, BRAND_FONTS), client: false, active: true };
   const host = (await headers()).get("host") ?? "";
+  if (sample) return { theme: panelTheme(sample, BRAND_FONTS), client: !ownHost(host, ACCOUNT_HOME), active: true };
   if (ownHost(host, ACCOUNT_HOME)) return { theme: INFLINDS_THEME, client: false, active: true };
   const data = await addressBrand(host);
   return { theme: brandTheme(data, undefined, BRAND_FONTS), client: true, active: data !== null };

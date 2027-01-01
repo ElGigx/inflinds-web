@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { deflateSync } from "node:zlib";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -16,6 +16,7 @@ const OWN = `http://panel.negocio.localhost:${PORT}`;
 const SET = process.env.SET ?? "screens";
 const DARK = { name: "Marca oscura", colors: { brand: "#8ab4ff", ink: "#eef0f4", paper: "#101418", accent: "#ffd80a" } };
 const OWN_BRAND = { name: "Negocio de ejemplo", colors: { brand: "#7a1f5c", ink: "#22141f", paper: "#fff8fc" } };
+const HOST_BRANDS = [["academia", { name: "Academia Faro", colors: { brand: "#0f5c4d", ink: "#10221e", paper: "#f7faf8" } }], ["tienda", { name: "Taller Brisa", colors: { brand: "#8a3b12", ink: "#24160f", paper: "#fffaf6" } }]];
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 const day = (offset) => new Date(Date.now() + offset * 86400000).toISOString();
 const failures = [];
@@ -95,7 +96,7 @@ function answer(path, query, who, funds, clear, full, only, topups = []) {
 
 async function serve(theme) {
   const hook = join(out, "brand-hook.mjs");
-  writeFileSync(hook, `const real = globalThis.fetch;\nglobalThis.fetch = (input, init) => String(input?.url ?? input).includes("/portal/address/brand") ? Promise.resolve(Response.json({ data: ${JSON.stringify(OWN_BRAND)} })) : real(input, init);\n`);
+  writeFileSync(hook, `const real = globalThis.fetch;\nglobalThis.fetch = (input, init) => String(input?.url ?? input).includes("/portal/address/brand") ? Promise.resolve(Response.json({ data: (${JSON.stringify(HOST_BRANDS)}).find(([word]) => String(input?.url ?? input).includes(word))?.[1] ?? ${JSON.stringify(OWN_BRAND)} })) : real(input, init);\n`);
   const env = { ...process.env, PANEL_BRAND: theme ? JSON.stringify(theme) : "" };
   const child = spawn(process.execPath, ["--import", pathToFileURL(hook).href, "node_modules/next/dist/bin/next", "start", "-p", String(PORT)], { env, stdio: "ignore" });
   for (let tries = 0; tries < 100; tries += 1) {
@@ -148,7 +149,7 @@ function warehouse(who) {
   };
 }
 
-async function open({ width, height, who = "owner", funds = true, search = "", clear = false, full = false, only, origin = SITE, topups, reply }) {
+async function open({ width, height, who = "owner", funds = true, search = "", clear = false, full = false, only, origin = OWN, topups, reply, ready = ".cp .panel-view, .cp .account-root, .cp .team" }) {
   const stock = warehouse(who);
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
@@ -186,7 +187,7 @@ async function open({ width, height, who = "owner", funds = true, search = "", c
   });
   await page.evaluateOnNewDocument(() => sessionStorage.setItem("merez.portal.inflinds", "sample"));
   await page.goto(`${origin}/account/${search}`, { waitUntil: "networkidle0" });
-  await page.waitForSelector(".cp .panel-view, .cp .account-root, .cp .team");
+  await page.waitForSelector(ready);
   await page.evaluate(() => document.fonts.ready);
   await wait(250);
   return page;
@@ -200,6 +201,10 @@ function measure() {
     return box.width > 1 && box.height > 1 && getComputedStyle(node).visibility !== "hidden" && !node.closest(".sr,[hidden]");
   };
   const name = (node) => (node.textContent.trim() || node.getAttribute("aria-label") || node.tagName).slice(0, 24);
+  const probe = root.appendChild(document.createElement("i"));
+  probe.style.background = "var(--cp-surface)";
+  const surface = getComputedStyle(probe).backgroundColor;
+  probe.remove();
   const controls = [...scope.querySelectorAll("button,a[href],select,textarea,input:not([type=hidden])")].filter(seen);
   const texts = [...scope.querySelectorAll("*")].filter((node) => seen(node) && [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent.trim().length > 1));
   const boxed = [...root.querySelectorAll("*")].filter((node) => {
@@ -210,7 +215,7 @@ function measure() {
   return {
     overflow: document.documentElement.scrollWidth - innerWidth,
     small: controls.filter((node) => Math.min(node.getBoundingClientRect().width, node.getBoundingClientRect().height) < 43.5).map(name),
-    filled: [...scope.querySelectorAll(".act")].filter(seen).length,
+    filled: [...scope.querySelectorAll(".act")].filter((node) => seen(node) && getComputedStyle(node).backgroundColor !== surface).length,
     tabs: scope.querySelectorAll("[role=tab]").length,
     columns: scope.querySelectorAll("thead th").length,
     controlsOutsideRows: controls.filter((node) => !node.closest("li,tr")).length,
@@ -268,7 +273,7 @@ async function ended(size, who) {
   await page.waitForFunction(() => location.pathname.startsWith("/login"), { timeout: 8000 });
   over = false;
   email = who === "other" ? "otra@example.test" : null;
-  await page.goto(`${SITE}/account/`, { waitUntil: "networkidle0" });
+  await page.goto(`${OWN}/account/`, { waitUntil: "networkidle0" });
   await page.waitForSelector(".cp .main-nav button");
   await wait(600);
   await page.waitForSelector("#find-open");
@@ -479,7 +484,7 @@ async function today(size, who, funds) {
   const page = await open({ ...size, who, funds, search: "?tab=today" });
   await page.waitForSelector(".cp .zones li");
   const rows = await sections(page);
-  expect(rows.length === 3 && rows.every(([, count, shown]) => count > 0 && count === shown), `${tag} today: ${JSON.stringify(rows)}`);
+  expect(rows.length === 2 && rows.every(([, count, shown]) => count > 0 && count === shown), `${tag} today: ${JSON.stringify(rows)}`);
   await shot(page, `${tag}-today`);
   await page.click("#find-open");
   await page.type("#find", "Persona de prueba 2");
@@ -569,7 +574,7 @@ async function team(size, funds) {
 }
 
 async function allClear(size) {
-  const page = await open({ ...size, search: "?tab=today", clear: true });
+  const page = await open({ ...size, search: "?tab=today", clear: true, only: ["customers", "quotes", "certificates"] });
   await wait(500);
   const view = await page.$eval(".cp .panel-view", (node) => node.textContent);
   expect(view.includes("Todo al día") && !view.includes("Sin atender"), `${size.width} clear day: ${view}`);
@@ -1666,6 +1671,210 @@ const SIZES = { phone: { width: 375, height: 812 }, short: { width: 375, height:
 
 mkdirSync(out, { recursive: true });
 let server;
+const part = (key, label, area, position, group) => ({ key, label, area, position, ...(group ? { group } : {}) });
+const ACADEMY_PARTS = [part("certificates", "Certificados", "publish", 1, documents), part("companies", "Empresas", "publish", 2, documents), part("service", "Mi servicio", null, 3)];
+const SELLER_PARTS = [part("quotes", "Cotizaciones", "sell", 1), part("customers", "Clientes", "sell", 2), part("inventory", "Inventario", "run", 3), part("service", "Mi servicio", null, 4)];
+const ACADEMY_ORIGIN = `http://panel.academia.localhost:${PORT}`;
+const SELLER_ORIGIN = `http://panel.tienda.localhost:${PORT}`;
+const TRADE_PATHS = /\/businesses\/1\/(customers|quotes|certificates|companies|inventory)/;
+
+function course(id, name, course, issued, expires) {
+  return { id, source: "uploaded", document_number: String(70000 + id), recipient_name: name, achievement_name: course, access_code: `FA-${100 + id}`, issuer: { id: 7, name: "Academia Faro", nit: null }, issued_at: issued, expires_at: expires };
+}
+
+const HELD = [course(1, "Laura Quintero", "Trabajo en alturas", "2025-12-01", day(-20).slice(0, 10)), course(2, "Andrés Mora", "Primeros auxilios", "2026-01-20", day(18).slice(0, 10))];
+const ISSUED = [course(3, "Camila Ríos", "Manipulación de alimentos", "2026-12-28", "2027-12-28"), course(4, "Julián Peña", "Trabajo en alturas", "2026-12-22", "2027-12-22"), course(5, "Marta León", "Primeros auxilios", "2026-12-15", null)];
+
+const contracted = (overdue) => ({
+  overview: {
+    services: [{ key: "subscription:1", kind: "site", area: "publish", name: "Sitio web", amount_cop: 120000, interval: "monthly", status: "active", next_on: "2027-01-15" }],
+    pending: overdue ? [{ key: "charge:1", concept: "Sitio web · diciembre", amount_cop: 120000, due_on: day(-6).slice(0, 10), overdue: true }] : [],
+    payment: null,
+    payments: [],
+    extras: { projects: true, loyalty: true },
+  },
+});
+
+function sample(parts, { overdue = true } = {}) {
+  return (method, path) => {
+    if (method !== "GET") return null;
+    const shown = parts.filter((row) => row.key !== "service");
+    if (path === "/businesses/1") return [200, { overview: { ...contracted(overdue).overview, panel: { parts, available: shown } } }];
+    if (path === "/businesses/1/panel") return [200, { panel: { parts: shown, available: shown }, assistant: { available: true, name: "Merez", voice: true, balance: 1240, has_balance: true } }];
+    if (path === "/businesses/1/certificates") return [200, { data: [...HELD, ...ISSUED], counts: { valid: 3, expiring: 1, expired: 1 }, can: { create: true, upload: true, edit: true } }];
+    if (path === "/businesses/1/certificates/expirations") return [200, { expired: [HELD[0]], expiring_soon: [HELD[1]] }];
+    if (path === "/businesses/1/loyalty") return [200, { active: true, balance: 50, coupons: [], rewards: [] }];
+    return null;
+  };
+}
+
+const paint = async (page) => {
+  await wait(500);
+  await page.evaluate(() => document.fonts.ready);
+};
+
+async function visit(size, origin, parts, { who = "owner", search = "", ready, overdue } = {}) {
+  const asked = [];
+  const base = sample(parts, { overdue });
+  const page = await open({
+    ...size,
+    who,
+    origin,
+    search,
+    ready,
+    reply: (method, path) => {
+      asked.push(`${method} ${path}`);
+      return base(method, path);
+    },
+  });
+  page.asked = asked;
+  await paint(page);
+  return page;
+}
+
+const words = (page) => page.evaluate(() => document.querySelector(".cp").innerText);
+const navKeys = (page) => page.$$eval(".cp [data-tab], .cp [data-app], .cp [data-part], .cp [data-rail], .cp [data-folder]", (nodes) => nodes.map((node) => node.dataset.tab ?? node.dataset.app ?? node.dataset.part ?? node.dataset.rail ?? node.dataset.folder));
+
+async function portal(size) {
+  const tag = `${size.width} portal`;
+  for (const [who, search] of [["owner", ""], ["owner", "?tab=certificates"], ["owner", "?tab=certificates&i=new"], ["owner", "?tab=quotes&i=1"], ["owner", "?tab=inventory"], ["owner", "?tab=today"], ["member", "?tab=certificates"], ["member", ""]]) {
+    const parts = search.includes("certificates") ? ACADEMY_PARTS : SELLER_PARTS;
+    const page = await visit(size, SITE, parts, { who, search, ready: ".cp .panel-view, .cp [role=status]" });
+    await wait(600);
+    const label = `${tag} ${who} ${search || "home"}`;
+    const trade = (await navKeys(page)).filter((key) => ["customers", "quotes", "certificates", "companies", "inventory", "sell", "run", "publish"].includes(key));
+    expect(trade.length === 0, `${label}: trade access ${trade}`);
+    const read = page.asked.filter((line) => TRADE_PATHS.test(line));
+    expect(read.length === 0, `${label}: trade reads ${read}`);
+    const text = await words(page);
+    expect(!/Certificad|Cotizaci|Inventario|Empresas|Sin atender/.test(text), `${label}: trade words`);
+    const at = await page.evaluate(() => location.search);
+    report[label] = at;
+    if (search.includes("certificates") || search.includes("quotes") || search.includes("inventory")) expect(!/certificates|quotes|inventory/.test(at) || who === "member", `${label}: stayed at ${at}`);
+    if (who === "member") expect(text.includes("Tu panel está en el sitio de tu negocio."), `${label}: sentence missing`);
+    if (who === "owner" && !search) await shot(page, `${size.width}-portal-home`);
+    if (who === "member" && !search) await shot(page, `${size.width}-portal-member`);
+    await page.context.close();
+  }
+}
+
+async function academy(size) {
+  let page = await visit(size, ACADEMY_ORIGIN, ACADEMY_PARTS);
+  await shot(page, `${size.width}-academy-home`);
+  let text = await words(page);
+  expect(text.includes("Nuevo certificado") && text.includes("Camila Ríos"), "academy home: lead missing");
+  expect(!text.includes("Próximo cobro") && !text.includes("Tus servicios") && !text.includes("Laura Quintero"), "academy home: provider or repeated rows");
+  await page.click(".cp .lead-search");
+  await page.waitForSelector("#find");
+  await page.type("#find", "FA-104");
+  await wait(700);
+  expect((await words(page)).includes("Julián Peña"), "academy home: search by code");
+  await shot(page, `${size.width}-academy-search`);
+  await page.context.close();
+  page = await visit(size, ACADEMY_ORIGIN, ACADEMY_PARTS, { search: "?tab=today" });
+  await shot(page, `${size.width}-academy-today`);
+  text = await words(page);
+  expect(text.includes("Laura Quintero") && text.includes("Con Inflinds: 1 vencido"), "academy today: rows");
+  expect(!text.includes("Camila Ríos"), "academy today: repeats the home list");
+  await page.context.close();
+  page = await visit(size, ACADEMY_ORIGIN, ACADEMY_PARTS, { search: "?tab=certificates" });
+  expect((await page.evaluate(() => location.search)).includes("certificates"), "academy certificates: direct link");
+  await shot(page, `${size.width}-academy-certificates`);
+  await page.context.close();
+}
+
+async function seller(size) {
+  let page = await visit(size, SELLER_ORIGIN, SELLER_PARTS);
+  await shot(page, `${size.width}-seller-home`);
+  let text = await words(page);
+  expect(text.includes("Nueva cotización") && !text.includes("Próximo cobro"), "seller home: lead");
+  await page.context.close();
+  page = await visit(size, SELLER_ORIGIN, SELLER_PARTS, { search: "?tab=today" });
+  await shot(page, `${size.width}-seller-today`);
+  text = await words(page);
+  expect(/Sin atender/i.test(text) && /Sin respuesta/i.test(text) && /Por agotarse/i.test(text), "seller today: blocks");
+  await page.context.close();
+}
+
+async function service(size) {
+  const page = await visit(size, SELLER_ORIGIN, SELLER_PARTS);
+  const burger = await page.$eval(".cp .burger", (node) => node.getBoundingClientRect().width > 0).catch(() => false);
+  if (burger) {
+    await page.click(".cp .burger");
+    await wait(300);
+    await shot(page, `${size.width}-menu`);
+    await page.click('.cp dialog.drawer [data-part="service"]');
+  } else {
+    await page.click('.cp .rail-more [data-group="service"]');
+    await wait(300);
+    await shot(page, `${size.width}-menu`);
+    await page.click('.cp [data-fly="service"]');
+  }
+  await wait(700);
+  await shot(page, `${size.width}-service`);
+  const text = await words(page);
+  for (const wanted of ["Solicitudes", "Pagos", "Chat con Inflinds", "Créditos", "Próximo cobro", "Tus servicios", "Tus puntos"]) expect(text.includes(wanted), `${size.width} service: ${wanted} missing`);
+  for (const [key, wanted] of [["requests", "requests"], ["payments", "payments"], ["chat", "chat"], ["credits", "payments"]]) {
+    await page.click(`.cp [data-service-link="${key}"]`);
+    await wait(500);
+    expect((await page.evaluate(() => location.search)).includes(`tab=${wanted}`), `${size.width} service: ${key} does not open`);
+    await page.goto(`${SELLER_ORIGIN}/account/?tab=service`, { waitUntil: "networkidle0" });
+    await page.waitForSelector(".cp [data-service-link]");
+  }
+  await page.context.close();
+}
+
+async function plainBusiness(size) {
+  const page = await visit(size, ACADEMY_ORIGIN, [part("home", "Inicio", null, 1), part("service", "Mi servicio", null, 2)]);
+  const text = await words(page);
+  expect(text.includes("Próximo cobro") && text.includes("Tus servicios"), `${size.width} plain business: base home lost`);
+  await page.context.close();
+}
+
+async function backHome(size) {
+  let attended = false;
+  const base = sample(SELLER_PARTS);
+  const page = await open({
+    ...size,
+    origin: SELLER_ORIGIN,
+    search: "?tab=today",
+    reply: (method, path) => (attended && path === "/businesses/1/customers" ? [200, { data: [], total: 0, stages: [], unattended: 0, can: { create: true, edit: true } }] : base(method, path)),
+  });
+  await paint(page);
+  expect((await words(page)).includes("Persona de prueba 2"), `${size.width} back: row missing`);
+  await clickText(page, ".cp .zones .row-link", "Persona de prueba 2");
+  attended = true;
+  await page.goBack();
+  await wait(900);
+  expect(!/Sin atender/i.test(await words(page)), `${size.width} back: stale unattended row`);
+  await page.context.close();
+}
+
+async function member(size) {
+  const page = await visit(size, ACADEMY_ORIGIN, ACADEMY_PARTS, { who: "member" });
+  await shot(page, `${size.width}-academy-member`);
+  expect((await words(page)).includes("Nuevo certificado"), `${size.width} member: lead missing`);
+  await page.context.close();
+}
+
+async function assemble(width) {
+  const columns = [
+    ["Portal de Inflinds", ["portal-home", "portal-member"]],
+    ["Academia que certifica", ["academy-home", "academy-today", "academy-certificates", "academy-search"]],
+    ["Vendedor", ["seller-home", "seller-today"]],
+    ["☰ y Mi servicio", ["menu", "service"]],
+  ];
+  const source = (name) => `data:image/png;base64,${readFileSync(join(out, `${width}-${name}.png`)).toString("base64")}`;
+  const names = { "portal-home": "Dueño", "portal-member": "Solo permisos de oficio", "academy-home": "Inicio", "academy-today": "Hoy", "academy-certificates": "Certificados", "academy-search": "Buscar por código", "seller-home": "Inicio", "seller-today": "Hoy", menu: "Menú", service: "Mi servicio" };
+  const shown = width > 600 ? 620 : 300;
+  const html = `<body style="margin:0;padding:24px;background:#d9d6d0;font:600 16px system-ui">${columns.map(([title, shots]) => `<h2 style="margin:24px 0 8px">${title} · ${width}</h2><div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">${shots.map((name) => `<figure style="margin:0"><figcaption style="padding:4px 0">${names[name]}</figcaption><img src="${source(name)}" style="width:${shown}px;display:block;box-shadow:0 0 0 1px #888"></figure>`).join("")}</div>`).join("")}</body>`;
+  const page = await browser.newPage();
+  await page.setViewport({ width: width > 600 ? 1300 : 1300, height: 800 });
+  await page.setContent(html, { waitUntil: "load" });
+  await page.screenshot({ path: join(out, `sheet-${width}.png`), fullPage: true });
+  await page.close();
+}
+
 try {
   server = await serve(SET === "dark" ? DARK : null);
   browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--font-render-hinting=none"] });
@@ -1677,9 +1886,9 @@ try {
     }
   };
   if (SET === "dark") {
-    await run("dark phone", () => themed(SIZES.phone, SITE, "dark"));
-    await run("dark surfaces", () => surfaces(SITE, "dark"));
-    await run("dark desktop", () => themed(SIZES.desktop, SITE, "dark"));
+    await run("dark phone", () => themed(SIZES.phone, OWN, "dark"));
+    await run("dark surfaces", () => surfaces(OWN, "dark"));
+    await run("dark desktop", () => themed(SIZES.desktop, OWN, "dark"));
   } else if (SET === "rail") {
     for (const width of (process.env.WIDTHS ?? "1024,1280,1440,1920").split(",").map(Number)) await run(`rail ${width}`, () => rail({ width, height: width === 1920 ? 1000 : 720 }));
   } else if (SET === "desk") {
@@ -1729,6 +1938,17 @@ try {
     await server.kill();
     server = await serve(DARK);
     for (const [width, height] of [[375, 667], [320, 640], [768, 1024], [1024, 720], [1280, 720], [1440, 900]]) await run(`client dark ${width}`, () => clientRecord({ width, height }, "dark"));
+  } else if (SET === "split") {
+    for (const size of [{ width: 1280, height: 860 }, { width: 375, height: 812 }]) {
+      await run(`portal ${size.width}`, () => portal(size));
+      await run(`academy ${size.width}`, () => academy(size));
+      await run(`seller ${size.width}`, () => seller(size));
+      await run(`service ${size.width}`, () => service(size));
+      await run(`plain ${size.width}`, () => plainBusiness(size));
+      await run(`member ${size.width}`, () => member(size));
+      await run(`back ${size.width}`, () => backHome(size));
+      await run(`sheet ${size.width}`, () => assemble(size.width));
+    }
   } else if (SET === "own") {
     await run("own domain", () => themed(SIZES.phone, OWN, "own"));
     await run("own surfaces", () => surfaces(OWN, "own"));

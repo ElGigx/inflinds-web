@@ -799,3 +799,8 @@ html:has(.cp) {
 .cp .provider-line{display:flex;width:100%;justify-content:flex-start;white-space:normal;text-align:left}
 .cp .service-links .row-link{min-height:56px}
 @container (min-width:860px){.cp .lead>.act,.cp .lead>.soft{justify-self:start}}
+.cp .lead .section-head h2{display:flex;align-items:center;gap:10px;font-size:20px}
+.cp .lead .section-head h2 small{font:400 15px var(--cp-body);color:var(--cp-muted)}
+.cp .lead>.soft{padding-inline:12px;font-size:15px}
+.cp .service-links{margin-bottom:18px}
+.cp .panel-view>.today-view+.home{margin-top:18px}

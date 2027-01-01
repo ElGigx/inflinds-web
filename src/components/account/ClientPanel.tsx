@@ -798,6 +798,27 @@ function Panel(props: PanelProps) {
     dues.reload();
     companies.reload();
   };
+  const lastShown = useRef<string | null>(null);
+  const reloadCounted = counted.reload;
+  const reloadQuoted = quoted.reload;
+  const reloadStocked = stocked.reload;
+  const reloadSent = sentQuotes.reload;
+  const reloadWaiting = waitingPeople.reload;
+  const reloadCertificates = certificates.reload;
+  const reloadDues = dues.reload;
+  useEffect(() => {
+    if (!trade) return;
+    const before = lastShown.current;
+    lastShown.current = shownTab;
+    if (before === null || before === shownTab || (shownTab !== "home" && shownTab !== "today")) return;
+    reloadCounted();
+    reloadQuoted();
+    reloadStocked();
+    reloadSent();
+    reloadWaiting();
+    reloadCertificates();
+    reloadDues();
+  }, [trade, shownTab, reloadCounted, reloadQuoted, reloadStocked, reloadSent, reloadWaiting, reloadCertificates, reloadDues]);
   const [attached, setAttached] = useState<{ site: number | null; file: File } | null>(null);
   const file = attached?.site === siteId ? attached.file : null;
   const [chatWith, setChatWith] = useState<"merez" | "provider">("merez");
@@ -1363,6 +1384,7 @@ function Panel(props: PanelProps) {
           has={{ certificates: holds("certificates"), customers: holds("customers"), quotes: holds("quotes"), inventory: holds("inventory") }}
           area={certificatesArea}
           sent={sentQuotes}
+          expiry={dues}
           provider={provider}
           due={due}
           onOpen={openRecord}

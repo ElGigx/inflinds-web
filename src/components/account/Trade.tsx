@@ -153,6 +153,7 @@ interface TodayProps extends Omit<LeadData, "certificates"> {
   has: { certificates: boolean; customers: boolean; quotes: boolean; inventory: boolean };
   area: string;
   sent: Found<QuotePage>;
+  expiry: Found<Dues>;
   provider: string;
   due: { overdue: number; approve: number };
   onOpen: (tab: Record_, id: number) => void;
@@ -176,15 +177,15 @@ function Count({ label, onRun }: { label: string; onRun: () => void }) {
   );
 }
 
-export function TradeToday({ lead, has, area, dues, customers, sent, stock, provider, due, onOpen, onView, onList, onService }: TodayProps) {
+export function TradeToday({ lead, has, area, dues, expiry, customers, sent, stock, provider, due, onOpen, onView, onList, onService }: TodayProps) {
   const expiring = has.certificates ? dueRows(dues) : [];
   const waiting = has.customers ? (customers.data?.unattended ?? 0) : 0;
   const quiet = has.quotes ? (sent.data?.counts.sent ?? 0) : 0;
   const low = has.inventory ? (stock.data?.low_count ?? 0) : 0;
   const line = providerLine(due);
-  const reads = [has.customers ? customers : null, has.quotes ? sent : null, has.inventory ? stock : null];
+  const reads = [has.certificates ? expiry : null, has.customers ? customers : null, has.quotes ? sent : null, has.inventory ? stock : null];
   const failed = reads.find((found) => found?.error);
-  const pending = reads.some((found) => found && !found.data && !found.error) || (has.certificates && !dues);
+  const pending = reads.some((found) => found && !found.data && !found.error);
   const clear = !pending && !failed && expiring.length + waiting + quiet + low === 0;
   return (
     <div className="today-view">
