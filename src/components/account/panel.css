@@ -791,3 +791,11 @@ html:has(.cp) {
 .cp .doc-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:10px 12px;box-shadow:0 -1px 0 var(--cp-ring)}
 @media (max-width:767px){.cp .doc-view{width:100%;height:100dvh;border-radius:0}}
 @media(max-width:767px){.cp .doc-foot{flex-wrap:nowrap}.cp .doc-foot > *{flex:1 1 0;min-width:0;padding-inline:8px}}
+.cp .home.trade{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
+.cp .home.trade>*{grid-column:1;justify-self:stretch;width:100%;text-align:left}
+.cp .lead{display:grid;gap:12px}
+.cp .list.lead>section+section{margin-top:0}
+.cp .lead>.act,.cp .lead>.soft{justify-self:stretch;white-space:normal;text-align:center;gap:8px}
+.cp .provider-line{display:flex;width:100%;justify-content:flex-start;white-space:normal;text-align:left}
+.cp .service-links .row-link{min-height:56px}
+@container (min-width:860px){.cp .lead>.act,.cp .lead>.soft{justify-self:start}}

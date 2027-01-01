@@ -34,7 +34,7 @@ function Choices({ title, options, value, onPick, onClose }: { title: string; op
   );
 }
 
-export default function ViewHead({ title, count, views = [], view = "", onView, onBack, filters, filter = "", onFilter }: { title: string; count?: number; views?: Choice[]; view?: string; onView?: (key: string) => void; onBack?: () => void; filters?: Choice[]; filter?: string; onFilter?: (key: string) => void }) {
+export default function ViewHead({ title, count, views = [], view = "", onView, onBack, backLabel = "Volver a Inicio", filters, filter = "", onFilter }: { title: string; count?: number; views?: Choice[]; view?: string; onView?: (key: string) => void; onBack?: () => void; backLabel?: string; filters?: Choice[]; filter?: string; onFilter?: (key: string) => void }) {
   const [open, setOpen] = useState<"view" | "filter" | null>(null);
   const current = views.find((option) => option.key === view) ?? views[0];
   const { pin, peek } = useFrame();
@@ -44,7 +44,7 @@ export default function ViewHead({ title, count, views = [], view = "", onView, 
     <>
       <div className="view-head">
         {onBack ? (
-          <button type="button" className="icon-btn back-to" aria-label="Volver a Inicio" onClick={onBack}>
+          <button type="button" className="icon-btn back-to" aria-label={backLabel} onClick={onBack}>
             <Icon name="back" />
           </button>
         ) : null}

@@ -53,6 +53,9 @@ import { levelView, type StockPage } from "@/lib/client/inventory";
 import VerifyEmail from "./VerifyEmail";
 import Work, { useProjectList, useProjects, type WriteTarget } from "./Work";
 import Today from "./Today";
+import ServiceLinks from "./ServiceLinks";
+import { TradeHome, TradeToday } from "./Trade";
+import { inService, isTrade, leadPart, providerDue, scopeParts, tradeMenu } from "@/lib/client/panel-mode";
 import "./panel.css";
 
 type Tab = PanelTab;
@@ -701,13 +704,13 @@ function Panel(props: PanelProps) {
   const focusTarget = props.focusTarget;
   const setFocusTarget = props.setFocusTarget;
   useEffect(() => {
-    if (!focusTarget || tab !== "home" || section || !view) return;
+    if (!focusTarget || (tab !== "home" && tab !== "service") || section || !view) return;
     const node = document.getElementById(focusTarget);
     if (!node) return;
     node.scrollIntoView({ block: "center" });
     node.focus({ preventScroll: true });
     setFocusTarget("");
-  }, [focusTarget, tab, section, view, setFocusTarget]);
+  }, [focusTarget, tab, section, view, setFocusTarget, requests.loading, starts.loading, works.loading, projects.loading]);
 
   const goHome = () => {
     props.setTab("home");
@@ -726,14 +729,17 @@ function Panel(props: PanelProps) {
 
   const shownTab: Tab = ended && tab !== "payments" && tab !== "requests" ? "payments" : tab;
   const closed = Boolean(shared) && props.central !== null;
-  const assisted = member && readAssistant(granted.data?.assistant) !== null;
   const served = ended || shared ? null : readParts(member ? granted.data?.panel : view?.panel);
-  const parts = assisted && served ? [...served, { key: "chat" as const, label: "Chat", position: served.length + 1 }] : served;
+  const scope = scopeParts(served, { address: props.central !== null, member });
+  const assisted = member && !scope.cut && readAssistant(granted.data?.assistant) !== null;
+  const parts = assisted && scope.parts ? [...scope.parts, { key: "chat" as const, label: "Chat", position: scope.parts.length + 1 }] : scope.parts;
   const entries = navEntries({ ready, ended, closed, parts: member ? (parts ?? []) : parts });
+  const trade = ready && !closed && !ended && !shared && scope.mode === "trade";
+  const homeTab: Tab = trade && !member ? "service" : "home";
   const known = ready && !ended && !shared && (member ? granted.data !== null : view !== null);
   const holds = (key: Tab) => entries.some((entry) => entry.key === key);
   const custom = holds("customers") || holds("quotes") || holds("certificates") || holds("companies") || holds("inventory") || holds("service");
-  const retired = known && !section && !member && shownTab === "service";
+  const retired = known && !section && !member && !trade && shownTab === "service";
   const first = entries[0]?.key;
   const daily = shownTab === "today" || shownTab === "home";
   const lostPart = known && !section && first !== undefined && !daily && !tabAllowed(entries, shownTab);
@@ -784,6 +790,9 @@ function Panel(props: PanelProps) {
   const certificates = useResource<CertificatePage>(access, root && holds("certificates") ? `${root}/certificates` : null);
   const dues = useResource<Dues>(access, root && holds("certificates") ? `${root}/certificates/expirations` : null);
   const companies = useResource<CompanyPage>(access, root && (holds("certificates") || holds("companies")) ? `${root}/companies` : null);
+  const stocked = useResource<StockPage>(access, root && trade && holds("inventory") ? `${root}/inventory?per_page=100` : null);
+  const sentQuotes = useResource<QuotePage>(access, root && trade && holds("quotes") ? `${root}/quotes?status=sent&per_page=3` : null);
+  const waitingPeople = useResource<CustomerPage>(access, root && trade && holds("customers") ? `${root}/customers?attention=unattended&per_page=5` : null);
   const certified = () => {
     certificates.reload();
     dues.reload();
@@ -925,7 +934,7 @@ function Panel(props: PanelProps) {
     newRequest(text);
   }
 
-  const spoken = useAssistant(access, member ? root : live, member ? granted.data?.assistant : view?.assistant, refresh, section ? null : { key: shownTab, ...(typeof props.item === "number" ? { id: props.item } : {}) });
+  const spoken = useAssistant(access, member ? root : live, scope.cut ? undefined : member ? granted.data?.assistant : view?.assistant, refresh, section ? null : { key: shownTab, ...(typeof props.item === "number" ? { id: props.item } : {}) });
   const talk = {
     ...spoken,
     seeAll: (kind: string, state: string) => {
@@ -1026,13 +1035,16 @@ function Panel(props: PanelProps) {
     counting.reload();
     unread.reload();
     certified();
+    stocked.reload();
+    sentQuotes.reload();
+    waitingPeople.reload();
     if (key === "requests") props.setRequestView({ kind: "list" });
     if (key === "work" && !target) props.setOpenWork(null);
     if (key !== "chat") refresh();
   };
 
   const showService = (key: string) => {
-    goTo("home");
+    goTo(homeTab);
     props.setFocusTarget(`service-${key}`);
   };
 
@@ -1048,8 +1060,10 @@ function Panel(props: PanelProps) {
   const canAsk = ready && !ended && !shared;
   const canQuote = Boolean(quoted.data?.can?.create);
   const offeredServices = ended || member ? [] : (view?.services ?? []);
-  const items = menuItems(reachable, third, offeredServices, own);
-  const partChoices = reachable.filter((entry) => entry.key !== third).map((entry) => ({ key: entry.key as string, label: entry.label, on: !own.hidden.includes(entry.key) }));
+  const chosenItems = menuItems(reachable, third, offeredServices, own);
+  const items = trade ? { ...chosenItems, parts: tradeMenu(chosenItems.parts, !member) } : chosenItems;
+  const listedChoices = trade ? reachable.filter((entry) => !inService(entry.key)) : reachable;
+  const partChoices = listedChoices.filter((entry) => entry.key !== third).map((entry) => ({ key: entry.key as string, label: entry.label, on: !own.hidden.includes(entry.key) }));
   const serviceChoices = offeredServices.map((service) => ({ key: service.key, label: service.name, on: own.added.includes(service.key) }));
   const flip = (list: string[], key: string) => (list.includes(key) ? list.filter((entry) => entry !== key) : [...list, key]);
   const menu: MenuData | null =
@@ -1085,7 +1099,9 @@ function Panel(props: PanelProps) {
   const notices = general.concat(
     expiring.slice(0, 3).map(({ row, late }) => ({ key: `certificate-${row.id}`, title: row.recipient_name, detail: `${late ? "Venció" : "Vence"} ${shortDay(row.expires_at)} · ${row.achievement_name}`, late, target: { kind: "certificates" as const, id: row.id } })),
   );
-  const waiting = counting.data?.total ?? general.length + expiring.length;
+  const due = providerDue(general);
+  const tradeWaiting = expiring.length + (waitingPeople.data?.unattended ?? 0) + (sentQuotes.data?.counts.sent ?? 0) + (stocked.data?.low_count ?? 0) + (due.overdue + due.approve > 0 ? 1 : 0);
+  const waiting = trade ? tradeWaiting : scope.cut ? general.length : (counting.data?.total ?? general.length + expiring.length);
   const overdue = general.some((notice) => notice.late) || (dues.data?.expired.length ?? 0) > 0;
   const checked = ended ? view !== null : view !== null && requests.data !== null && !requests.error && !starts.loading && !works.loading && !projects.loading && !worksFailed;
   const unchecked = checked ? null : shared ? "Ahora no podemos revisar tus pagos." : "Todavía no pudimos revisar todo.";
@@ -1287,7 +1303,7 @@ function Panel(props: PanelProps) {
     certificates: (dues.data?.expired.length ?? 0) + (dues.data?.expiring_soon.length ?? 0),
   };
   const lateParts: Partial<Record<PanelTab, boolean>> = { payments: view?.pending.some((row) => row.overdue === true && !row.review), certificates: (dues.data?.expired.length ?? 0) > 0 };
-  const apps: HomeEntry[] = reachable.filter((entry) => entry.key !== (member ? "chat" : third)).map((entry) => ({ ...entry, count: tally[entry.key], late: lateParts[entry.key] }));
+  const apps: HomeEntry[] = reachable.filter((entry) => (trade ? isTrade(entry.key) : true) && entry.key !== (member ? "chat" : third)).map((entry) => ({ ...entry, count: tally[entry.key], late: lateParts[entry.key] }));
   const [paired, setPaired] = useState<{ owner: string; pair: string[] } | null>(null);
   const appKeys = known ? homeGroups(apps).flatMap((group) => group.items.map((entry) => entry.key as string)) : [];
   const pairDue = appKeys.length > 6 && paired?.owner !== owner;
@@ -1308,9 +1324,10 @@ function Panel(props: PanelProps) {
         starts={projectRows}
         projects={projects}
         provider={provider}
-        customers={holds("customers")}
-        quotes={holds("quotes")}
-        dues={dues.data}
+        heading={trade ? "" : "Hoy"}
+        customers={!trade && holds("customers")}
+        quotes={!trade && holds("quotes")}
+        dues={trade ? null : dues.data}
         held={noticed}
         certificatesArea={areaOf(entries.find((entry) => entry.key === "certificates") ?? { key: "certificates" })}
         onCertificates={(value) => {
@@ -1326,6 +1343,57 @@ function Panel(props: PanelProps) {
         }}
       />
     ) : null;
+
+  const lead = leadPart(entries);
+  const certificatesArea = areaOf(entries.find((entry) => entry.key === "certificates") ?? { key: "certificates" });
+  const openList = (to: "customers" | "quotes" | "certificates" | "inventory") => goTo(to);
+  const viewList = (to: "customers" | "quotes" | "certificates", value: string) => {
+    goTo(to);
+    setLens(to, value);
+  };
+  const leadData = { dues: dues.data, customers: waitingPeople, stock: stocked };
+  const tradeBody =
+    trade && root && known ? (
+      shownTab === "today" ? (
+        <TradeToday
+          {...leadData}
+          access={access}
+          base={root}
+          lead={lead}
+          has={{ certificates: holds("certificates"), customers: holds("customers"), quotes: holds("quotes"), inventory: holds("inventory") }}
+          area={certificatesArea}
+          sent={sentQuotes}
+          provider={provider}
+          due={due}
+          onOpen={openRecord}
+          onView={viewList}
+          onList={openList}
+          onService={() => goTo("service")}
+        />
+      ) : (
+        <TradeHome
+          {...leadData}
+          access={access}
+          base={root}
+          certificates={certificates}
+          apps={apps}
+          pair={pair}
+          lead={lead}
+          area={certificatesArea}
+          onApp={goTo}
+          onNew={onCreate}
+          may={{ certificate: Boolean(addCertificate), quote: canQuote, customer: Boolean(counted.data?.can?.create) }}
+          onSearch={() => {
+            setMode("search");
+            setSummon((value) => value + 1);
+          }}
+          onOpen={openRecord}
+          onView={viewList}
+          onList={openList}
+        />
+      )
+    ) : null;
+  const backToService = trade && !member;
 
   let body;
   if (section && (props.signedIn || ready)) {
@@ -1413,6 +1481,19 @@ function Panel(props: PanelProps) {
           Cerrar sesión
         </button>
       </>
+    );
+  } else if (member && root && siteId !== null && scope.cut) {
+    body = (
+      <p className="mute" role="status">
+        Tu panel está en el sitio de tu negocio.
+      </p>
+    );
+  } else if (tradeBody && daily) {
+    body = (
+      <div className="panel-view" id="view" key={root}>
+        {base && props.returning && (props.returning.siteId === null || props.returning.siteId === siteId) ? <Confirming access={access} base={base} payKey={props.returning.key} onDone={refresh} /> : null}
+        {tradeBody}
+      </div>
     );
   } else if (member && root && siteId !== null && assisted && shownTab === "chat") {
     body = (
@@ -1511,9 +1592,9 @@ function Panel(props: PanelProps) {
       <>
         <div className="panel-view" id="view" key={base}>
           {holds("service") && shownTab !== third && (shownTab === "requests" || shownTab === "chat") ? (
-            <button type="button" className="back" onClick={goHome}>
+            <button type="button" className="back" onClick={backToService ? () => goTo("service") : goHome}>
               <Icon name="back" />
-              Inicio
+              {backToService ? "Mi servicio" : "Inicio"}
             </button>
           ) : null}
           {props.returning && (props.returning.siteId === null || props.returning.siteId === siteId) ? <Confirming access={access} base={base} payKey={props.returning.key} onDone={refresh} /> : null}
@@ -1563,9 +1644,9 @@ function Panel(props: PanelProps) {
             />
           ) : shownTab === "work" ? (
             <>
-              <button type="button" className="back" onClick={goHome}>
+              <button type="button" className="back" onClick={backToService ? () => goTo("service") : goHome}>
                 <Icon name="back" />
-                Inicio
+                {backToService ? "Mi servicio" : "Inicio"}
               </button>
               {starts.loading || works.loading || workLoading ? (
               <Loading />
@@ -1613,12 +1694,54 @@ function Panel(props: PanelProps) {
               <Loading />
             )
           ) : shownTab === "payments" ? (
-            <Payments access={access} base={base} siteId={siteId} overview={view} provider={provider} onChange={refresh} scope={payScope} onScope={setPayScope} credits={teamRoot !== null} onBack={holds("service") && shownTab !== third ? goHome : undefined} />
+            <Payments access={access} base={base} siteId={siteId} overview={view} provider={provider} onChange={refresh} scope={payScope} onScope={setPayScope} credits={teamRoot !== null} onBack={holds("service") && shownTab !== third ? (backToService ? () => goTo("service") : goHome) : undefined} backLabel={backToService ? "Volver a Mi servicio" : undefined} />
           ) : requests.loading || starts.loading || works.loading || projects.loading ? (
             <Loading />
           ) : (
             <>
-              {shownTab === "today" ? (
+              {backToService && shownTab === "service" ? (
+                <>
+                  <h2 className="today">Mi servicio</h2>
+                  <ServiceLinks
+                    provider={provider}
+                    credits={teamRoot !== null}
+                    work={projectRows.length > 0}
+                    onRequests={() => goTo("requests")}
+                    onPayments={() => {
+                      setPayScope("due");
+                      goTo("payments");
+                    }}
+                    onChat={() => {
+                      setChatWith("provider");
+                      goTo("chat");
+                    }}
+                    onCredits={recharge}
+                    onWork={() => {
+                      props.setOpenWork(null);
+                      props.setTab("work");
+                    }}
+                  />
+                  {todayBody}
+                  <Home
+                    points={view?.extras?.loyalty !== false}
+                    access={access}
+                    base={base}
+                    overview={view}
+                    starts={projectRows}
+                    projects={projects}
+                    provider={provider}
+                    apps={[]}
+                    pair={pair}
+                    onApp={goTo}
+                    onPayments={() => goTo("payments")}
+                    onWork={openWork}
+                    onWorks={() => {
+                      props.setOpenWork(null);
+                      props.setTab("work");
+                    }}
+                  />
+                </>
+              ) : shownTab === "today" ? (
                 todayBody
               ) : (
                 <Home

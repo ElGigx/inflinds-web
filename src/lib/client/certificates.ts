@@ -92,7 +92,7 @@ const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toL
 export function matchCertificates(rows: Certificate[], text: string): Certificate[] {
   const wanted = plain(text.trim());
   if (!wanted) return rows;
-  return rows.filter((row) => plain(`${row.recipient_name} ${row.document_number} ${row.achievement_name} ${row.issuer?.name ?? ""}`).includes(wanted));
+  return rows.filter((row) => plain(`${row.recipient_name} ${row.document_number} ${row.achievement_name} ${row.access_code ?? ""} ${row.issuer?.name ?? ""}`).includes(wanted));
 }
 
 export function dueRows(dues: Dues | null): { row: Certificate; late: boolean }[] {

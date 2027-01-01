@@ -26,7 +26,7 @@ interface Props {
   onView: (tab: "customers" | "quotes", view: string) => void;
 }
 
-export function Block({ title, icon, area = "sell", count, rows, onOpen, onAll }: { title: string; icon: "people" | "money" | "award"; area?: string; count: number; rows: Row[]; onOpen: (id: number) => void; onAll: () => void }) {
+export function Block({ title, icon, area = "sell", count, rows, onOpen, onAll }: { title: string; icon: "people" | "money" | "award" | "box"; area?: string; count: number; rows: Row[]; onOpen: (id: number) => void; onAll: () => void }) {
   if (count === 0) return null;
   return (
     <section>

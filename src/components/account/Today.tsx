@@ -17,6 +17,7 @@ interface Props {
   starts: ProjectStart[];
   projects: Projects;
   provider: string;
+  heading?: string;
   customers: boolean;
   quotes: boolean;
   dues: Dues | null;
@@ -29,7 +30,7 @@ interface Props {
   onView: (tab: "customers" | "quotes", view: string) => void;
 }
 
-export default function Today({ access, base, overview, requests, starts, projects, provider, customers, quotes, dues, held, certificatesArea, onCertificates, onTarget, onNew, onRecord, onView }: Props) {
+export default function Today({ access, base, overview, requests, starts, projects, provider, heading = "Hoy", customers, quotes, dues, held, certificatesArea, onCertificates, onTarget, onNew, onRecord, onView }: Props) {
   const detail = (start: ProjectStart) => (start.project ? (projects.rows[start.project.id]?.project ?? null) : null);
   const waits = starts.flatMap((start) => waitOf(start, detail(start)) ?? []);
   const paused = (start: ProjectStart) => {
@@ -115,7 +116,7 @@ export default function Today({ access, base, overview, requests, starts, projec
 
   return (
     <div className="today-view">
-      <h2 className="today">Hoy</h2>
+      {heading ? <h2 className="today">{heading}</h2> : null}
       {first}
       {rest.length > 0 ? (
         <ul className="cards">
