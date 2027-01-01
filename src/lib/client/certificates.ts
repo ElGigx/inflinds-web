@@ -153,12 +153,28 @@ export function uploadProblem(file: { name: string; type: string; size?: number 
   return maxBytes > 0 && (file.size ?? 0) > maxBytes ? `El archivo pasa de ${Math.floor(maxBytes / 1048576)} MB.` : null;
 }
 
+function fileSize(bytes: number): string {
+  const [size, unit] = bytes >= 1073741824 ? [bytes / 1073741824, "GB"] : bytes >= 1048576 ? [bytes / 1048576, "MB"] : [bytes > 0 ? Math.max(1, bytes / 1024) : 0, "KB"];
+  return `${new Intl.NumberFormat("es-CO", { maximumFractionDigits: 1 }).format(size)} ${unit}`;
+}
+
 export function roomLeft(room: FileRoom | undefined): string {
   if (!room || room.limit_bytes === null) return "";
   const left = room.limit_bytes - room.used_bytes;
-  if (left <= 0) return "No queda espacio para archivos";
-  const [size, unit] = left >= 1073741824 ? [left / 1073741824, "GB"] : left >= 1048576 ? [left / 1048576, "MB"] : [Math.max(1, left / 1024), "KB"];
-  return `Quedan ${new Intl.NumberFormat("es-CO", { maximumFractionDigits: 1 }).format(size)} ${unit} para archivos`;
+  return left <= 0 ? "No queda espacio para archivos" : `Quedan ${fileSize(left)} para archivos`;
+}
+
+export function roomUsed(room: FileRoom | undefined): { text: string; share: number | null } | null {
+  if (!room) return null;
+  if (room.limit_bytes === null) return { text: `Espacio usado: ${fileSize(room.used_bytes)}`, share: null };
+  const full = room.used_bytes >= room.limit_bytes;
+  return { text: `Espacio usado: ${fileSize(room.used_bytes)} de ${fileSize(room.limit_bytes)}${full ? ". No queda espacio para archivos" : ""}`, share: full ? 100 : Math.round((room.used_bytes / room.limit_bytes) * 100) };
+}
+
+export function byExpiry(rows: Certificate[], view: string): Certificate[] {
+  if (view !== "expiring" && view !== "expired") return rows;
+  const sorted = [...rows].sort((one, two) => (one.expires_at ?? "").localeCompare(two.expires_at ?? ""));
+  return view === "expired" ? sorted.reverse() : sorted;
 }
 
 export function sameCertificate(rows: Certificate[], draft: Pick<Draft, "document_number" | "achievement_name" | "issued_at">): Certificate | undefined {

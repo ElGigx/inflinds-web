@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { applyShared, batchCost, BATCH_LIMIT, confirmDuplicate, editable, failureKind, newRow, pasteSheet, repeated, roomProblem, rowProblem, unsent, type BatchRow, type Shared } from "@/lib/client/certificate-batch";
+import { useRef, useState, type ReactNode } from "react";
+import { applyShared, batchCost, BATCH_LIMIT, confirmDuplicate, editable, failureKind, judge, newRow, pasteSheet, roomProblem, rowProblem, sendable, sheetText, unsent, type BatchRow, type Dropped, type Level, type Shared } from "@/lib/client/certificate-batch";
 import { roomLeft, shortDay, type CertificatePage, type Company } from "@/lib/client/certificates";
 import { ApiError } from "@/lib/client/session";
 import type { PanelAccess } from "./parts";
 import { failureLine } from "./work-shared";
 
+const GROUPS: [Level, string][] = [["error", "Con error"], ["warn", "Con aviso"], ["ready", "Listas"]];
 const ACCEPT = ".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp";
 const requestKey = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 const credits = (amount: number) => `${amount} ${amount === 1 ? "crédito" : "créditos"}`;
@@ -37,6 +38,18 @@ function Field({ label, value, type = "text", onChange }: { label: string; value
   );
 }
 
+function Summary({ row, reason, children }: { row: BatchRow; reason?: string; children?: ReactNode }) {
+  return (
+    <span className="body">
+      <b className="clip">{row.recipient_name || row.file.name}</b>
+      <span className="mute small clip">{[row.document_number, row.achievement_name, row.expires_at ? `Vence ${shortDay(row.expires_at)}` : "Sin vencimiento"].filter(Boolean).join(" · ")}</span>
+      <span className="mute small clip">{row.file.name}</span>
+      {reason ? <span className="small strong">{reason}</span> : null}
+      {children}
+    </span>
+  );
+}
+
 export default function CertificateBatch({ access, base, page, companies, today, onChanged, onClose }: { access: PanelAccess; base: string; page: CertificatePage; companies: Company[]; today: string; onChanged: () => void; onClose: () => void }) {
   const [rows, setRows] = useState<BatchRow[]>([]);
   const [shared, setShared] = useState<Shared>({ issued_at: today });
@@ -47,16 +60,18 @@ export default function CertificateBatch({ access, base, page, companies, today,
   const [note, setNote] = useState("");
   const [open, setOpen] = useState<string | null>(null);
   const sending = useRef(false);
-  const [saved] = useState(() => page.data);
-  const repeats = repeated(rows, saved);
-  const pending = unsent(rows);
-  const done = rows.length - pending.length;
-  const total = batchCost(rows, page.issuing);
-  const full = roomProblem(rows, page.storage);
+  const [saved, setSaved] = useState(() => page.data);
+  const [dropped, setDropped] = useState<Dropped[]>([]);
+  const verdicts = judge(rows, saved, page.issuing);
+  const pending = sendable(verdicts);
+  const done = rows.length - unsent(rows).length;
+  const left = unsent(rows).length - pending.length;
+  const total = batchCost(pending, page.issuing);
+  const full = roomProblem(pending, page.storage);
   const room = roomLeft(page.storage);
 
   const patch = (key: string, change: Partial<BatchRow>) => setRows((current) => current.map((row) => (row.key === key ? { ...row, ...change } : row)));
-  const edit = (key: string, change: Partial<BatchRow>) => patch(key, { ...change, state: "ready", error: "", duplicate: false, confirm: false });
+  const edit = (key: string, change: Partial<BatchRow>) => patch(key, { ...change, state: "ready", error: "", duplicate: false, confirm: false, issue: "", warn: "", another: false });
 
   function choose(files: FileList | null) {
     const chosen = Array.from(files ?? []);
@@ -66,25 +81,46 @@ export default function CertificateBatch({ access, base, page, companies, today,
     setNote(chosen.length > space ? `Van hasta ${BATCH_LIMIT} por tanda. Quedaron por fuera ${chosen.length - space}.` : "");
   }
 
-  function fill() {
-    const result = pasteSheet(rows, sheet);
+  function fill(text: string) {
+    const result = pasteSheet(rows, text, companies);
     setRows(result.rows);
-    setNote(`Se llenaron ${result.filled} de ${rows.length}.${result.badDates ? ` ${result.badDates} fechas no se entendieron: usa día/mes/año.` : ""}`);
+    setDropped(result.dropped);
+    setNote(`Se llenaron ${result.filled} de ${rows.length}.${result.dropped.length ? ` Filas de la hoja sin usar: ${result.dropped.length}.` : ""}${result.badDates ? ` Fechas que no se entendieron: ${result.badDates}.` : ""}`);
   }
 
-  function toReview() {
-    const wrong = pending.find((row) => rowProblem(row, page.issuing));
-    if (wrong) {
-      setOpen(wrong.key);
-      return setNote(`${wrong.file.name}: ${rowProblem(wrong, page.issuing)}`);
-    }
-    if (full) return setNote(full);
+  async function load(chosen: File | undefined) {
+    if (!chosen) return;
+    const text = sheetText(await chosen.arrayBuffer());
+    setSheet(text);
+    fill(text);
+  }
+
+  async function toReview() {
+    setBusy(true);
     setNote("");
-    setReview(true);
+    try {
+      const fresh = await access.client.portal<CertificatePage>(`${base}/certificates`);
+      setSaved(fresh.data);
+      setOpen(null);
+      setReview(true);
+    } catch (failure) {
+      setNote(`${failureLine(access, failure)} Para revisar necesitamos ver lo que ya está guardado.`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function fix() {
+    const waiting = unsent(rows);
+    setSent(false);
+    setReview(false);
+    setDropped([]);
+    setRows(waiting);
+    setNote(waiting.some((row) => !editable(row)) ? "Los que están sin confirmar no se pueden cambiar: reinténtalos tal como están." : "");
   }
 
   async function send() {
-    if (sending.current) return;
+    if (sending.current || full) return;
     sending.current = true;
     setBusy(true);
     setNote("");
@@ -119,6 +155,7 @@ export default function CertificateBatch({ access, base, page, companies, today,
 
   function another() {
     setRows([]);
+    setDropped([]);
     setSheet("");
     setReview(false);
     setSent(false);
@@ -160,11 +197,15 @@ export default function CertificateBatch({ access, base, page, companies, today,
                 <summary>Pegar desde una hoja</summary>
                 <div className="form">
                   <label>
-                    Documento, nombre, certificación, expedición, vencimiento
+                    Archivo de la hoja (CSV)
+                    <input type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" onChange={(event) => { void load(event.target.files?.[0]); event.target.value = ""; }} />
+                  </label>
+                  <label>
+                    O pégala aquí
                     <textarea rows={4} value={sheet} onChange={(event) => setSheet(event.target.value)} />
                   </label>
-                  <p className="mute small">Una fila por archivo, en el mismo orden. Si la primera columna es el nombre del archivo, se cruzan por nombre.</p>
-                  <button type="button" className="soft" disabled={!sheet.trim()} onClick={fill}>
+                  <p className="mute small">Columnas: archivo, documento, nombre, certificación, expedición, vencimiento y empresa. Sin la columna de archivo, las filas van en el orden de los archivos.</p>
+                  <button type="button" className="soft" disabled={!sheet.trim()} onClick={() => fill(sheet)}>
                     Llenar
                   </button>
                 </div>
@@ -176,8 +217,8 @@ export default function CertificateBatch({ access, base, page, companies, today,
                       <span className="body">
                         <b className="clip">{row.recipient_name || row.file.name}</b>
                         <span className="small clip">
-                          {rowProblem(row, page.issuing) ? <span className="strong">Faltan datos</span> : <span className="mute">{[row.document_number, row.expires_at ? `Vence ${shortDay(row.expires_at)}` : "Sin vencimiento"].join(" · ")}</span>}
-                          {repeats.has(row.key) ? <span className="strong"> · Repetido</span> : null}
+                          {rowProblem(row, page.issuing) ? <span className="strong">Por corregir</span> : <span className="mute">{[row.document_number, row.expires_at ? `Vence ${shortDay(row.expires_at)}` : "Sin vencimiento"].join(" · ")}</span>}
+                          {verdicts.some((verdict) => verdict.row.key === row.key && verdict.repeat) ? <span className="strong"> · Repetido</span> : null}
                         </span>
                       </span>
                     </button>
@@ -185,6 +226,7 @@ export default function CertificateBatch({ access, base, page, companies, today,
                     {open === row.key && editable(row) ? (
                       <div className="form batch-row">
                         <p className="mute small">{row.file.name}</p>
+                        {rowProblem(row, page.issuing) ? <p className="small strong">{rowProblem(row, page.issuing)}</p> : null}
                         <Field label="Número de documento" value={row.document_number} onChange={(document_number) => edit(row.key, { document_number })} />
                         <Field label="Nombre de la persona" value={row.recipient_name} onChange={(recipient_name) => edit(row.key, { recipient_name })} />
                         <Field label="Certificación" value={row.achievement_name} onChange={(achievement_name) => edit(row.key, { achievement_name })} />
@@ -211,24 +253,68 @@ export default function CertificateBatch({ access, base, page, companies, today,
               {count(done)} {done === 1 ? "emitido" : "emitidos"} de {rows.length}.
             </p>
           ) : null}
-          <ul className="cards">
-            {rows.map((row) => (
-              <li className="row" key={row.key} data-state={row.state}>
-                <span className="body">
-                  <b className="clip">{row.recipient_name}</b>
-                  <span className="mute small clip">{[row.document_number, row.achievement_name, row.expires_at ? `Vence ${shortDay(row.expires_at)}` : "Sin vencimiento"].join(" · ")}</span>
-                  {repeats.has(row.key) && editable(row) ? <span className="small strong">{repeats.get(row.key)}</span> : null}
-                  {row.error ? <span className="late small">{row.error}</span> : null}
-                  {row.duplicate && !busy ? (
-                    <button type="button" className="link" onClick={() => setRows((current) => confirmDuplicate(current, row.key))}>
-                      Es otro certificado: subirlo
-                    </button>
-                  ) : null}
-                </span>
-                {sent ? <span className="small strong">{status(row)}</span> : null}
-              </li>
-            ))}
-          </ul>
+          {sent ? (
+            <ul className="cards">
+              {rows.map((row) => {
+                const out = verdicts.find((verdict) => verdict.row.key === row.key && verdict.level === "error");
+                return (
+                  <li className="row" key={row.key} data-state={row.state}>
+                    <Summary row={row} reason={out?.reason}>
+                      {row.error ? <span className="late small">{row.error}</span> : null}
+                      {row.duplicate && !busy ? (
+                        <button type="button" className="link" onClick={() => setRows((current) => confirmDuplicate(current, row.key))}>
+                          Es otro certificado: subirlo
+                        </button>
+                      ) : null}
+                    </Summary>
+                    <span className="small strong">{out ? "No se sube" : status(row)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <>
+              {GROUPS.map(([level, label]) => {
+                const group = verdicts.filter((verdict) => verdict.level === level);
+                return group.length ? (
+                  <section key={level} data-level={level}>
+                    <h3>
+                      {label} <small>{group.length}</small>
+                    </h3>
+                    <ul className="cards">
+                      {group.map(({ row, reason, repeat }) => (
+                        <li className="row" key={row.key}>
+                          <Summary row={row} reason={reason}>
+                            {repeat ? (
+                              <button type="button" className="link" onClick={() => patch(row.key, { another: true })}>
+                                Es otro certificado: incluirlo
+                              </button>
+                            ) : null}
+                          </Summary>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ) : null;
+              })}
+              {dropped.length ? (
+                <section>
+                  <h3>
+                    Filas de la hoja sin usar <small>{dropped.length}</small>
+                  </h3>
+                  <ul className="cards">
+                    {dropped.map((item) => (
+                      <li className="row" key={item.line}>
+                        <span className="small">
+                          Línea {item.line}: {item.reason}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+            </>
+          )}
         </>
       )}
       {note ? (
@@ -236,19 +322,29 @@ export default function CertificateBatch({ access, base, page, companies, today,
           {note}
         </p>
       ) : null}
-      {review && !sent && total !== null && total > 0 ? (
+      {review && full ? (
+        <p className="error" role="alert">
+          {full}
+        </p>
+      ) : null}
+      {review && !sent ? (
         <p className="note">
-          Costo total: <b>{credits(total)}</b> del negocio ({count(pending.length)}).
+          {total ? (
+            <>
+              Costo total: <b>{credits(total)}</b> del negocio ({count(pending.length)}).{" "}
+            </>
+          ) : null}
+          {left ? `No se suben ${left} con error. ` : ""}Nada se guarda hasta que confirmes.
         </p>
       ) : null}
       <div className="links">
         {!review && !sent && rows.length ? (
-          <button type="button" className="act" onClick={toReview}>
+          <button type="button" className="act" disabled={busy} onClick={() => void toReview()}>
             Revisar {rows.length}
           </button>
         ) : null}
         {review && !sent ? (
-          <button type="button" className="act" disabled={busy || !pending.length} onClick={() => void send()}>
+          <button type="button" className="act" disabled={busy || !pending.length || Boolean(full)} onClick={() => void send()}>
             Emitir {count(pending.length)}
             {total ? ` · ${credits(total)}` : ""}
           </button>
@@ -258,8 +354,8 @@ export default function CertificateBatch({ access, base, page, companies, today,
             <button type="button" className="act" onClick={() => void send()}>
               Reintentar {pending.length === 1 ? "el que falta" : `los ${pending.length} que faltan`}
             </button>
-            {pending.some(editable) ? (
-              <button type="button" className="link" onClick={() => { setSent(false); setReview(false); setRows(pending); setNote(pending.some((row) => !editable(row)) ? "Los que están sin confirmar no se pueden cambiar: reinténtalos tal como están." : ""); }}>
+            {left || pending.some(editable) ? (
+              <button type="button" className="link" onClick={fix}>
                 Corregir datos
               </button>
             ) : null}
@@ -267,6 +363,11 @@ export default function CertificateBatch({ access, base, page, companies, today,
         ) : null}
         {sent && !busy && !pending.length ? (
           <>
+            {left ? (
+              <button type="button" className="link" onClick={fix}>
+                Corregir los que quedaron
+              </button>
+            ) : null}
             <button type="button" className="act" onClick={onClose}>
               Listo
             </button>

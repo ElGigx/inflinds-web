@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { applyShared, batchCost, failureKind, newRow, pasteSheet, repeated, roomProblem, rowProblem, sheetDay, unsent, confirmDuplicate } from "../src/lib/client/certificate-batch.ts";
+import { applyShared, batchCost, failureKind, newRow, pasteSheet, repeated, roomProblem, rowProblem, sheetDay, unsent, confirmDuplicate, judge, sendable, sheetLines, sheetText } from "../src/lib/client/certificate-batch.ts";
 
 const file = (name, size = 100) => ({ name, size, type: "application/pdf" });
 const rows = () => [newRow(file("uno.pdf"), "a", "2026-12-30"), newRow(file("dos.pdf", 300), "b", "2026-12-30")];
@@ -45,4 +45,40 @@ test("a file already on a certificate asks to be confirmed and goes again with t
   const next = confirmDuplicate(told, "a");
   assert.deepEqual([next[0].state, next[0].confirm, next[0].duplicate, next[0].error], ["ready", true, false, ""]);
   assert.equal(next[1], second);
+});
+
+const companies = [{ id: 7, name: "Escuela Modelo", nit: "900.123.456-1" }];
+const levels = (verdicts) => verdicts.map((verdict) => verdict.level);
+
+test("a sheet reads quotes, a byte mark, headings in any order and Excel encoding", () => {
+  assert.deepEqual(sheetLines('\uFEFFa;b\n"x;1";"dice ""x"""\n\n2;3').map((row) => [row.line, row.cells]), [[1, ["a", "b"]], [2, ["x;1", 'dice "x"']], [4, ["2", "3"]]]);
+  assert.equal(sheetText(new Uint8Array([0x4a, 0x6f, 0x73, 0xe9])), "José");
+  const out = pasteSheet(rows(), 'nombre,archivo,documento,empresa,certificación\n"Pérez, Ana",uno.pdf,1,900123456-1,Curso', companies);
+  assert.deepEqual([out.rows[0].recipient_name, out.rows[0].issuer_id, out.rows[0].achievement_name], ["Pérez, Ana", "7", "Curso"]);
+});
+
+test("a formula cell stays as the text it is", () => {
+  const out = pasteSheet(rows(), "uno.pdf;=1+1;+Ana;-Curso\ndos.pdf;@SUM(A1);Eva;Curso");
+  assert.deepEqual([out.rows[0].document_number, out.rows[0].recipient_name, out.rows[0].achievement_name, out.rows[1].document_number], ["=1+1", "+Ana", "-Curso", "@SUM(A1)"]);
+});
+
+test("a row is ready, warned or wrong, and unknown lines are reported", () => {
+  const bad = pasteSheet(rows(), "uno.pdf;1;Ana;Curso;31/02/2026\ndos.pdf;2;Eva;Curso;01/12/2026;;Otra\ntres.pdf;3;Leo;Curso", companies);
+  assert.deepEqual(bad.dropped.map((item) => item.line), [3]);
+  assert.deepEqual(levels(judge(bad.rows, [], issuing)), ["error", "error"]);
+  assert.equal(bad.rows[0].issued_at, "");
+  assert.deepEqual(levels(judge(pasteSheet(rows(), "1;Ana;Curso\n2;Eva;Curso").rows, [], issuing)), ["warn", "warn"]);
+  assert.deepEqual(levels(judge(pasteSheet(rows(), "1;Ana;Curso").rows, [], issuing)), ["error", "error"]);
+  assert.equal(judge(pasteSheet(rows(), "uno.pdf;1;Ana;Curso\nuno.pdf;2;Eva;Curso").rows, [], issuing)[0].level, "error");
+  assert.equal(judge(pasteSheet(rows(), "uno.pdf;1,02E+09;Ana;Curso").rows, [], issuing)[0].level, "error");
+});
+
+test("importing the same sheet again sends nothing unless a row is opted in", () => {
+  const filled = pasteSheet(rows(), "uno.pdf;1;Ana;Curso;30/12/2026\ndos.pdf;2;Eva;Curso;30/12/2026").rows;
+  const saved = filled.map((row) => ({ document_number: row.document_number, achievement_name: row.achievement_name, issued_at: row.issued_at }));
+  assert.equal(sendable(judge(filled, saved, issuing)).length, 0);
+  assert.equal(batchCost(sendable(judge(filled, saved, issuing)), issuing), 0);
+  assert.equal(sendable(judge([{ ...filled[0], another: true }, filled[1]], saved, issuing)).length, 1);
+  assert.equal(sendable(judge([{ ...filled[0], state: "unsure" }], saved, issuing)).length, 1);
+  assert.deepEqual(failureKind(403, undefined), { state: "failed", stop: true });
 });

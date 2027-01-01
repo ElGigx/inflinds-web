@@ -130,3 +130,13 @@ test("an upload reports progress and fails like any other call", async () => {
   await assert.rejects(client.upload("/businesses/1/certificates", new FormData(), () => {}), (error) => error.status === 413 && /pesa/.test(error.message));
   assert.match(failureText(413, {}), /pesa/);
 });
+
+test("used space is said with its limit and due views are ordered by expiry", async () => {
+  const { roomUsed, byExpiry } = await import("../src/lib/client/certificates.ts");
+  assert.deepEqual(roomUsed({ used_bytes: 1048576, limit_bytes: 4194304 }), { text: "Espacio usado: 1 MB de 4 MB", share: 25 });
+  assert.equal(roomUsed({ used_bytes: 0, limit_bytes: null }).text, "Espacio usado: 0 KB");
+  const rows = [{ id: 1, expires_at: "2027-03-01" }, { id: 2, expires_at: "2027-02-01" }];
+  assert.deepEqual(byExpiry(rows, "expiring").map((row) => row.id), [2, 1]);
+  assert.deepEqual(byExpiry(rows, "expired").map((row) => row.id), [1, 2]);
+  assert.equal(byExpiry(rows, ""), rows);
+});

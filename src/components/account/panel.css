@@ -758,7 +758,15 @@ html:has(.cp) {
 .cp .batch summary{min-height:44px;display:list-item;align-content:center;cursor:pointer;font-weight:700}
 .cp .batch details>.form{padding-top:8px}
 .cp .batch .batch-row{padding:4px 14px 14px}
-.cp .batch .row .body{display:grid}
+.cp .batch .row .body{display:grid;min-width:0}
+.cp .batch h3{margin:16px 0 8px;font-size:16px}
+.cp .batch .row .link{justify-self:start;min-height:44px}
+.cp .room{margin-top:16px}
+.cp .room progress{display:block;width:100%;height:8px;appearance:none;border:0;border-radius:4px;overflow:hidden;background:var(--cp-line)}
+.cp .room progress::-webkit-progress-bar{background:var(--cp-line)}
+.cp .room progress::-webkit-progress-value{background:var(--cp-state-ink)}
+.cp .room progress::-moz-progress-bar{background:var(--cp-state-ink)}
+.cp .room p{margin-top:8px}
 .cp .card-doc small{grid-column:2;color:var(--cp-muted)}
 .cp div.card-doc{box-sizing:border-box}
 .cp .doc-view{box-sizing:border-box;width:min(720px,100% - 32px);height:min(760px,100dvh - 32px);max-width:100%;max-height:100%;margin:auto;padding:0;border:0;border-radius:var(--cp-r-card);background:var(--cp-surface);color:var(--cp-ink);overflow:hidden;overscroll-behavior:contain;box-shadow:0 8px 32px var(--cp-backdrop)}

@@ -6,11 +6,13 @@ import {
   certificateProblem,
   costLine,
   missingField,
+  byExpiry,
   certificateViews,
   draftOf,
   expiryLine,
   matchCertificates,
   roomLeft,
+  roomUsed,
   sameCertificate,
   shortDay,
   statusOf,
@@ -492,7 +494,7 @@ export default function Certificates({ access, base, page: found, dues, companie
   if (!page) return <Loading />;
 
   const courses = [...new Set(page.data.map((row) => row.achievement_name))].slice(0, 30);
-  const rows = matchCertificates(view ? page.data.filter((row) => statusOf(row.id, dues) === view) : page.data, text);
+  const rows = byExpiry(matchCertificates(view ? page.data.filter((row) => statusOf(row.id, dues) === view) : page.data, text), view);
   const mayAdd = Boolean(page.can?.create || page.can?.upload);
 
   if (many && page.can?.upload)
@@ -533,7 +535,7 @@ export default function Certificates({ access, base, page: found, dues, companie
     );
 
   const shown = typeof item === "number" ? item : wide ? (rows[0]?.id ?? null) : null;
-  const room = roomLeft(page.storage);
+  const room = roomUsed(page.storage);
 
   return (
     <>
@@ -578,7 +580,12 @@ export default function Certificates({ access, base, page: found, dues, companie
                 })}
               </ul>
             )}
-            {room ? <p className="mute small">{room}</p> : null}
+            {room ? (
+              <div className="room">
+                {room.share === null ? null : <progress max={100} value={room.share} aria-label="Espacio usado para archivos" />}
+                <p className="mute small">{room.text}</p>
+              </div>
+            ) : null}
           </>
         }
         detail={shown === null ? null : <Detail key={shown} access={access} base={base} id={shown} dues={dues} companies={companies} courses={courses} room={page.storage} editing={editing} onEditing={onEditing} onItem={onItem} onChanged={onChanged} />}

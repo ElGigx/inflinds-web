@@ -319,6 +319,130 @@ async function batch(size) {
   await page.context.close();
 }
 
+function issued(id, name, expires) {
+  return { id, source: "uploaded", document_number: String(5000 + id), recipient_name: name, achievement_name: "Curso de prueba", issuer: { id: 7, name: "Escuela Modelo", nit: "900000000-1" }, issued_at: "2026-01-10", expires_at: expires };
+}
+
+async function sheet(size, who) {
+  const tag = `${size.width} sheet ${who}`;
+  const may = who === "owner";
+  const held = [issued(1, "Persona Vencida", day(-40).slice(0, 10)), issued(2, "Persona Por Vencer", day(10).slice(0, 10)), issued(3, "Persona Vigente con un nombre bastante largo para la fila", day(300).slice(0, 10))];
+  let saved = [];
+  let mode = "ok";
+  let posts = 0;
+  const can = { create: may, edit: may, upload: may };
+  const page = await open({
+    ...size,
+    who,
+    search: "?tab=certificates",
+    reply: (method, path, body, incoming) => {
+      if (mode === "offline" && path.includes("/certificates")) {
+        incoming.abort("internetdisconnected");
+        return "done";
+      }
+      if (path === "/businesses/1/companies") return [200, { data: [{ id: 7, name: "Escuela Modelo", nit: "900000000-1" }], can }];
+      if (path === "/businesses/1/certificates/expirations") return [200, { expired: saved.slice(0, 1), expiring_soon: saved.slice(1, 2) }];
+      if (path !== "/businesses/1/certificates") return null;
+      if (method === "GET") return [200, { data: saved, counts: { valid: Math.max(0, saved.length - 2), expiring: Math.min(1, Math.max(0, saved.length - 1)), expired: Math.min(1, saved.length) }, can, reason: may ? null : "Tu perfil solo permite consultar.", issuing: { credits: 10, max_file_bytes: 5242880, required: [] }, storage: { used_bytes: saved.length * 3145728, limit_bytes: 104857600 } }];
+      posts += 1;
+      if (mode === "break" && posts === 2) return [500, {}];
+      return [201, { id: 100 + posts }];
+    },
+  });
+  await shot(page, `${tag}-empty`);
+  saved = held;
+  await page.reload({ waitUntil: "networkidle0" });
+  await page.waitForSelector(".cp .room");
+  await shot(page, `${tag}-full`);
+  const text = await page.$eval(".cp .panel-view", (node) => node.textContent);
+  expect(text.includes("Espacio usado: 9 MB de 100 MB"), `${tag}: used space missing`);
+  if (!may) {
+    expect(!text.includes("Subir varios") && text.includes("Tu perfil solo permite consultar."), `${tag}: member can upload`);
+    expect(posts === 0, `${tag}: member sent ${posts}`);
+    await page.context.close();
+    return;
+  }
+  await page.evaluate(() => {
+    window.sentKeys = [];
+    const real = XMLHttpRequest.prototype.send;
+    XMLHttpRequest.prototype.send = function (body) {
+      if (body instanceof FormData) window.sentKeys.push(`${body.get("document_number")}:${body.get("client_request_id")}`);
+      return real.call(this, body);
+    };
+  });
+  const names = ["uno", "dos", "tres", "cuatro", "cinco", "seis"];
+  const files = names.map((name) => {
+    const path = join(out, `${name}.pdf`);
+    writeFileSync(path, `%PDF-1.4 ${name}`);
+    return path;
+  });
+  const csv = join(out, "sheet.csv");
+  writeFileSync(csv, ["archivo;documento;nombre;certificación;expedición;vencimiento;empresa", 'uno.pdf;1001;"Persona Uno; de prueba";Curso de prueba;01/12/2026;01/12/2027;Escuela Modelo', "dos.pdf;=1+1;Persona Dos;Curso de prueba;01/12/2026;;", "tres.pdf;1003;Persona Tres;Curso de prueba;;;", "cuatro.pdf;1004;Persona Cuatro;Curso de prueba;31/02/2026;;", "cinco.pdf;5001;Persona Vencida;Curso de prueba;10/01/2026;;", "seis.pdf;1006;Persona Seis;Curso de prueba;01/12/2026;;Otra Escuela", "siete.pdf;1007;Persona Siete;Curso de prueba;01/12/2026;;"].join("\r\n"));
+  const load = async () => {
+    await (await page.$(".cp .batch input[type=file][multiple]")).uploadFile(...files);
+    await wait(300);
+    await clickText(page, ".cp .batch summary", "Pegar desde una hoja");
+    await (await page.$(".cp .batch details input[type=file]")).uploadFile(csv);
+    await wait(400);
+  };
+  const levels = () => page.$$eval(".cp .batch section[data-level]", (nodes) => nodes.map((node) => `${node.dataset.level}:${node.querySelectorAll("li").length}`).join());
+  await clickText(page, ".cp button", "Subir varios");
+  await load();
+  mode = "offline";
+  await clickText(page, ".cp .batch button", "Revisar");
+  await wait(600);
+  expect(!(await page.$(".cp .batch section[data-level]")), `${tag}: preview without connection`);
+  await shot(page, `${tag}-offline-preview`);
+  mode = "break";
+  await clickText(page, ".cp .batch button", "Revisar");
+  await wait(600);
+  report[`${tag} levels`] = await levels();
+  expect(report[`${tag} levels`] === "error:3,warn:1,ready:2", `${tag}: levels ${report[`${tag} levels`]}`);
+  const preview = await page.$eval(".cp .batch", (node) => node.textContent);
+  expect(preview.includes("30 créditos") && preview.includes("Filas de la hoja sin usar"), `${tag}: cost or unused lines`);
+  expect(posts === 0, `${tag}: saved before confirming`);
+  await shot(page, `${tag}-preview`);
+  await page.setViewport({ width: size.width, height: 1900, deviceScaleFactor: 1 });
+  await wait(300);
+  await page.screenshot({ path: join(out, `${tag}-preview-block.png`) });
+  await page.setViewport({ width: size.width, height: size.height, deviceScaleFactor: 1 });
+  await wait(300);
+  await clickText(page, ".cp .batch button", "Emitir");
+  await wait(700);
+  await shot(page, `${tag}-broken`);
+  expect(posts === 2, `${tag}: posts after the break ${posts}`);
+  mode = "offline";
+  await clickText(page, ".cp .batch button", "Reintentar");
+  await wait(700);
+  await shot(page, `${tag}-offline-send`);
+  mode = "ok";
+  await clickText(page, ".cp .batch button", "Reintentar");
+  await wait(900);
+  const keys = await page.evaluate(() => window.sentKeys);
+  const byDocument = keys.map((key) => key.split(":")[0]);
+  report[`${tag} sent`] = byDocument.join();
+  expect(byDocument.join() === "1001,=1+1,=1+1,=1+1,1003", `${tag}: sent ${byDocument}`);
+  expect(new Set(keys).size === 3, `${tag}: request keys changed on retry`);
+  await shot(page, `${tag}-done`);
+  saved = held.concat([["1001", "2026-12-01"], ["=1+1", "2026-12-01"]].map(([number, date], at) => ({ ...issued(20 + at, "Persona", null), document_number: number, issued_at: date })));
+  const third = await page.evaluate(() => {
+    const now = new Date();
+    return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
+  });
+  saved = saved.concat({ ...issued(30, "Persona Tres", null), document_number: "1003", issued_at: third });
+  await clickText(page, ".cp .batch button", "Corregir los que quedaron");
+  await clickText(page, ".cp .batch button", "Cerrar");
+  await clickText(page, ".cp button", "Subir varios");
+  await load();
+  await clickText(page, ".cp .batch button", "Revisar");
+  await wait(600);
+  report[`${tag} again`] = await levels();
+  expect(report[`${tag} again`] === "error:6", `${tag}: repeated sheet ${report[`${tag} again`]}`);
+  expect(await page.$$eval(".cp .batch .links button.act", (nodes) => nodes.every((node) => node.disabled)), `${tag}: repeated sheet can be sent`);
+  await shot(page, `${tag}-again`);
+  await page.context.close();
+}
+
 async function permits(size) {
   const tag = `${size.width} permissions`;
   const abilities = [{ label: "Cotizaciones", write: true }];
@@ -1579,6 +1703,9 @@ try {
       await run(`batch ${width}`, () => batch(size));
       await run(`permits ${width}`, () => permits(size));
     }
+  } else if (SET === "sheet") {
+    for (const size of [{ width: 1280, height: 800 }, { width: 375, height: 812 }]) for (const who of ["owner", "member"]) await run(`sheet ${size.width} ${who}`, () => sheet(size, who));
+    writeFileSync(join(out, "report-sheet.json"), JSON.stringify({ failures, report }, null, 1));
   } else if (SET === "changed") {
     const size = SIZES.phone;
     for (const who of ["same", "other"]) await run(`ended ${who}`, () => ended(size, who));
