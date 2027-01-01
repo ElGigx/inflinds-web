@@ -132,7 +132,7 @@ export default function CertificateBatch({ access, base, page, companies, today,
       const values = { document_number: row.document_number.trim(), recipient_name: row.recipient_name.trim(), achievement_name: row.achievement_name.trim(), issuer_id: row.issuer_id, issued_at: row.issued_at, expires_at: row.expires_at, source: "uploaded", client_request_id: row.key };
       for (const [name, value] of Object.entries(values)) data.set(name, value);
       data.set("file", row.file);
-      if (row.confirm) data.set("confirm_duplicate", "1");
+      if (row.confirm || row.another) data.set("confirm_duplicate", "1");
       try {
         await access.client.upload(`${base}/certificates`, data, () => {});
         made += 1;
